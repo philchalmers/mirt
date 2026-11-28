@@ -511,25 +511,57 @@ bfactor2mod <- function(model, J){
 }
 
 Theta_meanSigma_shift <- function(Theta, mean, sigma){
-    t(t(Theta) + mean) %*% chol(sigma)
+    t(t(Theta %*% chol(sigma)) + mean)
+}
+
+qmc_importance_prior <- function(log_target, log_proposal, full = FALSE){
+    if(full){
+        lw <- sweep(log_target, 2L, as.numeric(log_proposal), '-')
+        lw <- lw - apply(lw, 1L, max)
+        w <- exp(lw)
+        w / rowSums(w)
+    } else {
+        lw <- as.numeric(log_target) - as.numeric(log_proposal)
+        w <- exp(lw - max(lw))
+        w / sum(w)
+    }
+}
+
+compute_qmc_logden <- function(pars, gTheta, nfact, J, dentype){
+    ngroups <- length(pars)
+    out <- vector('list', ngroups)
+    for(g in seq_len(ngroups)){
+        th <- gTheta[[g]][ ,seq_len(nfact), drop=FALSE]
+        if(dentype %in% c('mixture', 'custom', 'Davidian')){
+            out[[g]] <- mirt_dmvnorm(th, rep(0, nfact), diag(nfact), log=TRUE, stable=FALSE)
+        } else {
+            gp <- ExtractGroupPars(pars[[g]][[J+1L]])
+            out[[g]] <- mirt_dmvnorm(th, gp$gmeans, gp$gcov, log=TRUE, stable=FALSE)
+        }
+    }
+    out
 }
 
 updateTheta <- function(npts, nfact, pars, Theta0=NULL, draw=TRUE,
-                        method, QMC.type = 'Halton'){
+                        method, QMC.type = 'Halton', dentype = 'Gaussian',
+                        prodlist = list()){
     ngroups <- length(pars)
     pick <- length(pars[[1L]])
     Theta <- vector('list', ngroups)
     for(g in seq_len(ngroups)){
         gp <- ExtractGroupPars(pars[[g]][[pick]])
-        theta <- if(draw && method %in% c('QMCEM', 'MCEM')){
-            if(method == 'QMCEM'){
-                tmp <- QMC_quad(npts=npts, nfact=nfact, random.type=QMC.type)
-                Theta_meanSigma_shift(tmp, gp$gmeans, gp$gcov)
-            } else if(method == 'MCEM') {
-                tmp <- MC_quad(npts=npts, nfact=nfact, lim = c(0,1))
-                Theta_meanSigma_shift(tmp, gp$gmeans, gp$gcov)
-            }
+        theta <- if(method == 'QMCEM'){
+            base <- if(is.null(Theta0) || is.null(Theta0[[g]]))
+                QMC_quad(npts=npts, nfact=nfact, random.type=QMC.type)
+            else Theta0[[g]]
+            if(dentype %in% c('mixture', 'custom', 'Davidian')) base
+            else Theta_meanSigma_shift(base, gp$gmeans, gp$gcov)
+        } else if(draw && method == 'MCEM'){
+            tmp <- MC_quad(npts=npts, nfact=nfact, lim = c(0,1))
+            Theta_meanSigma_shift(tmp, gp$gmeans, gp$gcov)
         } else Theta0[[g]]
+        if(length(prodlist) && method %in% c('QMCEM', 'MCEM') && !is.null(theta))
+            theta <- prodterms(theta, prodlist)
         Theta[[g]] <- theta
     }
     Theta
@@ -537,15 +569,30 @@ updateTheta <- function(npts, nfact, pars, Theta0=NULL, draw=TRUE,
 
 updatePrior <- function(pars, gTheta, list, ngroups, nfact, J,
                         dentype, sitems, cycles, rlist, lrPars = list(), full=FALSE,
-                        MC = FALSE){
+                        MC = FALSE, qmc_logden = NULL){
     prior <- Prior <- Priorbetween <- vector('list', ngroups)
     if(dentype == 'mixture')
         pis <- ExtractMixtures(pars)
+    if(MC && is.null(qmc_logden) && is.null(list$customPriorFun) &&
+       !(dentype %in% c('EH', 'EHW', 'bfactor'))){
+        for(g in seq_len(ngroups)){
+            nq <- nrow(gTheta[[g]])
+            Prior[[g]] <- if(full) matrix(1 / nq, nrow(lrPars@mus), nq)
+                else matrix(rep(1 / nq, nq))
+        }
+        if(dentype == 'mixture'){
+            for(g in seq_len(ngroups))
+                Prior[[g]] <- pis[g] * Prior[[g]]
+        }
+        return(list(prior=prior, Prior=Prior, Priorbetween=Priorbetween))
+    }
     if(dentype == 'custom'){
         for(g in seq_len(ngroups)){
             gp <- pars[[g]][[J+1L]]
-            Prior[[g]] <- gp@den(gp, gTheta[[g]])
-            Prior[[g]] <- Prior[[g]] / sum(Prior[[g]])
+            d <- gp@den(gp, gTheta[[g]])
+            Prior[[g]] <- if(!is.null(qmc_logden) && !is.null(qmc_logden[[g]]))
+                qmc_importance_prior(log(d), qmc_logden[[g]], full=FALSE)
+            else d / sum(d)
         }
     } else if(dentype == 'discrete'){
         for(g in seq_len(ngroups)){
@@ -561,8 +608,10 @@ updatePrior <- function(pars, gTheta, list, ngroups, nfact, J,
     } else if(dentype == 'Davidian'){
         for(g in seq_len(ngroups)){
             gp <- pars[[g]][[J+1L]]
-            Prior[[g]] <- gp@den(gp, gTheta[[g]])
-            Prior[[g]] <- Prior[[g]] / sum(Prior[[g]])
+            d <- gp@den(gp, gTheta[[g]])
+            Prior[[g]] <- if(!is.null(qmc_logden) && !is.null(qmc_logden[[g]]))
+                qmc_importance_prior(log(d), qmc_logden[[g]], full=FALSE)
+            else d / sum(d)
         }
     } else {
         for(g in seq_len(ngroups)){
@@ -585,13 +634,23 @@ updatePrior <- function(pars, gTheta, list, ngroups, nfact, J,
                 prior[[g]] <- t(t(pp) / colSums(pp))
                 next
             }
+            th <- gTheta[[g]][ ,seq_len(nfact),drop=FALSE]
             if(full){
-                Prior[[g]] <- mirt_dmvnorm(gTheta[[g]][ ,seq_len(nfact),drop=FALSE], lrPars@mus, gp$gcov,
-                                           quad=TRUE)
-                Prior[[g]] <- Prior[[g]]/rowSums(Prior[[g]])
+                if(!is.null(qmc_logden) && !is.null(qmc_logden[[g]])){
+                    lt <- mirt_dmvnorm(th, lrPars@mus, gp$gcov, quad=TRUE, log=TRUE, stable=FALSE)
+                    Prior[[g]] <- qmc_importance_prior(lt, qmc_logden[[g]], full=TRUE)
+                } else {
+                    Prior[[g]] <- mirt_dmvnorm(th, lrPars@mus, gp$gcov, quad=TRUE)
+                    Prior[[g]] <- Prior[[g]]/rowSums(Prior[[g]])
+                }
             } else {
-                Prior[[g]] <- mirt_dmvnorm(gTheta[[g]][ ,seq_len(nfact),drop=FALSE], gp$gmeans, gp$gcov)
-                Prior[[g]] <- Prior[[g]]/sum(Prior[[g]])
+                if(!is.null(qmc_logden) && !is.null(qmc_logden[[g]])){
+                    lt <- mirt_dmvnorm(th, gp$gmeans, gp$gcov, log=TRUE, stable=FALSE)
+                    Prior[[g]] <- matrix(qmc_importance_prior(lt, qmc_logden[[g]], full=FALSE))
+                } else {
+                    Prior[[g]] <- mirt_dmvnorm(th, gp$gmeans, gp$gcov)
+                    Prior[[g]] <- Prior[[g]]/sum(Prior[[g]])
+                }
             }
         }
     }
@@ -613,15 +672,17 @@ updatePrior <- function(pars, gTheta, list, ngroups, nfact, J,
         }
     } else if(!is.null(list$customPriorFun)){
         for(g in seq_len(ngroups)){
-            Prior[[g]] <- list$customPriorFun(gTheta[[g]], Etable=rlist[[g]][[1L]])
-            Prior[[g]] <- Prior[[g]]/sum(Prior[[g]])
+            d <- list$customPriorFun(gTheta[[g]], Etable=rlist[[g]][[1L]])
+            Prior[[g]] <- if(!is.null(qmc_logden) && !is.null(qmc_logden[[g]]))
+                qmc_importance_prior(log(d), qmc_logden[[g]], full=FALSE)
+            else d / sum(d)
         }
     }
-    if(MC){
+    if(MC && is.null(qmc_logden)){
         if(full){
             for(g in seq_len(ngroups))
-                Prior[[g]] <- matrix(rep(1 / length(gTheta[[g]])),
-                                         nrow(lrPars@mus), nrow(gTheta[[g]]))
+                Prior[[g]] <- matrix(1 / nrow(gTheta[[g]]),
+                                     nrow(lrPars@mus), nrow(gTheta[[g]]))
         } else {
             for(g in seq_len(ngroups))
                 Prior[[g]] <- matrix(rep(1 / length(Prior[[g]]), length(Prior[[g]])))
@@ -2276,7 +2337,8 @@ longpars_constrain <- function(longpars, constrain, nconstrain = NULL){
 }
 
 BL.LL <- function(p, est, longpars, pars, ngroups, J, Theta, PrepList, specific, sitems, nconstrain,
-               CUSTOM.IND, EHPrior, Data, dentype, itemloc, theta, constrain, lrPars, omp_threads){
+               CUSTOM.IND, EHPrior, Data, dentype, itemloc, theta, constrain, lrPars, omp_threads,
+               gTheta = NULL, qmc_logden = NULL){
     #TODO use nconstrain
     longpars[est] <- p
     longpars <- longpars_constrain(longpars=longpars, constrain=constrain)
@@ -2292,24 +2354,30 @@ BL.LL <- function(p, est, longpars, pars, ngroups, J, Theta, PrepList, specific,
         Prior[[1L]] <- EHPrior[[1L]]
     } else if(dentype == 'custom'){
         for(g in seq_len(ngroups)){
+            th_g <- if(!is.null(gTheta)) gTheta[[g]] else Theta
             gp <- pars[[g]][[J+1L]]
-            Prior[[g]] <- gp@den(gp, Theta)
-            Prior[[g]] <- Prior[[g]] / sum(Prior[[g]])
+            d <- gp@den(gp, th_g)
+            Prior[[g]] <- if(!is.null(qmc_logden) && !is.null(qmc_logden[[g]]))
+                qmc_importance_prior(log(d), qmc_logden[[g]], full=FALSE)
+            else d / sum(d)
         }
     } else if(dentype == 'discrete'){
         for(g in seq_len(ngroups)){
+            th_g <- if(!is.null(gTheta)) gTheta[[g]] else Theta
             gp <- pars[[g]][[J+1L]]
             if(full){
-                Prior[[g]] <- gp@den(gp, Theta, mus=lrPars@mus)
+                Prior[[g]] <- gp@den(gp, th_g, mus=lrPars@mus)
                 Prior[[g]] <- Prior[[g]]/rowSums(Prior[[g]])
             } else {
-                Prior[[g]] <- gp@den(gp, Theta)
+                Prior[[g]] <- gp@den(gp, th_g)
                 Prior[[g]] <- Prior[[g]] / sum(Prior[[g]])
             }
         }
     } else {
         for(g in seq_len(ngroups)){
+            th_g <- if(!is.null(gTheta)) gTheta[[g]] else Theta
             gstructgrouppars[[g]] <- ExtractGroupPars(pars2[[g]][[J+1L]])
+            nfact_g <- pars2[[g]][[J+1L]]@nfact
             if(dentype == 'bfactor'){
                 prior[[g]] <- dnorm(theta, 0, 1)
                 prior[[g]] <- prior[[g]]/sum(prior[[g]])
@@ -2317,22 +2385,36 @@ BL.LL <- function(p, est, longpars, pars, ngroups, J, Theta, PrepList, specific,
                 next
             }
             if(full){
-                Prior[[g]] <- mirt_dmvnorm(Theta[ ,1L:ncol(lrPars@mus),drop=FALSE],
-                                           lrPars@mus, gstructgrouppars[[g]]$gcov, quad=TRUE)
-                Prior[[g]] <- Prior[[g]]/rowSums(Prior[[g]])
+                th_sub <- th_g[ ,1L:ncol(lrPars@mus),drop=FALSE]
+                if(!is.null(qmc_logden) && !is.null(qmc_logden[[g]])){
+                    lt <- mirt_dmvnorm(th_sub, lrPars@mus, gstructgrouppars[[g]]$gcov,
+                                       quad=TRUE, log=TRUE, stable=FALSE)
+                    Prior[[g]] <- qmc_importance_prior(lt, qmc_logden[[g]], full=TRUE)
+                } else {
+                    Prior[[g]] <- mirt_dmvnorm(th_sub, lrPars@mus, gstructgrouppars[[g]]$gcov, quad=TRUE)
+                    Prior[[g]] <- Prior[[g]]/rowSums(Prior[[g]])
+                }
             } else {
-                Prior[[g]] <- mirt_dmvnorm(Theta,gstructgrouppars[[g]]$gmeans,
-                                           gstructgrouppars[[g]]$gcov)
-                Prior[[g]] <- Prior[[g]]/sum(Prior[[g]])
+                th_sub <- th_g[ ,seq_len(nfact_g),drop=FALSE]
+                if(!is.null(qmc_logden) && !is.null(qmc_logden[[g]])){
+                    lt <- mirt_dmvnorm(th_sub, gstructgrouppars[[g]]$gmeans,
+                                       gstructgrouppars[[g]]$gcov, log=TRUE, stable=FALSE)
+                    Prior[[g]] <- qmc_importance_prior(lt, qmc_logden[[g]], full=FALSE)
+                } else {
+                    Prior[[g]] <- mirt_dmvnorm(th_sub, gstructgrouppars[[g]]$gmeans,
+                                               gstructgrouppars[[g]]$gcov)
+                    Prior[[g]] <- Prior[[g]]/sum(Prior[[g]])
+                }
             }
         }
     }
     LL <- 0
     for(g in seq_len(ngroups)){
+        th_g <- if(!is.null(gTheta)) gTheta[[g]] else Theta
         logexpected <- logExpected(Estep.mirt(pars=pars2[[g]],
                                tabdata=Data$tabdatalong, wmiss=Data$wmiss,
                                freq=if(full) rep(1L, nrow(Prior[[1L]])) else Data$Freq[[g]],
-                               Theta=Theta, prior=Prior[[g]], itemloc=itemloc,
+                               Theta=th_g, prior=Prior[[g]], itemloc=itemloc,
                                CUSTOM.IND=CUSTOM.IND, full=full, Etable=FALSE, omp_threads=omp_threads))
         LL <- LL + sum(Data$Freq[[g]] * logexpected, na.rm = TRUE)
     }

@@ -24,7 +24,7 @@ test_that('High Correlations', {
     expect_equal(logLik(mod.EM_start), -82016.68, tolerance=1e-4)
 
     mod.QMCEM <- mirt(dat, model, method='QMCEM', TOL=.001, technical=list(warn=FALSE))
-    expect_equal(logLik(mod.QMCEM), -82007.65, tolerance=1e-4)
+    expect_equal(logLik(mod.QMCEM), -82017.09, tolerance=1e-4)
 
     set.seed(4321)
     mod.MCEM <- mirt(dat, model, method='MCEM', technical=list(warn=FALSE, NCYCLES=100))

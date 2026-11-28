@@ -34,7 +34,10 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
     prodlist <- PrepList[[1L]]$prodlist
     method <- list$method
     QMC.type <- list$QMC.type
+    QMC <- method == 'QMCEM'
     MC <- method == 'MCEM'
+    qmc_reweight <- QMC && (full || dentype %in% c('mixture', 'custom', 'Davidian') ||
+                            !is.null(list$customPriorFun))
     for(g in seq_len(ngroups)){
         for(i in seq_len(J+1L)){
             nfullpars <- nfullpars + length(pars[[g]][[i]]@par)
@@ -157,15 +160,22 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
             pars[[g]][[J+1L]]@sindex = tmpmat
         }
     }
-    gTheta <- vector('list', ngroups)
-    for(g in seq_len(ngroups)){
-        ANY.PRIOR[g] <- any(sapply(pars[[g]], function(x) x@any.prior))
-        gTheta[[g]] <- Theta
+    gTheta <- gTheta0 <- vector('list', ngroups)
+    if(QMC){
+        qmc_Z0 <- QMC_quad(npts=list$quadpts, nfact=nfact, random.type=QMC.type)
+        for(g in seq_len(ngroups)){
+            ANY.PRIOR[g] <- any(sapply(pars[[g]], function(x) x@any.prior))
+            gTheta0[[g]] <- qmc_Z0
+        }
+    } else {
+        for(g in seq_len(ngroups)){
+            ANY.PRIOR[g] <- any(sapply(pars[[g]], function(x) x@any.prior))
+            gTheta0[[g]] <- gTheta[[g]] <- Theta
+        }
     }
-    gTheta <- updateTheta(npts=if(method != 'MCEM') list$quadpts else list$MCEM_draws(1),
-                          Theta0=gTheta, method=method, nfact=nfact, pars=pars,
-                          QMC.type=QMC.type)
-    gTheta0 <- gTheta
+    gTheta <- updateTheta(npts=if(!MC) list$quadpts else list$MCEM_draws(1),
+                          Theta0=gTheta0, draw=MC, method=method, nfact=nfact, pars=pars,
+                          QMC.type=QMC.type, dentype=dentype, prodlist=prodlist)
     preMstep.longpars2 <- preMstep.longpars <- longpars
     is_SEM <- list$SE.type == 'SEM'
     accel <- 0; Mrate <- ifelse(is_SEM, 1, .4)
@@ -239,13 +249,18 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
             #priors
             start <- proc.time()[3L]
             if(length(lrPars)) lrPars@mus <- lrPars@X %*% lrPars@beta
-            gTheta <- updateTheta(npts=if(method != 'MCEM') list$quadpts else list$MCEM_draws(cycles),
+            gTheta <- updateTheta(npts=if(!MC) list$quadpts else list$MCEM_draws(cycles),
                                   Theta0=gTheta0, draw=MC, method=method, nfact=nfact,
-                                  pars=pars, QMC.type=QMC.type)
+                                  pars=pars, QMC.type=QMC.type, dentype=dentype,
+                                  prodlist=prodlist)
+            qmc_logden <- if(qmc_reweight)
+                compute_qmc_logden(pars=pars, gTheta=gTheta, nfact=nfact, J=J, dentype=dentype)
+            else NULL
             tmp <- updatePrior(pars=pars, gTheta=gTheta,
                                list=list, ngroups=ngroups, nfact=nfact,
                                J=J, dentype=dentype, sitems=sitems, cycles=cycles,
-                               rlist=rlist, full=full, lrPars=lrPars, MC=MC)
+                               rlist=rlist, full=full, lrPars=lrPars,
+                               MC=(MC || QMC) && !qmc_reweight, qmc_logden=qmc_logden)
             prior <- tmp$prior; Prior <- tmp$Prior; Priorbetween <- tmp$Priorbetween
             if(is.na(TOL) && !is.nan(TOL)){
                 for(g in seq_len(ngroups)){
@@ -447,13 +462,18 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
         if(verbose && !list$SE) cat('\n')
         if(is.nan(TOL) || is.numeric(TOL)){
             if(length(lrPars)) lrPars@mus <- lrPars@X %*% lrPars@beta
-            gTheta <- updateTheta(npts=if(method != 'MCEM') list$quadpts else list$MCEM_draws(cycles),
+            gTheta <- updateTheta(npts=if(!MC) list$quadpts else list$MCEM_draws(cycles),
                                   Theta0=gTheta0, draw=MC, method=method,
-                                  nfact=nfact, pars=pars, QMC.type=QMC.type)
+                                  nfact=nfact, pars=pars, QMC.type=QMC.type,
+                                  dentype=dentype, prodlist=prodlist)
+            qmc_logden <- if(qmc_reweight)
+                compute_qmc_logden(pars=pars, gTheta=gTheta, nfact=nfact, J=J, dentype=dentype)
+            else NULL
             tmp <- updatePrior(pars=pars, gTheta=gTheta,
                                list=list, ngroups=ngroups, nfact=nfact,
                                J=J, dentype=dentype, sitems=sitems, cycles=2L,
-                               rlist=rlist, full=full, lrPars=lrPars, MC=MC)
+                               rlist=rlist, full=full, lrPars=lrPars,
+                               MC=(MC || QMC) && !qmc_reweight, qmc_logden=qmc_logden)
             prior <- tmp$prior; Prior <- tmp$Prior; Priorbetween <- tmp$Priorbetween
             Elist <- Estep(pars=pars, Data=Data, gTheta=gTheta, prior=prior, Prior=Prior,
                            Priorbetween=Priorbetween, specific=specific, sitems=sitems,
@@ -507,6 +527,9 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
     names(correction) <- names(estpars[estpars & !redun_constr])
     collectLL <- as.numeric(na.omit(collectLL))
     LP <- unname(LP)
+    qmc_logden_se <- if(QMC)
+        compute_qmc_logden(pars=pars, gTheta=gTheta, nfact=nfact, J=J, dentype=dentype)
+    else NULL
     start.time.SE <- proc.time()[3L]
     if(list$SE.type %in% c('SEM', 'Oakes', 'complete', 'sandwich', 'Louis', 'sandwich.Louis') && list$SE){
         h <- matrix(0, nfullpars, nfullpars)
@@ -530,7 +553,8 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                            itemloc=itemloc,
                            bfactor_info=if(dentype == 'bfactor')
                                list(specific=specific, sitems=sitems, nfact=nfact) else NULL,
-                           estHess=TRUE)
+                           estHess=TRUE,
+                           qmc_logden=if(QMC) qmc_logden_se[[group]] else NULL)
             ind2 <- ind1 + length(deriv$grad) - 1L
             h[ind1:ind2, ind1:ind2] <- pars[[group]][[i]]@hessian <- deriv$hess
             ind1 <- ind2 + 1L
@@ -572,7 +596,8 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
             tmp <- updatePrior(pars=pars, gTheta=gTheta,
                                list=list, ngroups=ngroups, nfact=nfact,
                                J=J, dentype=dentype, sitems=sitems, cycles=cycles,
-                               rlist=rlist, full=full, lrPars=lrPars, MC=MC)
+                               rlist=rlist, full=full, lrPars=lrPars,
+                               MC=MC, qmc_logden=qmc_logden_se)
             prior <- tmp$prior; Prior <- tmp$Prior; Priorbetween <- tmp$Priorbetween
             if(list$Norder >= 2){
                 missing_info <- mySapply(seq_len(length(shortpars)), SE.Oakes,
@@ -584,7 +609,8 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                                        specific=specific, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
                                        prior=prior, Priorbetween=Priorbetween, Prior=Prior,
                                        PrepList=PrepList, ANY.PRIOR=ANY.PRIOR, DERIV=DERIV,
-                                       SLOW.IND=list$SLOW.IND, Norder=list$Norder, omp_threads=list$omp_threads)
+                                       SLOW.IND=list$SLOW.IND, Norder=list$Norder,
+                                       omp_threads=list$omp_threads, qmc_logden=qmc_logden_se)
             } else {
                 zero_g <- SE.Oakes(0L, pars=pars, L=L, constrain=constrain, delta=0,
                                    est=est, shortpars=shortpars, longpars=longpars,
@@ -594,7 +620,8 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                                    specific=specific, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
                                    prior=prior, Priorbetween=Priorbetween, Prior=Prior,
                                    PrepList=PrepList, ANY.PRIOR=ANY.PRIOR, DERIV=DERIV,
-                                   SLOW.IND=list$SLOW.IND, Norder=1L, omp_threads=list$omp_threads)
+                                   SLOW.IND=list$SLOW.IND, Norder=1L,
+                                   omp_threads=list$omp_threads, qmc_logden=qmc_logden_se)
                 missing_info <- mySapply(seq_len(length(shortpars)), SE.Oakes,
                                        pars=pars, L=L, constrain=constrain, delta=list$delta,
                                        est=est, shortpars=shortpars, longpars=longpars,
@@ -604,7 +631,8 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                                        specific=specific, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
                                        prior=prior, Priorbetween=Priorbetween, Prior=Prior,
                                        PrepList=PrepList, ANY.PRIOR=ANY.PRIOR, DERIV=DERIV,
-                                       SLOW.IND=list$SLOW.IND, zero_g=zero_g, Norder=1L, omp_threads=list$omp_threads)
+                                       SLOW.IND=list$SLOW.IND, zero_g=zero_g, Norder=1L,
+                                       omp_threads=list$omp_threads, qmc_logden=qmc_logden_se)
             }
             if(list$symmetric) missing_info <- (missing_info + t(missing_info))/2
             pars <- reloadPars(longpars=longpars, pars=pars,
@@ -623,7 +651,8 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                     time=c(Estep=as.numeric(Estep.time), Mstep=as.numeric(Mstep.time)),
                     collectLL=collectLL, shortpars=longpars[estpars & !redun_constr],
                     lrPars=lrPars, logPrior=LP, fail_invert_info=FALSE, Etable=Elist$rlist,
-                    start.time.SE=start.time.SE, Theta=gTheta0[[1L]], sitems=sitems)
+                    start.time.SE=start.time.SE, Theta=gTheta[[1L]], gTheta=gTheta,
+                    qmc_logden=qmc_logden_se, sitems=sitems)
     } else {
         ret <- list(pars=pars, cycles = cycles, info=matrix(0), longpars=longpars, converge=converge,
                     logLik=LL, rlist=rlist, SElogLik=0, L=L, infological=infological, Moptim=Moptim,
@@ -631,7 +660,8 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                     Prior=Prior, time=c(Estep=as.numeric(Estep.time), Mstep=as.numeric(Mstep.time)),
                     prior=prior, Priorbetween=Priorbetween, sitems=sitems, collectLL=collectLL,
                     shortpars=longpars[estpars & !redun_constr], lrPars=lrPars, EMhistory=na.omit(EMhistory),
-                    logPrior=LP, fail_invert_info=FALSE, Etable=Elist$rlist, Theta=gTheta0[[1L]])
+                    logPrior=LP, fail_invert_info=FALSE, Etable=Elist$rlist, Theta=gTheta[[1L]],
+                    gTheta=gTheta, qmc_logden=qmc_logden_se)
     }
     attr(ret$EMhistory, "na.action") <- NULL
     for(g in seq_len(ngroups))

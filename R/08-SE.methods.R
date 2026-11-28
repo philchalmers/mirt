@@ -26,7 +26,8 @@ SE.Numerical <- function(pars, Theta, theta, dentype, itemloc, PrepList, ESTIMAT
     }
     hess <- numerical_deriv(shortpars, BL.LL, est=est, longpars=longpars, lrPars=lrPars,
                             pars=pars, ngroups=ngroups, J=J, itemloc=itemloc,
-                            Theta=Theta, PrepList=PrepList, dentype=dentype,
+                            Theta=Theta, gTheta=ESTIMATE$gTheta, qmc_logden=ESTIMATE$qmc_logden,
+                            PrepList=PrepList, dentype=dentype,
                             constrain=constrain,
                             specific=specific, sitems=sitems, CUSTOM.IND=CUSTOM.IND,
                             EHPrior=EHPrior, Data=Data, theta=theta, type=type,
@@ -223,7 +224,7 @@ SE.Oakes <- function(pick, pars, L, constrain, est, shortpars, longpars,
                      rlist, full, Data, specific, itemloc, CUSTOM.IND,
                      delta, prior, Prior, Priorbetween, nfact, mixtype,
                      PrepList, ANY.PRIOR, DERIV, SLOW.IND, Norder, omp_threads,
-                     lrPars, zero_g = NULL){
+                     lrPars, zero_g = NULL, qmc_logden = NULL){
     r <- 1L
     Richardson <- if(Norder > 2L) TRUE else FALSE
     if(Richardson){
@@ -257,7 +258,7 @@ SE.Oakes <- function(pick, pars, L, constrain, est, shortpars, longpars,
             tmp <- updatePrior(pars=pars, gTheta=gTheta, lrPars=lrPars,
                                list=list, ngroups=ngroups, nfact=nfact,
                                J=J, dentype=dentype, sitems=sitems, cycles=100L,
-                               rlist=rlist, full=full, MC=list$method == 'QMCEM')
+                               rlist=rlist, full=full, MC=FALSE, qmc_logden=qmc_logden)
             prior <- tmp$prior; Prior <- tmp$Prior; Priorbetween <- tmp$Priorbetween
             Elist <- Estep(pars=pars, Data=Data, gTheta=gTheta, prior=prior, Prior=Prior,
                            Priorbetween=Priorbetween, specific=specific, sitems=sitems,
