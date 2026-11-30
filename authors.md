@@ -27,6 +27,8 @@
 
 - **Samuel Huang**. Contributor.
 
+- **Takumi Itamiya**. Contributor.
+
 ## Citation
 
 Source:

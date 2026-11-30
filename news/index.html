@@ -44,6 +44,7 @@
 <li><p><code>fscores(method = 'EAP')</code> (including bifactor/two-tier models and latent class classification) now normalises the posterior weights on the log scale, so respondents whose likelihood underflows on long tests receive valid EAP estimates instead of <code>NaN</code> with the warning “Unable to compute normalization constant”</p></li>
 <li><p>Added <code>QMC.type</code> argument to various supported functions to allow for randomized Halton sequences for quasi-Monte Carlo integration</p></li>
 <li><p>The <code>'Ramsay'</code> (default) and <code>'squarem'</code> EM acceleration steps now step back toward the plain EM update when the extrapolated parameters give an invalid model (a response pattern with zero or undefined likelihood). Previously, graded items with closely spaced intercepts could be pushed out of order, causing EM to stop early with a <code>NaN</code> log-likelihood</p></li>
+<li><p>Fixed <code>method = 'QMCEM'</code> quadrature node shifting and prior weighting (including mean-shift order when latent means and non-identity covariances are estimated, fixed base draws across EM cycles for randomized <code>QMC.type</code> sequences, and importance reweighting for <code>SE.type = 'Oakes'</code> and numerical standard errors of latent group parameters)</p></li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.48" id="changes-in-mirt-148">Changes in mirt 1.48<a class="anchor" aria-label="anchor" href="#changes-in-mirt-148"></a></h2><p class="text-muted">CRAN release: 2026-10-06</p>
