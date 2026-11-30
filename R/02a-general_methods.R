@@ -9,14 +9,21 @@ EML <- function(par, obj, Theta){
     return(LL)
 }
 
-EML2 <- function(x, Theta, pars, tabdata, freq, itemloc, CUSTOM.IND, bfactor_info){
+EML2 <- function(x, Theta, pars, tabdata, freq, itemloc, CUSTOM.IND, bfactor_info,
+                 qmc_logden = NULL){
     obj <- pars[[length(pars)]]
     obj@par[obj@est] <- x
     gp <- ExtractGroupPars(obj)
     mu <- gp$gmeans
     sigma <- gp$gcov
-    prior <- mirt_dmvnorm(Theta, mean=mu, sigma=sigma)
-    prior <- prior/sum(prior)
+    th_sub <- Theta[ ,seq_len(obj@nfact), drop=FALSE]
+    if(!is.null(qmc_logden)){
+        lt <- mirt_dmvnorm(th_sub, mean=mu, sigma=sigma, log=TRUE, stable=FALSE)
+        prior <- qmc_importance_prior(lt, qmc_logden, full=FALSE)
+    } else {
+        prior <- mirt_dmvnorm(th_sub, mean=mu, sigma=sigma)
+        prior <- prior/sum(prior)
+    }
     if(obj@dentype == 'bfactor'){
         J <- length(itemloc) - 1L
         sitems <- bfactor_info$sitems
@@ -356,7 +363,8 @@ setMethod(
     signature = signature(x = 'GroupPars', Theta = 'matrix'),
     definition = function(x, Theta, CUSTOM.IND, EM = FALSE, pars = NULL, itemloc = NULL,
                           tabdata = NULL, freq = NULL,
-                          estHess=FALSE, prior = NULL, bfactor_info=NULL){
+                          estHess=FALSE, prior = NULL, bfactor_info=NULL,
+                          qmc_logden = NULL){
         if(x@itemclass < 0L){
             LLfun <- function(par, obj, Theta){
                 obj@par[obj@est] <- par
@@ -388,6 +396,7 @@ setMethod(
                                                              pars=pars, tabdata=tabdata, freq=freq,
                                                              itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
                                                              bfactor_info=bfactor_info,
+                                                             qmc_logden=qmc_logden,
                                                              type = if(ncol(Theta) > 2)  "central"
                                                                     else 'Richardson', gradient=FALSE)
                     }

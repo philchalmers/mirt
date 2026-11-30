@@ -30,6 +30,12 @@
   intercepts could be pushed out of order, causing EM to stop early with a `NaN`
   log-likelihood
 
+- Fixed `method = 'QMCEM'` quadrature node shifting and prior weighting (including
+  mean-shift order when latent means and non-identity covariances are estimated,
+  fixed base draws across EM cycles for randomized `QMC.type` sequences, and
+  importance reweighting for `SE.type = 'Oakes'` and numerical standard errors
+  of latent group parameters)
+
 # Changes in mirt 1.48
 
 - `itemstats()` gains `ts_fun` argument to indicate how the composite score
