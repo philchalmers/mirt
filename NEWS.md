@@ -36,6 +36,11 @@
   importance reweighting for `SE.type = 'Oakes'` and numerical standard errors
   of latent group parameters)
 
+- Support `survey.weights` in latent regression models (`covdata` + `formula`),
+  which previously ignored the supplied weights in the person-level E-step,
+  marginal log-likelihood, latent regression M-step, and standard errors
+  (reported by Jan Netík in #291)
+
 # Changes in mirt 1.48
 
 - `itemstats()` gains `ts_fun` argument to indicate how the composite score
