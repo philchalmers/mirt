@@ -739,7 +739,9 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
             Pl[[g]] <- rlist[[g]]$expected
             logPltmp <- logExpected(rlist[[g]])
             if(opts$full){
-                rg <- 1
+                rg <- Data$sw[[g]]
+                logPltmp <- logPltmp[rg != 0]
+                rg <- rg[rg != 0]
                 G2group[g] <- NaN
             } else {
                 rg <- Data$Freq[[g]]

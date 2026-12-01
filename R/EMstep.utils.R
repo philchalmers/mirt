@@ -17,7 +17,8 @@ Estep <- function(pars, Data, gTheta, prior, Prior, Priorbetween, specific, site
         LL <- sum(Data$Freq[[1L]] * logExpected(rlist[[1L]]))
     } else {
         for(g in seq_len(ngroups)){
-            freq <- if(full) 1 else Data$Freq[[g]]
+            freq <- if(full) (if(!is.null(Data$sw)) Data$sw[[g]] else rep(1, nrow(tabdata)))
+                else Data$Freq[[g]]
             if(dentype == 'bfactor'){
                 rlist[[g]] <- Estep.bfactor(pars=pars[[g]], tabdata=tabdata, freq=Data$Freq[[g]],
                                             Theta=gTheta[[g]], prior=prior[[g]], wmiss=Data$wmiss,
@@ -25,12 +26,13 @@ Estep <- function(pars, Data, gTheta, prior, Prior, Priorbetween, specific, site
                                             sitems=sitems, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
                                             Etable=Etable, omp_threads=omp_threads)
             } else {
-                rlist[[g]] <- Estep.mirt(pars=pars[[g]], tabdata=tabdata, freq=Data$Freq[[g]],
+                rlist[[g]] <- Estep.mirt(pars=pars[[g]], tabdata=tabdata, freq=freq,
                                          CUSTOM.IND=CUSTOM.IND, Theta=gTheta[[g]], wmiss=Data$wmiss,
                                          prior=Prior[[g]], itemloc=itemloc, full=full, Etable=Etable,
                                          omp_threads=omp_threads)
             }
-            LL <- LL + sum(freq * logExpected(rlist[[g]]), na.rm = TRUE)
+            pick_nz <- freq != 0
+            LL <- LL + sum(freq[pick_nz] * logExpected(rlist[[g]])[pick_nz], na.rm = TRUE)
             rlist[[g]]$r1[is.nan(rlist[[g]]$r1)] <- 0
         }
     }
@@ -44,7 +46,9 @@ Estep.mirt <- function(pars, tabdata, freq, Theta, prior, itemloc, CUSTOM.IND, w
     if(is.null(itemtrace))
         itemtrace <- computeItemtrace(pars=pars, Theta=Theta, itemloc=itemloc,
                                       CUSTOM.IND=CUSTOM.IND, omp_threads=omp_threads)
-    retlist <- if(full) .Call("Estep2", itemtrace, prior, tabdata,
+    if(full && length(freq) == 1L)
+        freq <- rep(as.numeric(freq), nrow(tabdata))
+    retlist <- if(full) .Call("Estep2", itemtrace, prior, tabdata, freq,
                               wmiss, Etable, omp_threads)
         else .Call("Estep", itemtrace, prior, tabdata, freq,
                    wmiss, Etable, omp_threads)
