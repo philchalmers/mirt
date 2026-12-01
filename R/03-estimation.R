@@ -204,8 +204,11 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
             group <- subset(group, pick)
             if(!is.null(survey.weights))
                 survey.weights <- survey.weights[pick]
-            if(!is.null(latent.regression) || !is.null(mixed.design))
-                covdata <- covdata[-Data$completely_missing, , drop=FALSE]
+            if(!is.null(latent.regression) && nrow(latent.regression$df) == length(pick))
+                latent.regression$df <- latent.regression$df[pick, , drop=FALSE]
+            if(!is.null(mixed.design) && !is.null(attr(mixed.design, 'covdata')) &&
+               nrow(attr(mixed.design, 'covdata')) == length(pick))
+                attr(mixed.design, 'covdata') <- attr(mixed.design, 'covdata')[pick, , drop=FALSE]
         }
         Data$data <- data
 
