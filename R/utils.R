@@ -2715,7 +2715,7 @@ loadSplinePars <- function(pars, Theta, MG = TRUE){
     return(pars)
 }
 
-latentRegression_obj <- function(data, covdata, formula, dentype, method){
+latentRegression_obj <- function(data, covdata, formula, dentype, method, survey.weights = NULL){
     if(!is.null(covdata) && !is.null(formula)){
         if(!dentype %in% c("Gaussian", 'discrete'))
             stop('Only Guassian dentype currently supported for latent regression models',
@@ -2724,18 +2724,23 @@ latentRegression_obj <- function(data, covdata, formula, dentype, method){
             stop('covdata must be a data.frame object', call.=FALSE)
         if(nrow(covdata) != nrow(data))
             stop('number of rows in covdata do not match number of rows in data', call.=FALSE)
+        if(!is.null(survey.weights) && length(survey.weights) != nrow(data))
+            stop('length of survey.weights must equal nrow(data)', call.=FALSE)
         if(!(method %in% c('EM', 'QMCEM')))
             stop('method must be from the EM estimation family', call.=FALSE)
         tmp <- apply(covdata, 1, function(x) sum(is.na(x)) > 0)
         if(any(tmp)){
             message('removing rows with NAs in covdata')
-            covdata <- covdata[!tmp, ]
-            data <- data[!tmp, ]
+            covdata <- covdata[!tmp, , drop=FALSE]
+            data <- data[!tmp, , drop=FALSE]
+            if(!is.null(survey.weights))
+                survey.weights <- survey.weights[!tmp]
         }
         completely_missing <- which(rowSums(is.na(data)) == ncol(data))
         if(length(completely_missing))
             covdata <- covdata[-completely_missing, , drop=FALSE]
-        latent.regression <- list(df=covdata, formula=formula, data=data, EM=TRUE)
+        latent.regression <- list(df=covdata, formula=formula, data=data,
+                                  survey.weights=survey.weights, EM=TRUE)
     } else latent.regression <- NULL
     latent.regression
 }
