@@ -2167,7 +2167,7 @@ make.randomdesign <- function(random, longdata, covnames, itemdesign, N, LR=FALS
     ret
 }
 
-make.lrdesign <- function(df, formula, factorNames, EM=FALSE, TOL){
+make.lrdesign <- function(df, formula, factorNames, EM=FALSE, TOL, survey.weights = NULL){
     nfact <- length(factorNames)
     if(is.list(formula)){
         if(!all(names(formula) %in% factorNames))
@@ -2182,7 +2182,8 @@ make.lrdesign <- function(df, formula, factorNames, EM=FALSE, TOL){
     } else {
         X <- model.matrix(as.formula(formula), df)
     }
-    tXX <- t(X) %*% X
+    tXX <- if(is.null(survey.weights)) crossprod(X)
+        else crossprod(X, as.numeric(survey.weights) * X)
     qr_XX <- qr(0)
     if(!is.na(TOL)){
         qr_XX <- try(qr(tXX), silent = TRUE)
@@ -2411,12 +2412,16 @@ BL.LL <- function(p, est, longpars, pars, ngroups, J, Theta, PrepList, specific,
     LL <- 0
     for(g in seq_len(ngroups)){
         th_g <- if(!is.null(gTheta)) gTheta[[g]] else Theta
+        tabdata_g <- if(full) Data$fulldata[[g]] else Data$tabdatalong
+        freq_g <- if(full) (if(!is.null(Data$sw)) Data$sw[[g]] else rep(1, nrow(tabdata_g)))
+            else Data$Freq[[g]]
         logexpected <- logExpected(Estep.mirt(pars=pars2[[g]],
-                               tabdata=Data$tabdatalong, wmiss=Data$wmiss,
-                               freq=if(full) rep(1L, nrow(Prior[[1L]])) else Data$Freq[[g]],
+                               tabdata=tabdata_g, wmiss=Data$wmiss,
+                               freq=freq_g,
                                Theta=th_g, prior=Prior[[g]], itemloc=itemloc,
                                CUSTOM.IND=CUSTOM.IND, full=full, Etable=FALSE, omp_threads=omp_threads))
-        LL <- LL + sum(Data$Freq[[g]] * logexpected, na.rm = TRUE)
+        pick_nz <- freq_g != 0
+        LL <- LL + sum(freq_g[pick_nz] * logexpected[pick_nz], na.rm = TRUE)
     }
     LL
 }

@@ -95,7 +95,7 @@ Estep.mixture <- function(pars, tabdata, freq, Theta, prior, itemloc, CUSTOM.IND
 Mstep <- function(pars, est, longpars, ngroups, J, gTheta, itemloc, PrepList, L, ANY.PRIOR,
                   UBOUND, LBOUND, constrain, DERIV, Prior, rlist, CUSTOM.IND, solnp_args,
                   SLOW.IND, dentype, nfact, Moptim, Mrate, TOL, full,
-                  lrPars, keep_vcov_PD, control, nconstrain = NULL){
+                  lrPars, keep_vcov_PD, control, nconstrain = NULL, sw = NULL){
     p <- longpars[est]
     if(length(p)){
         if(Moptim == 'BFGS'){
@@ -210,7 +210,7 @@ Mstep <- function(pars, est, longpars, ngroups, J, gTheta, itemloc, PrepList, L,
     }
     if(full){
         res <- Mstep.LR(Theta=gTheta[[1L]], CUSTOM.IND=CUSTOM.IND, pars=pars[[1L]], lrPars=lrPars,
-                        itemloc=itemloc, fulldata=PrepList[[1L]]$fulldata, prior=Prior[[1L]])
+                        itemloc=itemloc, fulldata=PrepList[[1L]]$fulldata, prior=Prior[[1L]], sw=sw)
         longpars[lrPars@parnum] <- res$beta
         if(dentype != 'discrete')
             longpars[pars[[1L]][[J+1L]]@parnum[pars[[1L]][[J+1L]]@est]] <-
@@ -510,7 +510,7 @@ BL.grad <- function(x, ...){
 }
 
 Mstep.LR <- function(Theta, CUSTOM.IND, pars, itemloc, fulldata, prior,
-                     lrPars, retscores=FALSE){
+                     lrPars, retscores=FALSE, sw=NULL){
     itemtrace <- computeItemtrace(pars=pars, Theta=Theta, itemloc=itemloc,
                                   CUSTOM.IND=CUSTOM.IND)
     mu <- lrPars@mus
@@ -518,8 +518,14 @@ Mstep.LR <- function(Theta, CUSTOM.IND, pars, itemloc, fulldata, prior,
     ret <- .Call('EAPgroup', itemtrace, fulldata, Theta, prior, mu)
     scores <- ret[[1L]]; vars <- ret[[2L]]
     if(retscores) return(scores)
-    beta <- qr.coef(lrPars@qr_XX$qr, t(X) %*% scores)
-    siglong <- colMeans(vars)
+    if(is.null(sw)){
+        beta <- qr.coef(lrPars@qr_XX$qr, crossprod(X, scores))
+        siglong <- colMeans(vars)
+    } else {
+        w <- as.numeric(sw)
+        beta <- qr.coef(lrPars@qr_XX$qr, crossprod(X, w * scores))
+        siglong <- colSums(w * vars) / sum(w)
+    }
     beta[!lrPars@est] <- lrPars@par[!lrPars@est]
     return(list(beta=beta, siglong=c(rep(0, ncol(Theta)), siglong)))
 }

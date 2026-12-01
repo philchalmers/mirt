@@ -86,6 +86,11 @@ SE.SEM <- function(index, estmat, pars, constrain, Ls, PrepList, list, Theta, th
         longpars[estindex] <- EMhistory[cycles, estindex]
         longpars <- longpars_constrain(longpars=longpars, constrain=constrain)
         pars <- reloadPars(longpars=longpars, pars=pars, ngroups=ngroups, J=J)
+        if(length(lrPars)){
+            lrPars@par <- longpars[lrPars@parnum]
+            lrPars@beta[] <- matrix(lrPars@par, lrPars@nfixed, lrPars@nfact)
+            lrPars@mus <- lrPars@X %*% lrPars@beta
+        }
         tmp <- updatePrior(pars=pars, gTheta=gTheta, list=list, ngroups=ngroups,
                            nfact=nfact, lrPars=lrPars, J=J, dentype=dentype,
                            sitems=sitems, cycles=cycles, rlist=rlist, full=full, MC=list$method == 'QMC')
@@ -98,7 +103,9 @@ SE.SEM <- function(index, estmat, pars, constrain, Ls, PrepList, list, Theta, th
                                             Priorbetween=Priorbetween[[g]], specific=specific, sitems=sitems,
                                             itemloc=itemloc, CUSTOM.IND=list$CUSTOM.IND, omp_threads=1L)
             } else {
-                rlist[[g]] <- Estep.mirt(pars=pars[[g]], tabdata=Data$tabdatalong, freq=Data$Freq[[g]],
+                rlist[[g]] <- Estep.mirt(pars=pars[[g]],
+                                         tabdata=if(full) Data$fulldata[[g]] else Data$tabdatalong,
+                                         freq=if(full) Data$sw[[g]] else Data$Freq[[g]],
                                          CUSTOM.IND=list$CUSTOM.IND, Theta=Theta, wmiss=Data$wmiss,
                                          prior=Prior[[g]], itemloc=itemloc, full=full, omp_threads=1L)
             }
@@ -118,7 +125,7 @@ SE.SEM <- function(index, estmat, pars, constrain, Ls, PrepList, list, Theta, th
                           rlist=rlist, constrain=constrain, DERIV=DERIV, keep_vcov_PD=list$keep_vcov_PD,
                           CUSTOM.IND=list$CUSTOM.IND, SLOW.IND=list$SLOW.IND, dentype=dentype,
                           Moptim=Moptim, Mrate=1, TOL=list$MSTEPTOL, solnp_args=solnp_args, full=full,
-                          lrPars=lrPars, control=control)
+                          lrPars=lrPars, control=control, sw=if(full) Data$sw[[1L]] else NULL)
         rijlast <- rij
         denom <- (EMhistory[cycles, estindex] - MLestimates[estindex])
         if(denom == 0){
@@ -319,10 +326,9 @@ SE.Oakes <- function(pick, pars, L, constrain, est, shortpars, longpars,
                 for(group in seq_len(ngroups)){
                     gp <- ExtractGroupPars(pars[[group]][[J+1L]])
                     tmp <- Mstep.LR(Theta=gTheta[[group]], CUSTOM.IND=CUSTOM.IND, pars=pars[[group]],
-                                    itemloc=itemloc, fulldata=Data$fulldata[[1L]], prior=Prior[[group]],
+                                    itemloc=itemloc, fulldata=Data$fulldata[[group]], prior=Prior[[group]],
                                     lrPars=lrPars, retscores=TRUE)
-                    deriv <- Deriv(lrPars, cov=gp$gcov, theta=tmp)
-                    deriv$grad * lrPars@est
+                    deriv <- Deriv(lrPars, cov=gp$gcov, theta=tmp, weights=Data$sw[[group]])
                     g[lrPars@parnum] <- as.vector(deriv$grad * lrPars@est)
                 }
             }
