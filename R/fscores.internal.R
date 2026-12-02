@@ -212,7 +212,7 @@ setMethod(
         gp <- if(!discrete) ExtractGroupPars(object@ParObjects$pars[[length(itemloc)]]) else list()
         if(object@Options$exploratory){
             so <- summary(object, rotate=rotate, Target=Target, verbose = FALSE)
-            a <- rotateLambdas(so)
+            a <- rotateLambdas(so, pars)
             for(i in seq_len(J))
                 pars[[i]]@par[seq_len(nfact)] <- a[i, ]
             gp$gmeans <- rep(0, nfact)
