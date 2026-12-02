@@ -115,7 +115,8 @@ setMethod(
                               large='return'))
                 newmod@Data <- list(data=response.pattern, tabdata=large$tabdata2,
                                    tabdatalong=large$tabdata, Freq=large$Freq, ngroups=1L, covdata=covdata,
-                                   K=extract.mirt(object, 'K'), mins=rep(0L, ncol(response.pattern)))
+                                   K=extract.mirt(object, 'K'), mins=rep(0L, ncol(response.pattern)),
+                                   nitems=ncol(response.pattern))
                 if(!is.null(covdata)){
                     newmod@Data$fulldata <- list(large$tabdata)
                     lrPars <- newmod@ParObjects$lrPars
