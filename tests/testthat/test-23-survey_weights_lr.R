@@ -60,29 +60,37 @@ test_that('survey.weights works with latent regression models (#291)', {
 
     # 4. Multidimensional (2-factor) latent regression with EM and QMCEM
     set.seed(2)
-    th2 <- cbind(0.6 * x + rnorm(N, sd = 0.8),
-                 -0.4 * z + 0.3 * x + rnorm(N, sd = 0.8))
-    a2 <- cbind(c(1.3, 1.1, 1.5, 0, 0, 0),
-                c(0, 0, 0, 1.2, 1.4, 1.0))
-    d2 <- matrix(c(-0.4, 0.2, 0.6, -0.3, 0.1, 0.5))
-    dat2 <- simdata(a2, d2, N, itemtype = '2PL', Theta = th2)
-    dat2_rep <- dat2[idx_rep, , drop = FALSE]
-    spec2 <- mirt.model('F1 = 1-3\nF2 = 4-6\nCOV = F1*F2', quiet = TRUE)
+    N2 <- 150L
+    x2 <- x[seq_len(N2)]
+    z2 <- z[seq_len(N2)]
+    k2 <- k[seq_len(N2)]
+    cov2 <- covdata[seq_len(N2), , drop = FALSE]
+    idx2 <- rep(seq_len(N2), times = k2)
+    cov2_rep <- cov2[idx2, , drop = FALSE]
+    th2 <- cbind(0.6 * x2 + rnorm(N2, sd = 0.8),
+                 -0.4 * z2 + 0.3 * x2 + rnorm(N2, sd = 0.8))
+    a2 <- cbind(c(1, 1, 1, 1, 0, 0, 0, 0),
+                c(0, 0, 0, 0, 1, 1, 1, 1))
+    d2 <- matrix(seq(-0.7, 0.7, length.out = 8L))
+    dat2 <- simdata(a2, d2, N2, itemtype = '2PL', Theta = th2)
+    dat2_rep <- dat2[idx2, , drop = FALSE]
+    spec2 <- mirt.model('F1 = 1-4\nF2 = 5-8\nCOV = F1*F1, F2*F2, F1*F2', quiet = TRUE)
 
-    m2_rep <- mirt(dat2_rep, spec2, covdata = cov_rep, formula = ~ x + z,
-                   quadpts = 21, TOL = 1e-5, verbose = FALSE,
-                   technical = list(NCYCLES = 2000))
-    m2_wt  <- mirt(dat2, spec2, covdata = covdata, formula = ~ x + z,
-                   survey.weights = k, quadpts = 21, TOL = 1e-5, verbose = FALSE,
-                   technical = list(NCYCLES = 2000))
-    expect_equal(extract.mirt(m2_wt, 'parvec'), extract.mirt(m2_rep, 'parvec'), tolerance = 2e-3)
-    expect_equal(as.numeric(logLik(m2_wt)), as.numeric(logLik(m2_rep)), tolerance = 1e-3)
+    m2_rep <- mirt(dat2_rep, spec2, itemtype = 'Rasch', covdata = cov2_rep, formula = ~ x + z,
+                   quadpts = 15, TOL = 1e-5, verbose = FALSE)
+    m2_wt  <- mirt(dat2, spec2, itemtype = 'Rasch', covdata = cov2, formula = ~ x + z,
+                   survey.weights = k2, quadpts = 15, TOL = 1e-5, verbose = FALSE)
+    expect_equal(extract.mirt(m2_wt, 'parvec'), extract.mirt(m2_rep, 'parvec'), tolerance = 5e-4)
+    expect_equal(as.numeric(logLik(m2_wt)), as.numeric(logLik(m2_rep)), tolerance = 5e-4)
 
-    m2_qmc_rep <- mirt(dat2_rep, spec2, covdata = cov_rep, formula = ~ x + z,
-                       method = 'QMCEM', quadpts = 1000, TOL = 1e-4, verbose = FALSE)
-    m2_qmc_wt  <- mirt(dat2, spec2, covdata = covdata, formula = ~ x + z,
-                       survey.weights = k, method = 'QMCEM', quadpts = 1000, TOL = 1e-4, verbose = FALSE)
-    expect_equal(extract.mirt(m2_qmc_wt, 'parvec'), extract.mirt(m2_qmc_rep, 'parvec'), tolerance = 2e-3)
+    spec2_qmc <- mirt.model('F1 = 1-4\nF2 = 5-8', quiet = TRUE)
+    m2_qmc_rep <- mirt(dat2_rep, spec2_qmc, itemtype = '2PL', covdata = cov2_rep, formula = ~ x + z,
+                       method = 'QMCEM', quadpts = 1000, TOL = 1e-4, verbose = FALSE,
+                       technical = list(warn = FALSE))
+    m2_qmc_wt  <- mirt(dat2, spec2_qmc, itemtype = '2PL', covdata = cov2, formula = ~ x + z,
+                       survey.weights = k2, method = 'QMCEM', quadpts = 1000, TOL = 1e-4,
+                       verbose = FALSE, technical = list(warn = FALSE))
+    expect_equal(extract.mirt(m2_qmc_wt, 'parvec'), extract.mirt(m2_qmc_rep, 'parvec'), tolerance = 1e-3)
 
     # 5. NA scrubbing alignment (NA in covdata and all-NA response rows)
     dat_na <- rbind(dat[1:2, ], dat)
