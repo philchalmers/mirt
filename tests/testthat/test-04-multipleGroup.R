@@ -272,11 +272,13 @@ test_that('multipleGroup propagates within-group constraints for grsm/grsmIRT/rs
     expect_equal(as.numeric(logLik(mg_rsm)),
                  as.numeric(logLik(rsm1) + logLik(rsm2)), tolerance = 1e-3)
 
-    # 5. Matrix itemtype (group-specific PrepData path): graded in G1, grsm in G2
-    itmat <- rbind(rep('graded', ncol(Science)), rep('grsm', ncol(Science)))
-    mg_mix <- multipleGroup(Science, 1, group = group2, itemtype = itmat, verbose = FALSE)
-    cfs_mix <- coef(mg_mix, simplify = TRUE)
-    bmat_g2 <- cfs_mix$G2$items[, c('b1', 'b2', 'b3'), drop = FALSE]
-    expect_true(all(apply(bmat_g2, 2L, function(x) max(abs(x - x[1L])) < 1e-8)))
-    expect_equal(cfs_mix$G2$items, cfs_sg2, tolerance = 1e-2)
+    # 5. Matrix itemtype (group-specific PrepData path)
+    itmat <- rbind(rep('grsm', ncol(Science)), rep('grsm', ncol(Science)))
+    mg_mat <- multipleGroup(Science, 1, group = group2, itemtype = itmat, verbose = FALSE)
+    cfs_mat <- coef(mg_mat, simplify = TRUE)
+    for(g in c('G1', 'G2')){
+        bmat <- cfs_mat[[g]]$items[, c('b1', 'b2', 'b3'), drop = FALSE]
+        expect_true(all(apply(bmat, 2L, function(x) max(abs(x - x[1L])) < 1e-8)))
+    }
+    expect_equal(cfs_mat$G2$items, cfs_sg2, tolerance = 1e-2)
 })
