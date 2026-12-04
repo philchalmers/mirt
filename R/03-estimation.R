@@ -333,7 +333,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
                         sapply(PrepList[[g]]$pars, function(y) length(y@parnum))
                 if(length(PrepList[[g]]$constrain))
                     PrepList[[g]]$constrain <- lapply(PrepList[[g]]$constrain,
-                                                      function(x) x + parnumber - 1L,
+                                                      function(x, parnumber) x + parnumber - 1L,
                                                       parnumber=parnumber)
                 for(i in 1L:length(PrepList[[g]]$pars)){
                     PrepList[[g]]$pars[[i]]@parnum <- parnumber:(parnumber +
