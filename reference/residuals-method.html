@@ -81,9 +81,11 @@ density components (where applicable).</p>
 
 
 <dl><dt id="arg-object">object<a class="anchor" aria-label="anchor" href="#arg-object"></a></dt>
-<dd><p>an object of class <code>SingleGroupClass</code> or
-<code>MultipleGroupClass</code>. Bifactor models are automatically detected and utilized for
-better accuracy</p></dd>
+<dd><p>an object of class <code>SingleGroupClass</code>,
+<code>MultipleGroupClass</code>, or <code>DiscreteClass</code>. Bifactor models are automatically
+detected and utilized for better accuracy. Latent regression models and
+<code>MixtureClass</code> objects are not currently supported, and
+<code>type = 'Q3'</code> is not available for <code>DiscreteClass</code> objects</p></dd>
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>

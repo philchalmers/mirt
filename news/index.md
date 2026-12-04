@@ -28,6 +28,21 @@
   could be pushed out of order, causing EM to stop early with a `NaN`
   log-likelihood
 
+- `plot(..., type = 'infoSE')` is now supported for multiple-group (and
+  uncollapsed mixture) models, drawing information as solid and standard
+  errors as dashed lines for each group
+  ([\#298](https://github.com/philchalmers/mirt/issues/298))
+
+- Documentation for
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html),
+  [`residuals()`](https://rdrr.io/r/stats/residuals.html),
+  [`M2()`](https://philchalmers.github.io/mirt/reference/M2.md),
+  `fscores(response.pattern)`,
+  [`personfit()`](https://philchalmers.github.io/mirt/reference/personfit.md),
+  and
+  [`itemplot()`](https://philchalmers.github.io/mirt/reference/itemplot.md)
+  now states which model classes are not supported
+
 #### Fixes
 
 - Fixes [\#299](https://github.com/philchalmers/mirt/issues/299), where

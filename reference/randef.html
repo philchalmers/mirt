@@ -122,21 +122,21 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">effects</span> <span class="op">&lt;-</span> <span class="fu">randef</span><span class="op">(</span><span class="va">mod</span>, ndraws <span class="op">=</span> <span class="fl">2000</span>, thin <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">effects</span><span class="op">$</span><span class="va">Theta</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>               F1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]  0.42361249</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]  0.09616711</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.69469238</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.55972954</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]  0.07130911</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]  0.81519756</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              F1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]  0.5247131</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]  0.1514046</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.6891586</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.7452305</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]  0.1094895</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]  0.9918597</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">effects</span><span class="op">$</span><span class="va">group</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>               group</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> group1  0.052791457</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> group2 -0.015665182</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> group3 -0.011190923</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> group4  0.001941168</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> group5  0.022656903</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> group6 -0.020703593</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                group</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> group1 -0.0007891405</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> group2  0.0120670425</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> group3  0.0545869725</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> group4 -0.0194682714</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> group5  0.0127646254</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> group6 -0.0004106156</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># lr.random input</span></span></span>
 <span class="r-in"><span><span class="va">mod2</span> <span class="op">&lt;-</span> <span class="fu"><a href="mixedmirt.html">mixedmirt</a></span><span class="op">(</span><span class="va">Science</span>, <span class="va">covdat</span>, model<span class="op">=</span><span class="fl">1</span>, lr.random <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span><span class="op">|</span><span class="va">group</span><span class="op">)</span></span></span>
@@ -173,21 +173,21 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">effects</span> <span class="op">&lt;-</span> <span class="fu">randef</span><span class="op">(</span><span class="va">mod2</span>, ndraws <span class="op">=</span> <span class="fl">2000</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">effects</span><span class="op">$</span><span class="va">Theta</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>               F1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]  0.47008589</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]  0.09203117</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.63392422</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.67322118</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]  0.04751273</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]  0.97575062</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              F1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]  0.4996018</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]  0.1513969</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.6889009</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.6419111</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]  0.1012234</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]  1.0200179</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">effects</span><span class="op">$</span><span class="va">group</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              group</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> group1  0.09445761</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> group2 -0.06319849</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> group3 -0.38450220</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> group4 -0.27590110</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> group5  0.18418481</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> group6 -0.29459204</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> group1  0.01971728</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> group2 -0.15081825</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> group3 -0.45690862</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> group4 -0.23212599</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> group5  0.05480022</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> group6 -0.31130220</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>

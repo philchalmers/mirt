@@ -6,6 +6,23 @@ the mirt package.
 ## Usage
 
 ``` r
+# S4 method for class 'DiscreteClass,missing'
+plot(
+  x,
+  which.items = 1:extract.mirt(x, "nitems"),
+  facet_items = TRUE,
+  type = "b",
+  profile = FALSE,
+  par.strip.text = list(cex = 0.7),
+  par.settings = list(strip.background = list(col = "#9ECAE1"), strip.border = list(col =
+    "black")),
+  auto.key = list(space = "right", points = FALSE, lines = TRUE),
+  ...
+)
+
+# S4 method for class 'MixtureClass,missing'
+plot(x, collapse = FALSE, ...)
+
 # S4 method for class 'MultipleGroupClass,missing'
 plot(
   x,
@@ -20,6 +37,7 @@ plot(
   theta_lim = c(-6, 6),
   par.strip.text = list(cex = 0.7),
   gen.diff_type = "IRF",
+  add.ylab2 = TRUE,
   par.settings = list(strip.background = list(col = "#9ECAE1"), strip.border = list(col =
     "black")),
   auto.key = list(space = "right", points = FALSE, lines = TRUE),
@@ -59,16 +77,26 @@ plot(
 
 - x:
 
-  an object of class `SingleGroupClass`, `MultipleGroupClass`, or
-  `DiscreteClass`
+  an object of class `SingleGroupClass`, `MultipleGroupClass`,
+  `MixtureClass`, or `DiscreteClass`. Note that not every `type` is
+  available for every class (see the `type` argument and the Details
+  section)
 
-- y:
+- which.items:
 
-  an arbitrary missing argument required for `R CMD check`
+  numeric vector indicating which items to be used when plotting.
+  Default is to use all available items
+
+- facet_items:
+
+  logical; apply grid of plots across items? If `FALSE`, items will be
+  placed in one plot for each group
 
 - type:
 
-  type of plot to view. Can be
+  type of plot to view. Not all types are supported for every object
+  class or number of latent dimensions; see the Details section for
+  which types are available for each class. Can be
 
   `'info'`
 
@@ -110,6 +138,10 @@ plot(
 
   :   expected total score contour plot
 
+  `'SEcontour'`
+
+  :   test standard error contour plot
+
   `'posteriorTheta'`
 
   :   posterior for the latent trait distribution
@@ -125,11 +157,61 @@ plot(
       sum-scores method (see
       [`fscores`](https://philchalmers.github.io/mirt/reference/fscores.md))
 
+  `'RE'`
+
+  :   relative efficiency of each group's test information function
+      compared to the first group (`MultipleGroupClass` objects only)
+
   Note that if `dentype = 'empiricalhist'` was used in estimation then
   the type `'empiricalhist'` also will be available to generate the
   empirical histogram plot, and if `dentype = 'Davidian-#'` was used
   then the type `'Davidian'` will also be available to generate the
-  curve estimates at the quadrature nodes used during estimation
+  curve estimates at the quadrature nodes used during estimation.
+
+  For `DiscreteClass` objects (from
+  [`mdirt`](https://philchalmers.github.io/mirt/reference/mdirt.md))
+  this argument is instead passed to
+  [`xyplot`](https://rdrr.io/pkg/lattice/man/xyplot.html) as the lattice
+  plotting type (default is `'b'`, for both points and lines)
+
+- profile:
+
+  logical; provide a profile plot of response probabilities (objects
+  returned from
+  [`mdirt`](https://philchalmers.github.io/mirt/reference/mdirt.md)
+  only)
+
+- par.strip.text:
+
+  plotting argument passed to
+  [`lattice`](https://rdrr.io/pkg/lattice/man/Lattice.html)
+
+- par.settings:
+
+  plotting argument passed to
+  [`lattice`](https://rdrr.io/pkg/lattice/man/Lattice.html)
+
+- auto.key:
+
+  plotting argument passed to
+  [`lattice`](https://rdrr.io/pkg/lattice/man/Lattice.html)
+
+- ...:
+
+  additional arguments to be passed to lattice
+
+- collapse:
+
+  logical; for `MixtureClass` objects only. If `FALSE` (default) the
+  latent classes are plotted as separate groups using the
+  `MultipleGroupClass` method, and therefore only the `type`s supported
+  for multiple-group objects are available. If `TRUE`, the functions are
+  combined into a single curve weighted by the estimated mixing
+  proportions
+
+- y:
+
+  an arbitrary missing argument required for `R CMD check`
 
 - npts:
 
@@ -150,48 +232,23 @@ plot(
   information across the angles specified (e.g.,
   `degrees = seq(0, 90, by=10)`)
 
-- which.items:
-
-  numeric vector indicating which items to be used when plotting.
-  Default is to use all available items
-
 - rot:
 
   allows rotation of the 3D graphics
-
-- facet_items:
-
-  logical; apply grid of plots across items? If `FALSE`, items will be
-  placed in one plot for each group
 
 - theta_lim:
 
   lower and upper limits of the latent trait (theta) to be evaluated,
   and is used in conjunction with `npts`
 
-- par.strip.text:
-
-  plotting argument passed to
-  [`lattice`](https://rdrr.io/pkg/lattice/man/Lattice.html)
-
 - gen.diff_type:
 
   argument passed to `type` in
   [`gen.difficulty`](https://philchalmers.github.io/mirt/reference/gen.difficulty.md)
 
-- par.settings:
+- add.ylab2:
 
-  plotting argument passed to
-  [`lattice`](https://rdrr.io/pkg/lattice/man/Lattice.html)
-
-- auto.key:
-
-  plotting argument passed to
-  [`lattice`](https://rdrr.io/pkg/lattice/man/Lattice.html)
-
-- ...:
-
-  additional arguments to be passed to lattice
+  logical argument passed to lattice. Default generated automatically
 
 - MI:
 
@@ -224,16 +281,58 @@ plot(
   more points in the tails of the plot, potentially squishing the 'meat'
   of the plot to take up less area than visually desired
 
-- add.ylab2:
+## Details
 
-  logical argument passed to lattice. Default generated automatically
+The plot `type`s that are available depend on the class of the object
+supplied and on the number of latent dimensions in the model. Supplying
+a `type` that is not supported for a given object will result in an
+error.
 
-- profile:
+- `SingleGroupClass`:
 
-  logical; provide a profile plot of response probabilities (objects
-  returned from
-  [`mdirt`](https://philchalmers.github.io/mirt/reference/mdirt.md)
-  only)
+  Models with up to three latent dimensions can be plotted. For
+  unidimensional models all types listed above are supported, except
+  `'infocontour'`, `'SEcontour'`, `'scorecontour'`, and `'RE'`. For
+  two-dimensional models the supported types are `'info'`,
+  `'infocontour'`, `'SE'`, `'SEcontour'`, `'score'`, `'scorecontour'`,
+  `'trace'`, `'itemscore'`, `'infotrace'`, and `'EAPsum'`. For
+  three-dimensional models the supported types are `'info'`,
+  `'infocontour'`, `'SE'`, `'SEcontour'`, `'score'`, `'scorecontour'`,
+  and `'EAPsum'`. The `MI` confidence interval option is only available
+  for unidimensional models
+
+- `MultipleGroupClass`:
+
+  Models with up to two latent dimensions can be plotted, where each
+  group's function is drawn as a separate curve (or panel). For
+  unidimensional models the supported types are `'info'`, `'SE'`,
+  `'infoSE'`, `'RE'`, `'score'`, `'trace'`, `'itemscore'`,
+  `'infotrace'`, `'gen.difficulty'`, `'EAPsum'`, `'empiricalhist'`, and
+  `'Davidian'`. For `'infoSE'` the information functions are drawn with
+  solid lines and the standard error functions with dashed lines. For
+  two-dimensional models the supported types are `'info'`,
+  `'infocontour'`, `'SE'`, `'RE'`, `'score'`, and `'EAPsum'`. The types
+  `'rxx'`, `'SEcontour'`, `'scorecontour'`, and `'posteriorTheta'` are
+  not currently supported, nor is the `MI` argument. To obtain these
+  plots for a specific group, extract the group first with
+  [`extract.group`](https://philchalmers.github.io/mirt/reference/extract.group.md)
+  and use the `SingleGroupClass` method (e.g.,
+  `plot(extract.group(x, 1), type = 'rxx')`)
+
+- `MixtureClass`:
+
+  When `collapse = FALSE` the latent classes are treated as groups and
+  the `MultipleGroupClass` types apply. When `collapse = TRUE` the
+  supported types are `'info'`, `'SE'`, `'infoSE'`, `'trace'`,
+  `'score'`, `'itemscore'`, `'infocontour'`, `'SEcontour'`,
+  `'infotrace'`, and `'scorecontour'`
+
+- `DiscreteClass`:
+
+  Only plots of the class-conditional response probabilities are
+  available (optionally as profile plots via `profile = TRUE`), and
+  `type` is passed to lattice instead. Multiple-group latent class
+  models are not currently supported
 
 ## References
 
@@ -304,6 +403,8 @@ plot(x2, type = 'itemscore', which.items = 1:2)
 plot(x2, type = 'trace', which.items = 1, facet_items = FALSE) #facet by group
 
 plot(x2, type = 'info')
+
+plot(x2, type = 'infoSE')
 
 plot(x2, type = 'gen.difficulty')
 

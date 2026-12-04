@@ -24,7 +24,8 @@ personfit(
 - x:
 
   a computed model object of class `SingleGroupClass` or
-  `MultipleGroupClass`
+  `MultipleGroupClass`. `DiscreteClass` and `MixtureClass` objects are
+  not currently supported
 
 - method:
 

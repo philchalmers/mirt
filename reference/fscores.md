@@ -120,7 +120,10 @@ fscores(
 - response.pattern:
 
   an optional argument used to calculate the factor scores and standard
-  errors for a given response vector or matrix/data.frame
+  errors for a given response vector or matrix/data.frame. Not supported
+  for `MultipleGroupClass` objects; extract the desired group first with
+  [`extract.group`](https://philchalmers.github.io/mirt/reference/extract.group.md)
+  and pass that object instead
 
 - append_response.pattern:
 
@@ -747,35 +750,35 @@ mod <- mirt(Science, 1, SE=TRUE)
 fs <- fscores(mod, MI = 30)
 head(fs)
 #>               F1
-#> [1,]  0.42876752
-#> [2,]  0.07445886
-#> [3,] -0.83148899
-#> [4,] -0.83148899
-#> [5,]  0.70045250
-#> [6,]  0.71420310
+#> [1,]  0.39808153
+#> [2,]  0.04784248
+#> [3,] -0.90867970
+#> [4,] -0.90867970
+#> [5,]  0.80573271
+#> [6,]  0.64830128
 
 # plausible values for future work
 pv <- fscores(mod, plausible.draws = 5)
 lapply(pv, function(x) c(mean=mean(x), var=var(x), min=min(x), max=max(x)))
 #> [[1]]
 #>        mean         var         min         max 
-#>  0.03683566  1.04148312 -2.38714783  3.36404146 
+#>  0.02264945  1.10913879 -3.74259619  3.51795637 
 #> 
 #> [[2]]
-#>        mean         var         min         max 
-#>  0.03868426  1.00861079 -3.15660901  3.27730090 
+#>         mean          var          min          max 
+#> -0.009173347  0.962237245 -3.671974411  2.803789760 
 #> 
 #> [[3]]
-#>        mean         var         min         max 
-#>  0.01177253  0.93157396 -3.58400551  3.22836697 
+#>          mean           var           min           max 
+#>  0.0008554869  1.0188894603 -3.5932225199  2.8513622960 
 #> 
 #> [[4]]
-#>         mean          var          min          max 
-#>  0.004223439  0.996298672 -3.338376883  3.160335948 
+#>        mean         var         min         max 
+#>  0.02798066  0.99402828 -2.71329279  2.94547734 
 #> 
 #> [[5]]
-#>         mean          var          min          max 
-#>  0.008463442  1.060235987 -3.028487948  3.300099116 
+#>        mean         var         min         max 
+#>  0.03391658  0.96308382 -3.38357307  3.21210286 
 #> 
 
 ## define a custom_den function (*must* return a numeric vector).

@@ -33,9 +33,11 @@ itemplot(
 
 - object:
 
-  a computed model object of class `SingleGroupClass` or
-  `MultipleGroupClass`. Input may also be a `list` for comparing similar
-  item types (e.g., 1PL vs 2PL)
+  a computed model object of class `SingleGroupClass`,
+  `MultipleGroupClass`, or `MixtureClass` (where the latent classes are
+  treated as groups). Input may also be a `list` for comparing similar
+  item types (e.g., 1PL vs 2PL). `DiscreteClass` objects are not
+  supported
 
 - item:
 

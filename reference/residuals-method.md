@@ -37,9 +37,11 @@ residuals(
 
 - object:
 
-  an object of class `SingleGroupClass` or `MultipleGroupClass`.
-  Bifactor models are automatically detected and utilized for better
-  accuracy
+  an object of class `SingleGroupClass`, `MultipleGroupClass`, or
+  `DiscreteClass`. Bifactor models are automatically detected and
+  utilized for better accuracy. Latent regression models and
+  `MixtureClass` objects are not currently supported, and `type = 'Q3'`
+  is not available for `DiscreteClass` objects
 
 - type:
 

@@ -235,7 +235,9 @@
 - [`pirt_DIF`](https://philchalmers.github.io/mirt/reference/pirt_DIF.md)
   : Simulated datasets for PIRT-DIF
 
-- [`plot(`*`<MultipleGroupClass>`*`,`*`<missing>`*`)`](https://philchalmers.github.io/mirt/reference/plot-method.md)
+- [`plot(`*`<DiscreteClass>`*`,`*`<missing>`*`)`](https://philchalmers.github.io/mirt/reference/plot-method.md)
+  [`plot(`*`<MixtureClass>`*`,`*`<missing>`*`)`](https://philchalmers.github.io/mirt/reference/plot-method.md)
+  [`plot(`*`<MultipleGroupClass>`*`,`*`<missing>`*`)`](https://philchalmers.github.io/mirt/reference/plot-method.md)
   [`plot(`*`<SingleGroupClass>`*`,`*`<missing>`*`)`](https://philchalmers.github.io/mirt/reference/plot-method.md)
   : Plot various test-implied functions from models
 
