@@ -49,6 +49,12 @@
   `SE.type = 'Oakes'` and numerical standard errors of latent group
   parameters)
 
+- Support `survey.weights` in latent regression models (`covdata` +
+  `formula`), which previously ignored the supplied weights in the
+  person-level E-step, marginal log-likelihood, latent regression
+  M-step, and standard errors (reported by Jan Netík in
+  [\#291](https://github.com/philchalmers/mirt/issues/291))
+
 ## Changes in mirt 1.48
 
 CRAN release: 2026-10-06

@@ -656,11 +656,11 @@ summary(rmod3)
 eff <- randef(rmod3)
 str(eff)
 #> List of 2
-#>  $ Theta: num [1:750, 1] -0.0347 0.0213 0.0251 0.0475 -0.0518 ...
+#>  $ Theta: num [1:750, 1] -0.06417 0.09647 0.0532 0.04729 0.00629 ...
 #>   ..- attr(*, "dimnames")=List of 2
 #>   .. ..$ : NULL
 #>   .. ..$ : chr "F1"
-#>  $ group: num [1:50, 1:2] -1.66 -1.23 -1.31 -1.57 -1.51 ...
+#>  $ group: num [1:50, 1:2] -1.59 -1.18 -1.37 -1.59 -1.49 ...
 #>   ..- attr(*, "dimnames")=List of 2
 #>   .. ..$ : chr [1:50] "G1" "G2" "G3" "G4" ...
 #>   .. ..$ : chr [1:2] "group" "pseudoIQ"
@@ -1852,18 +1852,18 @@ mod2 <- mirt(dat, model, itemtype = 'Rasch', covdata=covdata,
 coef(mod2)[11:12]
 #> $GroupPars
 #>     MEAN_1 MEAN_2   COV_11 COV_21   COV_22
-#> par      0      0 1.031489      0 1.103395
+#> par      0      0 1.042154      0 1.104512
 #> 
 #> $lr.betas
 #>                     F1        F2
 #> (Intercept) 0.00000000 0.0000000
-#> groupg2     0.72238976 0.9030553
-#> groupg3     1.74021813 1.6942788
-#> contvar     0.09326763 0.0000000
+#> groupg2     0.72113548 0.9073224
+#> groupg3     1.74593500 1.6985409
+#> contvar     0.01327585 0.0000000
 #> 
 mod2b <- mixedmirt(dat, covdata, model, fixed = ~ 0 + items,
         lr.fixed = list(F1 = ~ group + contvar, F2 = ~ group))
-#> , Max-Change = 0.2000, Max-Change = 0.2000, Max-Change = 0.2000, Max-Change = 0.2000, Max-Change = 0.1858, Max-Change = 0.1638, Max-Change = 0.1432, Max-Change = 0.1208, Max-Change = 0.0970, Max-Change = 0.0821, Max-Change = 0.0688, Max-Change = 0.0566, Max-Change = 0.0479, Max-Change = 0.0455, Max-Change = 0.0388, Max-Change = 0.0322, Max-Change = 0.0286, Max-Change = 0.0206, Max-Change = 0.0244, Max-Change = 0.0220, Max-Change = 0.0365, Max-Change = 0.0205, Max-Change = 0.0123, Max-Change = 0.0068, Max-Change = 0.0191, Max-Change = 0.0322, Max-Change = 0.0151, Max-Change = 0.0219, Max-Change = 0.0221, Max-Change = 0.0171, Max-Change = 0.0161, Max-Change = 0.0167, Max-Change = 0.0111, Max-Change = 0.0162, Max-Change = 0.0240, Max-Change = 0.0201, Max-Change = 0.0122, Max-Change = 0.0221, Max-Change = 0.0145, Max-Change = 0.0178, Max-Change = 0.0149, Max-Change = 0.0230, Max-Change = 0.0115, Max-Change = 0.0182, Max-Change = 0.0090, Max-Change = 0.0080, Max-Change = 0.0158, Max-Change = 0.0184, Max-Change = 0.0074, Max-Change = 0.0172, Max-Change = 0.0134, Max-Change = 0.0146, Max-Change = 0.0129, Max-Change = 0.0143, Max-Change = 0.0079, Max-Change = 0.0130, Max-Change = 0.0144, Max-Change = 0.0192, Max-Change = 0.0169, Max-Change = 0.0182, Max-Change = 0.0220, Max-Change = 0.0157, Max-Change = 0.0112, Max-Change = 0.0161, Max-Change = 0.0166, Max-Change = 0.0144, Max-Change = 0.0195, Max-Change = 0.0214, Max-Change = 0.0163, Max-Change = 0.0190, Max-Change = 0.0121, Max-Change = 0.0116, Max-Change = 0.0138, Max-Change = 0.0140, Max-Change = 0.0163, Max-Change = 0.0158, Max-Change = 0.0121, Max-Change = 0.0143, Max-Change = 0.0121, Max-Change = 0.0231, Max-Change = 0.0103, Max-Change = 0.0272, Max-Change = 0.0153, Max-Change = 0.0106, Max-Change = 0.0130, Max-Change = 0.0194, Max-Change = 0.0099, Max-Change = 0.0111, Max-Change = 0.0187, Max-Change = 0.0201, Max-Change = 0.0156, Max-Change = 0.0149, Max-Change = 0.0120, Max-Change = 0.0151, Max-Change = 0.0157, Max-Change = 0.0167, Max-Change = 0.0178, Max-Change = 0.0186, Max-Change = 0.0143, Max-Change = 0.0094, Max-Change = 0.0100, Max-Change = 0.0140, Max-Change = 0.0048, Max-Change = 0.0145, Max-Change = 0.0070, Max-Change = 0.0114, Max-Change = 0.0175, Max-Change = 0.0128, Max-Change = 0.0115, Max-Change = 0.0183, Max-Change = 0.0104, Max-Change = 0.0146, Max-Change = 0.0111, Max-Change = 0.0066, Max-Change = 0.0192, Max-Change = 0.0171, Max-Change = 0.0121, Max-Change = 0.0182, Max-Change = 0.0155, Max-Change = 0.0086, Max-Change = 0.0121, Max-Change = 0.0183, Max-Change = 0.0296, Max-Change = 0.0153, Max-Change = 0.0134, Max-Change = 0.0139, Max-Change = 0.0127, Max-Change = 0.0172, Max-Change = 0.0095, Max-Change = 0.0250, Max-Change = 0.0085, Max-Change = 0.0247, Max-Change = 0.0233, Max-Change = 0.0126, Max-Change = 0.0085, Max-Change = 0.0139, Max-Change = 0.0086, Max-Change = 0.0165, Max-Change = 0.0204, Max-Change = 0.0218, Max-Change = 0.0055, Max-Change = 0.0097, Max-Change = 0.0100, Max-Change = 0.0161, Max-Change = 0.0134, Max-Change = 0.0166, Max-Change = 0.0175, Max-Change = 0.0114, Max-Change = 0.0187, Max-Change = 0.0193, Max-Change = 0.0218, Max-Change = 0.0147, Max-Change = 0.0133, Max-Change = 0.0180, Max-Change = 0.0111, Max-Change = 0.0120, Max-Change = 0.0114, Max-Change = 0.0260, Max-Change = 0.0128, Max-Change = 0.0217, Max-Change = 0.0145, Max-Change = 0.0167, Max-Change = 0.0108, Max-Change = 0.0376, Max-Change = 0.0211, Max-Change = 0.0091, Max-Change = 0.0172, Max-Change = 0.0091, Max-Change = 0.0253, Max-Change = 0.0113, Max-Change = 0.0143, Max-Change = 0.0170, Max-Change = 0.0166, Max-Change = 0.0118, Max-Change = 0.0174, Max-Change = 0.0112, Max-Change = 0.0095, Max-Change = 0.0094, Max-Change = 0.0090, Max-Change = 0.0106, Max-Change = 0.0127, Max-Change = 0.0219, Max-Change = 0.0141, Max-Change = 0.0171, Max-Change = 0.0214, Max-Change = 0.0287, Max-Change = 0.0208, Max-Change = 0.0233, Max-Change = 0.0163, Max-Change = 0.0091, Max-Change = 0.0142, Max-Change = 0.0153, Max-Change = 0.0105, Max-Change = 0.0119, Max-Change = 0.0247, Max-Change = 0.0100, Max-Change = 0.0081, Max-Change = 0.0150, Max-Change = 0.0210, Max-Change = 0.0187, Max-Change = 0.0237, Max-Change = 0.0111, Max-Change = 0.0180, Max-Change = 0.0108, Max-Change = 0.0050, Max-Change = 0.0143, Max-Change = 0.0182, Max-Change = 0.0088, Max-Change = 0.0175, Max-Change = 0.0110, Max-Change = 0.0101, Max-Change = 0.0139, Max-Change = 0.0150, Max-Change = 0.0133, Max-Change = 0.0205, Max-Change = 0.0105, Max-Change = 0.0129, Max-Change = 0.0135, Max-Change = 0.0090, Max-Change = 0.0340, Max-Change = 0.0209, Max-Change = 0.0259, Max-Change = 0.0218, Max-Change = 0.0141, Max-Change = 0.0129, Max-Change = 0.0104, Max-Change = 0.0158, Max-Change = 0.0137, Max-Change = 0.0105, Max-Change = 0.0169, Max-Change = 0.0253, Max-Change = 0.0136, Max-Change = 0.0120, Max-Change = 0.0100, Max-Change = 0.0142, Max-Change = 0.0128, Max-Change = 0.0223, Max-Change = 0.0049, Max-Change = 0.0278, Max-Change = 0.0124, Max-Change = 0.0153, Max-Change = 0.0180, Max-Change = 0.0098, Max-Change = 0.0056, Max-Change = 0.0089, Max-Change = 0.0150, Max-Change = 0.0162, Max-Change = 0.0217, Max-Change = 0.0192, Max-Change = 0.0142, gam = 0.0000, Max-Change = 0.0000, gam = 0.1778, Max-Change = 0.0145, gam = 0.1057, Max-Change = 0.0055, gam = 0.0780, Max-Change = 0.0038, gam = 0.0629, Max-Change = 0.0039, gam = 0.0532, Max-Change = 0.0054, gam = 0.0464, Max-Change = 0.0022, gam = 0.0413, Max-Change = 0.0023, gam = 0.0374, Max-Change = 0.0031, gam = 0.0342, Max-Change = 0.0050, gam = 0.0316, Max-Change = 0.0016, gam = 0.0294, Max-Change = 0.0020, gam = 0.0276, Max-Change = 0.0013, gam = 0.0260, Max-Change = 0.0022, gam = 0.0246, Max-Change = 0.0020, gam = 0.0233, Max-Change = 0.0016, gam = 0.0222, Max-Change = 0.0028, gam = 0.0212, Max-Change = 0.0017, gam = 0.0203, Max-Change = 0.0009, gam = 0.0195, Max-Change = 0.0011, gam = 0.0188, Max-Change = 0.0016, gam = 0.0181, Max-Change = 0.0012, gam = 0.0175, Max-Change = 0.0009, gam = 0.0169, Max-Change = 0.0013, gam = 0.0164, Max-Change = 0.0011, gam = 0.0159, Max-Change = 0.0019, gam = 0.0154, Max-Change = 0.0013, gam = 0.0150, Max-Change = 0.0008, gam = 0.0146, Max-Change = 0.0008, gam = 0.0142, Max-Change = 0.0015, gam = 0.0139, Max-Change = 0.0014, gam = 0.0135, Max-Change = 0.0010, gam = 0.0132, Max-Change = 0.0012, gam = 0.0129, Max-Change = 0.0008, gam = 0.0126, Max-Change = 0.0012, gam = 0.0124, Max-Change = 0.0008, gam = 0.0121, Max-Change = 0.0007, gam = 0.0119, Max-Change = 0.0010, gam = 0.0116, Max-Change = 0.0017, gam = 0.0114, Max-Change = 0.0010, gam = 0.0112, Max-Change = 0.0008, gam = 0.0110, Max-Change = 0.0005, gam = 0.0108, Max-Change = 0.0007
+#> , Max-Change = 0.2000, Max-Change = 0.2000, Max-Change = 0.2000, Max-Change = 0.2000, Max-Change = 0.1867, Max-Change = 0.1642, Max-Change = 0.1437, Max-Change = 0.1205, Max-Change = 0.0968, Max-Change = 0.0836, Max-Change = 0.0676, Max-Change = 0.0549, Max-Change = 0.0469, Max-Change = 0.0472, Max-Change = 0.0401, Max-Change = 0.0342, Max-Change = 0.0292, Max-Change = 0.0200, Max-Change = 0.0266, Max-Change = 0.0205, Max-Change = 0.0424, Max-Change = 0.0204, Max-Change = 0.0102, Max-Change = 0.0080, Max-Change = 0.0193, Max-Change = 0.0377, Max-Change = 0.0243, Max-Change = 0.0184, Max-Change = 0.0229, Max-Change = 0.0112, Max-Change = 0.0132, Max-Change = 0.0140, Max-Change = 0.0156, Max-Change = 0.0232, Max-Change = 0.0214, Max-Change = 0.0202, Max-Change = 0.0122, Max-Change = 0.0190, Max-Change = 0.0165, Max-Change = 0.0164, Max-Change = 0.0136, Max-Change = 0.0170, Max-Change = 0.0142, Max-Change = 0.0156, Max-Change = 0.0105, Max-Change = 0.0140, Max-Change = 0.0145, Max-Change = 0.0168, Max-Change = 0.0122, Max-Change = 0.0138, Max-Change = 0.0153, Max-Change = 0.0151, Max-Change = 0.0125, Max-Change = 0.0159, Max-Change = 0.0150, Max-Change = 0.0157, Max-Change = 0.0155, Max-Change = 0.0194, Max-Change = 0.0191, Max-Change = 0.0187, Max-Change = 0.0174, Max-Change = 0.0203, Max-Change = 0.0129, Max-Change = 0.0150, Max-Change = 0.0100, Max-Change = 0.0151, Max-Change = 0.0160, Max-Change = 0.0246, Max-Change = 0.0104, Max-Change = 0.0158, Max-Change = 0.0273, Max-Change = 0.0163, Max-Change = 0.0176, Max-Change = 0.0090, Max-Change = 0.0115, Max-Change = 0.0120, Max-Change = 0.0131, Max-Change = 0.0187, Max-Change = 0.0126, Max-Change = 0.0202, Max-Change = 0.0103, Max-Change = 0.0225, Max-Change = 0.0242, Max-Change = 0.0094, Max-Change = 0.0096, Max-Change = 0.0157, Max-Change = 0.0101, Max-Change = 0.0090, Max-Change = 0.0228, Max-Change = 0.0253, Max-Change = 0.0241, Max-Change = 0.0131, Max-Change = 0.0148, Max-Change = 0.0138, Max-Change = 0.0165, Max-Change = 0.0166, Max-Change = 0.0222, Max-Change = 0.0113, Max-Change = 0.0126, Max-Change = 0.0119, Max-Change = 0.0098, Max-Change = 0.0172, Max-Change = 0.0079, Max-Change = 0.0091, Max-Change = 0.0100, Max-Change = 0.0088, Max-Change = 0.0143, Max-Change = 0.0128, Max-Change = 0.0109, Max-Change = 0.0210, Max-Change = 0.0164, Max-Change = 0.0102, Max-Change = 0.0166, Max-Change = 0.0078, Max-Change = 0.0181, Max-Change = 0.0184, Max-Change = 0.0160, Max-Change = 0.0146, Max-Change = 0.0175, Max-Change = 0.0127, Max-Change = 0.0113, Max-Change = 0.0234, Max-Change = 0.0212, Max-Change = 0.0183, Max-Change = 0.0098, Max-Change = 0.0199, Max-Change = 0.0122, Max-Change = 0.0098, Max-Change = 0.0070, Max-Change = 0.0242, Max-Change = 0.0107, Max-Change = 0.0262, Max-Change = 0.0211, Max-Change = 0.0171, Max-Change = 0.0194, Max-Change = 0.0137, Max-Change = 0.0103, Max-Change = 0.0195, Max-Change = 0.0245, Max-Change = 0.0254, Max-Change = 0.0094, Max-Change = 0.0071, Max-Change = 0.0162, Max-Change = 0.0174, Max-Change = 0.0158, Max-Change = 0.0189, Max-Change = 0.0175, Max-Change = 0.0094, Max-Change = 0.0169, Max-Change = 0.0162, Max-Change = 0.0148, Max-Change = 0.0099, Max-Change = 0.0185, Max-Change = 0.0118, Max-Change = 0.0182, Max-Change = 0.0184, Max-Change = 0.0110, Max-Change = 0.0182, Max-Change = 0.0124, Max-Change = 0.0124, Max-Change = 0.0192, Max-Change = 0.0254, Max-Change = 0.0145, Max-Change = 0.0230, Max-Change = 0.0247, Max-Change = 0.0146, Max-Change = 0.0107, Max-Change = 0.0169, Max-Change = 0.0273, Max-Change = 0.0124, Max-Change = 0.0293, Max-Change = 0.0213, Max-Change = 0.0226, Max-Change = 0.0136, Max-Change = 0.0249, Max-Change = 0.0150, Max-Change = 0.0083, Max-Change = 0.0150, Max-Change = 0.0148, Max-Change = 0.0132, Max-Change = 0.0194, Max-Change = 0.0135, Max-Change = 0.0171, Max-Change = 0.0141, Max-Change = 0.0155, Max-Change = 0.0221, Max-Change = 0.0334, Max-Change = 0.0273, Max-Change = 0.0162, Max-Change = 0.0158, Max-Change = 0.0206, Max-Change = 0.0157, Max-Change = 0.0241, Max-Change = 0.0263, Max-Change = 0.0212, Max-Change = 0.0155, Max-Change = 0.0160, Max-Change = 0.0162, Max-Change = 0.0308, Max-Change = 0.0129, Max-Change = 0.0095, Max-Change = 0.0161, Max-Change = 0.0131, Max-Change = 0.0139, Max-Change = 0.0094, Max-Change = 0.0162, Max-Change = 0.0158, Max-Change = 0.0076, Max-Change = 0.0139, Max-Change = 0.0194, Max-Change = 0.0083, Max-Change = 0.0130, Max-Change = 0.0142, Max-Change = 0.0098, Max-Change = 0.0191, Max-Change = 0.0092, Max-Change = 0.0128, Max-Change = 0.0074, Max-Change = 0.0133, Max-Change = 0.0303, Max-Change = 0.0122, Max-Change = 0.0123, Max-Change = 0.0139, Max-Change = 0.0184, Max-Change = 0.0220, Max-Change = 0.0105, Max-Change = 0.0220, Max-Change = 0.0086, Max-Change = 0.0135, Max-Change = 0.0174, Max-Change = 0.0263, Max-Change = 0.0156, Max-Change = 0.0158, Max-Change = 0.0152, Max-Change = 0.0134, Max-Change = 0.0146, Max-Change = 0.0142, Max-Change = 0.0109, Max-Change = 0.0169, Max-Change = 0.0204, Max-Change = 0.0140, Max-Change = 0.0230, Max-Change = 0.0096, Max-Change = 0.0116, Max-Change = 0.0152, Max-Change = 0.0108, Max-Change = 0.0160, Max-Change = 0.0187, Max-Change = 0.0091, Max-Change = 0.0182, gam = 0.0000, Max-Change = 0.0000, gam = 0.1778, Max-Change = 0.0136, gam = 0.1057, Max-Change = 0.0054, gam = 0.0780, Max-Change = 0.0049, gam = 0.0629, Max-Change = 0.0012, gam = 0.0532, Max-Change = 0.0044, gam = 0.0464, Max-Change = 0.0040, gam = 0.0413, Max-Change = 0.0039, gam = 0.0374, Max-Change = 0.0016, gam = 0.0342, Max-Change = 0.0039, gam = 0.0316, Max-Change = 0.0021, gam = 0.0294, Max-Change = 0.0018, gam = 0.0276, Max-Change = 0.0024, gam = 0.0260, Max-Change = 0.0025, gam = 0.0246, Max-Change = 0.0020, gam = 0.0233, Max-Change = 0.0021, gam = 0.0222, Max-Change = 0.0025, gam = 0.0212, Max-Change = 0.0027, gam = 0.0203, Max-Change = 0.0019, gam = 0.0195, Max-Change = 0.0015, gam = 0.0188, Max-Change = 0.0020, gam = 0.0181, Max-Change = 0.0014, gam = 0.0175, Max-Change = 0.0006, gam = 0.0169, Max-Change = 0.0012, gam = 0.0164, Max-Change = 0.0015, gam = 0.0159, Max-Change = 0.0016, gam = 0.0154, Max-Change = 0.0007, gam = 0.0150, Max-Change = 0.0004, gam = 0.0146, Max-Change = 0.0007
 
 #> 
 #> Calculating information matrix...
@@ -1881,24 +1881,24 @@ summary(mod2b)
 #> Correlations on upper diagonal
 #> 
 #> $Theta
-#>       F1   F2
-#> F1 0.998 0.00
-#> F2 0.000 1.07
+#>      F1  F2
+#> F1 1.05 0.0
+#> F2 0.00 1.1
 #> 
 #> --------------
 #> LATENT REGRESSION FIXED EFFECTS:
 #> 
 #>                F1    F2
 #> (Intercept) 0.000 0.000
-#> groupg2     0.721 0.803
-#> groupg3     1.742 1.626
-#> contvar     0.084 0.000
+#> groupg2     0.701 0.805
+#> groupg3     1.741 1.606
+#> contvar     0.015 0.000
 #> 
 #>             Std.Error_F1 Std.Error_F2  z_F1   z_F2
 #> (Intercept)           NA           NA    NA     NA
-#> groupg2            0.177         0.11 4.081  7.272
-#> groupg3            0.218         0.13 7.974 12.499
-#> contvar            0.052           NA 1.628     NA
+#> groupg2            0.194        0.128 3.620  6.298
+#> groupg3            0.179        0.118 9.699 13.646
+#> contvar            0.059           NA 0.261     NA
 
 ####################################################
 ## Simulated Multilevel Rasch Model
@@ -2113,12 +2113,12 @@ anova(mod1b, mod3)
 
 head(cbind(randef(mod3)$group, random_intercept))
 #>         group random_intercept
-#> G1  1.0642478       1.51178117
-#> G2 -0.4103282       0.38984324
-#> G3 -0.4658774      -0.62124058
-#> G4 -2.2537237      -2.21469989
-#> G5  0.6463169       1.12493092
-#> G6 -0.6506275      -0.04493361
+#> G1  1.0614203       1.51178117
+#> G2 -0.5230472       0.38984324
+#> G3 -0.4899395      -0.62124058
+#> G4 -2.4048884      -2.21469989
+#> G5  0.8880869       1.12493092
+#> G6 -0.6539713      -0.04493361
 
 # }
 ```
