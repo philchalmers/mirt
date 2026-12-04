@@ -7,14 +7,6 @@
   matrices. Arguments as passed to `plot_cors()` as there are too many 
   argument to track in the original function
 
-- Fixed numerical underflow in the E-step for very long tests (e.g., several
-  hundred to 1000+ items). Response patterns whose marginal likelihood
-  underflowed to 0 at every quadrature node produced `NaN` values for
-  `logLik`, `AIC`, `BIC`, `G2`, and related fit statistics (since 1.42), and were
-  silently excluded from the expected tables used for parameter estimation
-  (all versions). The likelihood is now rescaled on the log metric for such
-  patterns
-
 - `fscores(method = 'EAP')` (including bifactor/two-tier models and latent
   class classification) now normalises the posterior weights on the log
   scale, so respondents whose likelihood underflows on long tests receive
@@ -29,6 +21,19 @@
   pattern with zero or undefined likelihood). Previously, graded items with closely spaced
   intercepts could be pushed out of order, causing EM to stop early with a `NaN`
   log-likelihood
+  
+### Fixes
+
+- Fixes #299, where `grsm` and other constrained itemtypes did not track the required constraints 
+  in multiple-group models
+
+- Fixed numerical underflow in the E-step for very long tests (e.g., several
+  hundred to 1000+ items). Response patterns whose marginal likelihood
+  underflowed to 0 at every quadrature node produced `NaN` values for
+  `logLik`, `AIC`, `BIC`, `G2`, and related fit statistics (since 1.42), and were
+  silently excluded from the expected tables used for parameter estimation
+  (all versions). The likelihood is now rescaled on the log metric for such
+  patterns
 
 - Fixed `method = 'QMCEM'` quadrature node shifting and prior weighting (including
   mean-shift order when latent means and non-identity covariances are estimated,
