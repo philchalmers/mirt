@@ -183,3 +183,82 @@ test_that('poly', {
     suppressWarnings(ER2 <- fscores(modp2, returnER = TRUE, mean = c(-1, 1), cov = matrix(c(1.5,1,1,2), 2)))
     expect_equal(as.numeric(ER2), c(0.6160923, 0.6702524), tolerance=1e-4)
 })
+
+test_that('exploratory gpcm/nominal rotations preserve the fitted model', {
+    set.seed(1234)
+    a <- cbind(c(1.4, 1.2, 1.0, 1.3, .2, .3, .2, .3),
+               c(.2, .3, .2, .3, 1.4, 1.2, 1.0, 1.3))
+    d <- cbind(0, rnorm(8, 1, .3), rnorm(8, -1, .3))
+    dat <- simdata(a, d, 1000, itemtype = 'gpcm')
+    pat <- dat[1:10, ]
+    Theta <- thetaComb(seq(-6, 6, length.out = 31), 2)
+    # marginal likelihoods and EAPs of pat for items with slopes `as` and N(0, S)
+    margL <- function(mod, as, S){
+        L <- matrix(1, nrow(Theta), nrow(pat))
+        for(j in seq_len(ncol(pat))){
+            it <- extract.item(mod, j)
+            it@par[1:2] <- as[j, ]
+            L <- L * probtrace(it, Theta)[, pat[, j] + 1L]
+        }
+        L * mirt:::mirt_dmvnorm(Theta, c(0, 0), S)
+    }
+    eap <- function(L) crossprod(t(t(L) / colSums(L)), Theta)
+    for(itemtype in c('gpcm', 'nominal')){
+        mod <- mirt(dat, 2, itemtype, verbose = FALSE, TOL = 1e-4)
+        a0 <- t(sapply(1:8, \(j) extract.item(mod, j)@par[1:2]))
+        L0 <- margL(mod, a0, diag(2))
+        for(rotate in c('none', 'varimax', 'oblimin')){
+            ar <- do.call(rbind, lapply(coef(mod, rotate = rotate, verbose = FALSE)[1:8],
+                                        \(x) x[1, 1:2]))
+            S <- summary(mod, rotate = rotate, verbose = FALSE)$fcor
+            L1 <- margL(mod, ar, S)
+            # rotated slopes give the same model
+            expect_equal(log(colSums(L1)), log(colSums(L0)), tolerance = 1e-6)
+            # fscores() scores that same model (response.pattern included)
+            fs <- fscores(mod, rotate = rotate, quadpts = 31, theta_lim = c(-6, 6),
+                          response.pattern = pat)[, c('F1', 'F2')]
+            expect_equal(unname(fs), unname(eap(L1)), tolerance = 1e-6)
+        }
+        # item with a1 == 0 exactly should not zero out loadings or break back-transform
+        mod_z <- mod
+        mod_z@ParObjects$pars[[1L]]@par[1:2] <- c(0, 1.1)
+        so_z <- summary(mod_z, rotate = 'none', verbose = FALSE)
+        expect_true(so_z$rotF[1L, 2L] > 0)
+        expect_equal(unname(mirt:::rotateLambdas(so_z, mod_z@ParObjects$pars)[1L, ]),
+                     c(0, 1.1), tolerance = 1e-12)
+    }
+
+    # mixed itemtypes (2PL, graded, gpcm with K=3 and K=4, nominal)
+    dat_mix <- cbind(
+        as.integer(dat[, 1L] > 0L),
+        as.integer(dat[, 2L] > 0L),
+        dat[, 3:6],
+        dat[, 7L] + as.integer(dat[, 8L] > 1L)
+    )
+    colnames(dat_mix) <- paste0('Item_', 1:7)
+    pat_mix <- dat_mix[1:8, ]
+    margL_mix <- function(mod, as, S){
+        L <- matrix(1, nrow(Theta), nrow(pat_mix))
+        for(j in seq_len(ncol(pat_mix))){
+            it <- extract.item(mod, j)
+            it@par[1:2] <- as[j, ]
+            L <- L * probtrace(it, Theta)[, pat_mix[, j] + 1L]
+        }
+        L * mirt:::mirt_dmvnorm(Theta, c(0, 0), S)
+    }
+    mod_mix <- mirt(dat_mix, 2,
+                    itemtype = c('2PL', '2PL', 'graded', 'gpcm', 'nominal', 'gpcm', 'gpcm'),
+                    verbose = FALSE, TOL = 1e-3)
+    a0_mix <- t(sapply(1:7, \(j) extract.item(mod_mix, j)@par[1:2]))
+    L0_mix <- margL_mix(mod_mix, a0_mix, diag(2))
+    for(rotate in c('none', 'varimax', 'oblimin')){
+        ar_mix <- do.call(rbind, lapply(coef(mod_mix, rotate = rotate, verbose = FALSE)[1:7],
+                                        \(x) x[1, 1:2]))
+        S_mix <- summary(mod_mix, rotate = rotate, verbose = FALSE)$fcor
+        L1_mix <- margL_mix(mod_mix, ar_mix, S_mix)
+        expect_equal(log(colSums(L1_mix)), log(colSums(L0_mix)), tolerance = 1e-6)
+        fs_mix <- fscores(mod_mix, rotate = rotate, quadpts = 31, theta_lim = c(-6, 6),
+                          response.pattern = pat_mix)[, c('F1', 'F2')]
+        expect_equal(unname(fs_mix), unname(eap(L1_mix)), tolerance = 1e-6)
+    }
+})

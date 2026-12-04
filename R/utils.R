@@ -332,13 +332,36 @@ cormod <- function(fulldata, K, guess, smooth = TRUE, use = 'pairwise.complete.o
 	cormat
 }
 
-# Rotate lambda coefficients
-rotateLambdas <- function(so){
+# Rotate lambda coefficients. When the item objects are supplied in pars, the
+# item-specific rescaling applied in Lambdas() (gpcm/nominal items with more
+# than two categories) is undone, so that the returned slopes give the same
+# model as the fitted one
+rotateLambdas <- function(so, pars = NULL){
     F <- so$rotF
     h2 <- so$h2
     h <- matrix(rep(sqrt(1 - h2), ncol(F)), ncol = ncol(F))
     a <- F / h
+    if(!is.null(pars))
+        a <- a / Lambdas_scale(pars, nfact = ncol(F))
     a * 1.702
+}
+
+# Item-specific factor that Lambdas() multiplies each row of slopes by before
+# standardizing (1 for items that are not rescaled)
+Lambdas_scale <- function(pars, nfact){
+    J <- length(pars) - 1L
+    scale <- rep(1, J)
+    for(i in seq_len(J)){
+        tmp <- pars[[i]]
+        if(tmp@ncat > 2 && (is(tmp, 'gpcm') || is(tmp, 'nominal'))){
+            d <- nominal_rescale_d(tmp@par[1:(nfact + tmp@ncat)],
+                                   nfact=nfact, ncat=tmp@ncat)
+            sgn <- sign(ExtractLambdas(tmp, include_fixed = FALSE)[1L] * d)
+            if(sgn == 0) sgn <- 1
+            scale[i] <- d * sqrt((tmp@ncat-1) * 1.702) * sgn
+        }
+    }
+    scale
 }
 
 d2r <-function(d) pi*d/180
@@ -394,17 +417,9 @@ Lambdas <- function(pars, Names){
         gcov <- tmpcov
     }
     rownames(lambdas) <- Names
-    for(i in seq_len(J)){
-        tmp <- pars[[i]]
-        lambdas[i,] <- ExtractLambdas(tmp, include_fixed = FALSE) /1.702
-        if(tmp@ncat > 2 && (is(tmp, 'gpcm') || is(tmp, 'nominal'))){
-            aks <- tmp@par[ncol(lambdas) + 1:tmp@ncat]
-            d <- nominal_rescale_d(tmp@par[1:(ncol(lambdas) + tmp@ncat)],
-                              nfact=ncol(lambdas), ncat=tmp@ncat)
-            lambdas[i,] <- lambdas[i,] * d
-            lambdas[i,] <- lambdas[i,] * sqrt((tmp@ncat-1)* 1.702)*sign(lambdas[i, 1])
-        }
-    }
+    for(i in seq_len(J))
+        lambdas[i,] <- ExtractLambdas(pars[[i]], include_fixed = FALSE) /1.702
+    lambdas <- lambdas * Lambdas_scale(pars, nfact = ncol(lambdas))
     dcov <- if(ncol(gcov) > 1L) diag(sqrt(diag(gcov))) else matrix(sqrt(diag(gcov)))
     lambdas <- lambdas %*% dcov
     norm <- sqrt(1 + rowSums(lambdas^2))

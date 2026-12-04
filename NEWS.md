@@ -53,6 +53,13 @@
   marginal log-likelihood, latent regression M-step, and standard errors
   (reported by Jan Netík in #291)
 
+- Fixed exploratory multidimensional `gpcm` and `nominal` items (with more
+  than two categories) returning rescaled and sign-flipped slopes in
+  `coef(..., rotate = )`, `plot(..., rotate = )`, `itemplot(..., rotate = )`,
+  and `fscores()` (including `rotate = 'none'`), and fixed
+  `fscores(..., rotate = 'none', response.pattern = )` failing with a
+  `get1index` error on exploratory models (#303)
+
 # Changes in mirt 1.48
 
 - `itemstats()` gains `ts_fun` argument to indicate how the composite score
