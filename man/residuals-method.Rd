@@ -31,9 +31,11 @@
 )
 }
 \arguments{
-\item{object}{an object of class \code{SingleGroupClass} or
-\code{MultipleGroupClass}. Bifactor models are automatically detected and utilized for
-better accuracy}
+\item{object}{an object of class \code{SingleGroupClass},
+\code{MultipleGroupClass}, or \code{DiscreteClass}. Bifactor models are automatically
+detected and utilized for better accuracy. Latent regression models and
+\code{MixtureClass} objects are not currently supported, and
+\code{type = 'Q3'} is not available for \code{DiscreteClass} objects}
 
 \item{type}{type of residuals to be displayed.
 Can be either \code{'LD'} or \code{'LDG2'} for a local dependence matrix based on the

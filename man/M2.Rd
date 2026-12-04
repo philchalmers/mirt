@@ -19,7 +19,10 @@ M2(
 )
 }
 \arguments{
-\item{obj}{an estimated model object from the mirt package}
+\item{obj}{an estimated model object from the mirt package of class
+\code{SingleGroupClass}, \code{MultipleGroupClass}, or \code{DiscreteClass}.
+\code{MixedClass} and \code{MixtureClass} objects, as well as latent regression
+models, are not currently supported}
 
 \item{type}{type of fit statistic to compute. Options are "M2", "M2*" for the univariate and
 bivariate collapsed version of the M2 statistic ("M2" currently limited to dichotomous

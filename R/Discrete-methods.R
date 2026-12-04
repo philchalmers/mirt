@@ -129,6 +129,7 @@ setMethod(
     }
 )
 
+#' @rdname plot-method
 setMethod(
     f = "plot",
     signature = signature(x = 'DiscreteClass', y = 'missing'),

@@ -77,7 +77,9 @@ then this argument is ignored}
 \item{Target}{target rotation; see \code{\link{summary-method}} for details}
 
 \item{response.pattern}{an optional argument used to calculate the factor scores and standard
-errors for a given response vector or matrix/data.frame}
+errors for a given response vector or matrix/data.frame. Not supported for
+\code{MultipleGroupClass} objects; extract the desired group first with
+\code{\link{extract.group}} and pass that object instead}
 
 \item{append_response.pattern}{logical; should the inputs from \code{response.pattern} also be
 appended to the factor score output?}

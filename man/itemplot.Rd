@@ -26,9 +26,10 @@ itemplot(
 )
 }
 \arguments{
-\item{object}{a computed model object of class \code{SingleGroupClass}
-or \code{MultipleGroupClass}. Input may also be a \code{list} for comparing similar item types
-(e.g., 1PL vs 2PL)}
+\item{object}{a computed model object of class \code{SingleGroupClass},
+\code{MultipleGroupClass}, or \code{MixtureClass} (where the latent classes are treated
+as groups). Input may also be a \code{list} for comparing similar item types
+(e.g., 1PL vs 2PL). \code{DiscreteClass} objects are not supported}
 
 \item{item}{a single numeric value, or the item name, indicating which item to plot}
 

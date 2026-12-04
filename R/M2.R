@@ -16,7 +16,10 @@
 #'   and optionally the TLI and CFI model fit statistics if \code{calcNull = TRUE}.
 #'
 #' @aliases M2
-#' @param obj an estimated model object from the mirt package
+#' @param obj an estimated model object from the mirt package of class
+#'   \code{SingleGroupClass}, \code{MultipleGroupClass}, or \code{DiscreteClass}.
+#'   \code{MixedClass} and \code{MixtureClass} objects, as well as latent regression
+#'   models, are not currently supported
 #' @param type type of fit statistic to compute. Options are "M2", "M2*" for the univariate and
 #'   bivariate collapsed version of the M2 statistic ("M2" currently limited to dichotomous
 #'   response data only), and "C2" for a hybrid between
@@ -89,7 +92,7 @@
 M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-6, 6),
                 CI = .9, residmat = FALSE, QMC = FALSE, QMC.type = 'Halton', suppress = 1, ...){
     impute <- 0
-    if(is(obj, 'MixtureModel'))
+    if(is(obj, 'MixtureClass'))
         stop('Mixture IRT models not yet supported', call.=FALSE)
     fn <- function(Theta, obj, ...){
         dat <- imputeMissing(obj, Theta, warn=FALSE)

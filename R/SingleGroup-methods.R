@@ -630,9 +630,11 @@ setMethod(
 #' then passing \code{use_dentype_estimate = TRUE} will use the internally saved quadrature and
 #' density components (where applicable).
 #'
-#' @param object an object of class \code{SingleGroupClass} or
-#'   \code{MultipleGroupClass}. Bifactor models are automatically detected and utilized for
-#'   better accuracy
+#' @param object an object of class \code{SingleGroupClass},
+#'   \code{MultipleGroupClass}, or \code{DiscreteClass}. Bifactor models are automatically
+#'   detected and utilized for better accuracy. Latent regression models and
+#'   \code{MixtureClass} objects are not currently supported, and
+#'   \code{type = 'Q3'} is not available for \code{DiscreteClass} objects
 #' @param type type of residuals to be displayed.
 #'   Can be either \code{'LD'} or \code{'LDG2'} for a local dependence matrix based on the
 #'   X2 or G2 statistics (Chen & Thissen, 1997), \code{'Q3'} for the statistic proposed by
@@ -1045,9 +1047,13 @@ setMethod(
 #' Plot various test implied response functions from models estimated in the mirt package.
 #'
 #' @param x an object of class \code{SingleGroupClass},
-#'   \code{MultipleGroupClass}, or \code{DiscreteClass}
+#'   \code{MultipleGroupClass}, \code{MixtureClass}, or \code{DiscreteClass}.
+#'   Note that not every \code{type} is available for every class
+#'   (see the \code{type} argument and the Details section)
 #' @param y an arbitrary missing argument required for \code{R CMD check}
-#' @param type type of plot to view. Can be
+#' @param type type of plot to view. Not all types are supported for every object class
+#'   or number of latent dimensions; see the Details section for which
+#'   types are available for each class. Can be
 #'   \describe{
 #'     \item{\code{'info'}}{test information function}
 #'     \item{\code{'rxx'}}{for the reliability function}
@@ -1059,11 +1065,14 @@ setMethod(
 #'     \item{\code{'itemscore'}}{item scoring traceline plots}
 #'     \item{\code{'score'}}{expected total score surface}
 #'     \item{\code{'scorecontour'}}{expected total score contour plot}
+#'     \item{\code{'SEcontour'}}{test standard error contour plot}
 #'     \item{\code{'posteriorTheta'}}{posterior for the latent trait distribution}
 #'     \item{\code{'gen.difficulty'}}{plots items by generalized difficulty estimates
 #'       (see \code{\link{gen.difficulty}})}
 #'     \item{\code{'EAPsum'}}{compares sum-scores to the expected values based
 #'       on the EAP for sum-scores method (see \code{\link{fscores}})}
+#'     \item{\code{'RE'}}{relative efficiency of each group's test information
+#'       function compared to the first group (\code{MultipleGroupClass} objects only)}
 #'   }
 #'
 #'   Note that if \code{dentype = 'empiricalhist'} was used in estimation then
@@ -1071,7 +1080,17 @@ setMethod(
 #'   also will be available to generate the empirical histogram plot, and if
 #'   \code{dentype = 'Davidian-#'} was used then the type \code{'Davidian'}
 #'   will also be available to generate the curve estimates at the quadrature
-#'   nodes used during estimation
+#'   nodes used during estimation.
+#'
+#'   For \code{DiscreteClass} objects (from \code{\link{mdirt}}) this argument
+#'   is instead passed to \code{\link[lattice]{xyplot}} as the lattice plotting
+#'   type (default is \code{'b'}, for both points and lines)
+#' @param collapse logical; for \code{MixtureClass} objects only. If \code{FALSE}
+#'   (default) the latent classes are plotted as separate groups using the
+#'   \code{MultipleGroupClass} method, and therefore only the \code{type}s supported
+#'   for multiple-group objects are available. If \code{TRUE}, the
+#'   functions are combined into a single curve weighted by the
+#'   estimated mixing proportions
 #' @param drop2 logical; where appropriate, for dichotomous response items drop the lowest category
 #'   and provide information pertaining only to the second response option?
 #' @param degrees numeric value ranging from 0 to 90 used in \code{plot} to compute angle
@@ -1106,6 +1125,52 @@ setMethod(
 #' @param colorkey logical argument passed to lattice. Default generated automatically
 #' @param add.ylab2 logical argument passed to lattice. Default generated automatically
 #' @param ... additional arguments to be passed to lattice
+#'
+#' @details
+#' The plot \code{type}s that are available depend on the class of the
+#' object supplied and on the number of latent dimensions in the model.
+#' Supplying a \code{type} that is not supported for a given object will
+#' result in an error.
+#'
+#' \describe{
+#'   \item{\code{SingleGroupClass}}{Models with up to three latent dimensions can be plotted.
+#'     For unidimensional models all types listed above are supported, except
+#'     \code{'infocontour'}, \code{'SEcontour'}, \code{'scorecontour'}, and \code{'RE'}.
+#'     For two-dimensional models the supported types are \code{'info'},
+#'     \code{'infocontour'}, \code{'SE'}, \code{'SEcontour'}, \code{'score'},
+#'     \code{'scorecontour'}, \code{'trace'}, \code{'itemscore'}, \code{'infotrace'},
+#'     and \code{'EAPsum'}.
+#'     For three-dimensional models the supported types are \code{'info'},
+#'     \code{'infocontour'}, \code{'SE'}, \code{'SEcontour'}, \code{'score'},
+#'     \code{'scorecontour'}, and \code{'EAPsum'}. The \code{MI} confidence interval option is only
+#'     available for unidimensional models}
+#'   \item{\code{MultipleGroupClass}}{Models with up to two latent dimensions can be plotted,
+#'     where each group's function is drawn as a separate curve (or panel).
+#'     For unidimensional models the supported types are \code{'info'},
+#'     \code{'SE'}, \code{'infoSE'}, \code{'RE'}, \code{'score'}, \code{'trace'},
+#'     \code{'itemscore'}, \code{'infotrace'}, \code{'gen.difficulty'},
+#'     \code{'EAPsum'}, \code{'empiricalhist'}, and \code{'Davidian'}.
+#'     For \code{'infoSE'} the information functions are drawn with solid
+#'     lines and the standard error functions with dashed lines.
+#'     For two-dimensional models the supported types are \code{'info'},
+#'     \code{'infocontour'}, \code{'SE'}, \code{'RE'}, \code{'score'}, and \code{'EAPsum'}.
+#'     The types \code{'rxx'}, \code{'SEcontour'}, \code{'scorecontour'}, and
+#'     \code{'posteriorTheta'} are not currently supported, nor is the
+#'     \code{MI} argument. To obtain these plots for a specific group, extract
+#'     the group first with \code{\link{extract.group}} and use the
+#'     \code{SingleGroupClass} method (e.g.,
+#'     \code{plot(extract.group(x, 1), type = 'rxx')})}
+#'   \item{\code{MixtureClass}}{When \code{collapse = FALSE} the latent classes are
+#'     treated as groups and the \code{MultipleGroupClass} types apply. When
+#'     \code{collapse = TRUE} the supported types are \code{'info'}, \code{'SE'},
+#'     \code{'infoSE'}, \code{'trace'}, \code{'score'}, \code{'itemscore'},
+#'     \code{'infocontour'}, \code{'SEcontour'}, \code{'infotrace'}, and
+#'     \code{'scorecontour'}}
+#'   \item{\code{DiscreteClass}}{Only plots of the class-conditional response
+#'     probabilities are available (optionally as profile plots via \code{profile = TRUE}),
+#'     and \code{type} is passed to lattice instead. Multiple-group latent class
+#'     models are not currently supported}
+#' }
 #'
 #' @name plot-method
 #' @export
@@ -1157,6 +1222,7 @@ setMethod(
 #' plot(x2, type = 'itemscore', which.items = 1:2)
 #' plot(x2, type = 'trace', which.items = 1, facet_items = FALSE) #facet by group
 #' plot(x2, type = 'info')
+#' plot(x2, type = 'infoSE')
 #' plot(x2, type = 'gen.difficulty')
 #'
 #' x3 <- mirt(Science, 2)
@@ -1181,7 +1247,7 @@ setMethod(
         dots <- list(...)
         if(!(type %in% c('info', 'SE', 'infoSE', 'rxx', 'trace', 'score', 'itemscore',
                        'infocontour', 'infotrace', 'scorecontour', 'empiricalhist', 'Davidian',
-                       'EAPsum', 'posteriorTheta', 'gen.difficulty')))
+                       'EAPsum', 'posteriorTheta', 'gen.difficulty', 'SEcontour')))
             stop('type supplied is not supported', call.=FALSE)
         if (any(degrees > 90 | degrees < 0))
             stop('Improper angle specified. Must be between 0 and 90.', call.=FALSE)
@@ -1200,7 +1266,7 @@ setMethod(
         if(length(degrees) > ncol(ThetaFull)) type <- 'infoangle'
         if(length(degrees) == 1L) degrees <- rep(degrees, ncol(ThetaFull))
         info <- numeric(nrow(ThetaFull))
-        if(type %in% c('info', 'infocontour', 'rxx', 'SE', 'infoSE'))
+        if(type %in% c('info', 'infocontour', 'rxx', 'SE', 'infoSE', 'SEcontour'))
             info <- testinfo(x, ThetaFull, degrees = degrees, which.items=which.items)
         if(type == 'infoangle'){
             for(i in seq_len(length(degrees)))
@@ -1306,7 +1372,7 @@ setMethod(
                     main <- "Test Standard Errors"
                     if(x@Options$exploratory) main <- paste0(main, ' (rotate = \'', rotate, '\')')
                 }
-                return(contourplot(score ~ Theta1 * Theta2 | Theta3, data = plt,
+                return(contourplot(SE ~ Theta1 * Theta2 | Theta3, data = plt,
                                           main = main, xlab = expression(theta[1]),
                                           ylab = expression(theta[2]),
                                    par.strip.text=par.strip.text, par.settings=par.settings, ...))
@@ -1435,7 +1501,7 @@ setMethod(
                     main <- "Test Standard Errors"
                     if(x@Options$exploratory) main <- paste0(main, ' (rotate = \'', rotate, '\')')
                 }
-                return(contourplot(score ~ Theta1 * Theta2, data = plt,
+                return(contourplot(SE ~ Theta1 * Theta2, data = plt,
                                           main = main, xlab = expression(theta[1]),
                                           ylab = expression(theta[2]),
                                    par.strip.text=par.strip.text, par.settings=par.settings, ...))

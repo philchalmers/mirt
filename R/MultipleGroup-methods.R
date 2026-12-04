@@ -71,13 +71,14 @@ setMethod(
                           facet_items = TRUE,
                           theta_lim = c(-6,6),
                           par.strip.text = list(cex = 0.7),
-                          gen.diff_type = 'IRF',
+                          gen.diff_type = 'IRF', add.ylab2 = TRUE,
                           par.settings = list(strip.background = list(col = '#9ECAE1'),
                                               strip.border = list(col = "black")),
                           auto.key = list(space = 'right', points=FALSE, lines=TRUE), ...)
     {
         if (!type %in% c('info','infocontour', 'SE', 'RE', 'score', 'empiricalhist', 'trace',
-                         'itemscore', 'infotrace', 'Davidian', 'EAPsum', 'gen.difficulty'))
+                         'itemscore', 'infotrace', 'Davidian', 'EAPsum', 'gen.difficulty',
+                         'infoSE'))
             stop(type, " is not a valid plot type.", call.=FALSE)
         if (any(degrees > 90 | degrees < 0))
             stop('Improper angle specified. Must be between 0 and 90.', call.=FALSE)
@@ -190,6 +191,23 @@ setMethod(
                 return(xyplot(SE~Theta, plt, type='l', groups=plt$group, main = 'Test Standard Errors',
                               xlab = expression(theta), ylab=expression(SE(theta)), auto.key = auto.key,
                               par.strip.text=par.strip.text, par.settings=par.settings, ...))
+            if(type == 'infoSE'){
+                if(!requireNamespace("latticeExtra", quietly = TRUE))
+                    stop('latticeExtra package is not available. Please install.', call.=FALSE)
+                # group key cannot share the right margin with the second y-axis label
+                if(is.list(auto.key) && identical(auto.key$space, 'right'))
+                    auto.key$space <- 'top'
+                obj1 <- xyplot(info~Theta, plt, type='l', groups=plt$group,
+                               main = 'Test Information (solid) and Standard Errors (dashed)',
+                               xlab = expression(theta), ylab=expression(I(theta)), auto.key = auto.key,
+                               par.strip.text=par.strip.text, par.settings=par.settings)
+                obj2 <- xyplot(SE~Theta, plt, type='l', groups=plt$group, lty = 2,
+                               ylab=expression(SE(theta)),
+                               par.strip.text=par.strip.text, par.settings=par.settings)
+                dargs <- list(obj1=obj1, obj2=obj2, add.ylab2=add.ylab2, ...)
+                if(is.null(dargs$use.style)) dargs$use.style <- FALSE
+                return(do.call(latticeExtra::doubleYScale, dargs))
+            }
             if(type == 'score')
                 return(xyplot(score~Theta, plt, type='l', groups=plt$group,
                               ylim=c(sum(mins)-ybump_full, sum(maxs)+ybump_full),

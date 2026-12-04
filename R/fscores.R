@@ -102,7 +102,9 @@
 #'   (e.g., via Davidian curves or empirical histograms), should this information be used to compute
 #'   the latent trait estimates? Only applicable for EAP-based estimates (EAP, EAPsum, and plausible)
 #' @param response.pattern an optional argument used to calculate the factor scores and standard
-#'   errors for a given response vector or matrix/data.frame
+#'   errors for a given response vector or matrix/data.frame. Not supported for
+#'   \code{MultipleGroupClass} objects; extract the desired group first with
+#'   \code{\link{extract.group}} and pass that object instead
 #' @param append_response.pattern logical; should the inputs from \code{response.pattern} also be
 #'   appended to the factor score output?
 #' @param na.rm logical; remove rows with any missing values? This is generally not required due to

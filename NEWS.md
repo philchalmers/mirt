@@ -22,6 +22,13 @@
   intercepts could be pushed out of order, causing EM to stop early with a `NaN`
   log-likelihood
   
+- `plot(..., type = 'infoSE')` is now supported for multiple-group (and uncollapsed
+  mixture) models, drawing information as solid and standard errors as dashed lines
+  for each group (#298)
+
+- Documentation for `plot()`, `residuals()`, `M2()`, `fscores(response.pattern)`, `personfit()`, and
+  `itemplot()` now states which model classes are not supported
+  
 ### Fixes
 
 - Fixes #299, where `grsm` and other constrained itemtypes did not track the required constraints 

@@ -8,7 +8,8 @@
 #'
 #'
 #' @aliases personfit
-#' @param x a computed model object of class \code{SingleGroupClass} or \code{MultipleGroupClass}
+#' @param x a computed model object of class \code{SingleGroupClass} or \code{MultipleGroupClass}.
+#'   \code{DiscreteClass} and \code{MixtureClass} objects are not currently supported
 #' @param method type of factor score estimation method. See \code{\link{fscores}} for more detail
 #' @param Theta a matrix of factor scores used for statistics that require empirical estimates. If
 #'   supplied, arguments typically passed to \code{fscores()} will be ignored and these values will

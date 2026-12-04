@@ -14,7 +14,8 @@ personfit(
 )
 }
 \arguments{
-\item{x}{a computed model object of class \code{SingleGroupClass} or \code{MultipleGroupClass}}
+\item{x}{a computed model object of class \code{SingleGroupClass} or \code{MultipleGroupClass}.
+\code{DiscreteClass} and \code{MixtureClass} objects are not currently supported}
 
 \item{method}{type of factor score estimation method. See \code{\link{fscores}} for more detail}
 

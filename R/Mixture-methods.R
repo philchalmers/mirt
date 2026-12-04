@@ -68,6 +68,7 @@ setMethod(
     }
 )
 
+#' @rdname plot-method
 setMethod(
     f = "plot",
     signature = signature(x = 'MixtureClass', y = 'missing'),
@@ -97,7 +98,7 @@ plot_mixture <- function(x, y, type = 'score', npts = 200, degrees = 45,
     dots <- list(...)
     pis <- extract.mirt(x, 'pis')
     if(!(type %in% c('info', 'SE', 'infoSE', 'trace', 'score', 'itemscore',
-                     'infocontour', 'infotrace', 'scorecontour')))
+                     'infocontour', 'infotrace', 'scorecontour', 'SEcontour')))
         stop('type supplied is not supported', call.=FALSE)
     if (any(degrees > 90 | degrees < 0))
         stop('Improper angle specified. Must be between 0 and 90.', call.=FALSE)
@@ -113,10 +114,10 @@ plot_mixture <- function(x, y, type = 'score', npts = 200, degrees = 45,
         ThetaFull <- prodterms(Theta,prodlist)
     if(length(degrees) == 1L) degrees <- rep(degrees, ncol(ThetaFull))
     info <- numeric(nrow(ThetaFull))
-    if(type %in% c('info', 'infocontour', 'rxx', 'SE', 'infoSE', 'infotrace')){
+    if(type %in% c('info', 'infocontour', 'rxx', 'SE', 'infoSE', 'infotrace', 'SEcontour')){
         info <- pis[1L] * testinfo(x@ParObjects$pars[[1L]], ThetaFull, degrees = degrees, which.items=which.items)
         for(g in 2L:length(pis))
-            info <- pis[g] * testinfo(x@ParObjects$pars[[g]], ThetaFull, degrees = degrees, which.items=which.items)
+            info <- info + pis[g] * testinfo(x@ParObjects$pars[[g]], ThetaFull, degrees = degrees, which.items=which.items)
     }
     mins <- x@Data$mins
     maxs <- extract.mirt(x, 'K') + mins - 1
@@ -131,6 +132,10 @@ plot_mixture <- function(x, y, type = 'score', npts = 200, degrees = 45,
     }
     itemtrace <- computeItemtrace(x@ParObjects$pars, ThetaFull, x@Model$itemloc,
                                   CUSTOM.IND=x@Internals$CUSTOM.IND, pis=pis)
+    # computeItemtrace() stacks the class-specific tracelines; collapse with the mixing proportions
+    mixsum <- function(FUN) Reduce(`+`, lapply(seq_along(pis), function(g) pis[g] * FUN(g)))
+    nTheta <- nrow(ThetaFull)
+    itemtrace <- mixsum(function(g) itemtrace[(g-1L)*nTheta + seq_len(nTheta), , drop=FALSE])
     score <- c()
     for(i in 1:J)
         score <- c(score, (0:(x@Data$K[i]-1) + mins[i]) * (i %in% which.items))
@@ -177,7 +182,7 @@ plot_mixture <- function(x, y, type = 'score', npts = 200, degrees = 45,
                 main <- "Test Standard Errors"
                 if(x@Options$exploratory) main <- paste0(main, ' (rotate = \'', rotate, '\')')
             }
-            return(contourplot(score ~ Theta1 * Theta2 | Theta3, data = plt,
+            return(contourplot(SE ~ Theta1 * Theta2 | Theta3, data = plt,
                                main = main, xlab = expression(theta[1]),
                                ylab = expression(theta[2]),
                                par.strip.text=par.strip.text, par.settings=par.settings, ...))
@@ -240,7 +245,7 @@ plot_mixture <- function(x, y, type = 'score', npts = 200, degrees = 45,
                 main <- "Test Standard Errors"
                 if(x@Options$exploratory) main <- paste0(main, ' (rotate = \'', rotate, '\')')
             }
-            return(contourplot(score ~ Theta1 * Theta2, data = plt,
+            return(contourplot(SE ~ Theta1 * Theta2, data = plt,
                                main = main, xlab = expression(theta[1]),
                                ylab = expression(theta[2]),
                                par.strip.text=par.strip.text, par.settings=par.settings, ...))
@@ -354,7 +359,7 @@ plot_mixture <- function(x, y, type = 'score', npts = 200, degrees = 45,
             names(P) <- colnames(x@Data$data)[which.items]
             ind <- 1L
             for(i in which.items){
-                tmp <- probtrace(extract.item(x, i), ThetaFull)
+                tmp <- mixsum(function(g) probtrace(extract.item(x, i, group=g), ThetaFull))
                 if(ncol(tmp) == 2L) tmp <- tmp[,2, drop=FALSE]
                 tmp2 <- data.frame(P=as.numeric(tmp), cat=gl(ncol(tmp), k=nrow(Theta),
                                                              labels=paste0('P', seq_len(ncol(tmp)))))
@@ -386,9 +391,7 @@ plot_mixture <- function(x, y, type = 'score', npts = 200, degrees = 45,
             names(S) <- colnames(x@Data$data)[which.items]
             ind <- 1L
             for(i in which.items){
-                S[[ind]] <- pis[1L] * expected.item(extract.item(x, i, group = 1), ThetaFull, mins[i])
-                for(g in 2L:length(pis))
-                    S[[ind]] <- S[[ind]] + pis[g] * expected.item(extract.item(x, i, group = 1), ThetaFull, mins[i])
+                S[[ind]] <- mixsum(function(g) expected.item(extract.item(x, i, group=g), ThetaFull, mins[i]))
                 ind <- ind + 1L
             }
             Sstack <- do.call(c, S)
@@ -411,7 +414,7 @@ plot_mixture <- function(x, y, type = 'score', npts = 200, degrees = 45,
                 main <- 'Item information trace lines'
             I <- matrix(NA, nrow(Theta), J)
             for(i in which.items)
-                I[,i] <- iteminfo(extract.item(x, i), ThetaFull)
+                I[,i] <- mixsum(function(g) iteminfo(extract.item(x, i, group=g), ThetaFull))
             I <- t(na.omit(t(I)))
             items <- rep(colnames(x@Data$data)[which.items], each=nrow(Theta))
             plotobj <- data.frame(I = as.numeric(I), Theta=Theta, item=items)
