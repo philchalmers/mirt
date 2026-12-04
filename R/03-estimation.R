@@ -129,8 +129,13 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
         if(any(is.na(group))){
             if(opts$message)
                 message('NA values in group removed, along with associated rows in data')
-            data <- data[!is.na(group), , drop=FALSE]
-            group <- group[!is.na(group)]
+            keep_grp <- !is.na(group)
+            data <- data[keep_grp, , drop=FALSE]
+            group <- group[keep_grp]
+            if(!is.null(survey.weights))
+                survey.weights <- survey.weights[keep_grp]
+            if(!is.null(latent.regression))
+                latent.regression$df <- latent.regression$df[keep_grp, , drop=FALSE]
         }
         if(!is.null(customItems) || any(itemtype %in% Experimental_itemtypes()))
             opts$calcNull <- FALSE
@@ -197,8 +202,13 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
             Data$rowID <- unname(which(pick))
             data <- subset(data, pick)
             group <- subset(group, pick)
-            if(!is.null(latent.regression) || !is.null(mixed.design))
-                covdata <- covdata[-Data$completely_missing, , drop=FALSE]
+            if(!is.null(survey.weights))
+                survey.weights <- survey.weights[pick]
+            if(!is.null(latent.regression) && nrow(latent.regression$df) == length(pick))
+                latent.regression$df <- latent.regression$df[pick, , drop=FALSE]
+            if(!is.null(mixed.design) && !is.null(attr(mixed.design, 'covdata')) &&
+               nrow(attr(mixed.design, 'covdata')) == length(pick))
+                attr(mixed.design, 'covdata') <- attr(mixed.design, 'covdata')[pick, , drop=FALSE]
         }
         Data$data <- data
 
@@ -219,6 +229,13 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
         Data$mins <- suppressWarnings(apply(data, 2L, min, na.rm=TRUE))
         Data$mins[!is.finite(Data$mins)] <- 0L
         if(!is.null(opts$technical$mins)) Data$mins <- opts$technical$mins
+        if(opts$zeroExtreme && !is.list(large)){
+            n_is_na <- rowSums(is.na(Data$data))
+            sums <- colSums(t(Data$data) - Data$mins, na.rm=TRUE)
+            maxs <- apply(Data$data, 2L, function(x) length(unique(na.omit(x)))) - 1L
+            if(is.null(survey.weights)) survey.weights <- rep(1, nrow(Data$data))
+            survey.weights[sums == 0L | (sums + n_is_na) == sum(maxs)] <- 0
+        }
         if(is.character(model)){
             tmp <- any(sapply(colnames(data), grepl, x=model))
             model <- mirt.model(model, itemnames = if(tmp) colnames(data) else NULL)
@@ -342,7 +359,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
                      call.=FALSE)
             lrPars <- make.lrdesign(df=latent.regression$df, formula=latent.regression$formula,
                                     factorNames=PrepListFull$factorNames, EM=latent.regression$EM,
-                                    TOL=opts$TOL)
+                                    TOL=opts$TOL, survey.weights=survey.weights)
             lrPars@parnum <- parnumber:(parnumber - 1L + length(lrPars@par))
             parnumber <- max(lrPars@parnum) + 1L
             if(opts$dentype == 'discrete'){
@@ -366,13 +383,6 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
     } else {
         if(!is.list(large)){
             tmpdata <- Data$data
-            if(opts$zeroExtreme){
-                n_is_na <- rowSums(is.na(tmpdata))
-                sums <- colSums(t(tmpdata) - Data$mins, na.rm=TRUE)
-                maxs <- apply(tmpdata, 2L, function(x) length(unique(na.omit(x)))) - 1L
-                if(is.null(survey.weights)) survey.weights <- rep(1, nrow(tmpdata))
-                survey.weights[sums == 0L | (sums + n_is_na) == sum(maxs)] <- 0
-            }
             tmptabdata <- if(is.logical(large) && large){
                 maketabDataLarge(tmpdata=tmpdata, group=Data$group,
                                  groupNames=if(opts$dentype != 'mixture') Data$groupNames else 'full',
@@ -393,14 +403,19 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
         }
         Data$tabdatalong <- large$tabdata
         Data$tabdata <- large$tabdata2
+        Data$sw <- vector('list', Data$ngroups)
         for(g in seq_len(Data$ngroups)){
             if(opts$dentype == 'mixture'){
                 Data$fulldata[[g]] <- PrepListFull$fulldata
                 Data$Freq[[g]] <- large$Freq[[1L]]
+                Data$sw[[g]] <- if(!is.null(survey.weights)) as.numeric(survey.weights)
+                    else rep(1, nrow(Data$fulldata[[g]]))
             } else {
-                Data$fulldata[[g]] <- PrepListFull$fulldata[Data$group == Data$groupNames[g],
-                                                            , drop=FALSE]
+                pick_g <- Data$group == Data$groupNames[g]
+                Data$fulldata[[g]] <- PrepListFull$fulldata[pick_g, , drop=FALSE]
                 Data$Freq[[g]] <- large$Freq[[g]]
+                Data$sw[[g]] <- if(!is.null(survey.weights)) as.numeric(survey.weights[pick_g])
+                    else rep(1, sum(pick_g))
             }
         }
     }
@@ -732,7 +747,9 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
             Pl[[g]] <- rlist[[g]]$expected
             logPltmp <- logExpected(rlist[[g]])
             if(opts$full){
-                rg <- 1
+                rg <- Data$sw[[g]]
+                logPltmp <- logPltmp[rg != 0]
+                rg <- rg[rg != 0]
                 G2group[g] <- NaN
             } else {
                 rg <- Data$Freq[[g]]

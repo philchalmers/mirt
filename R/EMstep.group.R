@@ -344,7 +344,7 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                               dentype=dentype, nfact=nfact, keep_vcov_PD=list$keep_vcov_PD,
                               rlist=rlist, constrain=constrain, nconstrain=nconstrain, DERIV=DERIV, Mrate=Mrate,
                               TOL=list$MSTEPTOL, solnp_args=solnp_args, full=full, lrPars=lrPars,
-                              control=control)
+                              control=control, sw=if(full) Data$sw[[1L]] else NULL)
             if(dentype == 'EHW' && cycles > 1L){
                 for(g in seq_len(ngroups)){
                     tmpparnum <- pars[[g]][[J+1L]]@parnum
@@ -548,9 +548,11 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
             }
             deriv <- Deriv(x=pars[[group]][[i+1L]], CUSTOM.IND=CUSTOM.IND,
                            Theta=gTheta[[group]], EM = TRUE,
-                           pars=pars[[group]], tabdata=Data$tabdatalong,
-                           freq=Data$Freq[[group]], prior=Prior[[group]],
-                           itemloc=itemloc,
+                           pars=pars[[group]],
+                           tabdata=if(full) Data$fulldata[[group]] else Data$tabdatalong,
+                           freq=if(full) Data$sw[[group]] else Data$Freq[[group]],
+                           prior=Prior[[group]],
+                           itemloc=itemloc, full=full, lrPars=lrPars,
                            bfactor_info=if(dentype == 'bfactor')
                                list(specific=specific, sitems=sitems, nfact=nfact) else NULL,
                            estHess=TRUE,
@@ -563,7 +565,7 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                 tmp <- Mstep.LR(Theta=gTheta[[group]], CUSTOM.IND=CUSTOM.IND, pars=pars[[group]],
                                 itemloc=itemloc, fulldata=Data$fulldata[[1L]], prior=Prior[[group]],
                                 lrPars=lrPars, retscores=TRUE)
-                deriv <- Deriv(lrPars, cov=gp$gcov, theta=tmp)
+                deriv <- Deriv(lrPars, cov=gp$gcov, theta=tmp, weights=Data$sw[[group]])
                 for(i in 0L:(ncol(deriv$grad)-1L))
                     h[lrPars@parnum[1L:nrow(deriv$grad) + nrow(deriv$grad)*i],
                       lrPars@parnum[1L:nrow(deriv$grad) + nrow(deriv$grad)*i]] <- deriv$hess
@@ -626,7 +628,7 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                                        pars=pars, L=L, constrain=constrain, delta=list$delta,
                                        est=est, shortpars=shortpars, longpars=longpars,
                                        gTheta=gTheta, list=list, ngroups=ngroups, J=J,
-                                       dentype=dentype, sitems=sitems, nfact=nfact,
+                                       dentype=dentype, sitems=sitems, nfact=nfact, lrPars=lrPars,
                                        rlist=rlist, full=full, Data=Data, mixtype=mixtype,
                                        specific=specific, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
                                        prior=prior, Priorbetween=Priorbetween, Prior=Prior,

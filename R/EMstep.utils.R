@@ -17,7 +17,8 @@ Estep <- function(pars, Data, gTheta, prior, Prior, Priorbetween, specific, site
         LL <- sum(Data$Freq[[1L]] * logExpected(rlist[[1L]]))
     } else {
         for(g in seq_len(ngroups)){
-            freq <- if(full) 1 else Data$Freq[[g]]
+            freq <- if(full) (if(!is.null(Data$sw)) Data$sw[[g]] else rep(1, nrow(tabdata)))
+                else Data$Freq[[g]]
             if(dentype == 'bfactor'){
                 rlist[[g]] <- Estep.bfactor(pars=pars[[g]], tabdata=tabdata, freq=Data$Freq[[g]],
                                             Theta=gTheta[[g]], prior=prior[[g]], wmiss=Data$wmiss,
@@ -25,12 +26,13 @@ Estep <- function(pars, Data, gTheta, prior, Prior, Priorbetween, specific, site
                                             sitems=sitems, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
                                             Etable=Etable, omp_threads=omp_threads)
             } else {
-                rlist[[g]] <- Estep.mirt(pars=pars[[g]], tabdata=tabdata, freq=Data$Freq[[g]],
+                rlist[[g]] <- Estep.mirt(pars=pars[[g]], tabdata=tabdata, freq=freq,
                                          CUSTOM.IND=CUSTOM.IND, Theta=gTheta[[g]], wmiss=Data$wmiss,
                                          prior=Prior[[g]], itemloc=itemloc, full=full, Etable=Etable,
                                          omp_threads=omp_threads)
             }
-            LL <- LL + sum(freq * logExpected(rlist[[g]]), na.rm = TRUE)
+            pick_nz <- freq != 0
+            LL <- LL + sum(freq[pick_nz] * logExpected(rlist[[g]])[pick_nz], na.rm = TRUE)
             rlist[[g]]$r1[is.nan(rlist[[g]]$r1)] <- 0
         }
     }
@@ -44,7 +46,9 @@ Estep.mirt <- function(pars, tabdata, freq, Theta, prior, itemloc, CUSTOM.IND, w
     if(is.null(itemtrace))
         itemtrace <- computeItemtrace(pars=pars, Theta=Theta, itemloc=itemloc,
                                       CUSTOM.IND=CUSTOM.IND, omp_threads=omp_threads)
-    retlist <- if(full) .Call("Estep2", itemtrace, prior, tabdata,
+    if(full && length(freq) == 1L)
+        freq <- rep(as.numeric(freq), nrow(tabdata))
+    retlist <- if(full) .Call("Estep2", itemtrace, prior, tabdata, freq,
                               wmiss, Etable, omp_threads)
         else .Call("Estep", itemtrace, prior, tabdata, freq,
                    wmiss, Etable, omp_threads)
@@ -91,7 +95,7 @@ Estep.mixture <- function(pars, tabdata, freq, Theta, prior, itemloc, CUSTOM.IND
 Mstep <- function(pars, est, longpars, ngroups, J, gTheta, itemloc, PrepList, L, ANY.PRIOR,
                   UBOUND, LBOUND, constrain, DERIV, Prior, rlist, CUSTOM.IND, solnp_args,
                   SLOW.IND, dentype, nfact, Moptim, Mrate, TOL, full,
-                  lrPars, keep_vcov_PD, control, nconstrain = NULL){
+                  lrPars, keep_vcov_PD, control, nconstrain = NULL, sw = NULL){
     p <- longpars[est]
     if(length(p)){
         if(Moptim == 'BFGS'){
@@ -206,7 +210,7 @@ Mstep <- function(pars, est, longpars, ngroups, J, gTheta, itemloc, PrepList, L,
     }
     if(full){
         res <- Mstep.LR(Theta=gTheta[[1L]], CUSTOM.IND=CUSTOM.IND, pars=pars[[1L]], lrPars=lrPars,
-                        itemloc=itemloc, fulldata=PrepList[[1L]]$fulldata, prior=Prior[[1L]])
+                        itemloc=itemloc, fulldata=PrepList[[1L]]$fulldata, prior=Prior[[1L]], sw=sw)
         longpars[lrPars@parnum] <- res$beta
         if(dentype != 'discrete')
             longpars[pars[[1L]][[J+1L]]@parnum[pars[[1L]][[J+1L]]@est]] <-
@@ -506,7 +510,7 @@ BL.grad <- function(x, ...){
 }
 
 Mstep.LR <- function(Theta, CUSTOM.IND, pars, itemloc, fulldata, prior,
-                     lrPars, retscores=FALSE){
+                     lrPars, retscores=FALSE, sw=NULL){
     itemtrace <- computeItemtrace(pars=pars, Theta=Theta, itemloc=itemloc,
                                   CUSTOM.IND=CUSTOM.IND)
     mu <- lrPars@mus
@@ -514,8 +518,14 @@ Mstep.LR <- function(Theta, CUSTOM.IND, pars, itemloc, fulldata, prior,
     ret <- .Call('EAPgroup', itemtrace, fulldata, Theta, prior, mu)
     scores <- ret[[1L]]; vars <- ret[[2L]]
     if(retscores) return(scores)
-    beta <- qr.coef(lrPars@qr_XX$qr, t(X) %*% scores)
-    siglong <- colMeans(vars)
+    if(is.null(sw)){
+        beta <- qr.coef(lrPars@qr_XX$qr, crossprod(X, scores))
+        siglong <- colMeans(vars)
+    } else {
+        w <- as.numeric(sw)
+        beta <- qr.coef(lrPars@qr_XX$qr, crossprod(X, w * scores))
+        siglong <- colSums(w * vars) / sum(w)
+    }
     beta[!lrPars@est] <- lrPars@par[!lrPars@est]
     return(list(beta=beta, siglong=c(rep(0, ncol(Theta)), siglong)))
 }

@@ -151,7 +151,7 @@ RcppExport SEXP Estep(SEXP Ritemtrace, SEXP Rprior, SEXP RX, SEXP Rr,
 }
 
 void _Estep2(vector<double> &expected, vector<double> &r1vec, vector<double> &r1g,
-    const NumericMatrix &prior, const IntegerMatrix &data, 
+    const NumericMatrix &prior, const vector<double> &r, const IntegerMatrix &data, 
     const NumericMatrix &itemtrace, const vector<double> &wmiss, const bool &Etable,
     vector<double> &logexpected)
 {
@@ -164,6 +164,7 @@ void _Estep2(vector<double> &expected, vector<double> &r1vec, vector<double> &r1
         vector<double> posterior(nquad);
         #pragma omp for reduction(vec_double_plus : r1vec, r1g)
         for (int pat = 0; pat < npat; ++pat){
+            if(r[pat] < ABSMIN) continue;
             for(int q = 0; q < nquad; ++q)
                 posterior[q] = prior(pat,q);
             for (int item = 0; item < nitems; ++item)
@@ -183,7 +184,7 @@ void _Estep2(vector<double> &expected, vector<double> &r1vec, vector<double> &r1
             if(Etable){
                 const double denom = sum > 0.0 ? sum : expd;
                 for(int q = 0; q < nquad; ++q)
-                     posterior[q] = posterior[q] / denom;
+                     posterior[q] = r[pat] * posterior[q] / denom;
                  for (int item = 0; item < nitems; ++item){
                      if (data(pat,item)){
                          for(int q = 0; q < nquad; ++q){
@@ -198,12 +199,13 @@ void _Estep2(vector<double> &expected, vector<double> &r1vec, vector<double> &r1
 }
 
 //Estep for mirt
-RcppExport SEXP Estep2(SEXP Ritemtrace, SEXP Rprior, SEXP RX, 
+RcppExport SEXP Estep2(SEXP Ritemtrace, SEXP Rprior, SEXP RX, SEXP Rr,
                        SEXP Rwmiss, SEXP REtable, SEXP Romp_threads)
 {
     BEGIN_RCPP
 
     const NumericMatrix prior(Rprior);
+    const vector<double> r = as< vector<double> >(Rr);
     const IntegerMatrix data(RX);
     const NumericMatrix itemtrace(Ritemtrace);
     const vector<double> wmiss = as< vector<double> >(Rwmiss);
@@ -219,7 +221,7 @@ RcppExport SEXP Estep2(SEXP Ritemtrace, SEXP Rprior, SEXP RX,
     vector<double> r1g(nquad, 0.0);
     List ret;
 
-    _Estep2(expected, r1vec, r1g, prior, data, itemtrace, wmiss, Etable, logexpected);
+    _Estep2(expected, r1vec, r1g, prior, r, data, itemtrace, wmiss, Etable, logexpected);
     NumericMatrix r1 = vec2mat(r1vec, nquad, nitems);
     ret["r1"] = r1;
     ret["r1g"] = wrap(r1g);

@@ -10,16 +10,19 @@ EML <- function(par, obj, Theta){
 }
 
 EML2 <- function(x, Theta, pars, tabdata, freq, itemloc, CUSTOM.IND, bfactor_info,
-                 qmc_logden = NULL){
+                 qmc_logden = NULL, full = FALSE, lrPars = NULL){
     obj <- pars[[length(pars)]]
     obj@par[obj@est] <- x
     gp <- ExtractGroupPars(obj)
-    mu <- gp$gmeans
+    mu <- if(full && length(lrPars)) lrPars@mus else gp$gmeans
     sigma <- gp$gcov
     th_sub <- Theta[ ,seq_len(obj@nfact), drop=FALSE]
     if(!is.null(qmc_logden)){
-        lt <- mirt_dmvnorm(th_sub, mean=mu, sigma=sigma, log=TRUE, stable=FALSE)
-        prior <- qmc_importance_prior(lt, qmc_logden, full=FALSE)
+        lt <- mirt_dmvnorm(th_sub, mean=mu, sigma=sigma, log=TRUE, quad=full, stable=FALSE)
+        prior <- qmc_importance_prior(lt, qmc_logden, full=full)
+    } else if(full){
+        prior <- mirt_dmvnorm(th_sub, mean=mu, sigma=sigma, quad=TRUE)
+        prior <- prior/rowSums(prior)
     } else {
         prior <- mirt_dmvnorm(th_sub, mean=mu, sigma=sigma)
         prior <- prior/sum(prior)
@@ -49,10 +52,10 @@ EML2 <- function(x, Theta, pars, tabdata, freq, itemloc, CUSTOM.IND, bfactor_inf
     } else {
         rlist <- Estep.mirt(pars=pars, tabdata=tabdata, freq=freq, wmiss=rep(1, nrow(tabdata)),
                             Theta=Theta, prior=prior, itemloc=itemloc,
-                            CUSTOM.IND=CUSTOM.IND, full=FALSE, omp_threads=1L)
+                            CUSTOM.IND=CUSTOM.IND, full=full, Etable=FALSE, omp_threads=1L)
     }
     tmp <- logExpected(rlist)
-    pick <- is.finite(tmp)
+    pick <- is.finite(tmp) & (freq != 0)
     LL <- sum(freq[pick]*tmp[pick])
     LL <- LL.Priors(x=obj, LL=LL)
     return(LL)
@@ -364,7 +367,7 @@ setMethod(
     definition = function(x, Theta, CUSTOM.IND, EM = FALSE, pars = NULL, itemloc = NULL,
                           tabdata = NULL, freq = NULL,
                           estHess=FALSE, prior = NULL, bfactor_info=NULL,
-                          qmc_logden = NULL){
+                          qmc_logden = NULL, full = FALSE, lrPars = NULL){
         if(x@itemclass < 0L){
             LLfun <- function(par, obj, Theta){
                 obj@par[obj@est] <- par
@@ -397,6 +400,7 @@ setMethod(
                                                              itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
                                                              bfactor_info=bfactor_info,
                                                              qmc_logden=qmc_logden,
+                                                             full=full, lrPars=lrPars,
                                                              type = if(ncol(Theta) > 2)  "central"
                                                                     else 'Richardson', gradient=FALSE)
                     }
@@ -541,9 +545,10 @@ setMethod(
 setMethod(
     f = "Deriv",
     signature = signature(x = 'lrPars'),
-    definition = function(x, cov, theta, estHess = TRUE){
+    definition = function(x, cov, theta, estHess = TRUE, weights = NULL){
         inv_sigma <- solve(cov)
-        tmp <- t(inv_sigma %*% t(theta - x@mus) %*% x@X)
+        res <- if(is.null(weights)) theta - x@mus else (theta - x@mus) * as.numeric(weights)
+        tmp <- t(inv_sigma %*% t(res) %*% x@X)
         tmp2 <- -det(inv_sigma) * x@tXX
         list(grad=tmp, hess=tmp2)
     }
