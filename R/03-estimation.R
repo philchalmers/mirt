@@ -310,9 +310,13 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
         for(g in seq_len(Data$ngroups)){
             if(g != 1L){
                 if(is.null(itemtypefull) && length(unique(Data$model$x[,'OptionalGroups'])) == 1)
-                    PrepList[[g]] <- list(pars=PrepList[[1L]]$pars)
+                    PrepList[[g]] <- list(pars=PrepList[[1L]]$pars,
+                                          constrain=PrepList[[1L]]$constrain)
                 else attr(PrepList[[g]]$pars, 'nclasspars') <-
                         sapply(PrepList[[g]]$pars, function(y) length(y@parnum))
+                if(length(PrepList[[g]]$constrain))
+                    PrepList[[g]]$constrain <- lapply(PrepList[[g]]$constrain,
+                                                      function(x) x + parnumber - 1L)
                 for(i in 1L:length(PrepList[[g]]$pars)){
                     PrepList[[g]]$pars[[i]]@parnum <- parnumber:(parnumber +
                                                     length(PrepList[[g]]$pars[[i]]@parnum) - 1L)

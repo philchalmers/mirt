@@ -219,3 +219,64 @@ test_that('one factor', {
     expect_equal(so[[2]]$fcor[c(2,3,6)], c(0.3240661, 0.7799120, 0.1971916), tolerance = 1e-2)
 
 })
+
+test_that('multipleGroup propagates within-group constraints for grsm/grsmIRT/rsm', {
+    set.seed(1234)
+    group2 <- rep(c('G1', 'G2'), length.out = nrow(Science))
+
+    # 1. Configural grsm should match separate single-group grsm fits
+    mg_grsm <- multipleGroup(Science, 1, group = group2, itemtype = 'grsm', verbose = FALSE)
+    sg1 <- mirt(Science[group2 == 'G1', ], 1, itemtype = 'grsm', verbose = FALSE)
+    sg2 <- mirt(Science[group2 == 'G2', ], 1, itemtype = 'grsm', verbose = FALSE)
+
+    cfs_mg <- coef(mg_grsm, simplify = TRUE)
+    cfs_sg1 <- coef(sg1, simplify = TRUE)$items
+    cfs_sg2 <- coef(sg2, simplify = TRUE)$items
+
+    # Category thresholds b1..b3 must be equal across items within each group
+    for(g in c('G1', 'G2')){
+        bmat <- cfs_mg[[g]]$items[, c('b1', 'b2', 'b3'), drop = FALSE]
+        expect_true(all(apply(bmat, 2L, function(x) max(abs(x - x[1L])) < 1e-8)))
+    }
+    expect_equal(as.numeric(logLik(mg_grsm)),
+                 as.numeric(logLik(sg1) + logLik(sg2)), tolerance = 1e-3)
+    expect_equal(cfs_mg$G1$items, cfs_sg1, tolerance = 1e-2)
+    expect_equal(cfs_mg$G2$items, cfs_sg2, tolerance = 1e-2)
+
+    # 2. pars = 'values' round-trip preserves within-group constraints in focal groups
+    sv <- multipleGroup(Science, 1, group = group2, itemtype = 'grsm', pars = 'values')
+    expect_true(all(sv$const[sv$group == 'G2' & sv$name %in% c('b1', 'b2', 'b3')] != 'none'))
+    mg_grsm_sv <- multipleGroup(Science, 1, group = group2, itemtype = 'grsm',
+                                pars = sv, verbose = FALSE)
+    expect_equal(as.numeric(logLik(mg_grsm_sv)), as.numeric(logLik(mg_grsm)), tolerance = 1e-4)
+
+    # 3. Metric invariance with grsm (equal slopes across groups, separate rating scales within groups)
+    mg_metric <- multipleGroup(Science, 1, group = group2, itemtype = 'grsm',
+                               invariance = c('slopes', 'free_var'), verbose = FALSE)
+    cfs_metric <- coef(mg_metric, simplify = TRUE)
+    expect_equal(cfs_metric$G1$items[, 'a1'], cfs_metric$G2$items[, 'a1'], tolerance = 1e-8)
+    for(g in c('G1', 'G2')){
+        bmat <- cfs_metric[[g]]$items[, c('b1', 'b2', 'b3'), drop = FALSE]
+        expect_true(all(apply(bmat, 2L, function(x) max(abs(x - x[1L])) < 1e-8)))
+    }
+
+    # 4. Configural rsm should also propagate within-group constraints to focal groups
+    mg_rsm <- multipleGroup(Science, 1, group = group2, itemtype = 'rsm', verbose = FALSE)
+    rsm1 <- mirt(Science[group2 == 'G1', ], 1, itemtype = 'rsm', verbose = FALSE)
+    rsm2 <- mirt(Science[group2 == 'G2', ], 1, itemtype = 'rsm', verbose = FALSE)
+    cfs_rsm <- coef(mg_rsm, simplify = TRUE)
+    for(g in c('G1', 'G2')){
+        bmat <- cfs_rsm[[g]]$items[, c('b1', 'b2', 'b3'), drop = FALSE]
+        expect_true(all(apply(bmat, 2L, function(x) max(abs(x - x[1L])) < 1e-8)))
+    }
+    expect_equal(as.numeric(logLik(mg_rsm)),
+                 as.numeric(logLik(rsm1) + logLik(rsm2)), tolerance = 1e-3)
+
+    # 5. Matrix itemtype (group-specific PrepData path): graded in G1, grsm in G2
+    itmat <- rbind(rep('graded', ncol(Science)), rep('grsm', ncol(Science)))
+    mg_mix <- multipleGroup(Science, 1, group = group2, itemtype = itmat, verbose = FALSE)
+    cfs_mix <- coef(mg_mix, simplify = TRUE)
+    bmat_g2 <- cfs_mix$G2$items[, c('b1', 'b2', 'b3'), drop = FALSE]
+    expect_true(all(apply(bmat_g2, 2L, function(x) max(abs(x - x[1L])) < 1e-8)))
+    expect_equal(cfs_mix$G2$items, cfs_sg2, tolerance = 1e-2)
+})
