@@ -3080,6 +3080,9 @@ QMC_quad <- function(npts, nfact, lim = c(0,1), leap=409, norm=FALSE, random.typ
 MC_quad <- function(npts, nfact, lim)
     qnorm(matrix(runif(n=npts * nfact, min = lim[1L], max = lim[2]), npts, nfact))
 
+#' Internal response sampling function
+#' @param P an N by K matrix of probabilities
+#' @export
 respSample <- function(P) .Call("respSample", P)
 
 as.mirt_df <- function(df){
