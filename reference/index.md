@@ -275,6 +275,9 @@
 - [`residuals(`*`<SingleGroupClass>`*`)`](https://philchalmers.github.io/mirt/reference/residuals-method.md)
   : Compute model residuals
 
+- [`respSample()`](https://philchalmers.github.io/mirt/reference/respSample.md)
+  : Internal response sampling function
+
 - [`reverse.score()`](https://philchalmers.github.io/mirt/reference/reverse.score.md)
   : Reverse score one or more items from a response matrix
 
