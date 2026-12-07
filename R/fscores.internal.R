@@ -115,7 +115,8 @@ setMethod(
                               large='return'))
                 newmod@Data <- list(data=response.pattern, tabdata=large$tabdata2,
                                    tabdatalong=large$tabdata, Freq=large$Freq, ngroups=1L, covdata=covdata,
-                                   K=extract.mirt(object, 'K'), mins=rep(0L, ncol(response.pattern)))
+                                   K=extract.mirt(object, 'K'), mins=rep(0L, ncol(response.pattern)),
+                                   nitems=ncol(response.pattern))
                 if(!is.null(covdata)){
                     newmod@Data$fulldata <- list(large$tabdata)
                     lrPars <- newmod@ParObjects$lrPars
@@ -210,8 +211,8 @@ setMethod(
         itemloc <- object@Model$itemloc
         gp <- if(!discrete) ExtractGroupPars(object@ParObjects$pars[[length(itemloc)]]) else list()
         if(object@Options$exploratory){
-            so <- summary(object, rotate=rotate, Target=Target, verbose = FALSE)
-            a <- rotateLambdas(so)
+            so <- summary(object, SE = FALSE, rotate=rotate, Target=Target, verbose = FALSE)
+            a <- rotateLambdas(so, pars)
             for(i in seq_len(J))
                 pars[[i]]@par[seq_len(nfact)] <- a[i, ]
             gp$gmeans <- rep(0, nfact)
