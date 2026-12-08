@@ -19,3 +19,7 @@ tests/tests/testdata/
 ^pkgdown$
 ^\.github$
 dev/
+^CLAUDE\.md$
+^TODO\.md$
+^TODO\.local\.md$
+^\.claude$
