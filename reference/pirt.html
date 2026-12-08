@@ -1609,13 +1609,13 @@ Applied Psychological Measurement, 37(1), 41-57.</p>
 <span class="r-in"><span><span class="co"># projected dimensions</span></span></span>
 <span class="r-in"><span><span class="va">customTheta</span> <span class="op">&lt;-</span> <span class="fu">pirt_customTheta</span><span class="op">(</span><span class="va">simmod.MHRM</span>, project<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">customTheta</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      [,1]       [,2]       [,3]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]   -6  0.3172112  0.6744736</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]   -6 -1.0304451  1.3082185</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]   -6  1.5301018 -1.5258007</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]   -6 -1.5314216 -0.9002863</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]   -6  1.0291252  1.7636368</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]   -6 -0.3185310 -2.4256636</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      [,1]       [,2]        [,3]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]   -6  1.1086784  1.75761125</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]   -6 -0.2155404 -2.90082496</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]   -6  2.3332877  0.03470316</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]   -6 -2.3337044  1.31042332</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]   -6  0.2151237 -1.32606502</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]   -6 -1.1090951 -0.42071522</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/pairs.html" class="external-link">pairs</a></span><span class="op">(</span><span class="va">customTheta</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="pirt-11.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
@@ -1637,33 +1637,33 @@ Applied Psychological Measurement, 37(1), 41-57.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 30500</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Latent density type: Gaussian </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood = -18922.55</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood = -18922.88</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Estimated parameters: 33 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> AIC = 37911.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> BIC = 38095.93; SABIC = 37991.08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> G2 (65502) = 8570.6, p = 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> AIC = 37911.76</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> BIC = 38096.59; SABIC = 37991.75</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> G2 (65502) = 8571.27, p = 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> RMSEA = 0, CFI = NaN, TLI = NaN</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 3) Use model with filled-in E-table</span></span></span>
 <span class="r-in"><span><span class="va">pirt2</span> <span class="op">&lt;-</span> <span class="fu">pirt</span><span class="op">(</span><span class="va">simmod.fill</span>, project<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">pirt2</span>, simplify<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  a1           d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1   1.41320237 -1.16926784 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2   1.38073792  0.24404104 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3   1.36935904  1.05467530 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4   1.46369241 -2.38863953 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5   1.50109755  0.50928577 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6   0.75163583  0.52759832 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7   0.82266182 -0.55739072 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8   0.77743363 -0.43922852 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9   0.70882477 -0.48692760 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10  0.71548974 -0.91336737 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11  0.75330774 -0.51619371 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 -0.04686913 -0.67507486 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 -0.02473470 -0.56259038 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14  0.01150500  0.03407050 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 -0.01332890  0.62118870 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 -0.02364998 -0.01613572 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   a1           d g u</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1   1.413501048 -1.17075428 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2   1.380675329  0.24258310 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3   1.369382380  1.05318324 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4   1.464258687 -2.39067570 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5   1.502017825  0.50779578 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6   0.751227178  0.52679157 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7   0.821778180 -0.55809800 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8   0.776595099 -0.43992459 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9   0.708284184 -0.48758560 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10  0.714441401 -0.91386568 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11  0.752448473 -0.51684803 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 -0.048200294 -0.67505695 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 -0.025842039 -0.56257847 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14  0.009887385  0.03405189 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 -0.015170561  0.62120127 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 -0.025487794 -0.01612108 0 1</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">pirt</span>, simplify<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                  a1           d g u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_1   1.42162493 -1.18148213 0 1</span>
