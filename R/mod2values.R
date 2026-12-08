@@ -23,7 +23,11 @@
 #' mod <- mirt(dat, "F=1-5
 #'                   CONSTRAIN=(1-5, a1)")
 #' values <- mod2values(mod)
-#' values
+#' head(values)
+#'
+#' # alias
+#' values <- m2v(mod)
+#' head(values)
 #'
 #' # use the converted values as starting values in a new model, and reduce TOL
 #' mod2 <- mirt(dat, 1, pars = values, TOL=1e-5)
@@ -149,3 +153,7 @@ mod2values <- function(x){
     attr(ret, 'itemtype') <- extract.mirt(x, 'itemtype')
     ret
 }
+
+#' @rdname mod2values
+#' @export
+m2v <- mod2values

@@ -2,9 +2,12 @@
 % Please edit documentation in R/mod2values.R
 \name{mod2values}
 \alias{mod2values}
+\alias{m2v}
 \title{Convert an estimated mirt model to a data.frame}
 \usage{
 mod2values(x)
+
+m2v(x)
 }
 \arguments{
 \item{x}{an estimated model x from the mirt package}
@@ -21,7 +24,11 @@ dat <- expand.table(LSAT7)
 mod <- mirt(dat, "F=1-5
                   CONSTRAIN=(1-5, a1)")
 values <- mod2values(mod)
-values
+head(values)
+
+# alias
+values <- m2v(mod)
+head(values)
 
 # use the converted values as starting values in a new model, and reduce TOL
 mod2 <- mirt(dat, 1, pars = values, TOL=1e-5)
