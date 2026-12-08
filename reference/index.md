@@ -113,6 +113,7 @@
   : Empirical effect sizes based on latent trait estimates
 
 - [`empirical_plot()`](https://philchalmers.github.io/mirt/reference/empirical_plot.md)
+  [`eplot()`](https://philchalmers.github.io/mirt/reference/empirical_plot.md)
   : Function to generate empirical unidimensional item and test plots
 
 - [`empirical_rxx()`](https://philchalmers.github.io/mirt/reference/empirical_rxx.md)
@@ -217,6 +218,7 @@
   : Mixed effects modeling for MIRT models
 
 - [`mod2values()`](https://philchalmers.github.io/mirt/reference/mod2values.md)
+  [`m2v()`](https://philchalmers.github.io/mirt/reference/mod2values.md)
   : Convert an estimated mirt model to a data.frame
 
 - [`multipleGroup()`](https://philchalmers.github.io/mirt/reference/multipleGroup.md)

@@ -2,9 +2,18 @@
 
 ## Changes in mirt 1.49
 
+- Alias
+  [`eplot()`](https://philchalmers.github.io/mirt/reference/empirical_plot.md)
+  and
+  [`m2v()`](https://philchalmers.github.io/mirt/reference/mod2values.md)
+  added to save keystrokes for functions
+  [`empirical_plot()`](https://philchalmers.github.io/mirt/reference/empirical_plot.md)
+  and
+  [`mod2values()`](https://philchalmers.github.io/mirt/reference/mod2values.md)
+
 - [`empirical_plot()`](https://philchalmers.github.io/mirt/reference/empirical_plot.md)
   gains a `group` argument to provide condition graphical support for a
-  variety of plots
+  variety of plots.
 
 - [`empirical_plot()`](https://philchalmers.github.io/mirt/reference/empirical_plot.md)
   gains `cor` option to make heatmap version of correlation matrices.

@@ -29,7 +29,7 @@ for latent regression predictor effects."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.48.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.48.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -757,35 +757,35 @@ Item Response Theory for Scores on Tests Including Polytomous Items with Ordered
 <span class="r-in"><span><span class="va">fs</span> <span class="op">&lt;-</span> <span class="fu">fscores</span><span class="op">(</span><span class="va">mod</span>, MI <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fs</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               F1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]  0.39586446</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]  0.04037166</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.87795486</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.87795486</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]  0.70649811</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]  0.67525300</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]  0.39165871</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]  0.04774026</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.88444881</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.88444881</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]  0.75277213</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]  0.65449711</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># plausible values for future work</span></span></span>
 <span class="r-in"><span><span class="va">pv</span> <span class="op">&lt;-</span> <span class="fu">fscores</span><span class="op">(</span><span class="va">mod</span>, plausible.draws <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">pv</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mean<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, var<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, min<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, max<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[1]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       mean        var        min        max </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0721693  0.9076539 -3.0819469  2.6049159 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        mean         var         min         max </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.01702478  0.99122454 -3.22536026  3.00469930 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[2]]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        mean         var         min         max </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.02758426  0.99045051 -3.32669217  3.10938694 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.01807055  0.99928463 -3.08935765  3.04497407 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[3]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         mean          var          min          max </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.003504862  0.916108563 -2.810487047  2.737026344 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        mean         var         min         max </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.04881905  1.02918807 -3.07396016  3.31930640 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[4]]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        mean         var         min         max </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.01075316  1.02209440 -4.23018633  3.47071962 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.01455911  1.16399295 -3.73703420  2.88882034 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[5]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         mean          var          min          max </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.007830008  1.058290122 -3.683715909  2.809675316 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        mean         var         min         max </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.04716001  0.99911735 -3.48562328  2.38133801 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## define a custom_den function (*must* return a numeric vector).</span></span></span>
@@ -888,12 +888,12 @@ Item Response Theory for Scores on Tests Including Polytomous Items with Ordered
 <span class="r-in"><span><span class="va">fs</span> <span class="op">&lt;-</span> <span class="fu">fscores</span><span class="op">(</span><span class="va">mod</span>, full.scores.SE<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fs</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              F1     SE_F1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]  0.3085517 0.3442165</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.3474209 0.3408502</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]  2.0484576 0.3903326</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -1.9418657 0.3670512</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -0.7631581 0.3432701</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]  2.1019662 0.3922125</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]  0.3085537 0.3442168</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.3474232 0.3408505</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]  2.0484700 0.3903333</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -1.9418773 0.3670517</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -0.7631624 0.3432703</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]  2.1019794 0.3922133</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># score only two response patterns</span></span></span>
 <span class="r-in"><span><span class="va">rp</span> <span class="op">&lt;-</span> <span class="va">dat</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, <span class="op">]</span></span></span>

@@ -1510,7 +1510,7 @@ simmod.MHRM
 #> 
 #> Full-information item factor analysis with 3 factor(s).
 #> Converged within 0.001 tolerance after 55 MHRM iterations.
-#> mirt version: 1.48.6 
+#> mirt version: 1.48.7 
 #> M-step optimizer: NR1 
 #> Latent density type: Gaussian 
 #> Average MH acceptance ratio(s): 0.324 
@@ -1559,12 +1559,12 @@ anova(simmod, simmod.MHRM) # similar
 customTheta <- pirt_customTheta(simmod.MHRM, project=1)
 head(customTheta)
 #>      [,1]       [,2]       [,3]
-#> [1,]   -6  0.7573857 -0.3296174
-#> [2,]   -6 -0.1449581  2.3699711
-#> [3,]   -6  2.5444951 -1.8385337
-#> [4,]   -6 -2.5443721  0.7952112
-#> [5,]   -6  0.1450810  1.4755952
-#> [6,]   -6 -0.7572628 -1.3721414
+#> [1,]   -6  0.3172112  0.6744736
+#> [2,]   -6 -1.0304451  1.3082185
+#> [3,]   -6  1.5301018 -1.5258007
+#> [4,]   -6 -1.5314216 -0.9002863
+#> [5,]   -6  1.0291252  1.7636368
+#> [6,]   -6 -0.3185310 -2.4256636
 pairs(customTheta)
 
 
@@ -1580,39 +1580,39 @@ simmod.fill
 #> 
 #> Full-information item factor analysis with 3 factor(s).
 #> Converged within NaN tolerance after 1 EM iterations.
-#> mirt version: 1.48.6 
+#> mirt version: 1.48.7 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 30500
 #> Latent density type: Gaussian 
 #> 
-#> Log-likelihood = -18922.56
+#> Log-likelihood = -18922.55
 #> Estimated parameters: 33 
-#> AIC = 37911.11
-#> BIC = 38095.94; SABIC = 37991.1
-#> G2 (65502) = 8570.62, p = 1
+#> AIC = 37911.1
+#> BIC = 38095.93; SABIC = 37991.08
+#> G2 (65502) = 8570.6, p = 1
 #> RMSEA = 0, CFI = NaN, TLI = NaN
 
 # 3) Use model with filled-in E-table
 pirt2 <- pirt(simmod.fill, project=1)
 coef(pirt2, simplify=TRUE)$items
 #>                  a1           d g u
-#> Item_1   1.41415179 -1.16929293 0 1
-#> Item_2   1.38148277  0.24388800 0 1
-#> Item_3   1.36982891  1.05438661 0 1
-#> Item_4   1.46443895 -2.38881069 0 1
-#> Item_5   1.50265437  0.50917727 0 1
-#> Item_6   0.75162976  0.52748655 0 1
-#> Item_7   0.82197699 -0.55728740 0 1
-#> Item_8   0.77689868 -0.43918380 0 1
-#> Item_9   0.70832754 -0.48688644 0 1
-#> Item_10  0.71441892 -0.91311611 0 1
-#> Item_11  0.75257317 -0.51610770 0 1
-#> Item_12 -0.04795109 -0.67509233 0 1
-#> Item_13 -0.02571377 -0.56260021 0 1
-#> Item_14  0.01026836  0.03406272 0 1
-#> Item_15 -0.01479368  0.62118812 0 1
-#> Item_16 -0.02508460 -0.01614187 0 1
+#> Item_1   1.41320237 -1.16926784 0 1
+#> Item_2   1.38073792  0.24404104 0 1
+#> Item_3   1.36935904  1.05467530 0 1
+#> Item_4   1.46369241 -2.38863953 0 1
+#> Item_5   1.50109755  0.50928577 0 1
+#> Item_6   0.75163583  0.52759832 0 1
+#> Item_7   0.82266182 -0.55739072 0 1
+#> Item_8   0.77743363 -0.43922852 0 1
+#> Item_9   0.70882477 -0.48692760 0 1
+#> Item_10  0.71548974 -0.91336737 0 1
+#> Item_11  0.75330774 -0.51619371 0 1
+#> Item_12 -0.04686913 -0.67507486 0 1
+#> Item_13 -0.02473470 -0.56259038 0 1
+#> Item_14  0.01150500  0.03407050 0 1
+#> Item_15 -0.01332890  0.62118870 0 1
+#> Item_16 -0.02364998 -0.01613572 0 1
 coef(pirt, simplify=TRUE)$items
 #>                  a1           d g u
 #> Item_1   1.42162493 -1.18148213 0 1

@@ -15,7 +15,7 @@ item plots are requested then the total score will be formed without the item of
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.48.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.48.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -56,6 +56,26 @@ item plots are requested then the total score will be formed without the item of
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">empirical_plot</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  which.items <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"prop"</span>,</span>
+<span>  group <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  smooth <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  sort <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  formula <span class="op">=</span> <span class="va">resp</span> <span class="op">~</span> <span class="fu">s</span><span class="op">(</span><span class="va">TS</span>, k <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>,</span>
+<span>  org.data <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ts_fun <span class="op">=</span> <span class="va">rowSums</span>,</span>
+<span>  discrim.cut <span class="op">=</span> <span class="fl">0.2</span>,</span>
+<span>  main <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  par.strip.text <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>cex <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span>,</span>
+<span>  devAskNewPage <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/interactive.html" class="external-link">interactive</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  par.settings <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>strip.background <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>col <span class="op">=</span> <span class="st">"#9ECAE1"</span><span class="op">)</span>, strip.border <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>col <span class="op">=</span></span>
+<span>    <span class="st">"black"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  auto.key <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>space <span class="op">=</span> <span class="st">"right"</span>, points <span class="op">=</span> <span class="cn">FALSE</span>, lines <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">eplot</span><span class="op">(</span></span>
 <span>  <span class="va">data</span>,</span>
 <span>  which.items <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  type <span class="op">=</span> <span class="st">"prop"</span>,</span>
@@ -224,65 +244,70 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="co"># test plot</span></span></span>
 <span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-1.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'cor'</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># alias shorthand</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'cor'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-2.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'hist'</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'cor'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-3.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'hist'</span>, ts_fun<span class="op">=</span><span class="va">rowMeans</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'hist'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-4.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'hist'</span>, breaks<span class="op">=</span><span class="fl">20</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'hist'</span>, ts_fun<span class="op">=</span><span class="va">rowMeans</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-5.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'bar'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'hist'</span>, breaks<span class="op">=</span><span class="fl">20</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-6.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'discrim'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'bar'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-7.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'discrim'</span>, sort<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'discrim'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-8.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'difficulty'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'discrim'</span>, sort<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-9.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'difficulty'</span>, sort<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'difficulty'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-10.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'discrim_diff'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'difficulty'</span>, sort<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-11.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'alpha_rm'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'discrim_diff'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-12.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'freq'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'alpha_rm'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-13.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'freq'</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="empirical_plot-14.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># items 1, 2 and 5</span></span></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">'freq'</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="empirical_plot-14.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">'freq'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-15.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span>, smooth <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-16.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">'boxplot'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span>, smooth <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-17.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">'bubble'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">'boxplot'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-18.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">'bubble'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">'bubble'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-19.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">'bubble'</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="empirical_plot-20.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># replace weird looking items with unscored versions for diagnostics</span></span></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, <span class="fl">32</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="empirical_plot-20.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, <span class="fl">32</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="empirical_plot-21.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="va">data2</span> <span class="op">&lt;-</span> <span class="va">data</span></span></span>
 <span class="r-in"><span><span class="va">data2</span><span class="op">[</span>,<span class="fl">32</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">SAT12</span><span class="op">[</span>,<span class="fl">32</span><span class="op">]</span></span></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data2</span>, <span class="fl">32</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="empirical_plot-21.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data2</span>, <span class="fl">32</span>, smooth <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data2</span>, <span class="fl">32</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-22.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data2</span>, <span class="fl">32</span>, smooth <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="empirical_plot-23.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># alternatively, distractor analyses using original dataset</span></span></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, which.items<span class="op">=</span><span class="fl">32</span>, org.data<span class="op">=</span><span class="va">SAT12</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="empirical_plot-23.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, which.items<span class="op">=</span><span class="fl">32</span>, org.data<span class="op">=</span><span class="va">SAT12</span>, smooth<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, which.items<span class="op">=</span><span class="fl">32</span>, org.data<span class="op">=</span><span class="va">SAT12</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-24.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, which.items<span class="op">=</span><span class="fl">1</span><span class="op">:</span><span class="fl">12</span>, org.data<span class="op">=</span><span class="va">SAT12</span>, smooth<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, which.items<span class="op">=</span><span class="fl">32</span>, org.data<span class="op">=</span><span class="va">SAT12</span>, smooth<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-25.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, which.items<span class="op">=</span><span class="fl">13</span><span class="op">:</span><span class="fl">32</span>, org.data<span class="op">=</span><span class="va">SAT12</span>, smooth<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, which.items<span class="op">=</span><span class="fl">1</span><span class="op">:</span><span class="fl">12</span>, org.data<span class="op">=</span><span class="va">SAT12</span>, smooth<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-26.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, which.items<span class="op">=</span><span class="fl">13</span><span class="op">:</span><span class="fl">32</span>, org.data<span class="op">=</span><span class="va">SAT12</span>, smooth<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="empirical_plot-27.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># example where item 32 has two correct scoring keys, and item 31</span></span></span>
 <span class="r-in"><span><span class="co"># is incorrectly scored (perhaps miskeyed)</span></span></span>
@@ -292,53 +317,53 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># item 30 is correct, but 31 proportions do not climb. Item 32 has two</span></span></span>
 <span class="r-in"><span><span class="co"># highlighted correct answers</span></span></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data2</span>, which.items<span class="op">=</span><span class="fl">30</span><span class="op">:</span><span class="fl">32</span>, org.data<span class="op">=</span><span class="va">SAT12</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="empirical_plot-27.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data2</span>, which.items<span class="op">=</span><span class="fl">30</span><span class="op">:</span><span class="fl">32</span>, org.data<span class="op">=</span><span class="va">SAT12</span>, smooth<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data2</span>, which.items<span class="op">=</span><span class="fl">30</span><span class="op">:</span><span class="fl">32</span>, org.data<span class="op">=</span><span class="va">SAT12</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-28.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data2</span>, which.items<span class="op">=</span><span class="fl">30</span><span class="op">:</span><span class="fl">32</span>, org.data<span class="op">=</span><span class="va">SAT12</span>, smooth<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="empirical_plot-29.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#################</span></span></span>
 <span class="r-in"><span><span class="co"># polytomous response data</span></span></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">Science</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="empirical_plot-29.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">Science</span>, type <span class="op">=</span> <span class="st">'cor'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">Science</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-30.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">Science</span>,</span></span>
-<span class="r-in"><span>   <span class="va">Science</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span><span class="op">:</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/prod.html" class="external-link">prod</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">Science</span><span class="op">)</span><span class="op">)</span>, replace<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">'cor'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">Science</span>, type <span class="op">=</span> <span class="st">'cor'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-31.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">Science</span>, type <span class="op">=</span> <span class="st">'hist'</span>, breaks<span class="op">=</span><span class="fl">20</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">Science</span>,</span></span>
+<span class="r-in"><span>   <span class="va">Science</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span><span class="op">:</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/prod.html" class="external-link">prod</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">Science</span><span class="op">)</span><span class="op">)</span>, replace<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">'cor'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-32.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">Science</span>, type <span class="op">=</span> <span class="st">'freq'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">Science</span>, type <span class="op">=</span> <span class="st">'hist'</span>, breaks<span class="op">=</span><span class="fl">20</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-33.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">Science</span>, type <span class="op">=</span> <span class="st">'difficulty'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">Science</span>, type <span class="op">=</span> <span class="st">'freq'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-34.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">Science</span>, type <span class="op">=</span> <span class="st">'discrim_diff'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">Science</span>, type <span class="op">=</span> <span class="st">'difficulty'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-35.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">Science</span>, type <span class="op">=</span> <span class="st">'boxplot'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">Science</span>, type <span class="op">=</span> <span class="st">'discrim_diff'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-36.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">Science</span>, type <span class="op">=</span> <span class="st">'boxplot'</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="empirical_plot-37.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># item-level</span></span></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">Science</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">'bubble'</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="empirical_plot-37.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">Science</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">'bubble'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">Science</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">'bubble'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-38.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">Science</span>, which.items <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, type <span class="op">=</span> <span class="st">'prop'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">Science</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">'bubble'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-39.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">Science</span>, which.items <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, type <span class="op">=</span> <span class="st">'prop'</span>, smooth<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">Science</span>, which.items <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, type <span class="op">=</span> <span class="st">'prop'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-40.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">Science</span>, which.items <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, type <span class="op">=</span> <span class="st">'prop'</span>, smooth<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="empirical_plot-41.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># last plot very similar to model-based approach (though conditioned</span></span></span>
 <span class="r-in"><span><span class="co">#   on reduced total scores rather than scaled latent trait)</span></span></span>
 <span class="r-in"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">Science</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod</span>, type<span class="op">=</span><span class="st">'trace'</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="empirical_plot-41.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="empirical_plot-42.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># when missing values present</span></span></span>
 <span class="r-in"><span><span class="va">Science</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span></span>
 <span class="r-in"><span><span class="va">Science</span><span class="op">[</span><span class="fl">6</span><span class="op">:</span><span class="fl">8</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">Science</span>, type <span class="op">=</span> <span class="st">'freq'</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="empirical_plot-42.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">Science</span>, type <span class="op">=</span> <span class="st">'freq'</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="empirical_plot-43.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#####################</span></span></span>
@@ -356,38 +381,38 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="va">group</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">'D1'</span>, <span class="va">N</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">'D2'</span>, <span class="va">N</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># test plot</span></span></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="empirical_plot-43.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'cor'</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-44.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'cor'</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-45.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># this is likely more useful</span></span></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'cordiff'</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-46.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'hist'</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># this is likely more useful</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'cordiff'</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-47.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'hist'</span>, ts_fun<span class="op">=</span><span class="va">rowMeans</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'hist'</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-48.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'hist'</span>, breaks<span class="op">=</span><span class="fl">20</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'hist'</span>, ts_fun<span class="op">=</span><span class="va">rowMeans</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-49.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'bar'</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'hist'</span>, breaks<span class="op">=</span><span class="fl">20</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-50.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'discrim'</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'bar'</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-51.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'discrim'</span>, sort<span class="op">=</span><span class="cn">TRUE</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'discrim'</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-52.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'difficulty'</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'discrim'</span>, sort<span class="op">=</span><span class="cn">TRUE</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-53.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'difficulty'</span>, sort<span class="op">=</span><span class="cn">TRUE</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'difficulty'</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-54.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'discrim_diff'</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'difficulty'</span>, sort<span class="op">=</span><span class="cn">TRUE</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-55.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'alpha_rm'</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'discrim_diff'</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-56.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">empirical_plot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'freq'</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'alpha_rm'</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_plot-57.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu">eplot</span><span class="op">(</span><span class="va">data</span>, type <span class="op">=</span> <span class="st">'freq'</span>, group<span class="op">=</span><span class="va">group</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="empirical_plot-58.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>

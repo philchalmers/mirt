@@ -9,6 +9,8 @@ the `pars = 'values'` for obtaining starting values).
 
 ``` r
 mod2values(x)
+
+m2v(x)
 ```
 
 ## Arguments
@@ -40,53 +42,39 @@ dat <- expand.table(LSAT7)
 mod <- mirt(dat, "F=1-5
                   CONSTRAIN=(1-5, a1)")
 values <- mod2values(mod)
-values
-#>    group   item     class   name parnum value lbound ubound   est const nconst
-#> 1    all Item.1      dich     a1      1 1.011   -Inf    Inf  TRUE     1   none
-#> 2    all Item.1      dich      d      2 1.868   -Inf    Inf  TRUE  none   none
-#> 3    all Item.1      dich      g      3 0.000      0      1 FALSE  none   none
-#> 4    all Item.1      dich      u      4 1.000      0      1 FALSE  none   none
-#> 5    all Item.2      dich     a1      5 1.011   -Inf    Inf  TRUE     1   none
-#> 6    all Item.2      dich      d      6 0.791   -Inf    Inf  TRUE  none   none
-#> 7    all Item.2      dich      g      7 0.000      0      1 FALSE  none   none
-#> 8    all Item.2      dich      u      8 1.000      0      1 FALSE  none   none
-#> 9    all Item.3      dich     a1      9 1.011   -Inf    Inf  TRUE     1   none
-#> 10   all Item.3      dich      d     10 1.461   -Inf    Inf  TRUE  none   none
-#> 11   all Item.3      dich      g     11 0.000      0      1 FALSE  none   none
-#> 12   all Item.3      dich      u     12 1.000      0      1 FALSE  none   none
-#> 13   all Item.4      dich     a1     13 1.011   -Inf    Inf  TRUE     1   none
-#> 14   all Item.4      dich      d     14 0.521   -Inf    Inf  TRUE  none   none
-#> 15   all Item.4      dich      g     15 0.000      0      1 FALSE  none   none
-#> 16   all Item.4      dich      u     16 1.000      0      1 FALSE  none   none
-#> 17   all Item.5      dich     a1     17 1.011   -Inf    Inf  TRUE     1   none
-#> 18   all Item.5      dich      d     18 1.993   -Inf    Inf  TRUE  none   none
-#> 19   all Item.5      dich      g     19 0.000      0      1 FALSE  none   none
-#> 20   all Item.5      dich      u     20 1.000      0      1 FALSE  none   none
-#> 21   all  GROUP GroupPars MEAN_1     21 0.000   -Inf    Inf FALSE  none   none
-#> 22   all  GROUP GroupPars COV_11     22 1.000      0    Inf FALSE  none   none
-#>    prior.type prior_1 prior_2
-#> 1        none     NaN     NaN
-#> 2        none     NaN     NaN
-#> 3        none     NaN     NaN
-#> 4        none     NaN     NaN
-#> 5        none     NaN     NaN
-#> 6        none     NaN     NaN
-#> 7        none     NaN     NaN
-#> 8        none     NaN     NaN
-#> 9        none     NaN     NaN
-#> 10       none     NaN     NaN
-#> 11       none     NaN     NaN
-#> 12       none     NaN     NaN
-#> 13       none     NaN     NaN
-#> 14       none     NaN     NaN
-#> 15       none     NaN     NaN
-#> 16       none     NaN     NaN
-#> 17       none     NaN     NaN
-#> 18       none     NaN     NaN
-#> 19       none     NaN     NaN
-#> 20       none     NaN     NaN
-#> 21       none     NaN     NaN
-#> 22       none     NaN     NaN
+head(values)
+#>   group   item class name parnum value lbound ubound   est const nconst
+#> 1   all Item.1  dich   a1      1 1.011   -Inf    Inf  TRUE     1   none
+#> 2   all Item.1  dich    d      2 1.868   -Inf    Inf  TRUE  none   none
+#> 3   all Item.1  dich    g      3 0.000      0      1 FALSE  none   none
+#> 4   all Item.1  dich    u      4 1.000      0      1 FALSE  none   none
+#> 5   all Item.2  dich   a1      5 1.011   -Inf    Inf  TRUE     1   none
+#> 6   all Item.2  dich    d      6 0.791   -Inf    Inf  TRUE  none   none
+#>   prior.type prior_1 prior_2
+#> 1       none     NaN     NaN
+#> 2       none     NaN     NaN
+#> 3       none     NaN     NaN
+#> 4       none     NaN     NaN
+#> 5       none     NaN     NaN
+#> 6       none     NaN     NaN
+
+# alias
+values <- m2v(mod)
+head(values)
+#>   group   item class name parnum value lbound ubound   est const nconst
+#> 1   all Item.1  dich   a1      1 1.011   -Inf    Inf  TRUE     1   none
+#> 2   all Item.1  dich    d      2 1.868   -Inf    Inf  TRUE  none   none
+#> 3   all Item.1  dich    g      3 0.000      0      1 FALSE  none   none
+#> 4   all Item.1  dich    u      4 1.000      0      1 FALSE  none   none
+#> 5   all Item.2  dich   a1      5 1.011   -Inf    Inf  TRUE     1   none
+#> 6   all Item.2  dich    d      6 0.791   -Inf    Inf  TRUE  none   none
+#>   prior.type prior_1 prior_2
+#> 1       none     NaN     NaN
+#> 2       none     NaN     NaN
+#> 3       none     NaN     NaN
+#> 4       none     NaN     NaN
+#> 5       none     NaN     NaN
+#> 6       none     NaN     NaN
 
 # use the converted values as starting values in a new model, and reduce TOL
 mod2 <- mirt(dat, 1, pars = values, TOL=1e-5)
