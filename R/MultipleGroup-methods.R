@@ -206,7 +206,7 @@ setMethod(
                                par.strip.text=par.strip.text, par.settings=par.settings)
                 dargs <- list(obj1=obj1, obj2=obj2, add.ylab2=add.ylab2, ...)
                 if(is.null(dargs$use.style)) dargs$use.style <- FALSE
-                return(do.call(latticeExtra::doubleYScale, dargs))
+                return(do.call(doubleYScale_mirt, dargs))
             }
             if(type == 'score')
                 return(xyplot(score~Theta, plt, type='l', groups=plt$group,

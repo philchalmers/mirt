@@ -348,7 +348,7 @@ plot_mixture <- function(x, y, type = 'score', npts = 200, degrees = 45,
             obj2 <- xyplot(SE~Theta, plt, type='l', ylab=expression(SE(theta)),
                            par.strip.text=par.strip.text, par.settings=par.settings)
             if(requireNamespace("latticeExtra", quietly = TRUE)){
-                return(latticeExtra::doubleYScale(obj1, obj2, add.ylab2 = add.ylab2, ...))
+                return(doubleYScale_mirt(obj1, obj2, add.ylab2 = add.ylab2, ...))
             } else {
                 stop('latticeExtra package is not available. Please install.', call.=FALSE)
             }

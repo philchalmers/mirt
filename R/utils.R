@@ -3278,3 +3278,21 @@ restore_rng_state <- function(seed){
     } else assign('.Random.seed', seed, envir=globalenv())
     invisible(NULL)
 }
+
+# latticeExtra::doubleYScale() reads x.scales$abbr and $minl (partial matches of
+# 'abbreviate' and 'minlength'), which warns under options(warnPartialMatchDollar = TRUE).
+# Add exact-name copies so those lookups match exactly.
+doubleYScale_mirt <- function(obj1, obj2, ...){
+    add_exact <- function(obj){
+        for(s in c('x.scales', 'y.scales')){
+            if(is.list(obj[[s]])){
+                obj[[s]][['abbr']] <- obj[[s]][['abbreviate']]
+                obj[[s]][['minl']] <- obj[[s]][['minlength']]
+            }
+        }
+        obj
+    }
+    if(!requireNamespace("latticeExtra", quietly = TRUE))
+        stop('latticeExtra package is not available. Please install.', call.=FALSE)
+    latticeExtra::doubleYScale(add_exact(obj1), add_exact(obj2), ...)
+}
