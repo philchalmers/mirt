@@ -368,7 +368,7 @@ setMethod(
 setMethod(
     f = "residuals",
     signature = signature(object = 'MultipleGroupClass'),
-    definition = function(object, ...)
+    definition = function(object, verbose = FALSE, ...)
     {
         ret <- vector('list', length(object@Data$groupNames))
         names(ret) <- object@Data$groupNames
@@ -379,7 +379,7 @@ setMethod(
             cmod@Data$Freq[[1L]] <- cmod@Data$Freq[[g]]
             cmod@Options$quadpts <- object@Options$quadpts
             cmod@Internals$bfactor <- object@Internals$bfactor
-            ret[[g]] <- residuals(cmod, verbose = FALSE, ...)
+            ret[[g]] <- residuals(cmod, verbose = verbose, ...)
         }
         ret
     }
