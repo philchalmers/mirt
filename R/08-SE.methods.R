@@ -273,6 +273,15 @@ SE.Oakes <- function(pick, pars, L, constrain, est, shortpars, longpars,
                            dentype=dentype, rlist=rlist, full=full, Etable=list$Etable,
                            omp_threads=omp_threads)
             rlist <- Elist$rlist
+            if(length(lrPars)){
+                lr_scores <- vector('list', ngroups)
+                for(group in seq_len(ngroups))
+                    lr_scores[[group]] <- Mstep.LR(Theta=gTheta[[group]], CUSTOM.IND=CUSTOM.IND,
+                                                   pars=pars[[group]], itemloc=itemloc,
+                                                   fulldata=Data$fulldata[[group]],
+                                                   prior=Prior[[group]], lrPars=lrPars,
+                                                   retscores=TRUE)
+            }
             longpars <- longpars_old
             pars <- reloadPars(longpars=longpars, pars=pars,
                                ngroups=ngroups, J=J)
@@ -325,10 +334,8 @@ SE.Oakes <- function(pick, pars, L, constrain, est, shortpars, longpars,
             if(length(lrPars)){
                 for(group in seq_len(ngroups)){
                     gp <- ExtractGroupPars(pars[[group]][[J+1L]])
-                    tmp <- Mstep.LR(Theta=gTheta[[group]], CUSTOM.IND=CUSTOM.IND, pars=pars[[group]],
-                                    itemloc=itemloc, fulldata=Data$fulldata[[group]], prior=Prior[[group]],
-                                    lrPars=lrPars, retscores=TRUE)
-                    deriv <- Deriv(lrPars, cov=gp$gcov, theta=tmp, weights=Data$sw[[group]])
+                    deriv <- Deriv(lrPars, cov=gp$gcov, theta=lr_scores[[group]],
+                                   weights=Data$sw[[group]])
                     g[lrPars@parnum] <- as.vector(deriv$grad * lrPars@est)
                 }
             }

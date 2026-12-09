@@ -640,8 +640,6 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
             pars <- reloadPars(longpars=longpars, pars=pars,
                                ngroups=ngroups, J=J)
             is.latent <- grepl('MEAN_', names(shortpars)) | grepl('COV_', names(shortpars))
-            if(length(lrPars))
-                is.latent[names(shortpars) %in% names(lrPars@est)] <- TRUE
             missing_info[is.latent, is.latent] <- 0
             hess <- complete_info + missing_info
         }
