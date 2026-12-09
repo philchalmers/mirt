@@ -34,7 +34,9 @@ extract.item <- function(x, item, group = NULL, drop.zeros = FALSE){
     inames <- extract.mirt(x, 'itemnames')
     ind <- 1L:length(inames)
     if(!is.numeric(item)) item <- ind[inames == item]
-    if(is(x, 'MultipleGroupClass') || is(x, 'MixtureClass')){
+    if(is(x, 'DiscreteClass') && is.null(group) && length(extract.mirt(x, 'pars')) == 1L)
+        group <- 1L
+    if(is(x, 'MultipleGroupClass') || is(x, 'MixtureClass') || is(x, 'DiscreteClass')){
         if(is.null(group)) stop('Which group are you trying to extract from?', call.=FALSE)
         if(is.character(group)){
             grp <- extract.mirt(x, 'groupNames')

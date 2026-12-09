@@ -48,8 +48,12 @@
 testinfo <- function(x, Theta, degrees = NULL, group = NULL, individual = FALSE,
                      which.items = 1:extract.mirt(x, 'nitems')){
     if(missing(x)) missingMsg('x')
-    if(is(x, 'MultipleGroupClass') && is.null(group))
-        stop('Input must be a SingleGroupClass object or a MultipleGroupClass object with a suitable group input',
+    if(is(x, 'DiscreteClass'))
+        stop('testinfo() is not defined for latent class (mdirt) models', call.=FALSE)
+    if(is(x, 'MixedClass'))
+        stop('testinfo() not supported for mixedmirt() models', call.=FALSE)
+    if((is(x, 'MultipleGroupClass') || is(x, 'MixtureClass')) && is.null(group))
+        stop('group input must be supplied for multiple-group and mixture models',
              call.=FALSE)
     if(!is.null(group) && is(x, 'MultipleGroupClass'))
         x <- extract.group(x=x, group=group)

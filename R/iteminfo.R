@@ -68,6 +68,13 @@
 #'
 #' }
 iteminfo <- function(x, Theta, degrees = NULL, total.info = TRUE, multidim_matrix = FALSE){
+    if(missing(x)) missingMsg('x')
+    if(missing(Theta)) missingMsg('Theta')
+    if(is(x, 'AllModelClass'))
+        stop('iteminfo() requires a single item object; use extract.item() first, or testinfo()',
+             call.=FALSE)
+    if(is(x, 'lca'))
+        stop('information functions are not defined for latent class (mdirt) items', call.=FALSE)
     if(is(Theta, 'vector')) Theta <- as.matrix(Theta)
     if(!is.matrix(Theta)) Theta <- as.matrix(Theta)
     if(ncol(Theta) == 1L) degrees <- 0

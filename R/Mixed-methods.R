@@ -286,3 +286,23 @@ setMethod(
         extract.mirt(object, 'logLik')
     }
 )
+
+# Post-estimation methods that are not available for mixedmirt() objects
+
+#' @rdname plot-method
+setMethod(
+    f = "plot",
+    signature = signature(x = 'MixedClass', y = 'missing'),
+    definition = function(x, y, ...){
+        stop('plot() not supported for mixedmirt() models', call.=FALSE)
+    }
+)
+
+#' @rdname residuals-method
+setMethod(
+    f = "residuals",
+    signature = signature(object = 'MixedClass'),
+    definition = function(object, ...){
+        stop('residuals() not supported for mixedmirt() models', call.=FALSE)
+    }
+)

@@ -679,6 +679,7 @@ setMethod(
 #' @name residuals-method
 #' @aliases residuals,SingleGroupClass-method residuals,MixtureClass-method
 #' @aliases  residuals,MultipleGroupClass-method residuals,DiscreteClass-method
+#' @aliases  residuals,MixedClass-method
 #' @rdname residuals-method
 #' @references
 #' Chalmers, R. P. (2012). mirt: A Multidimensional Item Response Theory
@@ -1182,6 +1183,7 @@ setMethod(
 #' @aliases plot,SingleGroupClass-method
 #' @aliases  plot,MultipleGroupClass-method plot,SingleGroupClass,missing-method
 #' @aliases  plot,DiscreteClass,missing-method plot,MixtureClass,missing-method
+#' @aliases  plot,MixedClass,missing-method
 #' @rdname plot-method
 #' @examples
 #'

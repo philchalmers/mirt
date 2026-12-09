@@ -446,6 +446,8 @@ itemfit <- function(x, fit_stats = 'S_X2',
         stop('Please select empirical.plot or return.table, not both', call.=FALSE)
     if(!all(fit_stats %in% c('S_X2', 'Zh', 'X2', 'G2', 'infit', 'PV_Q1', 'PV_Q1*', 'X2*', 'X2*_df')))
         stop('Unsupported fit_stats element requested', call.=FALSE)
+    if(is(x, 'DiscreteClass') && !all(fit_stats %in% 'S_X2'))
+        stop('Only S_X2 is currently supported for latent class (mdirt) models', call.=FALSE)
     if(any(c('X2', 'G2', 'PV_Q1', 'PV_Q1*') %in% fit_stats) && extract.mirt(x, 'nfact') > 1L)
         stop('X2, G2, PV_Q1, or PV_Q1* are for unidimensional models only', call.=FALSE)
     S_X2 <- 'S_X2' %in% fit_stats
