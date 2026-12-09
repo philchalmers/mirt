@@ -1921,10 +1921,16 @@ makeopts <- function(method = 'MHRM', draws = 2000L, calcLL = TRUE, quadpts = NU
     }
     if(is.null(opts$theta_lim)) opts$theta_lim <- c(-6,6)
     if(method == 'QMCEM' && is.null(opts$quadpts)) opts$quadpts <- 5000L
+    opts$internal_seed <- FALSE
     if((opts$method %in% c('MHRM', 'MIXED') || SE.type == 'MHRM') && !GenRandomPars &&
-       opts$plausible.draws == 0L)
+       opts$plausible.draws == 0L){
         set.seed(12345L)
-    if(!is.null(technical$set.seed)) set.seed(technical$set.seed)
+        opts$internal_seed <- TRUE
+    }
+    if(!is.null(technical$set.seed)){
+        set.seed(technical$set.seed)
+        opts$internal_seed <- TRUE
+    }
     opts$gain <- c(0.1, 0.75)
     if(!is.null(technical$gain)){
         if(length(technical$gain) == 2L && is.numeric(technical$gain))
@@ -3262,4 +3268,13 @@ printf <- function(...) {
 catf <- function(...) {
     cat(...)
     flush.console()
+}
+
+# reset the global RNG to a state saved with get0('.Random.seed', ...)
+restore_rng_state <- function(seed){
+    if(is.null(seed)){
+        if(exists('.Random.seed', envir=globalenv(), inherits=FALSE))
+            rm('.Random.seed', envir=globalenv())
+    } else assign('.Random.seed', seed, envir=globalenv())
+    invisible(NULL)
 }

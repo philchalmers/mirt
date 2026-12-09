@@ -211,7 +211,6 @@ test_that('dich', {
                  0, tolerance=1e-2)
 })
 
-
 test_that('itemfit X2* statistics', {
     set.seed(1234)
     dat <- expand.table(LSAT7)
@@ -221,6 +220,5 @@ test_that('itemfit X2* statistics', {
                                   'df.X2_star_scaled', 'RMSEA.X2_star_scaled',
                                   'p.X2_star_scaled'))
     expect_true(all(is.finite(fit$X2_star_scaled)))
-    # X2*_df rescales the same observed X2* statistic
     expect_true(all(fit$X2_star > 0))
 })

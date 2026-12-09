@@ -8,6 +8,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
                        control = list(), ...)
 {
     start.time <- proc.time()[3L]
+    old_seed <- get0('.Random.seed', envir=globalenv(), inherits=FALSE)
     dots <- list(...)
     if(!is.null(itemtype))
         itemtype <- ifelse(itemtype == 'grsm', 'grsmIRT', itemtype)
@@ -140,10 +141,10 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
         if(!is.null(customItems) || any(itemtype %in% Experimental_itemtypes()))
             opts$calcNull <- FALSE
         opts$times <- list(start.time=start.time)
-        # on exit, reset the seed to override internal
-        if(opts$method == 'MHRM' || opts$method == 'MIXED' || opts$method == 'SEM' &&
-           opts$plausible.draws == 0L)
-            on.exit(set.seed((as.numeric(Sys.time()) - floor(as.numeric(Sys.time()))) * 1e8))
+        # makeopts() may set an internal seed for stochastic estimation; restore the
+        # caller's RNG state on exit so that their random number stream is unaffected
+        if(isTRUE(opts$internal_seed))
+            on.exit(restore_rng_state(old_seed), add=TRUE)
         #change itemtypes if NULL.MODEL
         if(opts$NULL.MODEL){
             constrain <- NULL
