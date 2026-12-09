@@ -677,11 +677,16 @@ setMethod(
         if(!method %in% c('EAP', 'EAPsum', 'classify'))
             stop('factor score method not currently supported for mixture models', call.=FALSE)
         dots <- list(...)
-        if(!is.null(dots$plausible.draws) && dots$plausible.draws > 0)
-            stop('plausible values not currently supported for mixture models', call.=FALSE)
         if(object@Options$exploratory)
             stop('factor scores not currently supported for exploratory mixture models',
                  call.=FALSE)
+        if(!is.null(dots$plausible.draws) && dots$plausible.draws > 0){
+            if(!is.null(dots$plausible.type) && dots$plausible.type != 'normal')
+                stop('only plausible.type = \'normal\' is supported for mixture models',
+                     call.=FALSE)
+            return(mixture_plausible(object, pis=pis, draws=dots$plausible.draws,
+                                     item_weights=dots$item_weights))
+        }
         fscores.internal(object, mixture = TRUE, method=method,
                 gmean=NULL, gcov=NULL, pis=pis, ...)
     }
@@ -1260,4 +1265,72 @@ EAP_classify <- function(ID, log_itemtrace, tabdata, W, nclass){
     }
     probs <- matrix(post, ncol=nclass)
     colSums(probs)
+}
+
+mixture_posterior <- function(object, pis, item_weights = NULL){
+    nclass <- length(pis)
+    pars <- object@ParObjects$pars
+    itemloc <- object@Model$itemloc
+    K <- object@Data$K
+    Theta <- object@Model$Theta
+    nfact <- ncol(Theta)
+    nq <- nrow(Theta)
+    W <- do.call(c, object@Internals$Prior)
+    itemtrace <- computeItemtrace(pars=pars, Theta=Theta, itemloc=itemloc,
+                                  CUSTOM.IND=object@Internals$CUSTOM.IND, pis=pis)
+    if(!is.null(item_weights))
+        itemtrace <- t(t(itemtrace)^rep(item_weights, K))
+    dat <- object@Data$fulldata[[1L]]
+    LL <- dat %*% t(log(itemtrace))
+    LL <- LL - apply(LL, 1L, max)
+    post <- t(t(exp(LL)) * W)
+    post <- post / rowSums(post)
+    N <- nrow(post)
+    pclass <- mus <- vector('list', nclass)
+    covs <- vector('list', nclass)
+    for(g in seq_len(nclass)){
+        pick <- (g - 1L) * nq + seq_len(nq)
+        pg <- post[, pick, drop=FALSE]
+        pclass[[g]] <- rowSums(pg)
+        wg <- pg / pmax(pclass[[g]], .Machine$double.xmin)
+        mu <- wg %*% Theta
+        # class-conditional posterior covariance (one nfact x nfact matrix per row)
+        cv <- array(0, c(N, nfact, nfact))
+        for(j in seq_len(nfact))
+            for(k in seq_len(j))
+                cv[,j,k] <- cv[,k,j] <- wg %*% (Theta[,j] * Theta[,k]) - mu[,j] * mu[,k]
+        mus[[g]] <- mu
+        covs[[g]] <- cv
+    }
+    pclass <- do.call(cbind, pclass)
+    list(pclass=pclass, mus=mus, covs=covs)
+}
+
+mixture_plausible <- function(object, pis, draws, item_weights = NULL){
+    post <- mixture_posterior(object, pis=pis, item_weights=item_weights)
+    pclass <- post$pclass; mus <- post$mus; covs <- post$covs
+    nclass <- length(pis)
+    N <- nrow(pclass)
+    nfact <- ncol(object@Model$Theta)
+    one_draw <- function(){
+        cls <- apply(pclass, 1L, function(p) sample.int(nclass, 1L, prob=p))
+        ret <- matrix(NA_real_, N, nfact)
+        for(g in seq_len(nclass)){
+            rows <- which(cls == g)
+            if(!length(rows)) next
+            if(nfact == 1L){
+                ret[rows, 1L] <- rnorm(length(rows), mean=mus[[g]][rows, 1L],
+                                       sd=sqrt(pmax(covs[[g]][rows, 1L, 1L], 0)))
+            } else {
+                for(i in rows)
+                    ret[i, ] <- mirt_rmvnorm(1L, mean=mus[[g]][i, ],
+                                             sigma=matrix(covs[[g]][i,,], nfact, nfact))
+            }
+        }
+        colnames(ret) <- extract.mirt(object, 'factorNames')[seq_len(nfact)]
+        add_completely.missing_back(ret, extract.mirt(object, 'completely_missing'))
+    }
+    ret <- lapply(seq_len(draws), function(x) one_draw())
+    if(draws == 1L) ret <- ret[[1L]]
+    ret
 }

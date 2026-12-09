@@ -53,7 +53,10 @@
 #' @param plausible.type type of plausible values to obtain. Can be either \code{'normal'} (default)
 #'   to use a normal approximation based on the ACOV matrix, or \code{'MH'} to obtain Metropolis-Hastings
 #'   samples from the posterior (silently passes object to \code{\link{mirt}}, therefore arguments like
-#'   \code{technical} can be supplied to increase the number of burn-in draws and discarded samples)
+#'   \code{technical} can be supplied to increase the number of burn-in draws and discarded samples).
+#'   For mixture models (\code{dentype = 'mixture-k'}) only \code{'normal'} is available: each
+#'   draw first samples the latent class from its posterior class probabilities, and then
+#'   samples from a normal approximation to the class-conditional posterior
 #' @param item_weights a user-defined weight vector used in the likelihood expressions
 #'   to add more/less weight for a given observed response. Default is a vector of 1's,
 #'   indicating that all the items receive the same weight

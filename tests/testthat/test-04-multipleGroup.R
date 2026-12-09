@@ -80,7 +80,7 @@ test_that('one factor', {
     J <- ncol(dat)
     expect_equal(fss$F1[1], unname(fsp[rowSums(fsp[,1:J]) == 0, 'F1']), tolerance=1e-6)
     expect_equal(fss$F1[nrow(fss)], unname(fsp[rowSums(fsp[,1:J]) == J, 'F1']), tolerance=1e-6)
-    expect_error(fscores(mod_mixture, method='plausible'), 'not currently supported')
+    expect_equal(ncol(fscores(mod_mixture, method='plausible', verbose=FALSE)), 1L)
 
     dat[1,1] <- dat[2,2] <- NA
     mod_missing <- multipleGroup(dat, models, group = group, verbose = FALSE, method = 'EM',
