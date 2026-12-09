@@ -2352,13 +2352,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.315  0.042  0.076  0.178  0.000  0.000 
+#>  0.321  0.072  0.073  0.151  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.202  0.029  0.071  0.078  0.000  0.001 
+#>  0.211  0.036  0.071  0.081  0.000  0.000 
 
 mod2 <- mirt(data, 2, optimizer = 'NR')
 # difficulty converging with reduced quadpts, reduce TOL
@@ -2752,75 +2752,75 @@ mod1 <- mirt(dataset, model.1, method = 'MHRM')
 coef(mod1)
 #> $Item_1
 #>        a1 a2      d g u
-#> par 1.458  0 -0.954 0 1
+#> par 1.493  0 -0.908 0 1
 #> 
 #> $Item_2
 #>        a1 a2      d g u
-#> par 0.602  0 -1.441 0 1
+#> par 0.509  0 -1.565 0 1
 #> 
 #> $Item_3
 #>        a1 a2     d g u
-#> par 1.081  0 1.539 0 1
+#> par 0.888  0 1.333 0 1
 #> 
 #> $Item_4
-#>        a1    a2      d g u
-#> par 1.129 0.398 -0.011 0 1
+#>        a1    a2     d g u
+#> par 0.952 0.543 0.001 0 1
 #> 
 #> $Item_5
-#>     a1    a2    d1    d2     d3
-#> par  0 1.394 3.093 2.115 -0.346
+#>     a1    a2    d1   d2     d3
+#> par  0 1.915 3.358 2.23 -0.513
 #> 
 #> $Item_6
-#>     a1    a2    d1    d2    d3
-#> par  0 0.422 2.496 1.012 -0.95
+#>     a1    a2    d1    d2     d3
+#> par  0 0.431 2.506 0.958 -0.905
 #> 
 #> $Item_7
-#>     a1    a2    d1   d2
-#> par  0 0.882 2.021 0.08
+#>     a1    a2    d1     d2
+#> par  0 0.816 1.955 -0.004
 #> 
 #> $Item_8
 #>     a1    a2     d g u
-#> par  0 0.946 0.985 0 1
+#> par  0 0.988 1.003 0 1
 #> 
 #> $GroupPars
 #>     MEAN_1 MEAN_2 COV_11 COV_21 COV_22
-#> par      0      0      1  0.376      1
+#> par      0      0      1  0.439      1
 #> 
 summary(mod1)
 #>           F1    F2    h2
-#> Item_1 0.650       0.423
-#> Item_2 0.333       0.111
-#> Item_3 0.536       0.288
-#> Item_4 0.543 0.191 0.331
-#> Item_5       0.634 0.401
-#> Item_6       0.241 0.058
-#> Item_7       0.460 0.212
-#> Item_8       0.486 0.236
+#> Item_1 0.659       0.435
+#> Item_2 0.287       0.082
+#> Item_3 0.463       0.214
+#> Item_4 0.470 0.268 0.293
+#> Item_5       0.747 0.559
+#> Item_6       0.245 0.060
+#> Item_7       0.432 0.187
+#> Item_8       0.502 0.252
 #> 
-#> SS loadings:  1.116 0.944 
-#> Proportion Var:  0.14 0.118 
+#> SS loadings:  0.952 1.13 
+#> Proportion Var:  0.119 0.141 
 #> 
 #> Factor correlations: 
 #> 
 #>       F1 F2
 #> F1 1.000   
-#> F2 0.376  1
+#> F2 0.439  1
 residuals(mod1)
 #> LD matrix (lower triangle) and standardized residual correlations (upper triangle)
 #> 
 #> Upper triangle summary:
 #>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-#>  -0.044  -0.024  -0.010   0.000   0.025   0.060 
+#>  -0.053  -0.022  -0.005   0.000   0.020   0.068 
 #> 
 #>        Item_1 Item_2 Item_3 Item_4 Item_5 Item_6 Item_7 Item_8
-#> Item_1        -0.024  0.009  0.007 -0.044 -0.030 -0.023  0.017
-#> Item_2  1.125         0.022  0.010 -0.005 -0.009  0.035 -0.023
-#> Item_3  0.152  0.942        -0.018  0.060 -0.025 -0.016 -0.015
-#> Item_4  0.097  0.181  0.627        -0.034 -0.026  0.041 -0.010
-#> Item_5  3.903  0.056  7.298  2.315        -0.033  0.037  0.045
-#> Item_6  1.770  0.167  1.247  1.384  6.409         0.036  0.033
-#> Item_7  1.014  2.457  0.522  3.372  5.436  5.158        -0.028
-#> Item_8  0.589  1.049  0.457  0.201  4.121  2.195  1.558       
+#> Item_1        -0.004  0.003  0.006 -0.024 -0.037  0.028 -0.010
+#> Item_2  0.036         0.019  0.002 -0.040 -0.021 -0.013 -0.006
+#> Item_3  0.020  0.724        -0.005  0.020 -0.035  0.068  0.007
+#> Item_4  0.070  0.006  0.049        -0.022  0.062 -0.009  0.021
+#> Item_5  1.107  3.121  0.820  0.935         0.052 -0.028 -0.022
+#> Item_6  2.679  0.906  2.485  7.711 16.180         0.023 -0.053
+#> Item_7  1.523  0.352  9.183  0.175  3.072  2.111         0.023
+#> Item_8  0.187  0.070  0.101  0.853  0.953  5.641  1.040       
 
 #####
 # bifactor
@@ -2832,36 +2832,36 @@ model.3 <- '
 mod3 <- mirt(dataset,model.3, method = 'MHRM')
 coef(mod3)
 #> $Item_1
-#>        a1    a2 a3      d g u
-#> par 0.782 1.212  0 -0.946 0 1
+#>       a1    a2 a3      d g u
+#> par 0.86 1.111  0 -0.883 0 1
 #> 
 #> $Item_2
-#>        a1   a2 a3      d g u
-#> par 0.332 0.49  0 -1.437 0 1
+#>        a1    a2 a3     d g u
+#> par 0.223 0.504  0 -1.58 0 1
 #> 
 #> $Item_3
-#>        a1    a2 a3    d g u
-#> par 0.557 1.036  0 1.59 0 1
+#>        a1    a2 a3     d g u
+#> par 0.507 0.833  0 1.365 0 1
 #> 
 #> $Item_4
-#>        a1   a2 a3      d g u
-#> par 1.406 0.72  0 -0.008 0 1
+#>        a1    a2 a3     d g u
+#> par 1.277 0.628  0 0.003 0 1
 #> 
 #> $Item_5
 #>        a1 a2    a3    d1    d2     d3
-#> par 0.919  0 1.203 3.216 2.206 -0.349
+#> par 1.493  0 1.187 3.358 2.236 -0.499
 #> 
 #> $Item_6
 #>        a1 a2    a3    d1    d2     d3
-#> par 0.272  0 0.335 2.502 1.016 -0.949
+#> par 0.277  0 0.383 2.525 0.968 -0.909
 #> 
 #> $Item_7
 #>        a1 a2    a3    d1    d2
-#> par 0.625  0 0.555 2.002 0.084
+#> par 0.632  0 0.535 1.964 0.001
 #> 
 #> $Item_8
-#>        a1 a2   a3     d g u
-#> par 0.615  0 0.68 0.982 0 1
+#>        a1 a2    a3     d g u
+#> par 0.856  0 0.486 1.006 0 1
 #> 
 #> $GroupPars
 #>     MEAN_1 MEAN_2 MEAN_3 COV_11 COV_21 COV_31 COV_22 COV_32 COV_33
@@ -2869,17 +2869,17 @@ coef(mod3)
 #> 
 summary(mod3)
 #>            G    F1    F2    h2
-#> Item_1 0.350 0.543       0.418
-#> Item_2 0.184 0.272       0.108
-#> Item_3 0.269 0.501       0.323
-#> Item_4 0.606 0.310       0.463
-#> Item_5 0.404       0.528 0.442
-#> Item_6 0.155       0.191 0.060
-#> Item_7 0.329       0.293 0.194
-#> Item_8 0.318       0.352 0.225
+#> Item_1 0.390 0.503       0.405
+#> Item_2 0.125 0.282       0.095
+#> Item_3 0.258 0.425       0.247
+#> Item_4 0.575 0.283       0.411
+#> Item_5 0.584       0.464 0.557
+#> Item_6 0.157       0.217 0.072
+#> Item_7 0.334       0.283 0.192
+#> Item_8 0.435       0.247 0.251
 #> 
-#> SS loadings:  0.993 0.716 0.525 
-#> Proportion Var:  0.124 0.09 0.066 
+#> SS loadings:  1.232 0.593 0.404 
+#> Proportion Var:  0.154 0.074 0.05 
 #> 
 #> Factor correlations: 
 #> 
@@ -2892,21 +2892,21 @@ residuals(mod3)
 #> 
 #> Upper triangle summary:
 #>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-#>  -0.043  -0.023  -0.012  -0.003   0.020   0.066 
+#>  -0.052  -0.023  -0.003   0.001   0.020   0.068 
 #> 
 #>        Item_1 Item_2 Item_3 Item_4 Item_5 Item_6 Item_7 Item_8
-#> Item_1        -0.021 -0.005  0.012 -0.043 -0.029 -0.024  0.022
-#> Item_2  0.914         0.019  0.011 -0.004 -0.009 -0.035 -0.022
-#> Item_3  0.044  0.710        -0.018  0.066 -0.023 -0.015 -0.009
-#> Item_4  0.291  0.260  0.615        -0.034 -0.027  0.032 -0.014
-#> Item_5  3.662  0.026  8.688  2.272        -0.033  0.037  0.043
-#> Item_6  1.664  0.157  1.020  1.414  6.649         0.036  0.033
-#> Item_7  1.157  2.482  0.473  2.043  5.564  5.301        -0.018
-#> Item_8  0.936  0.949  0.171  0.417  3.743  2.213  0.663       
+#> Item_1        -0.005 -0.005  0.007 -0.025 -0.034  0.026 -0.024
+#> Item_2  0.048         0.010  0.006 -0.034  0.021 -0.006 -0.002
+#> Item_3  0.050  0.214        -0.011  0.020 -0.030  0.068  0.002
+#> Item_4  0.104  0.061  0.225        -0.021  0.065 -0.008  0.006
+#> Item_5  1.275  2.257  0.815  0.901         0.051 -0.028  0.021
+#> Item_6  2.280  0.878  1.741  8.424 15.746        -0.023 -0.052
+#> Item_7  1.324  0.082  9.236  0.127  3.174  2.115         0.023
+#> Item_8  1.170  0.009  0.008  0.072  0.904  5.501  1.076       
 anova(mod1,mod3)
-#>           AIC    SABIC      HQ      BIC    logLik    X2 df    p
-#> mod1 24821.90 24877.65 24869.2 24950.72 -12387.95              
-#> mod3 24832.27 24902.56 24891.9 24994.69 -12387.13 1.636  6 0.95
+#>           AIC    SABIC       HQ      BIC    logLik    X2 df     p
+#> mod1 24938.51 24994.26 24985.81 25067.33 -12446.26               
+#> mod3 24947.74 25018.04 25007.38 25110.17 -12444.87 2.767  6 0.837
 
 #####
 # polynomial/combinations
@@ -3492,9 +3492,9 @@ coef(mod1, printSE=TRUE)
 #> $lr.betas$SE
 #>                F1
 #> (Intercept)    NA
-#> X1          0.030
-#> X2          0.030
-#> X3          0.029
+#> X1          0.034
+#> X2          0.035
+#> X3          0.034
 #> 
 #> 
 coef(mod1, simplify=TRUE)
@@ -3540,16 +3540,16 @@ coef(mod1, simplify=TRUE)
 #> $lr.betas$CI_2.5
 #>                 F1
 #> (Intercept)     NA
-#> X1           0.129
-#> X2          -0.338
-#> X3          -0.067
+#> X1           0.120
+#> X2          -0.348
+#> X3          -0.075
 #> 
 #> $lr.betas$CI_97.5
 #>                 F1
 #> (Intercept)     NA
-#> X1           0.246
-#> X2          -0.220
-#> X3           0.048
+#> X1           0.255
+#> X2          -0.210
+#> X3           0.057
 #> 
 #> 
 anova(mod0, mod1)  # jointly significant predictors of theta
@@ -3562,14 +3562,14 @@ cfs <- coef(mod1, printSE=TRUE)
 (z <- cfs$lr.betas[[1]] / cfs$lr.betas[[2]])
 #>                     F1
 #> (Intercept)         NA
-#> X1           6.3069304
-#> X2          -9.2216536
-#> X3          -0.3155177
+#> X1           5.4728847
+#> X2          -7.9449119
+#> X3          -0.2748306
 ps <- round(pnorm(abs(z[,1]), lower.tail=FALSE)*2, 3)
 names(ps) <- paste0('p.', names(ps))
 ps
 #> p.(Intercept)          p.X1          p.X2          p.X3 
-#>            NA         0.000         0.000         0.752 
+#>            NA         0.000         0.000         0.783 
 
 # drop X3 predictor for nested LR comparison
 mod1b <- mirt(dat, 1, 'Rasch', covdata=covdata, formula = ~ X1 + X2)

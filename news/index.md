@@ -21,6 +21,14 @@
   [`plot_cors()`](https://philchalmers.github.io/mirt/reference/plot_cors.md)
   as there are too many argument to track in the original function
 
+- [`itemfit()`](https://philchalmers.github.io/mirt/reference/itemfit.md),
+  [`M2()`](https://philchalmers.github.io/mirt/reference/M2.md),
+  [`residuals()`](https://rdrr.io/r/stats/residuals.html), and
+  [`personfit()`](https://philchalmers.github.io/mirt/reference/personfit.md)
+  now warn when the model was fitted with non-constant `survey.weights`.
+  These statistics are computed from the unweighted observed responses,
+  so they could report misfit that was only due to the weighting
+
 - `fscores(method = 'EAP')` (including bifactor/two-tier models and
   latent class classification) now normalises the posterior weights on
   the log scale, so respondents whose likelihood underflows on long
