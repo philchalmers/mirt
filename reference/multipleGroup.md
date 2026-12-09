@@ -317,7 +317,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group,
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.323  0.046  0.062  0.194  0.000  0.001 
+#>  0.209  0.031  0.040  0.122  0.000  0.001 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the
 #  M-step's, though occasionally less stable
@@ -325,7 +325,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group, optimizer = 'NR',
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.190  0.046  0.069  0.053  0.000  0.000 
+#>  0.177  0.033  0.082  0.047  0.000  0.000 
 
 summary(mod_scalar2)
 #> 
@@ -2377,7 +2377,7 @@ itemplot(mod_mix, 1, type = 'info')
 
 
 head(fscores(mod_mix)) # theta estimates
-#>         Class_1
+#>              F1
 #> [1,] -0.3609178
 #> [2,] -1.6950807
 #> [3,] -0.8217168
@@ -2698,7 +2698,7 @@ tail(pi_hat)
 # EAP estimates (not useful for zip class)
 fs <- fscores(zi2PL.fit)
 head(fs)
-#>         Class_1
+#>               F
 #> [1,]  0.0512440
 #> [2,]  0.5477758
 #> [3,]  0.7687951
@@ -2706,7 +2706,7 @@ head(fs)
 #> [5,] -0.3378649
 #> [6,] -1.4372167
 tail(fs)
-#>           Class_1
+#>                 F
 #>  [995,] -92.05499
 #>  [996,] -92.05499
 #>  [997,] -92.05499
@@ -2907,7 +2907,7 @@ tail(pi_hat)
 # EAP estimates (not useful for zip class)
 fs <- fscores(ziGRM.fit)
 head(fs)
-#>          Class_1
+#>                F
 #> [1,]  0.03415731
 #> [2,]  0.77178286
 #> [3,] -0.08031844
@@ -2915,7 +2915,7 @@ head(fs)
 #> [5,] -1.27315494
 #> [6,] -0.45721983
 tail(fs)
-#>           Class_1
+#>                 F
 #>  [995,] -99.34781
 #>  [996,] -99.34781
 #>  [997,] -99.34781

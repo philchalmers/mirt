@@ -337,7 +337,7 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-in"><span>                             invariance<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'slopes'</span>, <span class="st">'intercepts'</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod_fullconstrain</span>, <span class="st">'time'</span><span class="op">)</span> <span class="co">#time of estimation components</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.323  0.046  0.062  0.194  0.000  0.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.209  0.031  0.040  0.122  0.000  0.001 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># optionally use Newton-Raphson for (generally) faster convergence in the</span></span></span>
 <span class="r-in"><span><span class="co">#  M-step's, though occasionally less stable</span></span></span>
@@ -345,7 +345,7 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-in"><span>                             invariance<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'slopes'</span>, <span class="st">'intercepts'</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod_fullconstrain</span>, <span class="st">'time'</span><span class="op">)</span> <span class="co">#time of estimation components</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.190  0.046  0.069  0.053  0.000  0.000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.177  0.033  0.082  0.047  0.000  0.000 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod_scalar2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -2397,7 +2397,7 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-plt img"><img src="multipleGroup-21.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">mod_mix</span><span class="op">)</span><span class="op">)</span> <span class="co"># theta estimates</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         Class_1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              F1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -0.3609178</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -1.6950807</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.8217168</span>
@@ -2718,7 +2718,7 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-in"><span><span class="co"># EAP estimates (not useful for zip class)</span></span></span>
 <span class="r-in"><span><span class="va">fs</span> <span class="op">&lt;-</span> <span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">zi2PL.fit</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fs</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         Class_1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               F</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1,]  0.0512440</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [2,]  0.5477758</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [3,]  0.7687951</span>
@@ -2726,7 +2726,7 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -0.3378649</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [6,] -1.4372167</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">fs</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           Class_1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 F</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [995,] -92.05499</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [996,] -92.05499</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [997,] -92.05499</span>
@@ -2927,7 +2927,7 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-in"><span><span class="co"># EAP estimates (not useful for zip class)</span></span></span>
 <span class="r-in"><span><span class="va">fs</span> <span class="op">&lt;-</span> <span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">ziGRM.fit</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fs</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          Class_1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                F</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1,]  0.03415731</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [2,]  0.77178286</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.08031844</span>
@@ -2935,7 +2935,7 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -1.27315494</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [6,] -0.45721983</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">fs</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           Class_1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 F</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [995,] -99.34781</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [996,] -99.34781</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [997,] -99.34781</span>

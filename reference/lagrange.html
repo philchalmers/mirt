@@ -150,11 +150,11 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="va">parnum</span> <span class="op">&lt;-</span> <span class="va">values</span><span class="op">$</span><span class="va">parnum</span><span class="op">[</span><span class="va">values</span><span class="op">$</span><span class="va">name</span> <span class="op">==</span> <span class="st">'a1'</span><span class="op">]</span></span></span>
 <span class="r-in"><span><span class="fu">lagrange</span><span class="op">(</span><span class="va">mod</span>, <span class="va">parnum</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       X2 df     p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  0.367  1 0.545</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5  0.048  1 0.827</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9  4.697  1  0.03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13  1.45  1 0.229</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17 2.554  1  0.11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  0.481  1 0.488</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  0.084  1 0.772</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9  5.682  1 0.017</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13 3.436  1 0.064</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17 4.414  1 0.036</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># compare to LR test for first two slopes</span></span></span>
 <span class="r-in"><span><span class="va">mod2</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">dat</span>, <span class="st">'F = 1-5</span></span></span>
@@ -201,15 +201,15 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># test slopes first two slopes and last three slopes jointly</span></span></span>
 <span class="r-in"><span><span class="fu">lagrange</span><span class="op">(</span><span class="va">mod</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">parnum</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, <span class="va">parnum</span><span class="op">[</span><span class="fl">3</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            X2 df     p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1.5     0.459  2 0.795</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9.13.17 9.153  3 0.027</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             X2 df     p</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1.5      0.516  2 0.773</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9.13.17 15.848  3 0.001</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># test all 5 slopes and first + last jointly</span></span></span>
 <span class="r-in"><span><span class="fu">lagrange</span><span class="op">(</span><span class="va">mod</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">parnum</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span>, <span class="va">parnum</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                X2 df     p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1.5.9.13.17 9.862  5 0.079</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1.17        2.898  2 0.235</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 X2 df     p</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1.5.9.13.17 -0.084  5     1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1.17         4.439  2 0.109</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">######</span></span></span>
 <span class="r-in"><span><span class="co">## DIF using score (Lagrange) test example</span></span></span>
@@ -264,7 +264,7 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="co"># focal group improve fit relative to the constrained baseline?</span></span></span>
 <span class="r-in"><span><span class="fu">lagrange</span><span class="op">(</span><span class="va">mod_baseline</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">parnum_a1</span>, <span class="va">parnum_d</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         X2 df p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1.2 23.161  2 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1.2 23.243  2 0</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># compare to LR and Wald tests</span></span></span>
 <span class="r-in"><span><span class="va">mod_nest</span> <span class="op">&lt;-</span> <span class="fu"><a href="multipleGroup.html">multipleGroup</a></span><span class="op">(</span><span class="va">dat</span>, model <span class="op">=</span> <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">'2PL'</span>, group <span class="op">=</span> <span class="va">group</span>,</span></span>
@@ -288,8 +288,8 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="co"># separate 1-df tests: slope-only DIF vs. intercept-only DIF</span></span></span>
 <span class="r-in"><span><span class="fu">lagrange</span><span class="op">(</span><span class="va">mod_baseline</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">parnum_a1</span>, <span class="va">parnum_d</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       X2 df     p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  2.606  1 0.106</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 23.144  1     0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  2.777  1 0.096</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 22.841  1     0</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>

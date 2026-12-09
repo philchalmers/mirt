@@ -1692,20 +1692,20 @@ plot(idealpt, type = 'trace', facet_items = FALSE)
 mod2 <- mirt(data, 2)
 coef(mod2)
 #> $Item.1
-#>         a1    a2     d g u
-#> par -2.012 0.875 2.653 0 1
+#>         a1   a2     d g u
+#> par -2.007 0.87 2.648 0 1
 #> 
 #> $Item.2
 #>         a1     a2     d g u
-#> par -0.849 -0.521 0.787 0 1
+#> par -0.849 -0.522 0.788 0 1
 #> 
 #> $Item.3
 #>         a1     a2     d g u
-#> par -2.159 -1.841 2.488 0 1
+#> par -2.153 -1.836 2.483 0 1
 #> 
 #> $Item.4
 #>         a1     a2     d g u
-#> par -0.755 -0.028 0.485 0 1
+#> par -0.756 -0.028 0.485 0 1
 #> 
 #> $Item.5
 #>         a1 a2     d g u
@@ -1722,19 +1722,19 @@ summary(mod2, rotate = 'oblimin') #oblimin rotation
 #> Rotated factor loadings: 
 #> 
 #>            F1     F2    h2
-#> Item.1  0.795 -0.011 0.624
-#> Item.2  0.081  0.463 0.255
-#> Item.3 -0.013  0.863 0.735
+#> Item.1  0.794 -0.011 0.623
+#> Item.2  0.080  0.463 0.255
+#> Item.3 -0.013  0.863 0.734
 #> Item.4  0.279  0.193 0.165
-#> Item.5  0.293  0.178 0.165
+#> Item.5  0.293  0.177 0.165
 #> 
-#> Rotated SS loadings:  0.803 1.028 
+#> Rotated SS loadings:  0.801 1.027 
 #> 
 #> Factor correlations: 
 #> 
 #>       F1 F2
 #> F1 1.000   
-#> F2 0.462  1
+#> F2 0.463  1
 residuals(mod2)
 #> LD matrix (lower triangle) and standardized residual correlations (upper triangle)
 #> 
@@ -1744,10 +1744,10 @@ residuals(mod2)
 #> 
 #>        Item.1 Item.2 Item.3 Item.4 Item.5
 #> Item.1        -0.001  0.001  0.002  0.003
-#> Item.2  0.001        -0.001  0.011 -0.018
+#> Item.2  0.001         0.000  0.011 -0.018
 #> Item.3  0.001  0.000        -0.002  0.006
-#> Item.4  0.002  0.113  0.004        -0.001
-#> Item.5  0.008  0.324  0.040  0.001       
+#> Item.4  0.002  0.111  0.004        -0.001
+#> Item.5  0.008  0.325  0.041  0.001       
 plot(mod2)
 
 plot(mod2, rotate = 'oblimin')
@@ -1756,32 +1756,32 @@ plot(mod2, rotate = 'oblimin')
 anova(mod1, mod2) #compare the two models
 #>           AIC    SABIC       HQ      BIC    logLik     X2 df     p
 #> mod1 5337.610 5354.927 5356.263 5386.688 -2658.805                
-#> mod2 5335.039 5359.283 5361.153 5403.747 -2653.519 10.571  4 0.032
+#> mod2 5335.039 5359.283 5361.153 5403.748 -2653.520 10.571  4 0.032
 scoresfull <- fscores(mod2) #factor scores for each response pattern
 head(scoresfull)
 #>             F1        F2
-#> [1,] -1.718859 -1.667784
-#> [2,] -1.718859 -1.667784
-#> [3,] -1.718859 -1.667784
-#> [4,] -1.718859 -1.667784
-#> [5,] -1.718859 -1.667784
-#> [6,] -1.718859 -1.667784
+#> [1,] -1.719274 -1.668055
+#> [2,] -1.719274 -1.668055
+#> [3,] -1.719274 -1.668055
+#> [4,] -1.719274 -1.668055
+#> [5,] -1.719274 -1.668055
+#> [6,] -1.719274 -1.668055
 scorestable <- fscores(mod2, full.scores = FALSE) #save factor score table
 head(scorestable)
 #>      Item.1 Item.2 Item.3 Item.4 Item.5        F1         F2     SE_F1
-#> [1,]      0      0      0      0      0 -1.718859 -1.6677842 0.7042053
-#> [2,]      0      0      0      0      1 -1.422255 -1.4651004 0.6861723
-#> [3,]      0      0      0      1      0 -1.431385 -1.4555640 0.6864133
-#> [4,]      0      0      0      1      1 -1.146684 -1.2706644 0.6820409
-#> [5,]      0      0      1      0      0 -1.478001 -0.5503137 0.6869299
-#> [6,]      0      0      1      0      1 -1.193533 -0.3695501 0.6827360
+#> [1,]      0      0      0      0      0 -1.719274 -1.6680545 0.7045474
+#> [2,]      0      0      0      0      1 -1.421853 -1.4651839 0.6866316
+#> [3,]      0      0      0      1      0 -1.431028 -1.4555325 0.6868679
+#> [4,]      0      0      0      1      1 -1.145435 -1.2703983 0.6826104
+#> [5,]      0      0      1      0      0 -1.477465 -0.5519451 0.6873379
+#> [6,]      0      0      1      0      1 -1.192132 -0.3709519 0.6832859
 #>          SE_F2
-#> [1,] 0.6811298
-#> [2,] 0.6510689
-#> [3,] 0.6498178
-#> [4,] 0.6278820
-#> [5,] 0.6223793
-#> [6,] 0.6411647
+#> [1,] 0.6813387
+#> [2,] 0.6513710
+#> [3,] 0.6501110
+#> [4,] 0.6282706
+#> [5,] 0.6227697
+#> [6,] 0.6414575
 
 # confirmatory (as an example, model is not identified since you need 3 items per factor)
 # Two ways to define a confirmatory model: with mirt.model, or with a string
@@ -1823,7 +1823,7 @@ coef(cmod)
 anova(cmod, mod2)
 #>           AIC    SABIC       HQ      BIC    logLik     X2 df p
 #> cmod 5392.596 5409.913 5411.249 5441.674 -2686.298            
-#> mod2 5335.039 5359.283 5361.153 5403.747 -2653.519 65.558  4 0
+#> mod2 5335.039 5359.283 5361.153 5403.748 -2653.520 65.557  4 0
 # check if identified by computing information matrix
 (cmod <- mirt(data, cmodel, SE = TRUE))
 #> Warning: Could not invert information matrix; model may not be (empirically) identified.
@@ -2166,7 +2166,7 @@ itemplot(nomod, 3)
 #> mirt(data = Science, model = 1, itemtype = "ggum")
 #> 
 #> Full-information item factor analysis with 1 factor(s).
-#> Converged within 1e-04 tolerance after 118 EM iterations.
+#> Converged within 1e-04 tolerance after 110 EM iterations.
 #> mirt version: 1.48.7 
 #> M-step optimizer: nlminb 
 #> EM acceleration: Ramsay 
@@ -2182,10 +2182,10 @@ itemplot(nomod, 3)
 coef(ggum, simplify=TRUE)
 #> $items
 #>            a1    b1    t1    t2    t3
-#> Comfort 0.824 3.478 6.826 6.474 1.779
+#> Comfort 0.824 3.478 6.826 6.475 1.780
 #> Work    0.818 3.217 5.280 4.274 0.969
-#> Future  2.240 2.798 4.886 3.772 1.959
-#> Benefit 0.696 3.583 6.555 4.725 1.744
+#> Future  2.240 2.798 4.885 3.772 1.959
+#> Benefit 0.696 3.584 6.556 4.725 1.744
 #> 
 #> $means
 #> F1 
@@ -2250,10 +2250,10 @@ unimod <- mirt(Science, itemtype = 'ULL')
 coef(unimod, simplify=TRUE)
 #> $items
 #>          eta1 log_lambda1 log_lambda2 log_lambda3
-#> Comfort 1.175       4.776       2.299      -1.709
-#> Work    1.618       2.533       0.554      -2.736
-#> Future  2.801       4.030       1.525      -2.594
-#> Benefit 1.319       3.020       0.681      -1.995
+#> Comfort 1.178       4.817       2.303      -1.709
+#> Work    1.617       2.534       0.555      -2.734
+#> Future  2.819       4.053       1.533      -2.603
+#> Benefit 1.318       3.021       0.682      -1.993
 #> 
 #> $GroupPars
 #>     meanlog sdlog
@@ -2269,31 +2269,31 @@ itemplot(unimod, 1)
 # following use the correct log-normal density for latent trait
 itemfit(unimod)
 #>      item   S_X2 df.S_X2 RMSEA.S_X2 p.S_X2
-#> 1 Comfort  5.664       6      0.000  0.462
-#> 2    Work 10.136       8      0.026  0.256
-#> 3  Future 19.477       8      0.061  0.013
-#> 4 Benefit 12.106      11      0.016  0.356
+#> 1 Comfort  5.628       6      0.000  0.466
+#> 2    Work 10.194       8      0.026  0.252
+#> 3  Future 19.583       8      0.061  0.012
+#> 4 Benefit 12.137      11      0.016  0.353
 M2(unimod, type = 'C2')
 #>           M2 df p RMSEA RMSEA_5 RMSEA_95 SRMSR   TLI   CFI
-#> stats 18.695  2 0 0.146    0.09     0.21 0.079 0.738 0.913
+#> stats 18.799  2 0 0.147   0.091     0.21 0.078 0.736 0.912
 fs <- fscores(unimod)
 hist(fs, 20)
 
 fscores(unimod, method = 'EAPsum', full.scores = FALSE)
 #>    Sum.Scores    F1 SE_F1 observed expected std.res
-#> 4           4 0.138 0.153        2    0.127   5.251
-#> 5           5 0.304 0.088        1    0.766   0.267
-#> 6           6 0.328 0.084        2    4.339   1.123
-#> 7           7 0.352 0.126        1   13.909   3.461
-#> 8           8 0.407 0.199       11   27.739   3.178
-#> 9           9 0.530 0.305       32   40.624   1.353
-#> 10         10 0.748 0.440       58   52.271   0.792
-#> 11         11 1.053 0.604       70   63.507   0.815
-#> 12         12 1.478 0.845       91   68.879   2.665
-#> 13         13 2.164 1.282       56   54.418   0.214
-#> 14         14 3.299 2.001       36   36.187   0.031
-#> 15         15 5.109 3.236       20   20.821   0.180
-#> 16         16 8.222 5.298       12    8.414   1.236
+#> 4           4 0.135 0.153        2    0.124   5.321
+#> 5           5 0.304 0.088        1    0.755   0.282
+#> 6           6 0.328 0.083        2    4.311   1.113
+#> 7           7 0.351 0.125        1   13.878   3.457
+#> 8           8 0.407 0.198       11   27.721   3.176
+#> 9           9 0.529 0.304       32   40.606   1.351
+#> 10         10 0.747 0.439       58   52.248   0.796
+#> 11         11 1.052 0.603       70   63.500   0.816
+#> 12         12 1.477 0.843       91   68.885   2.664
+#> 13         13 2.162 1.280       56   54.423   0.214
+#> 14         14 3.297 1.999       36   36.226   0.038
+#> 15         15 5.104 3.231       20   20.875   0.192
+#> 16         16 8.214 5.294       12    8.446   1.223
 
 ## example applying survey weights.
 # weight the first half of the cases to be more representative of population
@@ -2352,13 +2352,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.321  0.072  0.073  0.151  0.000  0.000 
+#>  0.218  0.030  0.057  0.116  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.211  0.036  0.071  0.081  0.000  0.000 
+#>  0.158  0.021  0.050  0.069  0.000  0.000 
 
 mod2 <- mirt(data, 2, optimizer = 'NR')
 # difficulty converging with reduced quadpts, reduce TOL
@@ -2752,75 +2752,75 @@ mod1 <- mirt(dataset, model.1, method = 'MHRM')
 coef(mod1)
 #> $Item_1
 #>        a1 a2      d g u
-#> par 1.493  0 -0.908 0 1
+#> par 1.369  0 -0.887 0 1
 #> 
 #> $Item_2
 #>        a1 a2      d g u
-#> par 0.509  0 -1.565 0 1
+#> par 0.437  0 -1.496 0 1
 #> 
 #> $Item_3
 #>        a1 a2     d g u
-#> par 0.888  0 1.333 0 1
+#> par 1.177  0 1.613 0 1
 #> 
 #> $Item_4
 #>        a1    a2     d g u
-#> par 0.952 0.543 0.001 0 1
+#> par 1.482 0.567 0.019 0 1
 #> 
 #> $Item_5
-#>     a1    a2    d1   d2     d3
-#> par  0 1.915 3.358 2.23 -0.513
+#>     a1    a2    d1    d2     d3
+#> par  0 1.451 3.039 1.987 -0.433
 #> 
 #> $Item_6
-#>     a1    a2    d1    d2     d3
-#> par  0 0.431 2.506 0.958 -0.905
+#>     a1    a2  d1    d2     d3
+#> par  0 0.409 2.5 1.038 -0.962
 #> 
 #> $Item_7
-#>     a1    a2    d1     d2
-#> par  0 0.816 1.955 -0.004
+#>     a1    a2   d1    d2
+#> par  0 0.976 1.94 0.008
 #> 
 #> $Item_8
 #>     a1    a2     d g u
-#> par  0 0.988 1.003 0 1
+#> par  0 0.984 1.017 0 1
 #> 
 #> $GroupPars
 #>     MEAN_1 MEAN_2 COV_11 COV_21 COV_22
-#> par      0      0      1  0.439      1
+#> par      0      0      1   0.43      1
 #> 
 summary(mod1)
 #>           F1    F2    h2
-#> Item_1 0.659       0.435
-#> Item_2 0.287       0.082
-#> Item_3 0.463       0.214
-#> Item_4 0.470 0.268 0.293
-#> Item_5       0.747 0.559
-#> Item_6       0.245 0.060
-#> Item_7       0.432 0.187
-#> Item_8       0.502 0.252
+#> Item_1 0.627       0.393
+#> Item_2 0.249       0.062
+#> Item_3 0.569       0.324
+#> Item_4 0.637 0.244 0.465
+#> Item_5       0.649 0.421
+#> Item_6       0.234 0.055
+#> Item_7       0.497 0.247
+#> Item_8       0.500 0.250
 #> 
-#> SS loadings:  0.952 1.13 
-#> Proportion Var:  0.119 0.141 
+#> SS loadings:  1.184 1.033 
+#> Proportion Var:  0.148 0.129 
 #> 
 #> Factor correlations: 
 #> 
-#>       F1 F2
-#> F1 1.000   
-#> F2 0.439  1
+#>      F1 F2
+#> F1 1.00   
+#> F2 0.43  1
 residuals(mod1)
 #> LD matrix (lower triangle) and standardized residual correlations (upper triangle)
 #> 
 #> Upper triangle summary:
 #>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-#>  -0.053  -0.022  -0.005   0.000   0.020   0.068 
+#>  -0.059  -0.022   0.003   0.003   0.024   0.073 
 #> 
 #>        Item_1 Item_2 Item_3 Item_4 Item_5 Item_6 Item_7 Item_8
-#> Item_1        -0.004  0.003  0.006 -0.024 -0.037  0.028 -0.010
-#> Item_2  0.036         0.019  0.002 -0.040 -0.021 -0.013 -0.006
-#> Item_3  0.020  0.724        -0.005  0.020 -0.035  0.068  0.007
-#> Item_4  0.070  0.006  0.049        -0.022  0.062 -0.009  0.021
-#> Item_5  1.107  3.121  0.820  0.935         0.052 -0.028 -0.022
-#> Item_6  2.679  0.906  2.485  7.711 16.180         0.023 -0.053
-#> Item_7  1.523  0.352  9.183  0.175  3.072  2.111         0.023
-#> Item_8  0.187  0.070  0.101  0.853  0.953  5.641  1.040       
+#> Item_1         0.004  0.005  0.003 -0.059 -0.023  0.010  0.037
+#> Item_2  0.031        -0.024 -0.001  0.042  0.073  0.021  0.003
+#> Item_3  0.050  1.143        -0.007  0.038 -0.029  0.017  0.017
+#> Item_4  0.014  0.001  0.094        -0.049  0.032 -0.022  0.012
+#> Item_5  6.894  3.612  2.942  4.806         0.036  0.046 -0.022
+#> Item_6  1.092 10.556  1.702  2.020  7.658        -0.021 -0.025
+#> Item_7  0.215  0.868  0.563  0.974  8.297  1.798        -0.023
+#> Item_8  2.777  0.013  0.610  0.310  0.978  1.280  1.081       
 
 #####
 # bifactor
@@ -2832,36 +2832,36 @@ model.3 <- '
 mod3 <- mirt(dataset,model.3, method = 'MHRM')
 coef(mod3)
 #> $Item_1
-#>       a1    a2 a3      d g u
-#> par 0.86 1.111  0 -0.883 0 1
+#>        a1    a2 a3      d g u
+#> par 0.734 1.231  0 -0.903 0 1
 #> 
 #> $Item_2
-#>        a1    a2 a3     d g u
-#> par 0.223 0.504  0 -1.58 0 1
+#>        a1    a2 a3      d g u
+#> par 0.347 0.203  0 -1.486 0 1
 #> 
 #> $Item_3
 #>        a1    a2 a3     d g u
-#> par 0.507 0.833  0 1.365 0 1
+#> par 0.731 0.882  0 1.606 0 1
 #> 
 #> $Item_4
 #>        a1    a2 a3     d g u
-#> par 1.277 0.628  0 0.003 0 1
+#> par 1.572 1.048  0 0.029 0 1
 #> 
 #> $Item_5
-#>        a1 a2    a3    d1    d2     d3
-#> par 1.493  0 1.187 3.358 2.236 -0.499
+#>       a1 a2    a3    d1    d2     d3
+#> par 1.08  0 1.034 3.098 2.029 -0.428
 #> 
 #> $Item_6
-#>        a1 a2    a3    d1    d2     d3
-#> par 0.277  0 0.383 2.525 0.968 -0.909
+#>       a1 a2    a3    d1    d2     d3
+#> par 0.36  0 0.189 2.504 1.041 -0.958
 #> 
 #> $Item_7
-#>        a1 a2    a3    d1    d2
-#> par 0.632  0 0.535 1.964 0.001
+#>        a1 a2    a3   d1   d2
+#> par 0.695  0 0.726 1.97 0.02
 #> 
 #> $Item_8
-#>        a1 a2    a3     d g u
-#> par 0.856  0 0.486 1.006 0 1
+#>        a1 a2    a3    d g u
+#> par 0.862  0 0.421 1.02 0 1
 #> 
 #> $GroupPars
 #>     MEAN_1 MEAN_2 MEAN_3 COV_11 COV_21 COV_31 COV_22 COV_32 COV_33
@@ -2869,17 +2869,17 @@ coef(mod3)
 #> 
 summary(mod3)
 #>            G    F1    F2    h2
-#> Item_1 0.390 0.503       0.405
-#> Item_2 0.125 0.282       0.095
-#> Item_3 0.258 0.425       0.247
-#> Item_4 0.575 0.283       0.411
-#> Item_5 0.584       0.464 0.557
-#> Item_6 0.157       0.217 0.072
-#> Item_7 0.334       0.283 0.192
-#> Item_8 0.435       0.247 0.251
+#> Item_1 0.330 0.553       0.415
+#> Item_2 0.198 0.116       0.053
+#> Item_3 0.356 0.430       0.312
+#> Item_4 0.618 0.412       0.552
+#> Item_5 0.477       0.456 0.436
+#> Item_6 0.206       0.108 0.054
+#> Item_7 0.352       0.367 0.258
+#> Item_8 0.441       0.216 0.241
 #> 
-#> SS loadings:  1.232 0.593 0.404 
-#> Proportion Var:  0.154 0.074 0.05 
+#> SS loadings:  1.245 0.674 0.401 
+#> Proportion Var:  0.156 0.084 0.05 
 #> 
 #> Factor correlations: 
 #> 
@@ -2892,21 +2892,21 @@ residuals(mod3)
 #> 
 #> Upper triangle summary:
 #>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-#>  -0.052  -0.023  -0.003   0.001   0.020   0.068 
+#>  -0.048  -0.021   0.005   0.002   0.019   0.066 
 #> 
 #>        Item_1 Item_2 Item_3 Item_4 Item_5 Item_6 Item_7 Item_8
-#> Item_1        -0.005 -0.005  0.007 -0.025 -0.034  0.026 -0.024
-#> Item_2  0.048         0.010  0.006 -0.034  0.021 -0.006 -0.002
-#> Item_3  0.050  0.214        -0.011  0.020 -0.030  0.068  0.002
-#> Item_4  0.104  0.061  0.225        -0.021  0.065 -0.008  0.006
-#> Item_5  1.275  2.257  0.815  0.901         0.051 -0.028  0.021
-#> Item_6  2.280  0.878  1.741  8.424 15.746        -0.023 -0.052
-#> Item_7  1.324  0.082  9.236  0.127  3.174  2.115         0.023
-#> Item_8  1.170  0.009  0.008  0.072  0.904  5.501  1.076       
+#> Item_1         0.018  0.007  0.007 -0.048 -0.025  0.018  0.031
+#> Item_2  0.633        -0.015  0.003  0.040  0.066  0.014 -0.015
+#> Item_3  0.085  0.425        -0.008 -0.039 -0.033  0.015 -0.005
+#> Item_4  0.092  0.024  0.136         0.050  0.028  0.014 -0.008
+#> Item_5  4.599  3.202  3.081  4.987         0.036 -0.045  0.023
+#> Item_6  1.226  8.734  2.138  1.595  7.867        -0.021 -0.024
+#> Item_7  0.666  0.400  0.462  0.390  8.174  1.743        -0.021
+#> Item_8  1.956  0.466  0.043  0.114  1.033  1.166  0.905       
 anova(mod1,mod3)
 #>           AIC    SABIC       HQ      BIC    logLik    X2 df     p
-#> mod1 24938.51 24994.26 24985.81 25067.33 -12446.26               
-#> mod3 24947.74 25018.04 25007.38 25110.17 -12444.87 2.767  6 0.837
+#> mod1 24744.68 24800.43 24791.98 24873.50 -12349.34               
+#> mod3 24748.16 24818.45 24807.80 24910.59 -12345.08 8.523  6 0.202
 
 #####
 # polynomial/combinations
@@ -3115,7 +3115,7 @@ print(mod)
 #>     solnp_args = list(eqfun = eqfun, eqB = 0, LB = LB), sv = sv)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
-#> Converged within 1e-04 tolerance after 34 EM iterations.
+#> Converged within 1e-04 tolerance after 35 EM iterations.
 #> mirt version: 1.48.7 
 #> M-step optimizer: solnp 
 #> EM acceleration: Ramsay 
@@ -3124,8 +3124,8 @@ print(mod)
 #> 
 #> Log-likelihood = -2466.943
 #> Estimated parameters: 7 
-#> AIC = 4947.887
-#> BIC = 4982.241; SABIC = 4960.009
+#> AIC = 4947.886
+#> BIC = 4982.24; SABIC = 4960.008
 #> G2 (25) = 21.81, p = 0.6467
 #> RMSEA = 0, CFI = NaN, TLI = NaN
 coef(mod)
@@ -3155,9 +3155,9 @@ coef(mod)
 #> 
 (ds <- sapply(coef(mod)[1:5], function(x) x[,'d']))
 #>     Item_1     Item_2     Item_3     Item_4     Item_5 
-#>  1.2529337 -0.4754395 -1.2327089 -0.1681680  0.6233827 
+#>  1.2529330 -0.4754351 -1.2327545 -0.1681543  0.6234109 
 sum(ds)
-#> [1] 4.746203e-15
+#> [1] 4.857226e-15
 
 # same likelihood location as: mirt(dat, 1, itemtype = 'Rasch')
 
@@ -3562,9 +3562,9 @@ cfs <- coef(mod1, printSE=TRUE)
 (z <- cfs$lr.betas[[1]] / cfs$lr.betas[[2]])
 #>                     F1
 #> (Intercept)         NA
-#> X1           5.4728847
-#> X2          -7.9449119
-#> X3          -0.2748306
+#> X1           5.4728845
+#> X2          -7.9449116
+#> X3          -0.2748305
 ps <- round(pnorm(abs(z[,1]), lower.tail=FALSE)*2, 3)
 names(ps) <- paste0('p.', names(ps))
 ps
@@ -3812,19 +3812,19 @@ coef(dav, simplify=TRUE)
 #> F1  1
 #> 
 #> $Davidian_phis
-#> [1]  1.289  0.086 -0.444  1.245
+#> [1]  1.289  0.086 -0.443  1.245
 #> 
 
 fs <- fscores(dav) # assume normal prior
 fs2 <- fscores(dav, use_dentype_estimate=TRUE) # use Davidian estimated prior shape
 head(cbind(fs, fs2))
-#>               F1           F1
-#> [1,]  2.66816339  3.599626266
-#> [2,]  0.14646530  0.070480859
-#> [3,]  0.06799819  0.004015247
-#> [4,] -0.41578752 -0.426765175
-#> [5,]  0.67024833  0.559794543
-#> [6,]  0.45474709  0.353802738
+#>              F1           F1
+#> [1,]  2.6681968  3.599659967
+#> [2,]  0.1464891  0.070497483
+#> [3,]  0.0680185  0.004029272
+#> [4,] -0.4157811 -0.426760750
+#> [5,]  0.6702831  0.559825442
+#> [6,]  0.4547753  0.353824009
 
 itemfit(dav) # assume normal prior
 #> Error: Only X2, G2, PV_Q1, PV_Q1*, infit, X2*, and X2*_df can be computed with missing data.
@@ -5035,10 +5035,10 @@ coef(mod, simplify=TRUE)
 #> Item_16  0  1  0.623 0 1    NA     NA
 #> Item_17  0  1 -0.286 0 1    NA     NA
 #> Item_18  0  1 -2.592 0 1    NA     NA
-#> Item_19  1  1     NA 0 1 2.869  0.013
-#> Item_20  1  1     NA 0 1 3.715  0.832
+#> Item_19  1  1     NA 0 1 2.870  0.013
+#> Item_20  1  1     NA 0 1 3.716  0.832
 #> Item_21  1  1     NA 0 1 3.238  1.900
-#> Item_22  1  1     NA 0 1 4.411 -0.175
+#> Item_22  1  1     NA 0 1 4.412 -0.175
 #> Item_23  1  1     NA 0 1 3.538  0.866
 #> Item_24  1  1     NA 0 1 2.850  1.890
 #> Item_25  1  1     NA 0 1 1.197 -0.137
@@ -5059,36 +5059,36 @@ coef(mod, simplify=TRUE)
 #> 
 data.frame(est=coef(mod, simplify=TRUE)$items, pop=data.frame(a=as, d=ds))
 #>         est.a1 est.a2       est.d est.g est.u    est.d1      est.d2 pop.a.1
-#> Item_1       1      0  1.31302535     0     1        NA          NA       1
-#> Item_2       1      0 -0.56332978     0     1        NA          NA       1
-#> Item_3       1      0  0.30307730     0     1        NA          NA       1
-#> Item_4       1      0  0.66013005     0     1        NA          NA       1
-#> Item_5       1      0  0.39263538     0     1        NA          NA       1
-#> Item_6       1      0 -0.10532116     0     1        NA          NA       1
-#> Item_7       1      0  1.40424007     0     1        NA          NA       1
-#> Item_8       1      0 -0.14745369     0     1        NA          NA       1
-#> Item_9       1      0  2.01304066     0     1        NA          NA       1
-#> Item_10      0      1 -0.14051153     0     1        NA          NA       1
-#> Item_11      0      1  1.22727001     0     1        NA          NA       0
-#> Item_12      0      1  2.35002518     0     1        NA          NA       0
-#> Item_13      0      1 -1.42946122     0     1        NA          NA       0
-#> Item_14      0      1 -0.19284343     0     1        NA          NA       0
-#> Item_15      0      1 -0.09795637     0     1        NA          NA       0
-#> Item_16      0      1  0.62282814     0     1        NA          NA       0
-#> Item_17      0      1 -0.28629565     0     1        NA          NA       0
-#> Item_18      0      1 -2.59215685     0     1        NA          NA       0
-#> Item_19      1      1          NA     0     1 2.8693522  0.01319573       1
-#> Item_20      1      1          NA     0     1 3.7153631  0.83158035       1
-#> Item_21      1      1          NA     0     1 3.2380859  1.90023678       1
-#> Item_22      1      1          NA     0     1 4.4108591 -0.17463153       1
-#> Item_23      1      1          NA     0     1 3.5379186  0.86645105       1
-#> Item_24      1      1          NA     0     1 2.8503239  1.88963559       1
-#> Item_25      1      1          NA     0     1 1.1969907 -0.13667369       1
-#> Item_26      1      1          NA     0     1 1.0376296  0.97510678       1
-#> Item_27      1      1          NA     0     1 1.0632309  1.81847865       1
-#> Item_28      1      1          NA     0     1 0.9701956 -0.13756753       1
-#> Item_29      1      1          NA     0     1 0.9015571  1.00979663       1
-#> Item_30      1      1          NA     0     1 1.0147785  1.91408534       1
+#> Item_1       1      0  1.31302745     0     1        NA          NA       1
+#> Item_2       1      0 -0.56332983     0     1        NA          NA       1
+#> Item_3       1      0  0.30308006     0     1        NA          NA       1
+#> Item_4       1      0  0.66013376     0     1        NA          NA       1
+#> Item_5       1      0  0.39263842     0     1        NA          NA       1
+#> Item_6       1      0 -0.10531978     0     1        NA          NA       1
+#> Item_7       1      0  1.40424151     0     1        NA          NA       1
+#> Item_8       1      0 -0.14745245     0     1        NA          NA       1
+#> Item_9       1      0  2.01304210     0     1        NA          NA       1
+#> Item_10      0      1 -0.14051521     0     1        NA          NA       1
+#> Item_11      0      1  1.22726229     0     1        NA          NA       0
+#> Item_12      0      1  2.35001452     0     1        NA          NA       0
+#> Item_13      0      1 -1.42946165     0     1        NA          NA       0
+#> Item_14      0      1 -0.19284692     0     1        NA          NA       0
+#> Item_15      0      1 -0.09796021     0     1        NA          NA       0
+#> Item_16      0      1  0.62282172     0     1        NA          NA       0
+#> Item_17      0      1 -0.28629879     0     1        NA          NA       0
+#> Item_18      0      1 -2.59215413     0     1        NA          NA       0
+#> Item_19      1      1          NA     0     1 2.8696010  0.01315105       1
+#> Item_20      1      1          NA     0     1 3.7157417  0.83152980       1
+#> Item_21      1      1          NA     0     1 3.2381813  1.90019557       1
+#> Item_22      1      1          NA     0     1 4.4117886 -0.17467036       1
+#> Item_23      1      1          NA     0     1 3.5381487  0.86641278       1
+#> Item_24      1      1          NA     0     1 2.8503840  1.88959875       1
+#> Item_25      1      1          NA     0     1 1.1970784 -0.13672450       1
+#> Item_26      1      1          NA     0     1 1.0376782  0.97505066       1
+#> Item_27      1      1          NA     0     1 1.0632624  1.81841586       1
+#> Item_28      1      1          NA     0     1 0.9702887 -0.13762837       1
+#> Item_29      1      1          NA     0     1 0.9016123  1.00972867       1
+#> Item_30      1      1          NA     0     1 1.0148124  1.91401317       1
 #>         pop.a.2 pop.d.d1    pop.d.d2
 #> Item_1        0       NA  1.37095845
 #> Item_2        0       NA -0.56469817

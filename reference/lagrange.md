@@ -112,11 +112,11 @@ mod <- mirt(dat, 1, 'Rasch')
 parnum <- values$parnum[values$name == 'a1']
 lagrange(mod, parnum)
 #>       X2 df     p
-#> 1  0.367  1 0.545
-#> 5  0.048  1 0.827
-#> 9  4.697  1  0.03
-#> 13  1.45  1 0.229
-#> 17 2.554  1  0.11
+#> 1  0.481  1 0.488
+#> 5  0.084  1 0.772
+#> 9  5.682  1 0.017
+#> 13 3.436  1 0.064
+#> 17 4.414  1 0.036
 
 # compare to LR test for first two slopes
 mod2 <- mirt(dat, 'F = 1-5
@@ -163,15 +163,15 @@ anova(mod, mod2)
 
 # test slopes first two slopes and last three slopes jointly
 lagrange(mod, list(parnum[1:2], parnum[3:5]))
-#>            X2 df     p
-#> 1.5     0.459  2 0.795
-#> 9.13.17 9.153  3 0.027
+#>             X2 df     p
+#> 1.5      0.516  2 0.773
+#> 9.13.17 15.848  3 0.001
 
 # test all 5 slopes and first + last jointly
 lagrange(mod, list(parnum[1:5], parnum[c(1, 5)]))
-#>                X2 df     p
-#> 1.5.9.13.17 9.862  5 0.079
-#> 1.17        2.898  2 0.235
+#>                 X2 df     p
+#> 1.5.9.13.17 -0.084  5     1
+#> 1.17         4.439  2 0.109
 
 ######
 ## DIF using score (Lagrange) test example
@@ -226,7 +226,7 @@ parnum_d  <- i1$parnum[i1$name == 'd'& i1$group == 'Focal']
 # focal group improve fit relative to the constrained baseline?
 lagrange(mod_baseline, list(c(parnum_a1, parnum_d)))
 #>         X2 df p
-#> 1.2 23.161  2 0
+#> 1.2 23.243  2 0
 
 # compare to LR and Wald tests
 mod_nest <- multipleGroup(dat, model = 1, itemtype = '2PL', group = group,
@@ -250,8 +250,8 @@ wald(mod_nest, c('a1.1 = a1.43', 'd.2 = d.44'))
 # separate 1-df tests: slope-only DIF vs. intercept-only DIF
 lagrange(mod_baseline, list(parnum_a1, parnum_d))
 #>       X2 df     p
-#> 1  2.606  1 0.106
-#> 2 23.144  1     0
+#> 1  2.777  1 0.096
+#> 2 22.841  1     0
 
 # }
 ```
