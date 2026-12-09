@@ -2061,9 +2061,15 @@ setMethod(
     f = "Deriv",
     signature = signature(x = 'spline', Theta = 'matrix'),
     definition = function(x, Theta, estHess = FALSE, offterm = numeric(1L)){
+        if(nrow(Theta) != nrow(x@Theta_prime))
+            x <- loadSplineParsItem(x, Theta)
         ret <- .Call('dparslca', x@par, x@Theta_prime, x@item.Q, FALSE, x@dat, offterm)
+        ret$hess <- matrix(0, length(x@par), length(x@par))
         if(estHess && any(x@est)){
-            ret$hess[x@est, x@est] <- numerical_deriv(x@par[x@est], EML, obj=x,
+            # likelihood-only Hessian; prior terms are added once by DerivativePriors()
+            x2 <- x
+            x2@prior.type[] <- 0L
+            ret$hess[x@est, x@est] <- numerical_deriv(x@par[x@est], EML, obj=x2,
                                                         Theta=x@Theta_prime, gradient=FALSE)
         }
         if(x@any.prior) ret <- DerivativePriors(x=x, grad=ret$grad, hess=ret$hess)
@@ -3484,7 +3490,7 @@ dP.ull <- function(x, Theta, ncat)
     dlambdas <- vector('list', ncat-1L)
     for(j in 2L:ncat - 1L){
         mat <- matrix(0, N, ncat)
-        tmp <- (TheEta - Theta2Eta * lambdas[j] /
+        tmp <- lambdas[j] * (TheEta - Theta2Eta * lambdas[j] /
                     (1 + TheEta * lambdas[j])) / (1 + TheEta * lambdas[j])
         mat[,j] <- -tmp
         mat[,j+1L] <- tmp

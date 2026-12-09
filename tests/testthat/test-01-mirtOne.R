@@ -83,6 +83,12 @@ test_that('dich', {
     cfs <- as.numeric(do.call(c, coef(modspline)))
     expect_equal(cfs, c(c(0.97,1.85,0,1,1.08,0.81,0,1,1.72,1.81,0,1,0.76,0.49,0,1,0.04,-1.96,4.93,5.76,0,1)), tolerance = 1e-2)
     expect_equal(logLik(modspline), -2657.599, tolerance = 1e-4)
+    set.seed(1)
+    sdat <- simdata(matrix(rlnorm(8,.2,.2)), matrix(rnorm(8)), 2000, '2PL')
+    sit <- c('spline', rep('2PL', 7))
+    msO <- mirt(sdat, 1, sit, SE=TRUE, verbose=FALSE, TOL=1e-8)
+    msR <- mirt(sdat, 1, sit, SE=TRUE, SE.type='Richardson', verbose=FALSE, TOL=1e-8)
+    expect_equal(sqrt(diag(vcov(msO))), sqrt(diag(vcov(msR))), tolerance = 1e-3)
     monospline <- mirt(data, 1, verbose=FALSE,
                       itemtype=c('monospline', rep('2PL', 4)))
     cfs <- as.numeric(do.call(c, coef(monospline)))
