@@ -2,6 +2,13 @@
 
 ## Changes in mirt 1.49
 
+- [`fscores()`](https://philchalmers.github.io/mirt/reference/fscores.md)
+  now supports plausible values for mixture models
+  (`dentype = 'mixture-k'`) via `method = 'plausible'` or
+  `plausible.draws`. Each draw samples the latent class from its
+  posterior probabilities, then theta from a normal approximation to the
+  class-conditional posterior
+
 - Alias
   [`eplot()`](https://philchalmers.github.io/mirt/reference/empirical_plot.md)
   and

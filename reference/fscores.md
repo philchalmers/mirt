@@ -155,7 +155,11 @@ fscores(
   object to
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md),
   therefore arguments like `technical` can be supplied to increase the
-  number of burn-in draws and discarded samples)
+  number of burn-in draws and discarded samples). For mixture models
+  (`dentype = 'mixture-k'`) only `'normal'` is available: each draw
+  first samples the latent class from its posterior class probabilities,
+  and then samples from a normal approximation to the class-conditional
+  posterior
 
 - quadpts:
 

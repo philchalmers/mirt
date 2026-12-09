@@ -249,9 +249,9 @@ wald(mod_nest, c('a1.1 = a1.43', 'd.2 = d.44'))
 
 # separate 1-df tests: slope-only DIF vs. intercept-only DIF
 lagrange(mod_baseline, list(parnum_a1, parnum_d))
-#>       X2 df     p
-#> 1  2.777  1 0.096
-#> 2 22.841  1     0
+#>       X2 df   p
+#> 1  2.704  1 0.1
+#> 2 23.952  1   0
 
 # }
 ```

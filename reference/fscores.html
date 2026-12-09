@@ -190,7 +190,10 @@ is greater than 0 a list of plausible values will be returned</p></dd>
 <dd><p>type of plausible values to obtain. Can be either <code>'normal'</code> (default)
 to use a normal approximation based on the ACOV matrix, or <code>'MH'</code> to obtain Metropolis-Hastings
 samples from the posterior (silently passes object to <code><a href="mirt.html">mirt</a></code>, therefore arguments like
-<code>technical</code> can be supplied to increase the number of burn-in draws and discarded samples)</p></dd>
+<code>technical</code> can be supplied to increase the number of burn-in draws and discarded samples).
+For mixture models (<code>dentype = 'mixture-k'</code>) only <code>'normal'</code> is available: each
+draw first samples the latent class from its posterior class probabilities, and then
+samples from a normal approximation to the class-conditional posterior</p></dd>
 
 
 <dt id="arg-quadpts">quadpts<a class="anchor" aria-label="anchor" href="#arg-quadpts"></a></dt>
