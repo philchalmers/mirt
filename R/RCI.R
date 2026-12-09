@@ -333,8 +333,9 @@ RCI <- function(mod_pre, predat, postdat,
                 Fisher = FALSE, zero_cor = TRUE, expected.scores=FALSE,
                 shiny = FALSE, main = 'Test Scores', ...){
 
-    if(is(mod_pre, 'MixedClass') || is(mod_post, 'MixedClass'))
-        stop('RCI() not supported for mixedmirt() models', call.=FALSE)
+    if(!missing(mod_pre))
+        if(is(mod_pre, 'MixedClass') || is(mod_post, 'MixedClass'))
+            stop('RCI() not supported for mixedmirt() models', call.=FALSE)
     if(shiny)
         return(RCI_shiny(mod_pre=mod_pre, mod_post=mod_post, main=main))
 
