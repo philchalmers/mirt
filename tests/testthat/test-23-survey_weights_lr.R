@@ -103,4 +103,16 @@ test_that('survey.weights works with latent regression models (#291)', {
                      survey.weights = k_na, TOL = 1e-6, verbose = FALSE)
     ))
     expect_equal(extract.mirt(m_na, 'parvec'), extract.mirt(m_wt, 'parvec'), tolerance = 1e-5)
+
+    # fit stats with survey weights
+    dat <- expand.table(LSAT7)
+    set.seed(1)
+    w <- runif(nrow(dat), .5, 2)
+    mod <- mirt(dat, 1, survey.weights = w, verbose = FALSE)
+    expect_warning(itemfit(mod), 'survey.weights')
+    expect_warning(M2(mod), 'survey.weights')
+    expect_warning(residuals(mod, verbose = FALSE), 'survey.weights')
+    expect_warning(personfit(mod), 'survey.weights')
+    mod1 <- mirt(dat, 1, survey.weights = rep(1, nrow(dat)), verbose = FALSE)
+    expect_no_warning(itemfit(mod1))
 })

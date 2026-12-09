@@ -769,6 +769,7 @@ setMethod(
                           upper = TRUE, technical = list(), ...)
     {
         dots <- list(...)
+        warn_survey_weights(object, 'residuals')
         if(.hasSlot(object@Model$lrPars, 'beta'))
             stop('Latent regression models not yet supported', call.=FALSE)
         discrete <- use_dentype_estimate <- FALSE

@@ -366,6 +366,7 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
                  call.=FALSE)
     }
     if(missing(obj)) missingMsg('obj')
+    warn_survey_weights(obj, 'M2')
     if(is(obj, 'MixedClass'))
         stop('MixedClass objects are not yet supported', call.=FALSE)
     if(is(obj, 'MixtureClass'))

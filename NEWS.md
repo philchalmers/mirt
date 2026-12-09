@@ -9,6 +9,10 @@
 - `empirical_plot()` gains `cor` option to make heatmap version of correlation
   matrices. Arguments as passed to `plot_cors()` as there are too many 
   argument to track in the original function
+  
+- `itemfit()`, `M2()`, `residuals()`, and `personfit()` now warn when the model was fitted with
+  non-constant `survey.weights`. These statistics are computed from the unweighted
+  observed responses, so they could report misfit that was only due to the weighting
 
 - `fscores(method = 'EAP')` (including bifactor/two-tier models and latent
   class classification) now normalises the posterior weights on the log

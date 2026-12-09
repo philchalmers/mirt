@@ -2441,6 +2441,16 @@ BL.LL <- function(p, est, longpars, pars, ngroups, J, Theta, PrepList, specific,
     LL
 }
 
+warn_survey_weights <- function(obj, fun){
+    w <- obj@Internals$survey.weights
+    # zero weights alone (e.g., technical = list(zeroExtreme = TRUE)) only drop patterns
+    if(length(w) && length(unique(w[w != 0])) > 1L)
+        warning(fun, "() does not use the survey.weights supplied when fitting the model. ",
+                "The observed responses are treated as unweighted, so the statistics can ",
+                "indicate misfit that is only due to the weighting", call.=FALSE)
+    invisible(NULL)
+}
+
 select_quadpts <- function(nfact) switch(as.character(nfact),
                                          '1'=61, '2'=31, '3'=15, '4'=9, '5'=7, 3)
 
