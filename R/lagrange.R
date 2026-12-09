@@ -102,30 +102,29 @@
 #'
 #' }
 lagrange <- function(mod, parnum, SE.type = 'Oakes', type = 'Richardson', ...){
-    fn <- function(par, mod, pn, dat, model, parprior, PrepList, large, sv, ObJeCtIvE, MG, group, ...){
+    refit <- function(MG, args, ...){
+        if(MG) do.call(mirt::multipleGroup, c(args, list(...)))
+        else do.call(mirt::mirt, c(args, list(...)))
+    }
+    fn <- function(par, mod, pn, dat, model, parprior, PrepList, large, sv, ObJeCtIvE, MG, group,
+                   settings, ...){
         sv2 <- sv
         sv2$value[pn] <- par
-        if(MG){
-            mod2 <- mirt::multipleGroup(dat, model, group=group,
-                                        pars = sv2, verbose = FALSE, parprior=parprior, PrepList=PrepList,
-                                        large=large, TOL=NaN, calcNull=FALSE,
-                                        technical=list(message=FALSE, warn=FALSE,
-                                                       parallel=FALSE, Etable=FALSE, omp=FALSE), ...)
-
-        } else {
-            mod2 <- mirt::mirt(dat, model, pars = sv2, verbose = FALSE, parprior=parprior, PrepList=PrepList,
-                               large=large, TOL=NaN, calcNull=FALSE, technical=list(message=FALSE, warn=FALSE,
-                                                                       parallel=FALSE, Etable=FALSE, omp=FALSE), ...)
-        }
+        args <- c(list(data=dat, model=model, pars=sv2, verbose=FALSE, parprior=parprior,
+                       PrepList=PrepList, large=large, TOL=NaN, calcNull=FALSE,
+                       technical=list(message=FALSE, warn=FALSE, parallel=FALSE,
+                                      Etable=FALSE, omp=FALSE)), settings)
+        if(MG) args$group <- group
+        mod2 <- refit(MG, args, ...)
         ret <- extract.mirt(mod2, 'logLik')
         ret
     }
     grads <- function(mod, pn, dat, model, parprior, PrepList, large, sv, ObJeCtIvE,
-                      type = 'Richardson', MG, group, ...){
+                      type = 'Richardson', MG, group, settings, ...){
         par <- sv$value[pn]
         g <- numerical_deriv(par, fn, mod=mod, pn=pn, dat=dat, model=model, parprior=parprior,
                              PrepList=PrepList, large=large, sv=sv, MG=MG, group=group,
-                             ObJeCtIvE=ObJeCtIvE, type=type, ...)
+                             ObJeCtIvE=ObJeCtIvE, type=type, settings=settings, ...)
         g
     }
 
@@ -133,37 +132,53 @@ lagrange <- function(mod, parnum, SE.type = 'Oakes', type = 'Richardson', ...){
     if(missing(parnum)) missingMsg('parnum')
     if(SE.type %in% c('SEM', 'MHRM', 'FMHRM'))
         stop('SE.type not supported for Lagrange tests', call.=FALSE)
+    if(!(is(mod, 'SingleGroupClass') || is(mod, 'MultipleGroupClass')) || is(mod, 'MixtureClass'))
+        stop('lagrange() only supports models from mirt() or multipleGroup()', call.=FALSE)
     ObJeCtIvE <- extract.mirt(mod, 'logLik')
     group <- extract.mirt(mod, 'group')
     parnum <- as.list(parnum)
     df <- sapply(parnum, length)
-    MG <- ifelse(class(mod) == 'MultipleGroupClass', TRUE, FALSE)
+    MG <- is(mod, 'MultipleGroupClass')
     dat <- extract.mirt(mod, 'data')
-    large <- if(MG) mirt::multipleGroup(dat, 1, group=group, large='return')
-       else mirt::mirt(dat, 1, large='return')
+    # reuse the original estimation settings (itemtype, dentype, quadpts, weights, ...),
+    # letting arguments supplied in ... take precedence
+    settings <- refit_settings(mod)
+    settings <- settings[!(names(settings) %in% names(list(...)))]
+    base_args <- c(list(data=dat, model=1), settings)
+    if(MG) base_args$group <- group
+    large <- refit(MG, base_args, large='return')
     model <- extract.mirt(mod, "model")
     parprior <- extract.mirt(mod, "parprior")
-    PrepList <- mirt(mod@Data$data, mod@Model$model, Return_PrepList=TRUE)
+    PrepList <- do.call(mirt::mirt, c(list(data=dat, model=model, Return_PrepList=TRUE),
+                                      settings[names(settings) != 'covdata' &
+                                                   names(settings) != 'formula']))
     sv <- mod2values(mod)
+    sv$const[do.call(c, parnum)] <- 'none'
+    # equality sets left with a single member are no longer constraints
+    ctab <- table(sv$const[sv$const != 'none'])
+    sv$const[sv$const %in% names(ctab)[ctab == 1L]] <- 'none'
     sv2 <- sv
     sv2$est[do.call(c, parnum)] <- TRUE
-    sv$const[do.call(c, parnum)] <- 'none'
     nms <- vector('list', length(parnum))
-    for(i in 1:length(parnum)){
+    for(i in seq_len(length(parnum))){
         nms[[i]] <- apply(cbind(as.character(sv2$name[parnum[[i]]]), '.', parnum[[i]]),
                             1, paste0, collapse='')
     }
-    modInfo <- if(MG) mirt::multipleGroup(dat, extract.mirt(mod, 'model'), TOL = NaN, sv=sv2,
-                                        group=group, SE=TRUE, SE.type = SE.type, large=large,
-                                        technical = list(infoAsVcov=TRUE, warn=FALSE), verbose=FALSE)
-    else mirt::mirt(dat, extract.mirt(mod, 'model'), SE=TRUE, SE.type = SE.type, sv=sv2,
-                    large=large, TOL = NaN, technical = list(infoAsVcov=TRUE, warn=FALSE), verbose=FALSE)
+    info_args <- c(list(data=dat, model=model, pars=sv2, TOL=NaN, SE=TRUE, SE.type=SE.type,
+                        large=large, technical=list(infoAsVcov=TRUE, warn=FALSE),
+                        verbose=FALSE), settings)
+    if(MG) info_args$group <- group
+    modInfo <- refit(MG, info_args)
     info <- vcov(modInfo)
-    X2 <- mySapply(1:length(parnum), function(i, mod, dat, model, parprior, MG, group,
-                                              PrepList, large, sv, ObJeCtIvE, info, nms, type, ...){
+    if(!all(do.call(c, nms) %in% colnames(info)))
+        stop('Could not compute the information matrix for the tested parameters', call.=FALSE)
+    X2 <- mySapply(seq_len(length(parnum)), function(i, mod, dat, model, parprior, MG, group,
+                                              PrepList, large, sv, ObJeCtIvE, info, nms, type,
+                                              settings, ...){
         pn <- parnum[[i]]
         g <- grads(mod=mod, pn=pn, dat=dat, model=model, parprior=parprior, MG=MG, group=group,
-                   PrepList=PrepList, large=large, sv=sv, ObJeCtIvE=ObJeCtIvE, type=type, ...)
+                   PrepList=PrepList, large=large, sv=sv, ObJeCtIvE=ObJeCtIvE, type=type,
+                   settings=settings, ...)
         pick <- colnames(info)
         tmp <- do.call(c, nms[-i])
         tmp <- tmp[!(tmp %in% nms[[i]])]
@@ -172,8 +187,9 @@ lagrange <- function(mod, parnum, SE.type = 'Oakes', type = 'Richardson', ...){
         h <- vcov[colnames(vcov) %in% nms[[i]], colnames(vcov) %in% nms[[i]], drop=FALSE]
         as.numeric(g %*% h %*% g)
     }, mod=mod, dat=dat, model=model, parprior=parprior, MG=MG, group=group, type=type,
-    PrepList=PrepList, large=large, sv=sv, ObJeCtIvE=ObJeCtIvE, info=info, nms=nms, ...)
-    ret <- data.frame(X2=as.numeric(X2), df=df, p=sapply(1:length(parnum),
+    PrepList=PrepList, large=large, sv=sv, ObJeCtIvE=ObJeCtIvE, info=info, nms=nms,
+    settings=settings, ...)
+    ret <- data.frame(X2=as.numeric(X2), df=df, p=sapply(seq_len(length(parnum)),
                                              function(ind, X2, df) 1 - pchisq(X2[ind], df[ind]),
                                              X2=X2, df=df))
     ret <- as.mirt_df(ret)

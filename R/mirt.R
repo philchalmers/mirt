@@ -1267,7 +1267,7 @@
 #' eqfun <- function(p, optim_args) sum(p[1:5]) #could use browser() here, if it helps
 #' LB <- c(rep(-15, 6), 1e-4) # more reasonable lower bound for variance term
 #'
-#' mod <- mirt(dat, model, sv=sv, itemtype = 'Rasch', optimizer = 'solnp',
+#' mod <- mirt(dat, model, pars=sv, itemtype = 'Rasch', optimizer = 'solnp',
 #'    solnp_args=list(eqfun=eqfun, eqB=0, LB=LB))
 #' print(mod)
 #' coef(mod)
