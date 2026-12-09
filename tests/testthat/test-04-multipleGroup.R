@@ -74,6 +74,13 @@ test_that('one factor', {
     expect_equal(so[[1]]$class_proportion, .5104716, tolerance=1e-4)
     fs <- fscores(mod_mixture)
     expect_equal(fs[1:3], c(-0.04600241,  0.48125920,  0.39123595), tolerance=1e-4)
+    expect_equal(colnames(fs), 'F1')
+    fss <- fscores(mod_mixture, method='EAPsum', full.scores=FALSE, verbose=FALSE)
+    fsp <- fscores(mod_mixture, full.scores=FALSE, verbose=FALSE)
+    J <- ncol(dat)
+    expect_equal(fss$F1[1], unname(fsp[rowSums(fsp[,1:J]) == 0, 'F1']), tolerance=1e-6)
+    expect_equal(fss$F1[nrow(fss)], unname(fsp[rowSums(fsp[,1:J]) == J, 'F1']), tolerance=1e-6)
+    expect_error(fscores(mod_mixture, method='plausible'), 'not currently supported')
 
     dat[1,1] <- dat[2,2] <- NA
     mod_missing <- multipleGroup(dat, models, group = group, verbose = FALSE, method = 'EM',

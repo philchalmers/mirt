@@ -460,7 +460,7 @@ setMethod(
                 stabdata2 <- apply(tabdata2, 1, paste, sep='', collapse = '/')
                 sfulldata <- apply(object@Data$data, 1, paste, sep='', collapse = '/')
                 scoremat <- scores[match(sfulldata, stabdata2), , drop = FALSE]
-                if(discrete)
+                if(discrete && (!mixture || method == 'classify'))
                     colnames(scoremat) <- paste0("Class_", 1:ncol(scoremat))
                 if(return.acov){
                     ret <- vector('list', nrow(scoremat))
@@ -476,7 +476,7 @@ setMethod(
     			    colnames(SEscoremat) <- paste0('SE_',colnames(scores))
             } else {
                 scoremat <- scores
-                if(discrete)
+                if(discrete && (!mixture || method == 'classify'))
                     colnames(scoremat) <- paste0("Class_", 1:ncol(scoremat))
                 SEscoremat <- SEscores
                 converge_info_mat <- converge_info_vec
@@ -488,7 +488,7 @@ setMethod(
                     return(ret)
                 } else colnames(SEscoremat) <- paste0('SE_',colnames(scores))
             }
-		    if(discrete)
+		    if(discrete && (!mixture || method == 'classify'))
 		        colnames(scoremat) <- paste0("Class_", 1:ncol(scoremat))
             if(full.scores.SE)
                 scoremat <- cbind(scoremat, SEscoremat)
@@ -676,6 +676,12 @@ setMethod(
         pis <- extract.mirt(object, 'pis')
         if(!method %in% c('EAP', 'EAPsum', 'classify'))
             stop('factor score method not currently supported for mixture models', call.=FALSE)
+        dots <- list(...)
+        if(!is.null(dots$plausible.draws) && dots$plausible.draws > 0)
+            stop('plausible values not currently supported for mixture models', call.=FALSE)
+        if(object@Options$exploratory)
+            stop('factor scores not currently supported for exploratory mixture models',
+                 call.=FALSE)
         fscores.internal(object, mixture = TRUE, method=method,
                 gmean=NULL, gcov=NULL, pis=pis, ...)
     }
@@ -936,7 +942,7 @@ EAPsum <- function(x, full.scores = FALSE, full.scores.SE = FALSE,
                      call.=FALSE)
             thetas[i, ] <- SEthetas[i, ] <- NaN
         } else {
-            if(!discrete){
+            if(!discrete || mixture){
                 thetas[i, ] <- colSums(ThetaShort * expLW / nc)
                 thetadif <- t((t(ThetaShort) - thetas[i,]))
                 Thetaprod <- matrix(0, nrow(ThetaShort), nfact * (nfact + 1L)/2L)
@@ -971,7 +977,7 @@ EAPsum <- function(x, full.scores = FALSE, full.scores.SE = FALSE,
         EAPscores <- ret[match(scores, Sum.Scores), -1L, drop=FALSE]
         if(return.acov)
             return(vcovs[match(scores, Sum.Scores)])
-        if(discrete)
+        if(discrete && !mixture)
             colnames(EAPscores) <- gsub('Theta.', 'Class_', colnames(EAPscores))
         pick <- if(full.scores.SE) seq_len(nfact*2) else 1L:nfact
         ret <- as.matrix(EAPscores[,pick, drop=FALSE])
