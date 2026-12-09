@@ -339,7 +339,7 @@ itemfit <- function(x, fit_stats = 'S_X2',
     }
     StoneFit <- function(mod, is_NA, which.items = 1:extract.mirt(mod, 'nitems'), itemtype,
                          dfapprox = FALSE, boot = 1000, ETrange = c(-2,2), ETpoints = 11,
-                         verbose = FALSE, p.adjust, return.tables, ...){
+                         verbose = FALSE, p.adjust, return.tables = FALSE, ...){
         X2star <- function(mod, which.items, ETrange, ETpoints, itemtype, ...){
             sv <- mod2values(mod)
             sv$est <- FALSE
@@ -910,7 +910,8 @@ itemfit <- function(x, fit_stats = 'S_X2',
     }
     if('X2*_df' %in% fit_stats){
         tmp <- StoneFit(x, is_NA=is_NA, which.items=which.items, boot=boot_dfapprox, dfapprox=TRUE,
-                        itemtype=itemtype, ETrange=ETrange, ETpoints=ETpoints, p.adjust=p.adjust, ...)
+                        itemtype=itemtype, ETrange=ETrange, ETpoints=ETpoints, p.adjust=p.adjust,
+                        return.tables=FALSE, ...)
         ret <- cbind(ret, tmp)
     }
     ret <- as.mirt_df(ret)

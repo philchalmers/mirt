@@ -211,3 +211,16 @@ test_that('dich', {
                  0, tolerance=1e-2)
 })
 
+
+test_that('itemfit X2* statistics', {
+    set.seed(1234)
+    dat <- expand.table(LSAT7)
+    mod <- mirt(dat, 1, verbose=FALSE)
+    fit <- itemfit(mod, c('X2*', 'X2*_df'), boot=5, boot_dfapprox=5, which.items=1:2)
+    expect_equal(colnames(fit), c('item', 'X2_star', 'p.X2_star', 'X2_star_scaled',
+                                  'df.X2_star_scaled', 'RMSEA.X2_star_scaled',
+                                  'p.X2_star_scaled'))
+    expect_true(all(is.finite(fit$X2_star_scaled)))
+    # X2*_df rescales the same observed X2* statistic
+    expect_true(all(fit$X2_star > 0))
+})
