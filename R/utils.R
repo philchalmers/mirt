@@ -1833,7 +1833,9 @@ makeopts <- function(method = 'MHRM', draws = 2000L, calcLL = TRUE, quadpts = NU
         tmp <- strsplit(dentype, '-')[[1]]
         dentype <- tmp[1L]
         opts$ngroups <- as.integer(tmp[2L])
-        stopifnot(opts$n_mixture > 1L)
+        if(is.na(opts$ngroups) || opts$ngroups < 2L)
+            stop("dentype = 'mixture-k' requires k >= 2 latent classes (e.g., 'mixture-2')",
+                 call.=FALSE)
     }
     if(!(dentype %in% c('Gaussian', 'empiricalhist', 'discrete', 'empiricalhist_Woods', "Davidian",
                         "EH", "EHW", 'mixture')))
