@@ -19,8 +19,9 @@ expected.test(
 
 \item{Theta}{a matrix of latent trait values (if a vector is supplied, will be coerced to a matrix with one column)}
 
-\item{group}{a number or character signifying which group the item should be extracted from
-(applies to 'MultipleGroupClass' objects only)}
+\item{group}{a number or character signifying which group the item should be extracted from.
+Required for multiple-group models; for mixture models a number indicating the
+latent class}
 
 \item{mins}{logical; include the minimum value constants in the dataset. If FALSE, the
 expected values for each item are determined from the scoring 0:(ncat-1)}

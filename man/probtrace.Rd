@@ -8,11 +8,18 @@ probtrace(x, Theta)
 }
 \arguments{
 \item{x}{either an extracted internal mirt object containing item information
-(see \code{\link{extract.item}}) or a model of class \code{SingleGroupClass}
-typically returned by the function \code{\link{mirt}} or \code{\link{bfactor}}}
+(see \code{\link{extract.item}}) or an estimated model returned by
+\code{\link{mirt}}, \code{\link{bfactor}}, \code{\link{multipleGroup}}, or
+\code{\link{mdirt}}. Models from \code{\link{mixedmirt}} are not supported}
 
 \item{Theta}{a vector (unidimensional) or matrix (unidimensional/multidimensional) of
-latent trait values}
+latent trait values. For \code{mdirt} models this defaults to the latent class
+design matrix stored in the model}
+}
+\value{
+a matrix of category probabilities with one column per item category.
+  For multiple-group and mixture models a named list of these matrices is returned,
+  one per group (or latent class)
 }
 \description{
 Given an internal mirt object extracted from an estimated model, or the
