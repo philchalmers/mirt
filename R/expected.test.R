@@ -6,8 +6,9 @@
 #' @aliases expected.test
 #' @param x an estimated mirt object
 #' @param Theta a matrix of latent trait values (if a vector is supplied, will be coerced to a matrix with one column)
-#' @param group a number or character signifying which group the item should be extracted from
-#'   (applies to 'MultipleGroupClass' objects only)
+#' @param group a number or character signifying which group the item should be extracted from.
+#'   Required for multiple-group models; for mixture models a number indicating the
+#'   latent class
 #' @param mins logical; include the minimum value constants in the dataset. If FALSE, the
 #'   expected values for each item are determined from the scoring 0:(ncat-1)
 #' @param individual logical; return tracelines for individual items?
@@ -48,10 +49,28 @@ expected.test <- function(x, Theta, group = NULL, mins = TRUE,
                           probs.only = FALSE){
     if(missing(x)) missingMsg('x')
     if(missing(Theta)) missingMsg('Theta')
-    if(is.character(group))
-        group <- which(group %in% extract.mirt(x, 'groupNames'))
+    if(is(x, 'MixedClass'))
+        stop('expected.test() not supported for mixedmirt() models', call.=FALSE)
     if(!is.matrix(Theta)) Theta <- as.matrix(Theta)
-    pars <- if(is(x, 'MultipleGroupClass')) x@ParObjects$pars[[group]]@ParObjects$pars else x@ParObjects$pars
+    if(is(x, 'MultipleGroupClass') || is(x, 'MixtureClass') || is(x, 'DiscreteClass')){
+        ngroups <- length(x@ParObjects$pars)
+        if(is.null(group)){
+            if(ngroups > 1L)
+                stop('group input must be supplied for multiple-group and mixture models',
+                     call.=FALSE)
+            group <- 1L
+        }
+        if(is.character(group))
+            group <- match(group, extract.mirt(x, 'groupNames'))
+        if(length(group) != 1L || is.na(group) || !(group %in% seq_len(ngroups)))
+            stop('group input does not match a group (or mixture class) in the model',
+                 call.=FALSE)
+        x2 <- x@ParObjects$pars[[group]]
+        x2@Data <- x@Data
+        x2@Internals$CUSTOM.IND <- x@Internals$CUSTOM.IND
+        x <- x2
+    }
+    pars <- x@ParObjects$pars
     K <- extract.mirt(x, 'K')
     if(is.null(which.items) || length(x@Internals$CUSTOM.IND)){
         pick <- 1L:(length(K)+1L)

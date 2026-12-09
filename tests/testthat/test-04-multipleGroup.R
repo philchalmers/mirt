@@ -289,3 +289,19 @@ test_that('multipleGroup propagates within-group constraints for grsm/grsmIRT/rs
     }
     expect_equal(cfs_mat$G2$items, cfs_sg2, tolerance = 1e-2)
 })
+
+test_that('expected.test for multiple-group and mixture models', {
+    dat <- expand.table(LSAT7)
+    group <- rep(c('a', 'b'), length.out=nrow(dat))
+    mg <- multipleGroup(dat, 1, group, verbose=FALSE)
+    Theta <- c(-1, 0, 1)
+    eb <- expected.test(mg, Theta, group='b')
+    expect_equal(eb, expected.test(extract.group(mg, 'b'), Theta))
+    expect_equal(eb, expected.test(mg, Theta, group=2))
+    expect_false(isTRUE(all.equal(eb, expected.test(mg, Theta, group='a'))))
+    expect_error(expected.test(mg, Theta), 'group input must be supplied')
+    expect_error(expected.test(mg, Theta, group='c'), 'does not match')
+    set.seed(1)
+    mx <- multipleGroup(dat, 1, dentype='mixture-2', verbose=FALSE)
+    expect_equal(length(expected.test(mx, Theta, group=2)), 3L)
+})

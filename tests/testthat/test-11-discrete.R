@@ -264,3 +264,12 @@ test_that('discrete', {
 #
 #     mod_multidim <- mdirt(dat, mirtmodel, itemtype = '2PL', technical = list(customTheta=Theta))
 
+
+test_that('expected.test for mdirt models', {
+    dat <- expand.table(LSAT7)
+    mod <- mdirt(dat, 2, verbose=FALSE)
+    cfs <- coef(mod, simplify=TRUE)$items
+    # expected sum score within each class = sum of class-conditional P(1)
+    expect_equal(expected.test(mod, mod@Model$Theta), unname(colSums(plogis(cfs))),
+                 tolerance=1e-6)
+})
