@@ -2451,6 +2451,36 @@ warn_survey_weights <- function(obj, fun){
     invisible(NULL)
 }
 
+# Refit a model under the same likelihood (used
+# when post-estimation functions rebuild a model, e.g. lagrange() and DIF()).
+refit_settings <- function(mod){
+    opts <- mod@Options
+    dentype <- opts$odentype
+    if(identical(dentype, 'Davidian'))
+        dentype <- paste0('Davidian-', opts$dcIRT_nphi)
+    if(length(dentype) != 1L || !(dentype %in% c('EH', 'EHW') || grepl('^Davidian-', dentype)))
+        dentype <- NULL
+    ret <- list(itemtype=extract.mirt(mod, 'itemtype'),
+                dentype=dentype,
+                quadpts=opts$quadpts,
+                method=if(opts$method %in% c('EM', 'QMCEM')) opts$method else NULL,
+                key=extract.mirt(mod, 'key'),
+                gpcm_mats=extract.mirt(mod, 'gpcm_mats'),
+                monopoly.k=extract.mirt(mod, 'monopoly.k'),
+                customItems=extract.mirt(mod, 'customItems'),
+                customGroup=extract.mirt(mod, 'customGroup'))
+    if(is(mod, 'SingleGroupClass')){
+        ret$survey.weights <- extract.mirt(mod, 'survey.weights')
+        if(length(mod@ParObjects$lrPars)){
+            formula <- mod@ParObjects$lrPars@formula
+            if(is.list(formula) && length(formula) == 1L) formula <- formula[[1L]]
+            ret$formula <- formula
+            ret$covdata <- extract.mirt(mod, 'covdata')
+        }
+    }
+    ret[!vapply(ret, function(x) is.null(x) || (is.list(x) && !length(x)), logical(1L))]
+}
+
 select_quadpts <- function(nfact) switch(as.character(nfact),
                                          '1'=61, '2'=31, '3'=15, '4'=9, '5'=7, 3)
 

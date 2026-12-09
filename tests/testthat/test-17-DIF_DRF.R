@@ -103,7 +103,6 @@ test_that('MG_DIF', {
                                invariance = c("free_var", "free_mean", anchor.set),
                                SE = TRUE, verbose=FALSE)
 
-
     # joint test
     out <- DIF(res.model, c('a1', 'd'), items2test=6)
     expect_equal(out$p, 0.2584821, tolerance = 1e-2)
@@ -124,9 +123,4 @@ test_that('MG_DIF', {
     expect_equal(out6$p, c(.369), tolerance = 1e-2)
     out7 <- DIF(res.model, c('d'), Wald = T, items2test = 6, groups2test = c('g1', 'g2', 'g3'))
     expect_equal(out7$p, c(.371), tolerance = 1e-2)
-
-
-
 })
-
-

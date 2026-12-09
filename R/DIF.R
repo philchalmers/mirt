@@ -275,7 +275,8 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
                 simplify = TRUE, verbose = interactive(), ...){
 
     loop_test <- function(item, model, which.par, values, Wald, itemnames, invariance, drop,
-                          return_models, groups2test, large, ISBIFACTOR, technical = list(), ...)
+                          return_models, groups2test, large, ISBIFACTOR, refit_args = list(),
+                          technical = list(), ...)
     {
         constrain <- model@Model$constrain
         mirt_model <- model@Model$model
@@ -333,21 +334,25 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
         }
         if(ISBIFACTOR){
             specific <- attr(mirt_model, 'specific')
-            newmodel <- bfactor(model@Data$data, specific, mirt_model, group=model@Data$group,
-                                      invariance = invariance, constrain=constrain, pars=sv,
-                                      customItems = extract.mirt(model, 'customItems'),
-                                      customGroup = extract.mirt(model, 'customGroup'), large=large,
-                                      itemtype = model@Model$itemtype, verbose=FALSE, technical=technical,
-                                      ...)
-
-        } else {
-            newmodel <- multipleGroup(model@Data$data, mirt_model, group=model@Data$group,
-                                      invariance = invariance, constrain=constrain, pars=sv,
-                                      customItems = extract.mirt(model, 'customItems'),
-                                      customGroup = extract.mirt(model, 'customGroup'), large=large,
-                                      itemtype = model@Model$itemtype, verbose=FALSE, technical=technical,
-                                      ...)
         }
+        # refit with the original estimation settings (dentype, quadpts, ...). Objects are
+        # passed as symbols so that the stored @Call stays compact
+        data_ <- model@Data$data
+        group_ <- model@Data$group
+        itemtype_ <- model@Model$itemtype
+        customItems_ <- extract.mirt(model, 'customItems')
+        customGroup_ <- extract.mirt(model, 'customGroup')
+        args <- c(list(data=quote(data_)),
+                  if(ISBIFACTOR) list(model=quote(specific), model2=quote(mirt_model))
+                  else list(model=quote(mirt_model)),
+                  list(group=quote(group_), invariance=quote(invariance),
+                       constrain=quote(constrain), pars=quote(sv),
+                       customItems=quote(customItems_), customGroup=quote(customGroup_),
+                       large=quote(large), itemtype=quote(itemtype_), verbose=FALSE,
+                       technical=quote(technical)),
+                  refit_args, list(...))
+        newmodel <- do.call(if(ISBIFACTOR) 'bfactor' else 'multipleGroup', args,
+                            envir=environment())
         aov <- if(drop) anova(model, newmodel) else anova(newmodel, model)
         attr(aov, 'parnum') <- parnum
         attr(aov, 'converged') <- extract.mirt(newmodel, 'converged')
@@ -449,11 +454,18 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
     if(!length(invariance)) invariance <- ''
     large <- multipleGroup(extract.mirt(MGmodel, 'data'), 1,
                            group=extract.mirt(MGmodel, 'group'), large='return')
+    # estimation settings of MGmodel to reuse in the refitted models; arguments
+    # supplied to DIF() through ... take precedence
+    refit_args <- refit_settings(MGmodel)
+    refit_args <- refit_args[!(names(refit_args) %in%
+                                   c('itemtype', 'customItems', 'customGroup', names(list(...))))]
+    if(ISBIFACTOR)
+        refit_args <- refit_args[!(names(refit_args) %in% c('dentype', 'quadpts'))]
     res <- myLapply(X=items2test, FUN=loop_test, progress=verbose, groups2test=groups2test,
                     model=MGmodel, which.par=which.par, values=values,
                     Wald=Wald, drop=drop, itemnames=itemnames, invariance=invariance,
                     return_models=return_models && !(scheme %in% c('add_sequential', 'drop_sequential')),
-                    large=large, ISBIFACTOR=ISBIFACTOR, ...)
+                    large=large, ISBIFACTOR=ISBIFACTOR, refit_args=refit_args, ...)
     names(res) <- itemnames[items2test]
     if(scheme %in% c('add_sequential', 'drop_sequential')){
         lastkeep <- rep(TRUE, length(res))
@@ -514,18 +526,26 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
                     }
                 }
             }
-            updatedModel <- multipleGroup(MGmodel@Data$data, MGmodel@Model$model,
-                                          group=MGmodel@Data$group, itemtype=MGmodel@Model$itemtype,
-                                          invariance = invariance, constrain=constrain,
-                                          customItems = extract.mirt(MGmodel, 'customItems'),
-                                          customGroup = extract.mirt(MGmodel, 'customGroup'),
-                                          verbose = FALSE, ...)
+            data_ <- MGmodel@Data$data
+            group_ <- MGmodel@Data$group
+            itemtype_ <- MGmodel@Model$itemtype
+            customItems_ <- extract.mirt(MGmodel, 'customItems')
+            customGroup_ <- extract.mirt(MGmodel, 'customGroup')
+            model_ <- MGmodel@Model$model
+            updatedModel <- do.call('multipleGroup',
+                                    c(list(data=quote(data_), model=quote(model_),
+                                           group=quote(group_), itemtype=quote(itemtype_),
+                                           invariance=quote(invariance), constrain=quote(constrain),
+                                           customItems=quote(customItems_),
+                                           customGroup=quote(customGroup_), verbose=FALSE),
+                                      refit_args, list(...)), envir=environment())
             pick <- !keep
             if(drop) pick <- !pick
             tmp <- myLapply(X=items2test[pick], FUN=loop_test, progress=verbose, model=updatedModel,
                             which.par=which.par, values=values, Wald=Wald, drop=drop,
                             itemnames=itemnames, invariance=invariance, return_models=FALSE,
-                            groups2test=groups2test, large=large, ISBIFACTOR=ISBIFACTOR, ...)
+                            groups2test=groups2test, large=large, ISBIFACTOR=ISBIFACTOR,
+                            refit_args=refit_args, ...)
             names(tmp) <- itemnames[items2test][pick]
             for(i in names(tmp))
                 res[[i]] <- tmp[[i]]
@@ -541,7 +561,8 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
             res <- myLapply(X=items2test[pick], FUN=loop_test, progress=verbose, model=updatedModel,
                             which.par=which.par, values=values, Wald=Wald, drop=FALSE,
                             itemnames=itemnames, invariance=invariance, return_models=return_models,
-                            groups2test=groups2test, large=large, ISBIFACTOR=ISBIFACTOR, ...)
+                            groups2test=groups2test, large=large, ISBIFACTOR=ISBIFACTOR,
+                            refit_args=refit_args, ...)
             names(res) <- itemnames[items2test][pick]
         }
     }
