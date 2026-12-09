@@ -152,43 +152,36 @@ lagrange <- function(mod, parnum, SE.type = 'Oakes', type = 'Richardson', ...){
     PrepList <- do.call(mirt::mirt, c(list(data=dat, model=model, Return_PrepList=TRUE),
                                       settings[names(settings) != 'covdata' &
                                                    names(settings) != 'formula']))
-    sv <- mod2values(mod)
-    sv$const[do.call(c, parnum)] <- 'none'
-    # equality sets left with a single member are no longer constraints
-    ctab <- table(sv$const[sv$const != 'none'])
-    sv$const[sv$const %in% names(ctab)[ctab == 1L]] <- 'none'
-    sv2 <- sv
-    sv2$est[do.call(c, parnum)] <- TRUE
-    nms <- vector('list', length(parnum))
-    for(i in seq_len(length(parnum))){
-        nms[[i]] <- apply(cbind(as.character(sv2$name[parnum[[i]]]), '.', parnum[[i]]),
-                            1, paste0, collapse='')
-    }
-    info_args <- c(list(data=dat, model=model, pars=sv2, TOL=NaN, SE=TRUE, SE.type=SE.type,
-                        large=large, technical=list(infoAsVcov=TRUE, warn=FALSE),
-                        verbose=FALSE), settings)
-    if(MG) info_args$group <- group
-    modInfo <- refit(MG, info_args)
-    info <- vcov(modInfo)
-    if(!all(do.call(c, nms) %in% colnames(info)))
-        stop('Could not compute the information matrix for the tested parameters', call.=FALSE)
+    sv0 <- mod2values(mod)
     X2 <- mySapply(seq_len(length(parnum)), function(i, mod, dat, model, parprior, MG, group,
-                                              PrepList, large, sv, ObJeCtIvE, info, nms, type,
-                                              settings, ...){
+                                              PrepList, large, sv0, ObJeCtIvE, type,
+                                              settings, SE.type, ...){
         pn <- parnum[[i]]
+        sv <- sv0
+        sv$const[pn] <- 'none'
+        # equality sets left with a single member are no longer constraints
+        ctab <- table(sv$const[sv$const != 'none'])
+        sv$const[sv$const %in% names(ctab)[ctab == 1L]] <- 'none'
+        sv2 <- sv
+        sv2$est[pn] <- TRUE
+        nms <- paste0(as.character(sv2$name[pn]), '.', pn)
+        info_args <- c(list(data=dat, model=model, pars=sv2, TOL=NaN, SE=TRUE, SE.type=SE.type,
+                            large=large, technical=list(infoAsVcov=TRUE, warn=FALSE),
+                            verbose=FALSE), settings)
+        if(MG) info_args$group <- group
+        info <- vcov(refit(MG, info_args))
+        if(!all(nms %in% colnames(info)))
+            stop('Could not compute the information matrix for the tested parameters',
+                 call.=FALSE)
         g <- grads(mod=mod, pn=pn, dat=dat, model=model, parprior=parprior, MG=MG, group=group,
                    PrepList=PrepList, large=large, sv=sv, ObJeCtIvE=ObJeCtIvE, type=type,
                    settings=settings, ...)
-        pick <- colnames(info)
-        tmp <- do.call(c, nms[-i])
-        tmp <- tmp[!(tmp %in% nms[[i]])]
-        pick <- pick[!(pick %in% tmp)]
-        vcov <- solve(info[pick, pick])
-        h <- vcov[colnames(vcov) %in% nms[[i]], colnames(vcov) %in% nms[[i]], drop=FALSE]
+        vcov <- solve(info)
+        h <- vcov[nms, nms, drop=FALSE]
         as.numeric(g %*% h %*% g)
     }, mod=mod, dat=dat, model=model, parprior=parprior, MG=MG, group=group, type=type,
-    PrepList=PrepList, large=large, sv=sv, ObJeCtIvE=ObJeCtIvE, info=info, nms=nms,
-    settings=settings, ...)
+    PrepList=PrepList, large=large, sv0=sv0, ObJeCtIvE=ObJeCtIvE, settings=settings,
+    SE.type=SE.type, ...)
     ret <- data.frame(X2=as.numeric(X2), df=df, p=sapply(seq_len(length(parnum)),
                                              function(ind, X2, df) 1 - pchisq(X2[ind], df[ind]),
                                              X2=X2, df=df))
