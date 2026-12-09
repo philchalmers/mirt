@@ -33,7 +33,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Plot various test-implied functions from models</h1>
-      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/main/R/Discrete-methods.R" class="external-link"><code>R/Discrete-methods.R</code></a>, <a href="https://github.com/philchalmers/mirt/blob/main/R/Mixture-methods.R" class="external-link"><code>R/Mixture-methods.R</code></a>, <a href="https://github.com/philchalmers/mirt/blob/main/R/MultipleGroup-methods.R" class="external-link"><code>R/MultipleGroup-methods.R</code></a>, and 1 more</small>
+      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/main/R/Discrete-methods.R" class="external-link"><code>R/Discrete-methods.R</code></a>, <a href="https://github.com/philchalmers/mirt/blob/main/R/Mixed-methods.R" class="external-link"><code>R/Mixed-methods.R</code></a>, <a href="https://github.com/philchalmers/mirt/blob/main/R/Mixture-methods.R" class="external-link"><code>R/Mixture-methods.R</code></a>, and 2 more</small>
       <div class="d-none name"><code>plot-method.Rd</code></div>
     </div>
 
@@ -56,6 +56,9 @@
 <span>  auto.key <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>space <span class="op">=</span> <span class="st">"right"</span>, points <span class="op">=</span> <span class="cn">FALSE</span>, lines <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S4 method for class 'MixedClass,missing'</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S4 method for class 'MixtureClass,missing'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">x</span>, collapse <span class="op">=</span> <span class="cn">FALSE</span>, <span class="va">...</span><span class="op">)</span></span>
@@ -215,6 +218,10 @@ placed in one plot for each group</p></dd>
 <dd><p>additional arguments to be passed to lattice</p></dd>
 
 
+<dt id="arg-y">y<a class="anchor" aria-label="anchor" href="#arg-y"></a></dt>
+<dd><p>an arbitrary missing argument required for <code>R CMD check</code></p></dd>
+
+
 <dt id="arg-collapse">collapse<a class="anchor" aria-label="anchor" href="#arg-collapse"></a></dt>
 <dd><p>logical; for <code>MixtureClass</code> objects only. If <code>FALSE</code>
 (default) the latent classes are plotted as separate groups using the
@@ -222,10 +229,6 @@ placed in one plot for each group</p></dd>
 for multiple-group objects are available. If <code>TRUE</code>, the
 functions are combined into a single curve weighted by the
 estimated mixing proportions</p></dd>
-
-
-<dt id="arg-y">y<a class="anchor" aria-label="anchor" href="#arg-y"></a></dt>
-<dd><p>an arbitrary missing argument required for <code>R CMD check</code></p></dd>
 
 
 <dt id="arg-npts">npts<a class="anchor" aria-label="anchor" href="#arg-npts"></a></dt>

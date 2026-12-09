@@ -20,6 +20,9 @@ plot(
   ...
 )
 
+# S4 method for class 'MixedClass,missing'
+plot(x, y, ...)
+
 # S4 method for class 'MixtureClass,missing'
 plot(x, collapse = FALSE, ...)
 
@@ -200,6 +203,10 @@ plot(
 
   additional arguments to be passed to lattice
 
+- y:
+
+  an arbitrary missing argument required for `R CMD check`
+
 - collapse:
 
   logical; for `MixtureClass` objects only. If `FALSE` (default) the
@@ -208,10 +215,6 @@ plot(
   for multiple-group objects are available. If `TRUE`, the functions are
   combined into a single curve weighted by the estimated mixing
   proportions
-
-- y:
-
-  an arbitrary missing argument required for `R CMD check`
 
 - npts:
 

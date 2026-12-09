@@ -31,7 +31,8 @@ expected.test(
 - group:
 
   a number or character signifying which group the item should be
-  extracted from (applies to 'MultipleGroupClass' objects only)
+  extracted from. Required for multiple-group models; for mixture models
+  a number indicating the latent class
 
 - mins:
 

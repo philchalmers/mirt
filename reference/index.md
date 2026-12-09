@@ -238,6 +238,7 @@
   : Simulated datasets for PIRT-DIF
 
 - [`plot(`*`<DiscreteClass>`*`,`*`<missing>`*`)`](https://philchalmers.github.io/mirt/reference/plot-method.md)
+  [`plot(`*`<MixedClass>`*`,`*`<missing>`*`)`](https://philchalmers.github.io/mirt/reference/plot-method.md)
   [`plot(`*`<MixtureClass>`*`,`*`<missing>`*`)`](https://philchalmers.github.io/mirt/reference/plot-method.md)
   [`plot(`*`<MultipleGroupClass>`*`,`*`<missing>`*`)`](https://philchalmers.github.io/mirt/reference/plot-method.md)
   [`plot(`*`<SingleGroupClass>`*`,`*`<missing>`*`)`](https://philchalmers.github.io/mirt/reference/plot-method.md)
@@ -274,7 +275,8 @@
 - [`remap.distance()`](https://philchalmers.github.io/mirt/reference/remap.distance.md)
   : Remap item categories to have integer distances of 1
 
-- [`residuals(`*`<SingleGroupClass>`*`)`](https://philchalmers.github.io/mirt/reference/residuals-method.md)
+- [`residuals(`*`<MixedClass>`*`)`](https://philchalmers.github.io/mirt/reference/residuals-method.md)
+  [`residuals(`*`<SingleGroupClass>`*`)`](https://philchalmers.github.io/mirt/reference/residuals-method.md)
   : Compute model residuals
 
 - [`respSample()`](https://philchalmers.github.io/mirt/reference/respSample.md)

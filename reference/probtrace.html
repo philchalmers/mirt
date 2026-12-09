@@ -58,15 +58,23 @@ lines for all categories.</p>
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>either an extracted internal mirt object containing item information
-(see <code><a href="extract.item.html">extract.item</a></code>) or a model of class <code>SingleGroupClass</code>
-typically returned by the function <code><a href="mirt.html">mirt</a></code> or <code><a href="bfactor.html">bfactor</a></code></p></dd>
+(see <code><a href="extract.item.html">extract.item</a></code>) or an estimated model returned by
+<code><a href="mirt.html">mirt</a></code>, <code><a href="bfactor.html">bfactor</a></code>, <code><a href="multipleGroup.html">multipleGroup</a></code>, or
+<code><a href="mdirt.html">mdirt</a></code>. Models from <code><a href="mixedmirt.html">mixedmirt</a></code> are not supported</p></dd>
 
 
 <dt id="arg-theta">Theta<a class="anchor" aria-label="anchor" href="#arg-theta"></a></dt>
 <dd><p>a vector (unidimensional) or matrix (unidimensional/multidimensional) of
-latent trait values</p></dd>
+latent trait values. For <code>mdirt</code> models this defaults to the latent class
+design matrix stored in the model</p></dd>
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
+    <p>a matrix of category probabilities with one column per item category.
+  For multiple-group and mixture models a named list of these matrices is returned,
+  one per group (or latent class)</p>
+    </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Chalmers, R. P. (2012). mirt: A Multidimensional Item Response Theory

@@ -17,15 +17,26 @@ probtrace(x, Theta)
   either an extracted internal mirt object containing item information
   (see
   [`extract.item`](https://philchalmers.github.io/mirt/reference/extract.item.md))
-  or a model of class `SingleGroupClass` typically returned by the
-  function
-  [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) or
-  [`bfactor`](https://philchalmers.github.io/mirt/reference/bfactor.md)
+  or an estimated model returned by
+  [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md),
+  [`bfactor`](https://philchalmers.github.io/mirt/reference/bfactor.md),
+  [`multipleGroup`](https://philchalmers.github.io/mirt/reference/multipleGroup.md),
+  or [`mdirt`](https://philchalmers.github.io/mirt/reference/mdirt.md).
+  Models from
+  [`mixedmirt`](https://philchalmers.github.io/mirt/reference/mixedmirt.md)
+  are not supported
 
 - Theta:
 
   a vector (unidimensional) or matrix (unidimensional/multidimensional)
-  of latent trait values
+  of latent trait values. For `mdirt` models this defaults to the latent
+  class design matrix stored in the model
+
+## Value
+
+a matrix of category probabilities with one column per item category.
+For multiple-group and mixture models a named list of these matrices is
+returned, one per group (or latent class)
 
 ## References
 

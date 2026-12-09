@@ -62,6 +62,14 @@
 
 #### Fixes
 
+- [`probtrace()`](https://philchalmers.github.io/mirt/reference/probtrace.md)
+  now accepts multiple-group, mixture and
+  [`mdirt()`](https://philchalmers.github.io/mirt/reference/mdirt.md)
+  models (returning one set of trace lines per group or class) instead
+  of failing with “no slot of name”nfact”“, and gives a clear error for
+  [`mixedmirt()`](https://philchalmers.github.io/mirt/reference/mixedmirt.md)
+  models
+
 - Fixes [\#299](https://github.com/philchalmers/mirt/issues/299), where
   `grsm` and other constrained itemtypes did not track the required
   constraints in multiple-group models

@@ -9,6 +9,9 @@ and density components (where applicable).
 ## Usage
 
 ``` r
+# S4 method for class 'MixedClass'
+residuals(object, ...)
+
 # S4 method for class 'SingleGroupClass'
 residuals(
   object,
@@ -42,6 +45,11 @@ residuals(
   utilized for better accuracy. Latent regression models and
   `MixtureClass` objects are not currently supported, and `type = 'Q3'`
   is not available for `DiscreteClass` objects
+
+- ...:
+
+  additional arguments to be passed to
+  [`fscores()`](https://philchalmers.github.io/mirt/reference/fscores.md)
 
 - type:
 
@@ -141,11 +149,6 @@ residuals(
   list of technical arguments when models are re-estimated (see
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) for
   details)
-
-- ...:
-
-  additional arguments to be passed to
-  [`fscores()`](https://philchalmers.github.io/mirt/reference/fscores.md)
 
 ## References
 
