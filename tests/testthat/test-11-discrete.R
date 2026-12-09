@@ -272,4 +272,10 @@ test_that('expected.test for mdirt models', {
     # expected sum score within each class = sum of class-conditional P(1)
     expect_equal(expected.test(mod, mod@Model$Theta), unname(colSums(plogis(cfs))),
                  tolerance=1e-6)
+    P <- probtrace(mod)
+    expect_equal(dim(P), c(2L, 10L))
+    expect_equal(unname(rowSums(P[, 1:2])), c(1, 1))
+    # class-conditional P(1) for item 1 is the logistic of its class intercept
+    a <- coef(mod, simplify=TRUE)$items[1, ]
+    expect_equal(unname(P[, 'Item.1.P.1']), unname(plogis(a[1:2])), tolerance=1e-6)
 })
