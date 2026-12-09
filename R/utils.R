@@ -2814,8 +2814,8 @@ latentRegression_obj <- function(data, covdata, formula, dentype, method, survey
 bs_range <- function(x, CI){
     ss <- sort(x)
     N <- length(ss)
-    ret <- c(lower = ss[floor(N * (1-CI)/2)],
-             upper = ss[ceiling(N * (1 - (1-CI)/2))])
+    ret <- c(lower = ss[max(1L, floor(N * (1-CI)/2))],
+             upper = ss[min(N, ceiling(N * (1 - (1-CI)/2)))])
     ret
 }
 

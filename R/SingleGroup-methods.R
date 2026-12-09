@@ -1544,9 +1544,9 @@ setMethod(
                 bs_range <- function(x, CI){
                     ss <- sort(x)
                     N <- length(ss)
-                    ret <- c(upper = ss[ceiling(N * (1 - (1-CI)/2))],
+                    ret <- c(upper = ss[min(N, ceiling(N * (1 - (1-CI)/2)))],
                              middle = median(x),
-                             lower = ss[floor(N * (1-CI)/2)])
+                             lower = ss[max(1L, floor(N * (1-CI)/2))])
                     ret
                 }
                 tmp <- apply(CIscore, 2, bs_range, CI=CI)

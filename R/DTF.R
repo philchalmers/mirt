@@ -123,8 +123,8 @@ DTF <- function(mod, draws = NULL, CI = .95, npts = 1000, theta_lim=c(-6,6), The
     bs_range <- function(x, CI){
         ss <- sort(x)
         N <- length(ss)
-        ret <- c(upper = ss[ceiling(N * (1 - (1-CI)/2))],
-                 lower = ss[floor(N * (1-CI)/2)])
+        ret <- c(upper = ss[min(N, ceiling(N * (1 - (1-CI)/2)))],
+                 lower = ss[max(1L, floor(N * (1-CI)/2))])
         ret
     }
 
