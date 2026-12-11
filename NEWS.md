@@ -43,7 +43,7 @@
   
 ### Fixes
 
-Special thanks to Takumi Itamiya for detecting a number of inconsistencies (the first 5 below) 
+Special thanks to Takumi Itamiya for detecting a number of inconsistencies (the first 6 below) 
 in the package.
 
 - `M2()` left free latent mean and variance parameters out of the Jacobian while still
@@ -63,6 +63,9 @@ in the package.
 - A stray index line made it use the derivative in `coef(..., IRTpars = TRUE, printSE = TRUE)` 
   for first threshold (`b1`) off for `gpcm` items
 
+- Mixture models Oakes SEs for the class means, variances and proportions 
+  were too small
+  
 - `probtrace()` now accepts multiple-group, mixture and `mdirt()` models (returning one set of
   trace lines per group or class) instead of failing with "no slot of name "nfact"", and gives
   a clear error for `mixedmirt()` models

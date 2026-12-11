@@ -664,7 +664,9 @@ updatePrior <- function(pars, gTheta, list, ngroups, nfact, J,
                     Prior[[g]] <- matrix(qmc_importance_prior(lt, qmc_logden[[g]], full=FALSE))
                 } else {
                     Prior[[g]] <- mirt_dmvnorm(th, gp$gmeans, gp$gcov)
-                    Prior[[g]] <- Prior[[g]]/sum(Prior[[g]])
+                    Prior[[g]] <- if(dentype == 'mixture')
+                        Prior[[g]] / sum(mirt_dmvnorm(th, numeric(nfact), diag(nfact)))
+                    else Prior[[g]]/sum(Prior[[g]])
                 }
             }
         }

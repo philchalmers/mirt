@@ -546,17 +546,28 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                 h[ind1:ind2, ind1:ind2] <- pars[[group]][[i]]@hessian <- deriv$hess
                 ind1 <- ind2 + 1L
             }
-            deriv <- Deriv(x=pars[[group]][[i+1L]], CUSTOM.IND=CUSTOM.IND,
-                           Theta=gTheta[[group]], EM = TRUE,
-                           pars=pars[[group]],
-                           tabdata=if(full) Data$fulldata[[group]] else Data$tabdatalong,
-                           freq=if(full) Data$sw[[group]] else Data$Freq[[group]],
-                           prior=Prior[[group]],
-                           itemloc=itemloc, full=full, lrPars=lrPars,
-                           bfactor_info=if(dentype == 'bfactor')
-                               list(specific=specific, sitems=sitems, nfact=nfact) else NULL,
-                           estHess=TRUE,
-                           qmc_logden=if(QMC) qmc_logden_se[[group]] else NULL)
+            if(dentype == 'mixture'){
+                gp <- pars[[group]][[i+1L]]
+                deriv <- list(grad=numeric(length(gp@par)),
+                              hess=matrix(0, length(gp@par), length(gp@par)))
+                if(any(gp@est)){
+                    tmp <- .Call("dgroup", gp, gTheta[[group]], matrix(0), TRUE, FALSE, TRUE, TRUE)
+                    pick <- seq_len(ncol(tmp$hess))
+                    deriv$hess[pick, pick] <- tmp$hess
+                }
+            } else {
+                deriv <- Deriv(x=pars[[group]][[i+1L]], CUSTOM.IND=CUSTOM.IND,
+                               Theta=gTheta[[group]], EM = TRUE,
+                               pars=pars[[group]],
+                               tabdata=if(full) Data$fulldata[[group]] else Data$tabdatalong,
+                               freq=if(full) Data$sw[[group]] else Data$Freq[[group]],
+                               prior=Prior[[group]],
+                               itemloc=itemloc, full=full, lrPars=lrPars,
+                               bfactor_info=if(dentype == 'bfactor')
+                                   list(specific=specific, sitems=sitems, nfact=nfact) else NULL,
+                               estHess=TRUE,
+                               qmc_logden=if(QMC) qmc_logden_se[[group]] else NULL)
+            }
             ind2 <- ind1 + length(deriv$grad) - 1L
             h[ind1:ind2, ind1:ind2] <- pars[[group]][[i]]@hessian <- deriv$hess
             ind1 <- ind2 + 1L
@@ -640,7 +651,7 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
             pars <- reloadPars(longpars=longpars, pars=pars,
                                ngroups=ngroups, J=J)
             is.latent <- grepl('MEAN_', names(shortpars)) | grepl('COV_', names(shortpars))
-            missing_info[is.latent, is.latent] <- 0
+            if(dentype != 'mixture') missing_info[is.latent, is.latent] <- 0
             hess <- complete_info + missing_info
         }
         ret <- list(pars=pars, cycles = cycles, info=matrix(0), longpars=longpars, converge=converge,

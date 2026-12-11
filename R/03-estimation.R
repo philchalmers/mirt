@@ -493,7 +493,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
                 pars[[g]][[nitems + 1L]]@est[1L:nfact] <- TRUE
     }
     dummymat <- matrix(FALSE, pars[[1L]][[nitems + 1L]]@nfact, pars[[1L]][[nitems + 1L]]@nfact)
-    if(any(c('free_means', 'free_all_means') %in% invariance)){ #Free means
+    if(any(c('free_means', 'free_all_means') %in% invariance) && !SUPPLIED_STARTS){ #Free means (data-based starts, unless supplied)
         if(all(sapply(PrepList[[1]]$pars, function(x) class(x)) %in%
                c(ordinal_itemtypes(), 'GroupPars'))){
             TS <- rowMeans(Data$data, na.rm=TRUE)
@@ -519,8 +519,11 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
                 pars[[g]][[nitems + 1L]]@est[2L] <- TRUE
         } else {
             for(g in pick:Data$ngroups){
-                pars[[g]][[nitems + 1L]]@est <- pars[[g]][[nitems + 1L]]@est |
-                    c(pars[[g]][[nitems + 1L]]@est[1L:pars[[g]][[nitems + 1L]]@nfact], tmp)
+                est <- pars[[g]][[nitems + 1L]]@est
+                nf <- pars[[g]][[nitems + 1L]]@nfact
+                pick_vars <- nf + seq_along(tmp)
+                est[pick_vars] <- est[pick_vars] | tmp
+                pars[[g]][[nitems + 1L]]@est <- est
                 names(pars[[g]][[nitems + 1L]]@est) <- names(pars[[g]][[nitems + 1L]]@par)
                 pars[[g]][[nitems + 1L]]@parnames <- names(pars[[g]][[nitems + 1L]]@est)
             }
