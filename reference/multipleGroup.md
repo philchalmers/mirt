@@ -317,7 +317,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group,
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.281  0.036  0.053  0.174  0.000  0.000 
+#>  0.290  0.042  0.057  0.172  0.000  0.001 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the
 #  M-step's, though occasionally less stable
@@ -325,7 +325,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group, optimizer = 'NR',
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.155  0.036  0.058  0.043  0.000  0.000 
+#>  0.185  0.041  0.067  0.060  0.000  0.000 
 
 summary(mod_scalar2)
 #> 
@@ -973,13 +973,13 @@ coef(mod_anchor, simplify=TRUE)
 #> 
 
 # check if identified by computing information matrix
-mod_anchor <- multipleGroup(dat2, 1, group, pars = mod2values(mod_anchor), TOL=NaN, SE=TRUE,
+mod_anchor <- multipleGroup(dat2, 1, group, pars = m2v(mod_anchor), TOL=NaN, SE=TRUE,
                             invariance = c(nms[c(1:5, 14:15)], 'free_means', 'free_var'))
 mod_anchor
 #> 
 #> Call:
 #> multipleGroup(data = dat2, model = 1, group = group, invariance = c(nms[c(1:5, 
-#>     14:15)], "free_means", "free_var"), pars = mod2values(mod_anchor), 
+#>     14:15)], "free_means", "free_var"), pars = m2v(mod_anchor), 
 #>     TOL = NaN, SE = TRUE)
 #> 
 #> Full-information item factor analysis with 1 factor(s).

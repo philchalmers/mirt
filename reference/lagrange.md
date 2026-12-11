@@ -60,7 +60,7 @@ Phil Chalmers <rphilip.chalmers@gmail.com>
 # \donttest{
 dat <- expand.table(LSAT7)
 mod <- mirt(dat, 1, 'Rasch')
-(values <- mod2values(mod))
+(values <- m2v(mod))
 #>    group   item     class   name parnum value lbound ubound   est const nconst
 #> 1    all Item.1      dich     a1      1 1.000   -Inf    Inf FALSE  none   none
 #> 2    all Item.1      dich      d      2 1.868   -Inf    Inf  TRUE  none   none
@@ -198,7 +198,7 @@ mod_baseline <- multipleGroup(dat, model = 1, itemtype = '2PL', group = group,
                               invariance = c(colnames(dat), 'free_means', 'free_var'),
                               SE = TRUE)
 
-values <- mod2values(mod_baseline)
+values <- m2v(mod_baseline)
 (i1 <- values[values$item == 'Item_1', ])     # inspect parnum for this item
 #>        group   item class name parnum value lbound ubound   est const nconst
 #> 1      Focal Item_1  dich   a1      1 0.845   -Inf    Inf  TRUE     1   none

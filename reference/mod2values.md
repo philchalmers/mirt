@@ -41,7 +41,7 @@ Phil Chalmers <rphilip.chalmers@gmail.com>
 dat <- expand.table(LSAT7)
 mod <- mirt(dat, "F=1-5
                   CONSTRAIN=(1-5, a1)")
-values <- mod2values(mod)
+values <- m2v(mod)
 head(values)
 #>   group   item class name parnum value lbound ubound   est const nconst
 #> 1   all Item.1  dich   a1      1 1.011   -Inf    Inf  TRUE     1   none

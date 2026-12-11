@@ -115,7 +115,7 @@ coef(mod)
 (infonames <- wald(mod))
 #>  a1.1   d.2  a1.5   d.6  a1.9  d.10 a1.13  d.14 a1.17  d.18 
 #> 0.988 1.856 1.081 0.808 1.706 1.804 0.765 0.486 0.736 1.855 
-index <- mod2values(mod)
+index <- m2v(mod)
 index[index$est, ]
 #>    group   item class name parnum value lbound ubound  est const nconst
 #> 1    all Item.1  dich   a1      1 0.988   -Inf    Inf TRUE  none   none
@@ -227,7 +227,7 @@ wald(mod_free) # obtain parameter names
 #>             0.850            -0.080             0.382             0.865 
 #>        MEAN_1.185        COV_11.186        MEAN_1.247        COV_11.248 
 #>            -1.062             0.864            -0.594             0.936 
-# View(mod2values(mod_free))
+# View(m2v(mod_free))
 
 # reference group mean = 0 by default
 wald(mod_free, c("0 - MEAN_1.123 = MEAN_1.185 - MEAN_1.247"))

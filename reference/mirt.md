@@ -269,6 +269,10 @@ mirt(
   - `'numerical'` to obtain the numerical estimate from a call to
     [`optim`](https://rdrr.io/r/stats/optim.html) when `method = 'BL'`
 
+  For latent regression models (`formula` with `covdata`) estimated with
+  the EM algorithm only `'Oakes'`, `'Richardson'`, `'forward'`, and
+  `'central'` are available.
+
   Note that both the `'SEM'` method becomes very sensitive if the ML
   solution has has not been reached with sufficient precision, and may
   be further sensitive if the history of the EM cycles is not
@@ -2352,13 +2356,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.255  0.030  0.061  0.147  0.000  0.000 
+#>  0.297  0.043  0.072  0.166  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.154  0.023  0.050  0.061  0.000  0.000 
+#>  0.230  0.026  0.077  0.103  0.000  0.000 
 
 mod2 <- mirt(data, 2, optimizer = 'NR')
 # difficulty converging with reduced quadpts, reduce TOL
