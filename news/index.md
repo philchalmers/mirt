@@ -70,7 +70,7 @@
 #### Fixes
 
 Special thanks to Takumi Itamiya for detecting a number of
-inconsistencies (the first 5 below) in the package.
+inconsistencies (the first 6 below) in the package.
 
 - [`M2()`](https://philchalmers.github.io/mirt/reference/M2.md) left
   free latent mean and variance parameters out of the Jacobian while
@@ -93,6 +93,9 @@ inconsistencies (the first 5 below) in the package.
 - A stray index line made it use the derivative in
   `coef(..., IRTpars = TRUE, printSE = TRUE)` for first threshold (`b1`)
   off for `gpcm` items
+
+- Mixture models Oakes SEs for the class means, variances and
+  proportions were too small
 
 - [`probtrace()`](https://philchalmers.github.io/mirt/reference/probtrace.md)
   now accepts multiple-group, mixture and
