@@ -495,6 +495,10 @@
 #'       when \code{method = 'BL'}
 #'  }
 #'
+#'   For latent regression models (\code{formula} with \code{covdata}) estimated with
+#'   the EM algorithm only \code{'Oakes'}, \code{'Richardson'}, \code{'forward'},
+#'   and \code{'central'} are available.
+#'
 #'   Note that both the \code{'SEM'} method becomes very sensitive if the ML solution has
 #'   has not been reached with sufficient precision, and may be further sensitive
 #'   if the history of the EM cycles is not stable/sufficient for convergence of the respective estimates.

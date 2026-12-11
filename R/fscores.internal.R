@@ -677,13 +677,22 @@ setMethod(
         if(!method %in% c('EAP', 'EAPsum', 'classify'))
             stop('factor score method not currently supported for mixture models', call.=FALSE)
         dots <- list(...)
-        if(object@Options$exploratory)
-            stop('factor scores not currently supported for exploratory mixture models',
-                 call.=FALSE)
+        if(object@Options$exploratory){
+            # class membership probabilities do not depend on the factor rotation
+            if(method == 'classify' && !isTRUE(dots$plausible.draws > 0)){
+                object@Options$exploratory <- FALSE
+            } else {
+                stop(paste0('Factor scores and plausible values are not supported for exploratory ',
+                            'mixture models, as the rotation is not defined jointly across the ',
+                            'latent classes. Use method = \'classify\' for class membership ',
+                            'probabilities, or refit with a confirmatory model (see mirt.model()) ',
+                            'to obtain factor scores'), call.=FALSE)
+            }
+        }
         if(!is.null(dots$plausible.draws) && dots$plausible.draws > 0){
             if(!is.null(dots$plausible.type) && dots$plausible.type != 'normal')
-                stop('only plausible.type = \'normal\' is supported for mixture models',
-                     call.=FALSE)
+                stop(paste0('plausible.type = \'', dots$plausible.type, '\' is not supported for ',
+                            'mixture models; use plausible.type = \'normal\''), call.=FALSE)
             return(mixture_plausible(object, pis=pis, draws=dots$plausible.draws,
                                      item_weights=dots$item_weights))
         }

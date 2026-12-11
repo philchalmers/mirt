@@ -358,6 +358,11 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
             if(length(PrepListFull$prodlist))
                 stop('Polynomial combinations currently not supported when latent regression effects are used',
                      call.=FALSE)
+            if(opts$SE && !(opts$method %in% c('MHRM', 'MIXED', 'SEM')) &&
+               !(opts$SE.type %in% c('Oakes', 'Richardson', 'forward', 'central')))
+                stop(paste0('SE.type = \'', opts$SE.type, '\' is not supported for latent regression ',
+                            'models. Use SE.type = \'Oakes\' (default) or a numerical method ',
+                            '(\'Richardson\', \'forward\', \'central\')'), call.=FALSE)
             lrPars <- make.lrdesign(df=latent.regression$df, formula=latent.regression$formula,
                                     factorNames=PrepListFull$factorNames, EM=latent.regression$EM,
                                     TOL=opts$TOL, survey.weights=survey.weights)
