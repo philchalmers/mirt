@@ -69,6 +69,31 @@
 
 #### Fixes
 
+Special thanks to Takumi Itamiya for detecting a number of
+inconsistencies (the first 5 below) in the package.
+
+- [`M2()`](https://philchalmers.github.io/mirt/reference/M2.md) left
+  free latent mean and variance parameters out of the Jacobian while
+  still counting them in the df. Equivalent parameterizations (Rasch
+  vs. a 1PL with a common slope) now give the same statistic.
+  [`M2()`](https://philchalmers.github.io/mirt/reference/M2.md) also
+  depended on the order of the items due to ill-conditioned Jacobians of
+  fitted models. The complement and df now use the numerical rank
+
+- The Davidian density is now standardized analytically to the group
+  mean and variance, and default starting values are slightly skewed to
+  allow the optimizer to immediately move
+
+- Fixed a sign error in the second derivative of the `lnorm` prior that
+  affect SEs estimates with priors
+
+- `SE.type = 'Richardson'` standard errors and `method = 'BL'` now no
+  longer ignore item and latent regression priors
+
+- A stray index line made it use the derivative in
+  `coef(..., IRTpars = TRUE, printSE = TRUE)` for first threshold (`b1`)
+  off for `gpcm` items
+
 - [`probtrace()`](https://philchalmers.github.io/mirt/reference/probtrace.md)
   now accepts multiple-group, mixture and
   [`mdirt()`](https://philchalmers.github.io/mirt/reference/mdirt.md)

@@ -1510,7 +1510,7 @@ simmod.MHRM
 #> 
 #> Full-information item factor analysis with 3 factor(s).
 #> Converged within 0.001 tolerance after 55 MHRM iterations.
-#> mirt version: 1.48.7 
+#> mirt version: 1.48.8 
 #> M-step optimizer: NR1 
 #> Latent density type: Gaussian 
 #> Average MH acceptance ratio(s): 0.324 
@@ -1579,7 +1579,7 @@ simmod.fill
 #> 
 #> Full-information item factor analysis with 3 factor(s).
 #> Converged within NaN tolerance after 1 EM iterations.
-#> mirt version: 1.48.7 
+#> mirt version: 1.48.8 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 30500

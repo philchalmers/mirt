@@ -49,7 +49,7 @@ model <- 'F = 1-5
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 12 EM iterations.
-#> mirt version: 1.48.7 
+#> mirt version: 1.48.8 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -97,7 +97,7 @@ anova(mod, mod2) #equal
 #> mod2 4945.875 4956.266 4957.067 4975.322 -2466.938  0  0 NaN
 M2(mod2)
 #>          M2 df     p RMSEA RMSEA_5 RMSEA_95 SRMSR   TLI CFI
-#> stats 5.293  9 0.808     0       0    0.023 0.022 1.073   1
+#> stats 5.292  9 0.808     0       0    0.023 0.022 1.073   1
 itemfit(mod2)
 #>     item  S_X2 df.S_X2 RMSEA.S_X2 p.S_X2
 #> 1 Item_1 0.436       2          0  0.804
@@ -123,7 +123,7 @@ coef(mod2, simplify=TRUE)
 #> F1 0.572
 #> 
 sqrt(coef(mod2)$GroupPars[2]) #latent SD equal to the slope in mod
-#> [1] 0.7561918
+#> [1] 0.7561282
 
 # }
 ```
