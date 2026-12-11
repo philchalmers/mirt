@@ -137,6 +137,7 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
                 estpars <- c(estpars, pars[[i]]@est)
             else estpars <- c(estpars, rep(FALSE, length(pars[[i]]@est)))
         }
+        Theta0 <- NULL
         bfactorlist <- obj@Internals$bfactor
         if(.hasSlot(obj@Model$lrPars, 'beta'))
             stop('Latent regression models not yet supported', call.=FALSE)
@@ -162,8 +163,8 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
                     Prior <- Prior/sum(Prior)
                 } else {
                     if(QMC){
-                        Theta <- QMC_quad(npts=quadpts, nfact=obj@Model$nfact, random.type=QMC.type)
-                        Theta <- Theta_meanSigma_shift(Theta, gstructgrouppars$gmeans,
+                        Theta0 <- QMC_quad(npts=quadpts, nfact=obj@Model$nfact, random.type=QMC.type)
+                        Theta <- Theta_meanSigma_shift(Theta0, gstructgrouppars$gmeans,
                                                        gstructgrouppars$gcov)
                         Prior <- rep(1/nrow(Theta), nrow(Theta))
                     } else {
@@ -342,6 +343,52 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
             # M2 TODO
         }
         delta <- rbind(delta1, delta2)
+        # free latent mean/(co)variance parameters (e.g., COV_11 in a Rasch model) also
+        # change the model-implied moments, so their columns belong in delta (df already
+        # counts them). They enter only through the latent density: numerical derivatives
+        gpars <- pars[[nitems+1L]]
+        if(!discrete && !use_dentype_estimate && gpars@dentype == 'Gaussian' && any(gpars@est)){
+            first_items <- if(type == "C2") PIs else EIs
+            moments <- function(lpar){
+                gp <- gpars
+                gp@par[gp@est] <- lpar
+                gs <- ExtractGroupPars(gp)
+                EIs_ <- EIs
+                first_ <- first_items
+                if(QMC){
+                    # nodes move with the latent parameters; re-evaluate the items
+                    Th <- Theta_meanSigma_shift(Theta0, gs$gmeans, gs$gcov)
+                    if(length(prodlist) > 0L) Th <- prodterms(Th, prodlist)
+                    Pr <- rep(1/nrow(Th), nrow(Th))
+                    probs <- vector('list', nitems)
+                    for(i in seq_len(nitems)){
+                        x <- extract.item(obj, i)
+                        Thetastar <- Th
+                        if(x@nfixedeffects > 0)
+                            Thetastar <- cbind(x@fixed.design[rep(1, nrow(Th)), , drop=FALSE], Th)
+                        EIs_[,i] <- expected.item(x, Thetastar, min=0L)
+                        probs[[i]] <- ProbTrace(x, Thetastar)[ ,-1L, drop=FALSE]
+                    }
+                    first_ <- if(type == "C2") do.call(cbind, probs) else EIs_
+                } else {
+                    Pr <- mirt_dmvnorm(Theta[ ,seq_len(gp@nfact), drop=FALSE], gs$gmeans, gs$gcov)
+                    Pr <- Pr/sum(Pr)
+                }
+                E2_ <- crossprod(EIs_ * Pr, EIs_)
+                c(colSums(first_ * Pr), E2_[lower.tri(E2_)])
+            }
+            lpar <- gpars@par[gpars@est]
+            central <- function(i, h){
+                up <- down <- lpar
+                up[i] <- up[i] + h
+                down[i] <- down[i] - h
+                (moments(up) - moments(down)) / (2 * h)
+            }
+            latent_cols <- gpars@parnum[gpars@est] - offset
+            for(i in seq_along(lpar)) # one Richardson step
+                delta[ ,latent_cols[i]] <- (4 * central(i, 5e-5) - central(i, 1e-4)) / 3
+            estpars[latent_cols] <- TRUE
+        }
         abcats <- do.call(c, lapply(1:nitems, function(x) rep(x, each=K[x]-1))) - 1L
         abcats2 <- do.call(c, lapply(K, function(x) 2L:x - 1L))
         Xi2els <- if(type == "M2*"){
@@ -442,11 +489,13 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
         }
     }
     delta <- delta[ ,estpars, drop=FALSE]
-    tmp <- qr.Q(qr(delta), complete=TRUE)
-    if((ncol(delta) + 1L) > ncol(tmp))
+    # orthogonal complement in case Jacobian rank deficient
+    qrd <- qr(delta, tol=1e-12)
+    tmp <- qr.Q(qrd, complete=TRUE)
+    if((qrd$rank + 1L) > ncol(tmp))
         stop('Statistic cannot be calculated (too few degrees of freedom)',
              call.=FALSE)
-    deltac <- tmp[,(ncol(delta) + 1L):ncol(tmp), drop=FALSE]
+    deltac <- tmp[,(qrd$rank + 1L):ncol(tmp), drop=FALSE]
     N <- nrow(extract.mirt(obj, 'data'))
     C2 <- try(deltac %*% solve(t(deltac) %*% Xi2 %*% deltac) %*% t(deltac), TRUE)
     if(is(C2, 'try-error'))
@@ -454,7 +503,8 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
     Ns.ratio <- do.call(c, lapply(ret, function(x) x$N.ratio))
     C2 <- outer(sqrt(Ns.ratio), sqrt(Ns.ratio)) * C2
     M2 <- abs(t(p - e) %*% C2 %*% (p - e))
-    df <- length(p) - extract.mirt(obj, 'nestpars')
+    # parameters that do not affect the moments (rank deficiency) do not use up df
+    df <- length(p) - (extract.mirt(obj, 'nestpars') - (ncol(delta) - qrd$rank))
     # df <- qr(deltac)$rank
     newret <- list(M2=M2, df=df)
     newret$p <- 1 - pchisq(M2, df)

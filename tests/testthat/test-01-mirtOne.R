@@ -228,3 +228,26 @@ test_that('itemfit X2* statistics', {
     expect_true(all(is.finite(fit$X2_star_scaled)))
     expect_true(all(fit$X2_star > 0))
 })
+
+test_that('numerical SEs and the BL optimizer include item priors', {
+    dat <- expand.table(LSAT7)
+    mm <- mirt.model('F = 1-5
+                      PRIOR = (1-5, a1, norm, 1, 0.3), (1-5, d, norm, 0, 1)')
+    modR <- mirt(dat, mm, SE = TRUE, SE.type = 'Richardson', verbose = FALSE, TOL = 1e-6)
+    modO <- mirt(dat, mm, SE = TRUE, SE.type = 'Oakes', verbose = FALSE, TOL = 1e-6)
+    expect_equal(unname(sqrt(diag(vcov(modR)))), unname(sqrt(diag(vcov(modO)))),
+                 tolerance = 1e-4)
+    # inverse numerical Hessian of logLik + logPrior
+    sv <- mod2values(modR)
+    est <- which(sv$est)
+    logpost <- function(p){
+        sv2 <- sv; sv2$value[est] <- p; sv2$est <- FALSE
+        m <- mirt(dat, mm, pars = sv2, TOL = NaN, verbose = FALSE)
+        extract.mirt(m, 'logLik') + extract.mirt(m, 'logPrior')
+    }
+    H <- numerical_deriv(sv$value[est], logpost, gradient = FALSE, delta = 1e-4)
+    expect_equal(unname(sqrt(diag(vcov(modR)))), sqrt(diag(solve(-H))), tolerance = 1e-4)
+    # method = 'BL' maximizes the same log-posterior as the EM
+    modBL <- mirt(dat, mm, method = 'BL', verbose = FALSE)
+    expect_equal(mod2values(modBL)$value[est], sv$value[est], tolerance = 1e-3)
+})

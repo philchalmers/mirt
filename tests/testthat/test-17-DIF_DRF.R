@@ -68,7 +68,7 @@ test_that('DIF', {
 
     set.seed(1234)
     drf <- DRF(model2, draws = 100)
-    expect_equal(drf$X2, c(0.4536206, 16.6727036, NA), tolerance=1e-2)
+    expect_equal(drf$X2, c(0.4536206, 17.352, NA), tolerance=1e-2)
 
 })
 

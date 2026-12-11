@@ -978,10 +978,47 @@ Theta_mvtnorm_den <- function(obj, Theta){
 
 Theta_DC_den <- function(obj, Theta) {
     gpars <- ExtractGroupPars(obj)
-    phi <- gpars$phi
-    d <- dcurver::ddc(Theta, phi = gpars$phi)
-    d
+    DC_std_den(Theta, phi=gpars$phi, mean=gpars$gmeans, var=gpars$gcov[1L,1L])
 }
+
+# Davidian curve density standardized to the group mean and variance (Woods & Lin,
+# 2009). If Z has density h(z) = dcurver::ddc(z, phi) with mean m and sd s, then
+# theta = mean + sqrt(var) * (Z - m) / s has density
+#   (s / sqrt(var)) * h(m + s * (theta - mean) / sqrt(var)),
+# whose mean and variance are exactly 'mean' and 'var' for every phi
+DC_std_den <- function(Theta, phi, mean = 0, var = 1){
+    ms <- DC_moments(phi)
+    sd <- sqrt(var)
+    ms[2L] / sd * dcurver::ddc(ms[1L] + ms[2L] * (Theta - mean) / sd, phi = phi)
+}
+
+# mean and sd of dcurver::ddc(., phi). ddc / dnorm is a squared polynomial of degree
+# <= 20 (k <= 10), so Gauss-Hermite quadrature (weight dnorm) with 24 nodes, exact up to
+# degree 47, gives the moments exactly.
+DC_moments <- function(phi){
+    gh <- DC_GH_nodes()
+    w <- gh$w * dcurver::ddc(gh$x, phi = phi) / dnorm(gh$x)
+    w <- w / sum(w)
+    m <- sum(w * gh$x)
+    c(m, sqrt(sum(w * (gh$x - m)^2)))
+}
+
+DC_GH_nodes <- local({
+    nodes <- NULL
+    function(){
+        if(is.null(nodes)){
+            # Golub-Welsch for the probabilists' Hermite polynomials
+            n <- 24L
+            Jm <- matrix(0, n, n)
+            off <- sqrt(seq_len(n - 1L))
+            Jm[cbind(1L:(n-1L), 2L:n)] <- off
+            Jm[cbind(2L:n, 1L:(n-1L))] <- off
+            e <- eigen(Jm, symmetric = TRUE)
+            nodes <<- list(x = e$values, w = e$vectors[1L, ]^2)
+        }
+        nodes
+    }
+})
 
 Theta_discrete_den <- function(obj, Theta, mus = 0){
     if(length(Theta) == 1) return(1)

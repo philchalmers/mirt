@@ -163,9 +163,10 @@ test_that('poly', {
     expect_equal(extract.mirt(grsm, 'df'), 9765601)
     graded <- mirt(data, 1, verbose = FALSE)
     gM2 <- M2(graded, calcNull=TRUE)
-    expect_equal(gM2$M2, 16.68317, tolerance = 1e-4)
+    # was 16.68317 and CFI .9723554: the complement now matches svd() and qr(LAPACK = TRUE)
+    expect_equal(gM2$M2, 13.82871, tolerance = 1e-4)
     expect_equal(gM2$df, 5)
-    expect_equal(gM2$CFI, .9723554, tolerance = 1e-4)
+    expect_equal(gM2$CFI, .9976359, tolerance = 1e-4)
     expect_equal(gM2$SRMSR, 0.01984457, tolerance = 1e-4)
 
     #item and test info

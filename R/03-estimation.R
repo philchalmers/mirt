@@ -526,6 +526,23 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
             }
         }
     }
+    if(opts$dentype == 'Davidian' && !SUPPLIED_STARTS && !GenRandomPars){
+        # Start from a small skewed perturbation in direction of the total scores
+        for(g in seq_len(Data$ngroups)){
+            gp <- pars[[g]][[nitems + 1L]]
+            pick <- which(grepl('PHI_', names(gp@par)) & gp@est)
+            if(!length(pick)) next
+            ts <- rowSums(Data$data[Data$group == Data$groupNames[g], , drop=FALSE], na.rm=TRUE)
+            sgn <- if(isTRUE(mean((ts - mean(ts))^3) < 0)) -1 else 1
+            if(length(pick) == 1L){
+                gp@par[pick] <- sgn * (pi/2 - .2)
+            } else {
+                gp@par[pick[1L]] <- pi/2 - .2
+                gp@par[pick[2L]] <- -sgn * pi/4
+            }
+            pars[[g]][[nitems + 1L]] <- gp
+        }
+    }
     if(opts$dentype == 'mixture' && !SUPPLIED_STARTS){
         tmp <- length(pars[[1L]][[nitems + 1L]]@par)
         pars[[1L]][[nitems + 1L]]@est[tmp] <- FALSE

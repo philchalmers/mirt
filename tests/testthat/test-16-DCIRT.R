@@ -43,9 +43,10 @@ test_that('DCIRT', {
     expect_equal(extract.mirt(mod2, 'logLik'), -12758.689, tolerance=1e-4)
 
     res_bm <- mirt(dat_bm, model = 1, dentype='Davidian-6', verbose=FALSE)
-    expect_equal(extract.mirt(res_bm, 'logLik'), -12770.36, tolerance=1e-4)
+    # standardized Davidian density with a monotone EM (was -12770.36, a non-stationary point)
+    expect_equal(extract.mirt(res_bm, 'logLik'), -12760.91, tolerance=1e-4)
     cfs <- coef(res_bm)$GroupPars
-    expect_equal(as.vector(cfs), c(0,1,1.331316,0.1005366,-0.3977847,0.3760913,-0.7119322,-0.8868316),
+    expect_equal(as.vector(cfs), c(0,1,0.9717877,-0.09157031,0.7875451,0.4882061,0.5937838,0.8642195),
                  tolerance=1e-1)
 
     cfs2 <- coef(res_bm, simplify=TRUE)
@@ -53,17 +54,17 @@ test_that('DCIRT', {
 
     fs1 <- fscores(res_bm)
     fs2 <- fscores(res_bm, use_dentype_estimate = TRUE)
-    expect_equal(fs1[1:3], c(-1.5086754, -0.8190934, -1.2681345), tolerance=1e-2)
-    expect_equal(fs2[1:3], c(-1.3837573, -0.8473137, -1.2122872), tolerance=1e-2)
+    expect_equal(fs1[1:3], c(-1.515253, -0.8159751, -1.239727), tolerance=1e-2)
+    expect_equal(fs2[1:3], c(-1.296853, -0.8773383, -1.131946), tolerance=1e-2)
     fs1 <- fscores(res_bm, method = 'EAPsum')
     fs2 <- fscores(res_bm, method = 'EAPsum', use_dentype_estimate = TRUE)
-    expect_equal(fs1[1:2], c(-1.4400054, -0.8319558), tolerance=1e-2)
-    expect_equal(fs2[1:2], c(-1.3283731, -0.8591158), tolerance=1e-2)
+    expect_equal(fs1[1:2], c(-1.436594, -0.8316795), tolerance=1e-2)
+    expect_equal(fs2[1:2], c(-1.236977, -0.8876055), tolerance=1e-2)
 
     out <- itemfit(res_bm)
     out2 <- itemfit(res_bm, use_dentype_estimate=TRUE)
-    expect_equal(out$S_X2[1:3], c(25.04979, 14.21541, 14.81132), tolerance=1e-2)
-    expect_equal(out2$S_X2[1:3], c(25.44766, 14.06284, 13.88462), tolerance=1e-2)
+    expect_equal(out$S_X2[1:3], c(25.14376, 14.0641, 14.99776), tolerance=1e-2)
+    expect_equal(out2$S_X2[1:3], c(25.7941, 13.56648, 13.23657), tolerance=1e-2)
 
     pp <- plot(res_bm, type = 'Davidian')
     expect_class(pp, 'trellis')
@@ -151,9 +152,9 @@ test_that('DCIRT-MG', {
     mod_configural <- multipleGroup(dat, 1, group = group, dentype='Davidian-6',
                                     verbose = FALSE)
     # plot(mod_configural)
-    expect_equal(extract.mirt(mod_configural, 'logLik'), -23882.37, tolerance=1e-4)
+    expect_equal(extract.mirt(mod_configural, 'logLik'), -23876.93, tolerance=1e-4) # was -23882.37
     cfs <- coef(mod_configural)$G2$GroupPars
-    expect_equal(as.vector(cfs), c(0,1,1.414418,0.08941072,-0.2462128,0.5657355,-0.8215269,-0.9705975), tolerance=1e-1)
+    expect_equal(as.vector(cfs), c(0,1,-0.1565797,-0.3469891,-0.6560442,-0.868388,-1.087376,-1.557627), tolerance=1e-1)
 
     cfs2 <- coef(mod_configural, simplify=TRUE)
     expect_equal(c(0, 1, cfs2$G2$Davidian_phis), as.vector(cfs))

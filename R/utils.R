@@ -1508,7 +1508,7 @@ DerivativePriors <- function(x, grad, hess){
         mu <- x@prior_1[ind]
         s <- x@prior_2[ind]
         g <- -(lval - mu)/(val * s^2) - 1/val
-        h <- 1/(val^2) - 1/(val^2 * s^2) - (lval - mu)/(val^2 * s^2)
+        h <- 1/(val^2) - 1/(val^2 * s^2) + (lval - mu)/(val^2 * s^2)
         grad[ind] <- grad[ind] + g
         if(length(val) == 1L) hess[ind, ind] <- hess[ind, ind] + h
         else diag(hess[ind, ind]) <- diag(hess[ind, ind]) + h
@@ -2446,6 +2446,12 @@ BL.LL <- function(p, est, longpars, pars, ngroups, J, Theta, PrepList, specific,
         pick_nz <- freq_g != 0
         LL <- LL + sum(freq_g[pick_nz] * logexpected[pick_nz], na.rm = TRUE)
     }
+    if(length(lrPars) && lrPars@any.prior)
+        LL <- LL.Priors(x=lrPars, LL=LL)
+    for(g in seq_len(ngroups))
+        for(i in seq_along(pars2[[g]]))
+            if(pars2[[g]][[i]]@any.prior)
+                LL <- LL.Priors(x=pars2[[g]][[i]], LL=LL)
     LL
 }
 
