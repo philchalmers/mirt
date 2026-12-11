@@ -39,10 +39,10 @@ jobs:
       - name: Check out the repository
         uses: actions/checkout@v4
 
-      - name: Discover test files
+      - name: Discover test files (tests/testthat and tests/testthat/extratests)
         id: discover
         run: |
-          Rscript -e 'files <- sort(list.files("tests/testthat", full.names = TRUE)); files <- files[startsWith(basename(files), "test-") & endsWith(basename(files), ".R")]; json <- paste0("[", paste(sprintf("\"%s\"", files), collapse = ","), "]"); cat(sprintf("test_files=%s\n", json), file = Sys.getenv("GITHUB_OUTPUT"), append = TRUE)'
+          Rscript -e 'files <- sort(c(list.files("tests/testthat", full.names = TRUE), list.files("tests/testthat/extratests", full.names = TRUE))); files <- files[startsWith(basename(files), "test-") & endsWith(basename(files), ".R")]; json <- paste0("[", paste(sprintf("\"%s\"", files), collapse = ","), "]"); cat(sprintf("test_files=%s\n", json), file = Sys.getenv("GITHUB_OUTPUT"), append = TRUE)'
 
   Tests:
     needs: Discover_Tests
