@@ -22,7 +22,7 @@
 #' dat <- expand.table(LSAT7)
 #' mod <- mirt(dat, "F=1-5
 #'                   CONSTRAIN=(1-5, a1)")
-#' values <- mod2values(mod)
+#' values <- m2v(mod)
 #' head(values)
 #'
 #' # alias

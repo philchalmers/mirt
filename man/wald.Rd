@@ -50,7 +50,7 @@ coef(mod)
 # see how the information matrix relates to estimated parameters, and how it lines up
 #   with the parameter index
 (infonames <- wald(mod))
-index <- mod2values(mod)
+index <- m2v(mod)
 index[index$est, ]
 
 # second item slope equal to 0?
@@ -103,7 +103,7 @@ models <- 'F1 = 1-15'
 mod_free <- multipleGroup(dat, models, group = group, SE=TRUE,
                           invariance=c('slopes', 'intercepts', 'free_var','free_means'))
 wald(mod_free) # obtain parameter names
-# View(mod2values(mod_free))
+# View(m2v(mod_free))
 
 # reference group mean = 0 by default
 wald(mod_free, c("0 - MEAN_1.123 = MEAN_1.185 - MEAN_1.247"))

@@ -26,7 +26,7 @@
 #' \donttest{
 #' dat <- expand.table(LSAT7)
 #' mod <- mirt(dat, 1, 'Rasch')
-#' (values <- mod2values(mod))
+#' (values <- m2v(mod))
 #'
 #' # test all fixed slopes individually
 #' parnum <- values$parnum[values$name == 'a1']
@@ -79,7 +79,7 @@
 #'                               invariance = c(colnames(dat), 'free_means', 'free_var'),
 #'                               SE = TRUE)
 #'
-#' values <- mod2values(mod_baseline)
+#' values <- m2v(mod_baseline)
 #' (i1 <- values[values$item == 'Item_1', ])     # inspect parnum for this item
 #'
 #' parnum_a1 <- i1$parnum[i1$name == 'a1' & i1$group == 'Focal']

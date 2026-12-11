@@ -141,7 +141,7 @@
 #' mod_pre <- mirt(Science)
 #'
 #' # (optional) setup mod_post to have medium effect size change (d = 0.5)
-#' sv <- mod2values(mod_pre)
+#' sv <- m2v(mod_pre)
 #' sv$value[sv$name == 'MEAN_1'] <- 0.5
 #' mod_post <- mirt(Science, pars=sv, TOL=NA)
 #'

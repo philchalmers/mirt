@@ -367,8 +367,7 @@ head(customTheta)
 pairs(customTheta)
 
 # 2) compute model with filled-in E-table, using previous parameter estimates
-simmod.fill <- mirt(dataset, model, TOL=NaN,
-  pars=mod2values(simmod.MHRM),
+simmod.fill <- mirt(dataset, model, TOL=NaN, pars=m2v(simmod.MHRM),
   technical=list(customTheta=customTheta))
 simmod.fill
 

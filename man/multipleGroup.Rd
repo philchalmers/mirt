@@ -218,7 +218,7 @@ mod_anchor <- multipleGroup(dat2, 1, group,
 coef(mod_anchor, simplify=TRUE)
 
 # check if identified by computing information matrix
-mod_anchor <- multipleGroup(dat2, 1, group, pars = mod2values(mod_anchor), TOL=NaN, SE=TRUE,
+mod_anchor <- multipleGroup(dat2, 1, group, pars = m2v(mod_anchor), TOL=NaN, SE=TRUE,
                             invariance = c(nms[c(1:5, 14:15)], 'free_means', 'free_var'))
 mod_anchor
 coef(mod_anchor)
