@@ -3,7 +3,18 @@ pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   mirt-vignettes: mirt-vignettes.html
-last_built: 2026-12-12T20:36Z
+  articles/tutorial-00-quickstart: tutorial-00-quickstart.html
+  articles/tutorial-01-dichotomous: tutorial-01-dichotomous.html
+  articles/tutorial-02-polytomous: tutorial-02-polytomous.html
+  articles/tutorial-03-scoring: tutorial-03-scoring.html
+  articles/tutorial-04-dif: tutorial-04-dif.html
+  articles/tutorial-05-multidimensional: tutorial-05-multidimensional.html
+  articles/tutorial-06-latent-densities: tutorial-06-latent-densities.html
+  articles/tutorial-07-constraints-lltm-custom: tutorial-07-constraints-lltm-custom.html
+  articles/tutorial-08-inference-simulation: tutorial-08-inference-simulation.html
+  articles/tutorial-09-latent-class-mixtures: tutorial-09-latent-class-mixtures.html
+  articles/tutorials: tutorials.html
+last_built: 2026-12-12T21:31Z
 urls:
   reference: https://philchalmers.github.io/mirt/reference
   article: https://philchalmers.github.io/mirt/articles
