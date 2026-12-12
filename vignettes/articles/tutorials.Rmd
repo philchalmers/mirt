@@ -1,0 +1,24 @@
+---
+title: "Tutorials"
+---
+
+These tutorials fit `mirt` models step by step and explain the model, the estimation and
+every result, with the basic mathematics behind each step. Each one uses data that ship with
+`mirt` or are simulated in the tutorial, and runs on its own once the package is installed;
+the code can be copied from each page into an R session.
+
+| Tutorial | What it covers | Data |
+|---|---|---|
+| [0. Quickstart](tutorial-00-quickstart.html) | The 2PL in slope–intercept form and EM estimation; Rasch vs 2PL; $M_2$, $S\text{-}X^2$ and local dependence; item curves and information; EAP scores and reliability; saving a fit | `LSAT7` |
+| [1. Models for right/wrong items](tutorial-01-dichotomous.html) | Scoring with a key; Rasch, 2PL and 3PL with a prior on guessing; likelihood-ratio tests and $M_2$; $S\text{-}X^2$ with FDR adjustment, infit and outfit; $Q_3$; spotting a possibly miskeyed item | `SAT12` |
+| [2. Models for polytomous items](tutorial-02-polytomous.html) | Graded response, rating scale, partial credit, generalized partial credit and nominal models; nested and non-nested comparisons; checking category order with the nominal model; category curves, information and conditional reliability | `Science` |
+| [3. Scoring and reporting](tutorial-03-scoring.html) | EAP, MAP, ML and WLE with missing responses; shrinkage and reliability; summed-score conversion tables; plausible values; scoring new patterns; person fit | `SAT12` |
+| [4. Multiple groups and DIF](tutorial-04-dif.html) | Identifying the scale across groups; screening all items; anchored DIF tests; DRF effect sizes; how DIF biases the group comparison | simulated |
+| [5. Multidimensional and bifactor models](tutorial-05-multidimensional.html) | The multidimensional 2PL and factor loadings; exploratory models and rotation; `mirt.model()` syntax; `bfactor()` and explained common variance; how a unidimensional model overstates reliability | simulated |
+| [6. Latent distributions that are not normal](tutorial-06-latent-densities.html) | Empirical histograms and Davidian curves; choosing a density; effects on item parameters and on scores at the ends of the scale | simulated |
+| [7. Constraints, the LLTM and user-defined items](tutorial-07-constraints-lltm-custom.html) | The parameter table; equality constraints; the linear logistic test model with `item.formula`; a new item type with `createItem()` and a prior to stabilize it | simulated |
+| [8. Inference and simulation](tutorial-08-inference-simulation.html) | Information-matrix methods; Wald and likelihood-ratio tests; profile-likelihood and bootstrap intervals; a Monte Carlo study of standard errors with SimDesign | `LSAT7`, simulated |
+| [9. Latent class and mixture models](tutorial-09-latent-class-mixtures.html) | Latent class analysis with `mdirt()`; choosing the number of classes; classification accuracy; mixture Rasch models with `multipleGroup()` | simulated |
+
+Older examples, workshop materials and contributed analyses are listed on the
+[mirt wiki](https://github.com/philchalmers/mirt/wiki).
