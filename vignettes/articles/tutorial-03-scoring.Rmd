@@ -1,0 +1,186 @@
+---
+title: "Tutorial 3: Scoring and reporting"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(comment = "", fig.width = 7, fig.height = 4.5, fig.align = "center")
+options(digits = 4)
+set.seed(1234)
+```
+
+Once a model is chosen, `fscores()` turns each response pattern into an estimate of
+$\theta$. The estimators differ in how they treat the prior, in their bias and in how they
+handle extreme patterns. This tutorial
+
+1. compares the EAP, MAP, ML and WLE estimators, with missing answers
+2. explains why the EAP estimates are shrunk and how their variance relates to reliability
+3. builds a summed-score conversion table with EAPsum
+4. draws plausible values for secondary analyses
+5. scores new response patterns and screens for person misfit
+
+```{r}
+library(mirt)
+```
+
+## 1. Data and model
+
+We use the 32 items of `SAT12` scored with the key (see [Tutorial 1](tutorial-01-dichotomous.html)), and delete 10% of the
+responses completely at random so that the estimators must handle missing answers. Missing
+responses are simply left out of each person's likelihood.
+
+```{r}
+key <- c(1,4,5,2,3,1,2,1,3,1,2,4,2,1,5,3,4,4,1,4,3,3,4,1,3,5,1,3,1,5,4,5)
+full <- key2binary(SAT12, key)
+dat <- full
+dat[sample(length(dat), 0.1 * length(dat))] <- NA
+mod <- mirt(dat, 1, verbose = FALSE)
+```
+
+## 2. Four estimators
+
+Let $L_i(\theta) = \prod_{j \in \text{obs}(i)} P_j(\theta)^{y_{ij}}\{1 - P_j(\theta)\}^{1-y_{ij}}$
+be the likelihood of person $i$'s observed responses.
+
+| `method` | Estimate | Standard error |
+|---|---|---|
+| `"ML"` | $\arg\max_\theta L_i(\theta)$ | $1/\sqrt{I(\hat\theta)}$ |
+| `"WLE"` | root of $\partial \log L_i / \partial\theta + J(\theta) / \{2I(\theta)\} = 0$ (Warm, 1989) | $1/\sqrt{I(\hat\theta)}$ (approx.) |
+| `"MAP"` | $\arg\max_\theta L_i(\theta)\phi(\theta)$ | $1/\sqrt{-\partial^2 \log\{L_i\phi\}/\partial\theta^2}$ |
+| `"EAP"` (default) | $\int \theta\, L_i(\theta)\phi(\theta)\,d\theta \,/\, \int L_i(\theta)\phi(\theta)\,d\theta$ | posterior SD |
+
+Here $I(\theta)$ is the test information and $J(\theta) = \sum_j P'_j P''_j / \{P_j(1-P_j)\}$;
+Warm's correction removes the $O(1/n)$ bias of the ML estimate. EAP and MAP use the
+latent density of the model, here $N(0, 1)$, as a prior.
+
+```{r}
+methods <- c("EAP", "MAP", "ML", "WLE")
+est <- lapply(methods, function(m) fscores(mod, method = m, full.scores.SE = TRUE))
+theta <- sapply(est, function(x) x[, 1])
+se    <- sapply(est, function(x) x[, 2])
+colnames(theta) <- colnames(se) <- methods
+head(round(cbind(theta, se), 3))
+```
+
+The first student answered every observed item correctly. Their likelihood increases
+without bound, so the ML estimate is $+\infty$, and WLE gives a large but finite value. EAP
+and MAP are pulled back toward the mean by the prior. With `max_theta` (default 20) and
+`theta_lim` these limits can be changed, but a perfect score never carries an ML estimate.
+
+```{r}
+colSums(!is.finite(theta))
+finite <- apply(is.finite(theta), 1, all)
+round(cor(theta[finite, ]), 3)
+```
+
+On the `r sum(finite)` students with finite ML estimates, the four estimators correlate
+above 0.97; EAP and MAP are almost identical. They differ mostly in spread:
+
+```{r}
+round(apply(theta[finite, ], 2, sd), 3)
+round(colMeans(se[finite, ]), 3)
+```
+
+ML and WLE spread out further and have larger standard errors, because they do not borrow
+strength from the prior. EAP and MAP are biased toward 0 at the ends of the scale, but have
+smaller mean squared error across the population.
+
+## 3. Shrinkage and reliability
+
+For EAP estimates, the law of total variance gives
+
+$$
+\operatorname{Var}(\theta) = \operatorname{Var}\{E(\theta \mid \mathbf y)\} + E\{\operatorname{Var}(\theta \mid \mathbf y)\},
+$$
+
+so the variance of the EAP estimates plus the mean squared posterior SD should be close to
+the latent variance, 1:
+
+```{r}
+var(theta[, "EAP"]) + mean(se[, "EAP"]^2)
+```
+
+The first term is the variance the scores capture and the second the part they miss, so the
+ratio is a reliability coefficient. `empirical_rxx()` computes it from the estimates and
+`marginal_rxx()` from the test information:
+
+```{r}
+empirical_rxx(est[[1]])
+marginal_rxx(mod)
+```
+
+## 4. Summed-score conversion tables
+
+Reporting often needs one score for each summed score rather than for each response pattern.
+The EAP for summed score $s$ uses the Lord–Wingersky recursion to get $P(S = s \mid \theta)$
+and then averages over the posterior:
+$\hat\theta_s = \int \theta\, P(S = s \mid \theta)\phi(\theta)\, d\theta / P(S = s)$.
+
+A summed score is only meaningful when everyone answered the same items, so the table is
+built from a fit to the complete data:
+
+```{r}
+mod_full <- mirt(full, 1, verbose = FALSE)
+tab <- fscores(mod_full, method = "EAPsum", full.scores = FALSE)
+tab[c(1, 6, 11, 16, 21, 26, 31), ]
+```
+
+The table also compares the observed and model-implied frequencies of each summed score,
+which is a check of the model's fit to the score distribution. A linear transformation of
+`F1` turns the table into a reporting scale, for example $500 + 100\hat\theta_s$.
+
+## 5. Plausible values
+
+Point estimates of $\theta$ are a poor input to secondary analyses: EAP estimates are
+shrunk, ML estimates are noisy, and in both cases means, variances and regression slopes
+computed from them are biased. Plausible values are draws from each person's posterior; their
+variance matches the latent variance on average, and an analysis repeated over several draws
+and combined with Rubin's rules carries the measurement error correctly.
+
+```{r}
+pv <- fscores(mod, plausible.draws = 5)
+round(sapply(pv, function(x) c(mean = mean(x), var = var(x))), 3)
+```
+
+Each set of draws has variance near 1, unlike the EAP estimates
+(variance `r round(var(theta[, "EAP"]), 3)`). With `plausible.type = "MH"` the draws are made
+by Metropolis–Hastings rather than from a normal approximation of the posterior.
+
+## 6. Scoring new data and person fit
+
+`fscores()` scores response patterns that were not in the calibration sample through
+`response.pattern`, using the item parameters of the fitted model:
+
+```{r}
+new <- rbind(rep(c(1, 0), 16), c(rep(1, 16), rep(NA, 16)))
+fscores(mod, response.pattern = new)
+```
+
+`personfit()` computes, among others, the standardized log-likelihood $Z_h$ (Drasgow,
+Levine & Williams, 1985): $Z_h = \{\ell_0 - E(\ell_0)\} / \sqrt{\operatorname{Var}(\ell_0)}$,
+where $\ell_0$ is the log-likelihood of the response pattern at $\hat\theta$. Large negative
+values flag patterns that are unlikely under the model, such as able students who miss easy
+items.
+
+```{r}
+pf <- personfit(mod)
+summary(pf$Zh)
+mean(pf$Zh < -2)
+```
+
+About `r round(100 * mean(pf$Zh < -2), 1)`% of the students fall below $-2$, somewhat above
+the 2.3% expected from a standard normal reference. These patterns are worth looking at
+before the scores are reported, but $Z_h$ is approximate with estimated $\theta$, so it is a
+screening tool rather than a test.
+
+## References
+
+- Drasgow, F., Levine, M. V., & Williams, E. A. (1985). Appropriateness measurement with
+  polychotomous item response models and standardized indices. *British Journal of
+  Mathematical and Statistical Psychology, 38*(1), 67–86.
+- Mislevy, R. J. (1991). Randomization-based inference about latent variables from complex
+  samples. *Psychometrika, 56*(2), 177–196.
+- Thissen, D., Pommerich, M., Billeaud, K., & Williams, V. S. L. (1995). Item response theory
+  for scores on tests including polytomous items with ordered responses. *Applied
+  Psychological Measurement, 19*(1), 39–49.
+- Warm, T. A. (1989). Weighted likelihood estimation of ability in item response theory.
+  *Psychometrika, 54*(3), 427–450.

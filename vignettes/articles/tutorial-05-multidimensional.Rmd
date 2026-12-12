@@ -1,0 +1,180 @@
+---
+title: "Tutorial 5: Multidimensional and bifactor models"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(comment = "", fig.width = 7, fig.height = 4.5, fig.align = "center")
+options(digits = 4)
+set.seed(1234)
+```
+
+`mirt` stands for *multidimensional* IRT, and every model in the earlier tutorials is a
+special case with one factor. This tutorial uses simulated data with a known structure and
+
+1. writes the multidimensional 2PL and its link to factor analysis
+2. fits exploratory models and rotates them
+3. specifies a confirmatory model with `mirt.model()`
+4. fits a bifactor model with `bfactor()`
+5. shows how a unidimensional model overstates the reliability of bifactor data
+
+```{r}
+library(mirt)
+```
+
+## 1. The multidimensional 2PL
+
+With $D$ factors, the 2PL becomes
+
+$$
+P(y_{ij} = 1 \mid \boldsymbol\theta_i) = \sigma(\mathbf a_j^\top \boldsymbol\theta_i + d_j),
+\qquad \boldsymbol\theta_i \sim N(\mathbf 0, \boldsymbol\Sigma).
+$$
+
+This is the normal-ogive item factor analysis model up to the logistic link. With the scaling
+constant $1.702$ that maps the logistic to the normal ogive, the slopes convert to the
+standardized loadings of factor analysis on the underlying continuous responses:
+
+$$
+\lambda_{jk} = \frac{a_{jk}/1.702}{\sqrt{1 + \mathbf a_j^\top \boldsymbol\Sigma\, \mathbf a_j / 1.702^2}},
+\qquad h^2_j = \boldsymbol\lambda_j^\top \boldsymbol\Sigma\, \boldsymbol\lambda_j .
+$$
+
+`summary()` reports these loadings and communalities; `coef()` reports the slopes.
+
+The marginal likelihood now has a $D$-dimensional integral. With fixed quadrature, the number
+of nodes grows as $Q^D$, so `mirt()` reduces the number of points per dimension as $D$
+grows, and for more than three or four factors the quasi-Monte Carlo EM (`method = "QMCEM"`)
+or the Metropolis–Hastings Robbins–Monro algorithm (`method = "MHRM"`) are better choices.
+
+## 2. Simulated two-factor data
+
+Twenty items load on two correlated factors ($\rho = 0.5$): items 1–10 on the first and
+11–20 on the second, except items 5 and 15, which load on both.
+
+```{r}
+N <- 1500
+a <- matrix(0, 20, 2)
+a[1:10, 1]  <- rlnorm(10, 0.2, 0.25)
+a[11:20, 2] <- rlnorm(10, 0.2, 0.25)
+a[c(5, 15), ] <- c(0.7, 0.7, 0.6, 0.8)
+d <- matrix(rnorm(20))
+sigma <- matrix(c(1, 0.5, 0.5, 1), 2)
+dat <- simdata(a, d, N, itemtype = "2PL", sigma = sigma)
+```
+
+## 3. Exploratory models
+
+Passing a number of factors fits an exploratory model. The slopes of a $D$-factor model are
+only identified up to a rotation, so `mirt()` fixes $D(D-1)/2$ of them to zero during
+estimation, sets $\boldsymbol\Sigma = \mathbf I$, and the solution is rotated afterwards.
+
+```{r}
+mod1 <- mirt(dat, 1, verbose = FALSE)
+mod2 <- mirt(dat, 2, verbose = FALSE)
+anova(mod1, mod2)
+rbind(`1 factor` = M2(mod1), `2 factors` = M2(mod2))
+```
+
+The second factor improves the fit greatly, and $M_2$ no longer rejects the two-factor model.
+`summary()` rotates the loadings; an oblique rotation such as oblimin also estimates the factor
+correlation:
+
+```{r}
+summary(mod2, rotate = "oblimin")
+```
+
+The rotation recovers the structure: two blocks of ten items, items 5 and 15 loading on both,
+and a factor correlation near 0.5. The order and sign of rotated factors are arbitrary, so
+here the second rotated factor corresponds to the first simulated one.
+
+## 4. Confirmatory models
+
+`mirt.model()` specifies which items load on which factor, and `COV` names the factor
+covariances to estimate:
+
+```{r}
+spec <- mirt.model("
+  F1 = 1-10, 15
+  F2 = 5, 11-20
+  COV = F1*F2")
+mod_cfa <- mirt(dat, spec, verbose = FALSE)
+summary(mod_cfa)
+```
+
+The confirmatory model fixes 18 of the 40 slopes to zero and estimates the factor correlation, 16 fewer parameters than the exploratory model. It is nested in the exploratory model
+(with the same number of factors, the exploratory model is the saturated slope pattern), so
+the likelihood-ratio test applies:
+
+```{r}
+anova(mod_cfa, mod2)
+```
+
+The restrictions are not rejected. `mirt.model()` also takes `CONSTRAIN`, `FIXED`, `START`,
+`PRIOR`, `MEAN`, and other keywords; [Tutorial 7](tutorial-07-constraints-lltm-custom.html) uses several of them.
+
+## 5. Bifactor models
+
+In a bifactor model every item loads on a general factor $G$ and on one of several specific
+factors $S_1, \dots, S_K$, all uncorrelated. It suits tests built from item clusters such as
+reading passages (testlets), where items in the same cluster share variance beyond what $G$
+explains. Gibbons and Hedeker (1992) showed that, because each item loads on at most two
+factors, the $(K+1)$-dimensional integral reduces to $K$ two-dimensional ones, so the model
+can be fitted with many specific factors at the cost of a two-dimensional model.
+
+The simulated data have 18 items in three clusters of six:
+
+```{r}
+ab <- matrix(0, 18, 4)
+ab[, 1] <- rlnorm(18, 0.2, 0.2)
+for (k in 1:3) ab[(1:6) + 6 * (k - 1), k + 1] <- runif(6, 0.6, 1.4)
+db <- matrix(rnorm(18))
+datb <- simdata(ab, db, N, itemtype = "2PL")
+```
+
+`bfactor()` takes a vector that assigns each item to a specific factor:
+
+```{r}
+mod_bf  <- bfactor(datb, rep(1:3, each = 6), verbose = FALSE)
+mod_uni <- mirt(datb, 1, verbose = FALSE)
+anova(mod_uni, mod_bf)
+summary(mod_bf)
+```
+
+The explained common variance (ECV), the share of the common variance due to $G$, is the
+general factor's sum of squared loadings divided by the total:
+
+```{r}
+ss <- colSums(summary(mod_bf, verbose = FALSE)$rotF^2)
+ss["G"] / sum(ss)
+```
+
+About half of the common variance is general; the rest is specific to the clusters.
+
+## 6. What the unidimensional model gets wrong
+
+Fitting one factor to bifactor data treats the cluster variance as if it were general. The
+scores of the two models rank people almost identically, but the unidimensional model claims
+more precision than the data contain:
+
+```{r}
+fs_uni <- fscores(mod_uni, full.scores.SE = TRUE)
+fs_bf  <- fscores(mod_bf, full.scores.SE = TRUE, QMC = TRUE)
+cor(fs_uni[, "F1"], fs_bf[, "G"])
+c(unidimensional = mean(fs_uni[, "SE_F1"]), bifactor_G = mean(fs_bf[, "SE_G"]))
+c(unidimensional = empirical_rxx(fs_uni), bifactor_G = empirical_rxx(fs_bf)["G"])
+```
+
+The unidimensional reliability is noticeably higher than the reliability of the general
+factor, because local dependence within each cluster makes six items look like more
+independent pieces of information than they are. The same overstatement affects test
+information and anything built from it, such as standard errors and classification accuracy.
+
+## References
+
+- Gibbons, R. D., & Hedeker, D. R. (1992). Full-information item bi-factor analysis.
+  *Psychometrika, 57*(3), 423–436.
+- Reckase, M. D. (2009). *Multidimensional item response theory*. Springer.
+- Reise, S. P. (2012). The rediscovery of bifactor measurement models. *Multivariate
+  Behavioral Research, 47*(5), 667–696.
+- Cai, L. (2010). High-dimensional exploratory item factor analysis by a Metropolis–Hastings
+  Robbins–Monro algorithm. *Psychometrika, 75*(1), 33–57.

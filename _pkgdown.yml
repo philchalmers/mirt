@@ -1,4 +1,45 @@
 url: https://philchalmers.github.io/mirt/
 template:
   bootstrap: 5
+  math-rendering: mathjax
 
+navbar:
+  structure:
+    left: [intro, reference, tutorials, articles, news]
+  components:
+    tutorials:
+      text: Tutorials
+      menu:
+      - text: Overview
+        href: articles/tutorials.html
+      - text: -------
+      - text: "0. Quickstart"
+        href: articles/tutorial-00-quickstart.html
+      - text: "1. Models for right/wrong items"
+        href: articles/tutorial-01-dichotomous.html
+      - text: "2. Models for polytomous items"
+        href: articles/tutorial-02-polytomous.html
+      - text: "3. Scoring and reporting"
+        href: articles/tutorial-03-scoring.html
+      - text: "4. Multiple groups and DIF"
+        href: articles/tutorial-04-dif.html
+      - text: "5. Multidimensional and bifactor models"
+        href: articles/tutorial-05-multidimensional.html
+      - text: "6. Latent distributions that are not normal"
+        href: articles/tutorial-06-latent-densities.html
+      - text: "7. Constraints, the LLTM and user-defined items"
+        href: articles/tutorial-07-constraints-lltm-custom.html
+      - text: "8. Inference and simulation"
+        href: articles/tutorial-08-inference-simulation.html
+      - text: "9. Latent class and mixture models"
+        href: articles/tutorial-09-latent-class-mixtures.html
+
+articles:
+- title: Tutorials
+  navbar: ~
+  contents:
+  - articles/tutorials
+  - starts_with("articles/tutorial-")
+- title: Other
+  contents:
+  - mirt-vignettes

@@ -1,0 +1,283 @@
+---
+title: "Tutorial 0: Quickstart"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(comment = "", fig.width = 7, fig.height = 4.5, fig.align = "center")
+options(digits = 4)
+set.seed(1234)
+```
+
+This tutorial fits a single item response model from start to finish:
+
+1. read and summarise the data
+2. fit a two-parameter logistic (2PL) model and read its parameters
+3. compare it with the Rasch model
+4. check overall, item-level, and pairwise fit
+5. plot the item curves and the test information
+6. estimate the latent trait scores and their reliability
+
+Later tutorials take each of these steps further. Every tutorial uses only data shipped with
+`mirt` (or simulated in the tutorial), so the code runs as-is once the package is installed.
+
+```{r}
+library(mirt)
+packageVersion("mirt")
+```
+
+## 1. The data
+
+`LSAT7` contains five dichotomously scored items from Section 7 of the Law School Admission
+Test (Bock & Lieberman, 1970), stored as a table of the $2^5 = 32$ response patterns and their
+frequencies. `expand.table()` turns the table into one row per examinee.
+
+```{r}
+head(LSAT7)
+dat <- expand.table(LSAT7)
+dim(dat)
+```
+
+`itemstats()` gives the classical item statistics: the proportion correct (`mean`), the
+corrected item–total correlation (`cor_if_rm`), and coefficient alpha with each item removed.
+
+```{r}
+itemstats(dat)
+```
+
+All items are easy (proportions correct from 0.61 to 0.84), and with only five items alpha
+is low (0.45). Item 3 has the strongest item–total correlation, so we can expect it to have
+the largest slope below.
+
+## 2. The 2PL model
+
+In `mirt` the 2PL is written in *slope–intercept* form,
+
+$$
+P(y_{ij} = 1 \mid \theta_i) = \frac{1}{1 + \exp\{-(a_j \theta_i + d_j)\}},
+\qquad \theta_i \sim N(0, 1),
+$$
+
+where $a_j$ is the slope and $d_j$ the intercept of item $j$. The more familiar
+*difficulty* is $b_j = -d_j / a_j$, the value of $\theta$ at which $P = 0.5$. The
+slope–intercept form is used because it extends directly to more than one dimension
+($\mathbf{a}_j^\top \boldsymbol{\theta}_i + d_j$), where a single difficulty is no longer
+defined.
+
+The parameters are estimated by maximising the *marginal* likelihood, in which $\theta$ is
+integrated out:
+
+$$
+L(\mathbf{a}, \mathbf{d}) = \prod_{i=1}^{N} \int \prod_{j=1}^{J}
+P_j(\theta)^{y_{ij}} \, \{1 - P_j(\theta)\}^{1 - y_{ij}} \, \phi(\theta) \, d\theta .
+$$
+
+`mirt()` approximates the integral with a fixed grid of quadrature points (61 for one
+dimension) and maximises it with the EM algorithm of Bock & Aitkin (1981). The E-step
+computes, for every examinee, the posterior weight of each quadrature node; the M-step then
+fits each item separately as a weighted logistic regression on those nodes. The second
+argument, `1`, asks for one latent dimension; `itemtype = "2PL"` is the default for
+dichotomous items. `SE = TRUE` adds standard errors from the observed information matrix.
+
+```{r}
+m2pl <- mirt(dat, 1, SE = TRUE, verbose = FALSE)
+m2pl
+```
+
+The output reports convergence (28 EM cycles), the method used for the information matrix
+and its condition number, information criteria, and the $G^2$ statistic against the saturated
+multinomial model. $G^2$ is only valid here because all $2^5$ patterns have reasonable
+expected counts; with more items it is not, and the $M_2$ statistic in section 4 is used
+instead.
+
+`coef()` returns the estimates. With `simplify = TRUE` the items are collected in one
+matrix; the columns `g` and `u` are the lower and upper asymptotes, fixed at 0 and 1 in the
+2PL.
+
+```{r}
+coef(m2pl, simplify = TRUE)
+```
+
+`IRTpars = TRUE` converts the intercepts to difficulties $b_j = -d_j / a_j$:
+
+```{r}
+coef(m2pl, IRTpars = TRUE, simplify = TRUE)$items
+```
+
+Item 3 discriminates most ($a = 1.71$); item 5 is the easiest ($b = -2.52$). Standard
+errors for each item are printed with `printSE = TRUE` (on the slope–intercept scale; with
+`IRTpars = TRUE` they are transformed with the delta method):
+
+```{r}
+coef(m2pl, printSE = TRUE)$Item.3
+coef(m2pl, printSE = TRUE, IRTpars = TRUE)$Item.3
+```
+
+## 3. Comparing with the Rasch model
+
+The Rasch model sets every slope to 1, $P(y_{ij}=1\mid\theta_i) = 1/(1+\exp\{-(\theta_i + d_j)\})$,
+and estimates the variance of $\theta$ instead. It is nested in the 2PL (it is the 2PL with
+$a_1 = \cdots = a_J$), so the two can be compared with a likelihood-ratio test.
+
+```{r}
+mrasch <- mirt(dat, 1, itemtype = "Rasch", verbose = FALSE)
+coef(mrasch, simplify = TRUE)
+anova(mrasch, m2pl)
+```
+
+The likelihood-ratio statistic is $X^2 = 2(\ell_{2PL} - \ell_{Rasch}) = 12.2$ on 4 degrees
+of freedom ($p = 0.016$), and AIC favours the 2PL, while BIC and SABIC, which penalise the
+four extra slopes more heavily, favour the Rasch model. With $N = 1000$ the evidence against
+equal slopes is modest; we continue with the 2PL.
+
+## 4. Model fit
+
+### Overall fit: $M_2$
+
+$M_2$ (Maydeu-Olivares & Joe, 2006) is a limited-information statistic built from the
+univariate and bivariate margins (proportions correct and joint proportions for every pair
+of items). Unlike $G^2$, it stays well behaved when most response patterns are rare.
+
+```{r}
+M2(m2pl)
+M2(mrasch)
+```
+
+Both models have small RMSEA values (below 0.05), and the 2PL has the smaller SRMSR (the
+root mean square of the residual correlations).
+
+### Item fit: $S\text{-}X^2$
+
+`itemfit()` computes Orlando & Thissen's (2000) $S\text{-}X^2$ by default. For each item it
+compares the observed proportion correct within each summed-score group with the proportion
+the model implies, where the model-implied proportions come from the Lord–Wingersky recursion.
+
+```{r}
+itemfit(m2pl)
+```
+
+Item 2 is the only item that fits poorly ($S\text{-}X^2 = 14.5$, $df = 2$, $p = 0.001$),
+although its RMSEA (0.079) shows the misfit is moderate in size. With only five items there
+are just six summed-score groups, so the statistic has 2 degrees of freedom and limited
+power; later tutorials look at item fit on longer tests, where `empirical.plot` and other
+diagnostics become more informative.
+
+### Local dependence
+
+The model assumes local independence: given $\theta$, the responses are independent.
+`residuals()` gives Chen & Thissen's (1997) LD $X^2$ for each pair in the lower triangle and
+the signed Cramér's V in the upper triangle; `type = "Q3"` gives Yen's (1984) $Q_3$, the
+correlation between the residuals $y_{ij} - P_j(\hat\theta_i)$ of two items.
+
+```{r}
+residuals(m2pl)
+```
+
+```{r}
+residuals(m2pl, type = "Q3")
+```
+
+No LD $X^2$ value exceeds the critical $\chi^2_1$ value of 3.84. With $J$ items, $Q_3$ has an
+expected value near $-1/(J-1) = -0.25$ under local independence, so the mildly negative
+values here are not a concern.
+
+## 5. Item curves and information
+
+`plot()` draws the test-level curves, and `itemplot()` a single item. The item
+characteristic (trace) curves are drawn with `type = "trace"`:
+
+```{r}
+plot(m2pl, type = "trace", facet_items = FALSE)
+```
+
+The Fisher information that item $j$ contributes at $\theta$ is, for the 2PL,
+
+$$
+I_j(\theta) = a_j^2 \, P_j(\theta) \, \{1 - P_j(\theta)\},
+$$
+
+which peaks at $\theta = b_j$ with height $a_j^2 / 4$. The test information is the sum over
+items, and the conditional standard error of $\hat\theta$ is approximately
+$1 / \sqrt{I(\theta)}$.
+
+```{r}
+plot(m2pl, type = "infoSE")
+```
+
+```{r}
+itemplot(m2pl, 3, type = "infotrace")
+```
+
+The test is most precise below the mean: all items are easy, so they discriminate best among
+examinees of low ability; the test information peaks at about $\theta = -1.1$. Even there it
+is only about 1.47, so the standard error never drops below about 0.83. Five items cannot measure any examinee precisely.
+
+## 6. Scores and reliability
+
+`fscores()` estimates $\theta$ for each examinee. The default is the expected a posteriori
+(EAP) estimate, the mean of the posterior $p(\theta \mid \mathbf{y}_i) \propto
+\phi(\theta) \prod_j P_j(\theta)^{y_{ij}}\{1-P_j(\theta)\}^{1-y_{ij}}$, with the posterior
+standard deviation as its standard error. Other estimators are available through `method`
+(`"MAP"`, `"ML"`, `"WLE"`, `"EAPsum"`, and plausible values with `plausible.draws`).
+
+```{r}
+fs <- fscores(m2pl, full.scores.SE = TRUE)
+head(cbind(dat, fs))
+```
+
+Because the 2PL weights the items by their slopes, examinees with the same summed score but
+different patterns get different EAP estimates. `method = "EAPsum"` instead gives one
+estimate per summed score, which is convenient for score-conversion tables, and also
+compares the observed and expected frequencies of each summed score:
+
+```{r}
+fscores(m2pl, method = "EAPsum", full.scores = FALSE)
+```
+
+Two reliability coefficients summarise the precision of the scores. `empirical_rxx()`
+uses the estimates themselves, $\hat\rho = \operatorname{Var}(\hat\theta) /
+\{\operatorname{Var}(\hat\theta) + \overline{SE^2}\}$; `marginal_rxx()` integrates the test
+information over the latent density.
+
+```{r}
+empirical_rxx(fs)
+marginal_rxx(m2pl)
+```
+
+Both agree with coefficient alpha from section 1 (about 0.45): five items give low
+reliability, whatever the model.
+
+## 7. Saving and reusing a fit
+
+A fitted model is an S4 object that can be saved with `saveRDS()` and loaded later.
+`extract.mirt()` pulls out individual pieces, and `extract.item()` returns a single item that
+can be passed to functions such as `probtrace()` and `iteminfo()`.
+
+```{r}
+extract.mirt(m2pl, "logLik")
+item3 <- extract.item(m2pl, 3)
+theta <- matrix(c(-2, 0, 2))
+probtrace(item3, theta)
+iteminfo(item3, theta)
+```
+
+```{r, eval=FALSE}
+saveRDS(m2pl, "m2pl.rds")
+m2pl <- readRDS("m2pl.rds")
+```
+
+## References
+
+- Bock, R. D., & Aitkin, M. (1981). Marginal maximum likelihood estimation of item
+  parameters: Application of an EM algorithm. *Psychometrika, 46*(4), 443–459.
+- Bock, R. D., & Lieberman, M. (1970). Fitting a response model for *n* dichotomously scored
+  items. *Psychometrika, 35*(2), 179–197.
+- Chalmers, R. P. (2012). mirt: A multidimensional item response theory package for the R
+  environment. *Journal of Statistical Software, 48*(6), 1–29.
+- Chen, W.-H., & Thissen, D. (1997). Local dependence indexes for item pairs using item
+  response theory. *Journal of Educational and Behavioral Statistics, 22*(3), 265–289.
+- Maydeu-Olivares, A., & Joe, H. (2006). Limited information goodness-of-fit testing in
+  multidimensional contingency tables. *Psychometrika, 71*(4), 713–732.
+- Orlando, M., & Thissen, D. (2000). Likelihood-based item-fit indices for dichotomous item
+  response theory models. *Applied Psychological Measurement, 24*(1), 50–64.
+- Yen, W. M. (1984). Effects of local item dependence on the fit and equating performance of
+  the three-parameter logistic model. *Applied Psychological Measurement, 8*(2), 125–145.

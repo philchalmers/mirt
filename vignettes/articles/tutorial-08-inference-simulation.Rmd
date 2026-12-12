@@ -1,0 +1,192 @@
+---
+title: "Tutorial 8: Inference and simulation"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(comment = "", fig.width = 7, fig.height = 4.5, fig.align = "center")
+options(digits = 4)
+set.seed(1234)
+```
+
+A parameter estimate needs a statement of its uncertainty, and a hypothesis needs a test.
+This tutorial
+
+1. compares the ways `mirt` computes the information matrix and the standard errors
+2. tests linear hypotheses with Wald tests and compares them with likelihood-ratio tests
+3. computes profile-likelihood and bootstrap confidence intervals
+4. runs a small Monte Carlo study to check how well the standard errors work at a given
+   sample size
+
+```{r}
+library(mirt)
+dat <- expand.table(LSAT7)
+```
+
+## 1. Standard errors
+
+The asymptotic covariance matrix of the estimates is the inverse of the information matrix.
+With the EM algorithm, the observed information of the *marginal* likelihood is not a by-product
+of estimation, so it must be computed afterwards. `SE.type` selects the method:
+
+- `"Oakes"` (default): Oakes' (1999) identity, which obtains the observed information from the
+  complete-data quantities of the last EM cycle by differentiating them numerically.
+- `"Louis"`: Louis' (1982) formula, complete-data information minus the information lost to
+  the missing $\theta$.
+- `"Richardson"`: numerical second derivatives of the marginal log-likelihood with Richardson
+  extrapolation.
+- `"SEM"`: the supplemented EM algorithm of Meng and Rubin (1991), which estimates the rate of
+  convergence of EM.
+- `"crossprod"`: the sum of the outer products of the person-level score vectors
+  $\sum_i \mathbf s_i \mathbf s_i^\top$, an estimate of the expected information.
+- `"sandwich"`: $\mathbf H^{-1} \left(\sum_i \mathbf s_i \mathbf s_i^\top\right) \mathbf H^{-1}$,
+  which stays consistent when the model is misspecified.
+
+```{r}
+types <- c("Oakes", "Louis", "Richardson", "SEM", "crossprod", "sandwich")
+se <- sapply(types, function(t) {
+  m <- mirt(dat, 1, SE = TRUE, SE.type = t, verbose = FALSE)
+  sqrt(diag(vcov(m)))
+})
+round(se, 4)
+```
+
+The three observed-information methods (Oakes, Louis, Richardson) agree to four decimals, and
+SEM and the cross-product are within a few percent. The sandwich estimates are slightly
+larger, which hints at a little misfit; the model's $M_2$ ([Tutorial 0](tutorial-00-quickstart.html)) agrees that the fit is
+close but not exact.
+
+## 2. Wald and likelihood-ratio tests
+
+A linear hypothesis $\mathbf L\boldsymbol\beta = \mathbf c$ is tested with the Wald statistic
+
+$$
+W = (\mathbf L\hat{\boldsymbol\beta} - \mathbf c)^\top
+\left(\mathbf L\, \widehat{\operatorname{Var}}(\hat{\boldsymbol\beta})\, \mathbf L^\top\right)^{-1}
+(\mathbf L\hat{\boldsymbol\beta} - \mathbf c) \sim \chi^2_{\operatorname{rank}(\mathbf L)} .
+$$
+
+`wald(mod)` lists the estimated parameters in the order used by $\mathbf L$:
+
+```{r}
+mod <- mirt(dat, 1, SE = TRUE, verbose = FALSE)
+wald(mod)
+```
+
+Do items 1 and 3 have the same slope? Their slopes are the first and fifth estimated parameters (`a1.1` and `a1.9`; the number after the dot is the internal parameter number, which also counts the fixed `g` and `u` of each item):
+
+```{r}
+L <- matrix(0, 1, 10)
+L[1, c(1, 5)] <- c(1, -1)
+wald(mod, L)
+```
+
+The same hypothesis as a likelihood-ratio test, by fitting the constrained model:
+
+```{r}
+spec <- mirt.model("
+  F = 1-5
+  CONSTRAIN = (1, 3, a1)")
+mod_eq <- mirt(dat, spec, verbose = FALSE)
+anova(mod_eq, mod)
+```
+
+The two tests are asymptotically equivalent, and here they lead to the same conclusion. The
+likelihood-ratio test is invariant to how the parameters are written (for example $a$ or
+$\log a$) and is usually more accurate in small samples; the Wald test needs only one fit,
+which matters when many hypotheses are tested.
+
+## 3. Confidence intervals
+
+The Wald interval $\hat\beta \pm 1.96\,\mathrm{SE}$ is symmetric by construction. Slopes have
+skewed sampling distributions, especially when they are large or the sample is small. The
+profile-likelihood interval instead contains all values $\beta_0$ for which the likelihood-ratio
+test of $\beta = \beta_0$, with all other parameters re-estimated, is not rejected:
+
+```{r}
+PLCI.mirt(mod, parnum = c(1, 9))
+cf <- coef(mod, printSE = TRUE, as.data.frame = TRUE)
+wald_ci <- cbind(lower = cf[, 1] - 1.96 * cf[, 2], upper = cf[, 1] + 1.96 * cf[, 2])
+round(wald_ci[c("Item.1.a1", "Item.3.a1"), ], 3)
+```
+
+The profile intervals are shifted to the right relative to the Wald intervals, reflecting the
+right skew of the slope estimates. The nonparametric bootstrap resamples people with
+replacement, refits the model, and uses the spread of the refitted estimates:
+
+```{r}
+boots <- boot.mirt(mod, R = 200)
+boots
+```
+
+The bootstrap standard errors (column `std. error`, in the order of `wald(mod)`) are close to
+the analytic ones for most parameters. For the slope of item 3 (`t5`), the largest, the
+bootstrap standard error is about 20% larger and the bootstrap bias is positive, which is the
+same right skew the profile interval showed. 200
+replications are enough for standard errors; percentile intervals need more, and can be
+obtained with `boot::boot.ci()` on the returned object.
+
+## 4. A Monte Carlo check
+
+Asymptotic standard errors are only approximations at a finite sample size. Whether they are
+accurate enough for a planned study can be checked by simulation: generate many data sets
+from known parameters with `simdata()`, fit the model to each, and see how often the 95%
+interval contains the true value. The SimDesign package (which `mirt` uses internally)
+organizes such studies into a design, a generator, an analysis, and a summary:
+
+```{r}
+library(SimDesign)
+a <- matrix(c(0.8, 1.0, 1.2, 1.5, 2.0, 0.8, 1.0, 1.2, 1.5, 2.0))
+d <- matrix(c(-1.5, -0.5, 0, 0.5, 1.5, 1.5, 0.5, 0, -0.5, -1.5))
+Design <- createDesign(N = c(250, 1000))
+
+Generate <- function(condition, fixed_objects) {
+  simdata(a, d, condition$N, itemtype = "2PL")
+}
+
+Analyse <- function(condition, dat, fixed_objects) {
+  mod <- mirt(dat, 1, SE = TRUE, verbose = FALSE)
+  if (!extract.mirt(mod, "converged") || !extract.mirt(mod, "secondordertest"))
+    stop("model did not converge")
+  cf <- coef(mod, printSE = TRUE, as.data.frame = TRUE)
+  slopes <- grepl("a1$", rownames(cf))
+  c(est = cf[slopes, 1], se = cf[slopes, 2])
+}
+
+Summarise <- function(condition, results, fixed_objects) {
+  results <- as.matrix(results)
+  est <- results[, 1:10]
+  se  <- results[, 11:20]
+  truth <- matrix(a, nrow(est), 10, byrow = TRUE)
+  covered <- abs(est - truth) <= 1.96 * se
+  c(bias = mean(colMeans(est) - a),
+    se_ratio = mean(colMeans(se) / apply(est, 2, sd)),
+    coverage = mean(covered))
+}
+
+res <- runSimulation(Design, replications = 200, generate = Generate,
+                     analyse = Analyse, summarise = Summarise, verbose = FALSE)
+res[, intersect(c("N", "bias", "se_ratio", "coverage", "ERRORS"), names(res))]
+```
+
+`bias` is the mean bias of the 10 slopes, `se_ratio` the ratio of the average estimated
+standard error to the empirical standard deviation of the estimates (1 is ideal), and
+`coverage` the proportion of 95% Wald intervals that contain the true slope. Replications that fail to converge are
+discarded and redrawn; when there are any, an `ERRORS` column counts them. With 250 people the slopes are biased
+upward and the coverage falls a little short; with 1000 people both are close to their
+nominal values. The same template, with a different generator or analysis, answers questions
+about other models, sample sizes and estimators before data are collected.
+
+## References
+
+- Chalmers, R. P. (2018). Numerical approximation of the observed information matrix with
+  Oakes' identity. *British Journal of Mathematical and Statistical Psychology, 71*(3), 415–436.
+- Chalmers, R. P., & Adkins, M. C. (2020). Writing effective and reliable Monte Carlo
+  simulations with the SimDesign package. *The Quantitative Methods for Psychology, 16*(4),
+  248–280.
+- Louis, T. A. (1982). Finding the observed information matrix when using the EM algorithm.
+  *Journal of the Royal Statistical Society: Series B, 44*(2), 226–233.
+- Meng, X.-L., & Rubin, D. B. (1991). Using EM to obtain asymptotic variance-covariance
+  matrices: The SEM algorithm. *Journal of the American Statistical Association, 86*(416),
+  899–909.
+- Oakes, D. (1999). Direct calculation of the information matrix via the EM algorithm.
+  *Journal of the Royal Statistical Society: Series B, 61*(2), 479–482.
