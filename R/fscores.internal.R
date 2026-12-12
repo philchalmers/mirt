@@ -73,7 +73,7 @@ setMethod(
                                    quadpts = quadpts, theta_lim=theta_lim, verbose=FALSE,
                                    plausible.draws=0, full.scores.SE=FALSE, cov=gcov,
                                    return.acov = TRUE, QMC=QMC, QMC.type=QMC.type,
-                                   custom_den=custom_den, ...)
+                                   custom_den=custom_den, expected.info=expected.info, ...)
                 jit <- suppressWarnings(myLapply(seq_len(nrow(fs)), function(i, mu, sig)
                     mirt_rmvnorm(plausible.draws, mean = mu[i,], sigma = sig[[i]]),
                     mu=fs, sig=fs_acov))
@@ -144,7 +144,7 @@ setMethod(
                                MI=MI, mean=gmean, cov=gcov, custom_den=custom_den, QMC=QMC, QMC.type=QMC.type,
                                custom_theta=custom_theta, plausible.draws=plausible.draws,
                                plausible.type=plausible.type, start=start, pis=pis,
-                               use_dentype_estimate=use_dentype_estimate,
+                               use_dentype_estimate=use_dentype_estimate, expected.info=expected.info,
                                item_weights=item_weights, ...)
                 if(plausible.draws > 0) return(ret)
                 if(return.acov) return(ret)
@@ -184,7 +184,8 @@ setMethod(
                                response.pattern=NULL, return.acov=return.acov, theta_lim=theta_lim,
                                MI=MI, mean=gmean, cov=gcov, custom_den=custom_den, QMC=QMC, QMC.type=QMC.type,
                                custom_theta=custom_theta, pis=pis, item_weights=item_weights[pick],
-                               start=start, use_dentype_estimate=use_dentype_estimate, ...)
+                               start=start, use_dentype_estimate=use_dentype_estimate,
+                               expected.info=expected.info, ...)
                 if(return.acov) return(ret)
                 if(append_response.pattern) ret <- cbind(response.pattern, ret)
             }
