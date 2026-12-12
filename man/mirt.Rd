@@ -252,6 +252,10 @@ to 0, where applicable}
       (e.g., \code{'Davidian-6'} will estimate 6 smoothing parameters). By default, the number of
       \code{quadpts} is increased to 121, and this method is only applicable for
       unidimensional models estimated with the EM algorithm
+    \item \code{'mixture-#'} estimates a mixture of \code{#} latent classes, each with its own
+      Gaussian latent density and item parameters (e.g., \code{'mixture-2'}). This is equivalent
+      to \code{multipleGroup(data, model, dentype = 'mixture-#')}, which also provides the
+      \code{nruns} argument for multiple random starts; see \code{\link{multipleGroup}}
    }
 
    Note that when \code{itemtype = 'ULL'} then a log-normal(0,1) density is used to support the unipolar scaling}

@@ -145,14 +145,12 @@ boot.mirt <- function(x, R = 100, boot.fun = NULL, technical = NULL, ...){
     } else npars <- length(boot.fun(x))
     if(is.null(technical)) technical <- list(parallel=FALSE)
     else technical$parallel <- FALSE
-    if(requireNamespace("boot", quietly = TRUE)){
-      boots <- boot::boot(dat, boot.draws, R=R, npars=npars,
-                          constrain=constrain, class=class, invariance=invariance,
-                          customGroup=customGroup, customItems=customItems,
-                          parprior=parprior, model=model, itemtype=itemtype, group=group, LR=LR,
-                          obj=x, technical=technical, boot.fun=boot.fun, ...)
-      boots$call <- match.call()
-    }
+    boots <- boot::boot(dat, boot.draws, R=R, npars=npars,
+                        constrain=constrain, class=class, invariance=invariance,
+                        customGroup=customGroup, customItems=customItems,
+                        parprior=parprior, model=model, itemtype=itemtype, group=group, LR=LR,
+                        obj=x, technical=technical, boot.fun=boot.fun, ...)
+    boots$call <- match.call()
     if(!is.null(DTF)) return(boots)
     names(boots$t0) <- paste(paste(structure$item[structure$est],
                              structure$name[structure$est], sep='.'),

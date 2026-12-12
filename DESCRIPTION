@@ -48,9 +48,9 @@ Imports:
     splines2,
     pbapply (>= 1.3-0),
     dcurver,
-    SimDesign
+    SimDesign,
+    boot
 Suggests:
-    boot,
     parallel,
     mirai,
     latticeExtra,

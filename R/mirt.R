@@ -587,6 +587,10 @@
 #'       (e.g., \code{'Davidian-6'} will estimate 6 smoothing parameters). By default, the number of
 #'       \code{quadpts} is increased to 121, and this method is only applicable for
 #'       unidimensional models estimated with the EM algorithm
+#'     \item \code{'mixture-#'} estimates a mixture of \code{#} latent classes, each with its own
+#'       Gaussian latent density and item parameters (e.g., \code{'mixture-2'}). This is equivalent
+#'       to \code{multipleGroup(data, model, dentype = 'mixture-#')}, which also provides the
+#'       \code{nruns} argument for multiple random starts; see \code{\link{multipleGroup}}
 #'    }
 #'
 #'    Note that when \code{itemtype = 'ULL'} then a log-normal(0,1) density is used to support the unipolar scaling
@@ -1613,7 +1617,10 @@ mirt <- function(data, model = 1, itemtype = NULL, guess = 0, upper = 1, SE = FA
     }
     mixed.design <- make.mixed.design(item.formula=item.formula,
                                       itemdesign=itemdesign, data=data)
-    mod <- ESTIMATION(data=data, model=model, group=rep('all', nrow(data)),
+    # mixture models estimate the class memberships, so use the same single
+    # 'full' group that multipleGroup() uses for them
+    group <- rep(if(grepl('mixture', dentype[1L])) 'full' else 'all', nrow(data))
+    mod <- ESTIMATION(data=data, model=model, group=group,
                       itemtype=itemtype, guess=guess, upper=upper, grsm.block=grsm.block,
                       pars=pars, method=method, constrain=constrain, SE=SE, TOL=TOL,
                       quadpts=quadpts, monopoly.k=monopoly.k, mixed.design=mixed.design,
@@ -1624,7 +1631,7 @@ mirt <- function(data, model = 1, itemtype = NULL, guess = 0, upper = 1, SE = FA
                       solnp_args=solnp_args, nloptr_args=nloptr_args,
                       latent.regression=latent.regression, gpcm_mats=gpcm_mats,
                       control=control, spline_args=spline_args, dentype=dentype, ...)
-    if(is(mod, 'SingleGroupClass'))
+    if(is(mod, 'SingleGroupClass') || is(mod, 'MixtureClass'))
         mod@Call <- Call
     return(mod)
 }
