@@ -317,7 +317,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group,
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.260  0.036  0.053  0.154  0.000  0.001 
+#>  0.203  0.030  0.041  0.116  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the
 #  M-step's, though occasionally less stable
@@ -325,7 +325,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group, optimizer = 'NR',
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.149  0.035  0.050  0.045  0.000  0.000 
+#>  0.136  0.031  0.050  0.040  0.000  0.001 
 
 summary(mod_scalar2)
 #> 
@@ -523,27 +523,27 @@ itemplot(mod_configural, 2, type = 'RE')
 
 anova(mod_metric, mod_configural) #equal slopes
 #>                     AIC    SABIC       HQ      BIC    logLik     X2 df     p
-#> mod_metric     35914.27 36025.77 36008.87 36171.91 -17911.13                
-#> mod_configural 35927.53 36072.96 36050.92 36263.58 -17903.76 14.743 14 0.396
+#> mod_metric     35914.27 36025.77 36008.87 36171.91 -17911.14                
+#> mod_configural 35927.53 36072.96 36050.92 36263.58 -17903.76 14.746 14 0.396
 anova(mod_scalar2, mod_metric) #equal intercepts, free variance and mean
 #>                  AIC    SABIC       HQ      BIC    logLik   X2 df     p
 #> mod_scalar2 35894.66 35972.22 35960.47 36073.89 -17915.33              
-#> mod_metric  35914.27 36025.77 36008.87 36171.91 -17911.13 8.39 14 0.868
+#> mod_metric  35914.27 36025.77 36008.87 36171.91 -17911.14 8.39 14 0.868
 anova(mod_scalar1, mod_scalar2) #fix mean
 #>                  AIC    SABIC       HQ      BIC    logLik    X2 df     p
-#> mod_scalar1 35893.96 35969.10 35957.71 36067.58 -17915.98               
+#> mod_scalar1 35893.96 35969.10 35957.71 36067.59 -17915.98               
 #> mod_scalar2 35894.66 35972.22 35960.47 36073.89 -17915.33 1.296  1 0.255
 anova(mod_fullconstrain, mod_scalar1) #fix variance
-#>                        AIC    SABIC       HQ      BIC    logLik     X2 df p
-#> mod_fullconstrain 35917.51 35990.22 35979.20 36085.53 -17928.75            
-#> mod_scalar1       35893.96 35969.10 35957.71 36067.58 -17915.98 25.552  1 0
+#>                        AIC    SABIC       HQ      BIC    logLik    X2 df p
+#> mod_fullconstrain 35917.51 35990.22 35979.20 36085.53 -17928.75           
+#> mod_scalar1       35893.96 35969.10 35957.71 36067.59 -17915.98 25.55  1 0
 
 # compared all at once (in order of most constrained to least)
 anova(mod_fullconstrain, mod_scalar2, mod_configural)
 #>                        AIC    SABIC       HQ      BIC    logLik     X2 df     p
 #> mod_fullconstrain 35917.51 35990.22 35979.20 36085.53 -17928.75                
-#> mod_scalar2       35894.66 35972.22 35960.47 36073.89 -17915.33 26.848  2     0
-#> mod_configural    35927.53 36072.96 36050.92 36263.58 -17903.76 23.133 28 0.726
+#> mod_scalar2       35894.66 35972.22 35960.47 36073.89 -17915.33 26.846  2     0
+#> mod_configural    35927.53 36072.96 36050.92 36263.58 -17903.76 23.135 28 0.726
 
 
 # test whether first 6 slopes should be equal across groups
@@ -992,11 +992,11 @@ mod_anchor
 #> 
 #> Information matrix estimated with method: Oakes
 #> Second-order test: model is a possible local maximum
-#> Condition number of information matrix =  85.65779
+#> Condition number of information matrix =  85.05537
 #> 
 #> Log-likelihood = -15562.41
 #> Estimated parameters: 48 
-#> AIC = 31220.81
+#> AIC = 31220.82
 #> BIC = 31489.66; SABIC = 31337.16
 #> 
 coef(mod_anchor)
@@ -1004,31 +1004,31 @@ coef(mod_anchor)
 #> $Item_1
 #>            a1     d  g  u
 #> par     1.108 0.542  0  1
-#> CI_2.5  0.843 0.331 NA NA
+#> CI_2.5  0.844 0.331 NA NA
 #> CI_97.5 1.373 0.753 NA NA
 #> 
 #> $Item_2
 #>            a1      d  g  u
 #> par     1.160 -0.564  0  1
-#> CI_2.5  0.883 -0.783 NA NA
+#> CI_2.5  0.884 -0.783 NA NA
 #> CI_97.5 1.436 -0.344 NA NA
 #> 
 #> $Item_3
 #>            a1      d  g  u
 #> par     1.073 -0.272  0  1
-#> CI_2.5  0.895 -0.407 NA NA
+#> CI_2.5  0.896 -0.407 NA NA
 #> CI_97.5 1.251 -0.138 NA NA
 #> 
 #> $Item_4
 #>            a1     d  g  u
 #> par     0.871 0.895  0  1
 #> CI_2.5  0.712 0.765 NA NA
-#> CI_97.5 1.030 1.026 NA NA
+#> CI_97.5 1.029 1.026 NA NA
 #> 
 #> $Item_5
 #>            a1     d  g  u
 #> par     1.089 0.160  0  1
-#> CI_2.5  0.907 0.025 NA NA
+#> CI_2.5  0.908 0.025 NA NA
 #> CI_97.5 1.271 0.295 NA NA
 #> 
 #> $Item_6
@@ -1102,31 +1102,31 @@ coef(mod_anchor)
 #> $Item_1
 #>            a1     d  g  u
 #> par     1.108 0.542  0  1
-#> CI_2.5  0.843 0.331 NA NA
+#> CI_2.5  0.844 0.331 NA NA
 #> CI_97.5 1.373 0.753 NA NA
 #> 
 #> $Item_2
 #>            a1      d  g  u
 #> par     1.160 -0.564  0  1
-#> CI_2.5  0.883 -0.783 NA NA
+#> CI_2.5  0.884 -0.783 NA NA
 #> CI_97.5 1.436 -0.344 NA NA
 #> 
 #> $Item_3
 #>            a1      d  g  u
 #> par     1.073 -0.272  0  1
-#> CI_2.5  0.895 -0.407 NA NA
+#> CI_2.5  0.896 -0.407 NA NA
 #> CI_97.5 1.251 -0.138 NA NA
 #> 
 #> $Item_4
 #>            a1     d  g  u
 #> par     0.871 0.895  0  1
 #> CI_2.5  0.712 0.765 NA NA
-#> CI_97.5 1.030 1.026 NA NA
+#> CI_97.5 1.029 1.026 NA NA
 #> 
 #> $Item_5
 #>            a1     d  g  u
 #> par     1.089 0.160  0  1
-#> CI_2.5  0.907 0.025 NA NA
+#> CI_2.5  0.908 0.025 NA NA
 #> CI_97.5 1.271 0.295 NA NA
 #> 
 #> $Item_6
@@ -1139,18 +1139,18 @@ coef(mod_anchor)
 #>            a1     d  g  u
 #> par     1.090 0.942  0  1
 #> CI_2.5  0.825 0.722 NA NA
-#> CI_97.5 1.355 1.163 NA NA
+#> CI_97.5 1.354 1.163 NA NA
 #> 
 #> $Item_8
 #>            a1      d  g  u
 #> par     0.988 -0.437  0  1
 #> CI_2.5  0.748 -0.635 NA NA
-#> CI_97.5 1.228 -0.240 NA NA
+#> CI_97.5 1.227 -0.240 NA NA
 #> 
 #> $Item_9
 #>            a1      d  g  u
 #> par     0.854 -1.018  0  1
-#> CI_2.5  0.635 -1.218 NA NA
+#> CI_2.5  0.636 -1.218 NA NA
 #> CI_97.5 1.072 -0.818 NA NA
 #> 
 #> $Item_10
@@ -1168,14 +1168,14 @@ coef(mod_anchor)
 #> $Item_12
 #>            a1      d  g  u
 #> par     1.324 -0.207  0  1
-#> CI_2.5  1.011 -0.440 NA NA
-#> CI_97.5 1.637  0.026 NA NA
+#> CI_2.5  1.012 -0.440 NA NA
+#> CI_97.5 1.636  0.026 NA NA
 #> 
 #> $Item_13
 #>            a1     d  g  u
 #> par     1.212 0.399  0  1
-#> CI_2.5  0.924 0.178 NA NA
-#> CI_97.5 1.501 0.620 NA NA
+#> CI_2.5  0.925 0.178 NA NA
+#> CI_97.5 1.500 0.620 NA NA
 #> 
 #> $Item_14
 #>            a1     d  g  u
@@ -1192,8 +1192,8 @@ coef(mod_anchor)
 #> $GroupPars
 #>         MEAN_1 COV_11
 #> par      0.077  1.658
-#> CI_2.5  -0.078  1.097
-#> CI_97.5  0.232  2.218
+#> CI_2.5  -0.078  1.099
+#> CI_97.5  0.232  2.216
 #> 
 #> 
 coef(mod_anchor, printSE=TRUE)
@@ -1318,7 +1318,7 @@ coef(mod_anchor, printSE=TRUE)
 #> $Item_8
 #>        a1      d logit(g) logit(u)
 #> par 0.988 -0.437     -999      999
-#> SE  0.123  0.101       NA       NA
+#> SE  0.122  0.101       NA       NA
 #> 
 #> $Item_9
 #>        a1      d logit(g) logit(u)
@@ -1338,7 +1338,7 @@ coef(mod_anchor, printSE=TRUE)
 #> $Item_12
 #>        a1      d logit(g) logit(u)
 #> par 1.324 -0.207     -999      999
-#> SE  0.160  0.119       NA       NA
+#> SE  0.159  0.119       NA       NA
 #> 
 #> $Item_13
 #>        a1     d logit(g) logit(u)
@@ -1358,7 +1358,7 @@ coef(mod_anchor, printSE=TRUE)
 #> $GroupPars
 #>     MEAN_1 COV_11
 #> par  0.077  1.658
-#> SE   0.079  0.286
+#> SE   0.079  0.285
 #> 
 #> 
 
@@ -1377,43 +1377,43 @@ for(i in 1:ncol(dat))
 anova(refmodel, estmodels[[1]])
 #>                     AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> refmodel       35894.66 35972.22 35960.47 36073.89 -17915.33               
-#> estmodels[[1]] 35898.45 35980.86 35968.37 36088.88 -17915.22 0.213  2 0.899
+#> estmodels[[1]] 35898.45 35980.86 35968.37 36088.88 -17915.22 0.214  2 0.899
 (anovas <- lapply(estmodels, function(x, refmodel) anova(refmodel, x),
    refmodel=refmodel))
 #> [[1]]
 #>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
-#> x        35898.45 35980.86 35968.37 36088.88 -17915.22 0.213  2 0.899
+#> x        35898.45 35980.86 35968.37 36088.88 -17915.22 0.214  2 0.899
 #> 
 #> [[2]]
 #>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
-#> x        35896.81 35979.22 35966.73 36087.24 -17914.41 1.847  2 0.397
+#> x        35896.81 35979.22 35966.74 36087.25 -17914.41 1.848  2 0.397
 #> 
 #> [[3]]
 #>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
-#> x        35893.66 35976.07 35963.58 36084.09 -17912.83 5.001  2 0.082
+#> x        35893.66 35976.07 35963.58 36084.09 -17912.83 5.002  2 0.082
 #> 
 #> [[4]]
 #>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
-#> x        35897.07 35979.48 35967.00 36087.50 -17914.54 1.586  2 0.453
+#> x        35897.08 35979.49 35967.00 36087.51 -17914.54 1.585  2 0.453
 #> 
 #> [[5]]
 #>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
-#> x        35897.97 35980.38 35967.89 36088.40 -17914.99 0.688  2 0.709
+#> x        35897.97 35980.39 35967.90 36088.40 -17914.99 0.688  2 0.709
 #> 
 #> [[6]]
 #>               AIC    SABIC       HQ      BIC    logLik    X2 df    p
 #> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33              
-#> x        35894.87 35977.28 35964.79 36085.30 -17913.43 3.793  2 0.15
+#> x        35894.87 35977.28 35964.79 36085.30 -17913.44 3.793  2 0.15
 #> 
 #> [[7]]
 #>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
-#> x        35897.53 35979.94 35967.45 36087.96 -17914.76 1.131  2 0.568
+#> x        35897.53 35979.94 35967.45 36087.96 -17914.77 1.131  2 0.568
 #> 
 #> [[8]]
 #>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
@@ -1423,7 +1423,7 @@ anova(refmodel, estmodels[[1]])
 #> [[9]]
 #>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
-#> x        35898.46 35980.87 35968.38 36088.89 -17915.23 0.197  2 0.906
+#> x        35898.46 35980.88 35968.39 36088.90 -17915.23 0.197  2 0.906
 #> 
 #> [[10]]
 #>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
@@ -1433,35 +1433,35 @@ anova(refmodel, estmodels[[1]])
 #> [[11]]
 #>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
-#> x        35896.07 35978.48 35965.99 36086.50 -17914.03 2.593  2 0.273
+#> x        35896.07 35978.48 35965.99 36086.50 -17914.03 2.594  2 0.273
 #> 
 #> [[12]]
-#>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
-#> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
-#> x        35897.57 35979.98 35967.49 36088.00 -17914.78 1.092  2 0.579
+#>               AIC    SABIC       HQ      BIC    logLik    X2 df    p
+#> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33              
+#> x        35897.57 35979.98 35967.49 36088.00 -17914.78 1.091  2 0.58
 #> 
 #> [[13]]
 #>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
-#> x        35898.47 35980.88 35968.39 36088.90 -17915.23 0.192  2 0.908
+#> x        35898.47 35980.88 35968.39 36088.90 -17915.24 0.192  2 0.909
 #> 
 #> [[14]]
 #>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
-#> x        35896.15 35978.57 35966.08 36086.58 -17914.08 2.505  2 0.286
+#> x        35896.16 35978.57 35966.08 36086.59 -17914.08 2.506  2 0.286
 #> 
 #> [[15]]
 #>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
-#> x        35896.96 35979.37 35966.88 36087.39 -17914.48 1.699  2 0.428
+#> x        35896.96 35979.38 35966.89 36087.39 -17914.48 1.698  2 0.428
 #> 
 
 # family-wise error control
 p <- do.call(rbind, lapply(anovas, function(x) x[2, 'p']))
 p.adjust(p, method = 'BH')
-#>  [1] 0.9084068 0.8299977 0.8299977 0.8299977 0.8862361 0.8299977 0.8299977
-#>  [8] 0.8299977 0.9084068 0.8299977 0.8299977 0.8299977 0.9084068 0.8299977
-#> [15] 0.8299977
+#>  [1] 0.9085059 0.8301660 0.8301660 0.8301660 0.8863174 0.8301660 0.8301660
+#>  [8] 0.8301660 0.9085059 0.8301660 0.8301660 0.8301660 0.9085059 0.8301660
+#> [15] 0.8301660
 
 # same as above, except only test if slopes vary (1 df)
 # constrain all intercepts
@@ -1481,42 +1481,42 @@ for(i in 1:ncol(dat))
 #> [[2]]
 #>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
-#> x        35896.60 35976.58 35964.46 36081.43 -17915.30 0.061  1 0.804
+#> x        35896.60 35976.59 35964.47 36081.43 -17915.30 0.062  1 0.804
 #> 
 #> [[3]]
 #>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
-#> x        35894.66 35974.65 35962.53 36079.49 -17914.33 1.997  1 0.158
+#> x        35894.66 35974.65 35962.53 36079.49 -17914.33 1.998  1 0.157
 #> 
 #> [[4]]
 #>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
-#> x        35896.39 35976.38 35964.26 36081.22 -17915.20 0.268  1 0.605
+#> x        35896.39 35976.38 35964.26 36081.22 -17915.20 0.267  1 0.605
 #> 
 #> [[5]]
 #>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
-#> x        35896.56 35976.54 35964.42 36081.39 -17915.28 0.103  1 0.748
+#> x        35896.56 35976.55 35964.42 36081.39 -17915.28 0.103  1 0.748
 #> 
 #> [[6]]
 #>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
-#> x        35893.62 35973.60 35961.48 36078.45 -17913.81 3.042  1 0.081
+#> x        35893.62 35973.61 35961.49 36078.45 -17913.81 3.041  1 0.081
 #> 
 #> [[7]]
 #>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
-#> x        35895.67 35975.66 35963.54 36080.50 -17914.84 0.985  1 0.321
+#> x        35895.68 35975.66 35963.54 36080.51 -17914.84 0.984  1 0.321
 #> 
 #> [[8]]
-#>               AIC    SABIC       HQ      BIC    logLik   X2 df     p
-#> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33              
-#> x        35896.27 35976.26 35964.13 36081.10 -17915.13 0.39  1 0.532
+#>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
+#> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
+#> x        35896.27 35976.26 35964.14 36081.10 -17915.14 0.391  1 0.532
 #> 
 #> [[9]]
 #>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
-#> x        35896.66 35976.64 35964.52 36081.49 -17915.33 0.001  1 0.979
+#> x        35896.66 35976.65 35964.53 36081.49 -17915.33 0.001  1 0.979
 #> 
 #> [[10]]
 #>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
@@ -1524,29 +1524,29 @@ for(i in 1:ncol(dat))
 #> x        35896.12 35976.11 35963.99 36080.95 -17915.06 0.538  1 0.463
 #> 
 #> [[11]]
-#>               AIC    SABIC       HQ      BIC    logLik   X2 df     p
-#> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33              
-#> x        35894.22 35974.21 35962.08 36079.05 -17914.11 2.44  1 0.118
+#>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
+#> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
+#> x        35894.22 35974.21 35962.09 36079.05 -17914.11 2.441  1 0.118
 #> 
 #> [[12]]
-#>               AIC    SABIC       HQ      BIC    logLik   X2 df     p
-#> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33              
-#> x        35895.87 35975.86 35963.74 36080.70 -17914.94 0.79  1 0.374
+#>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
+#> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
+#> x        35895.87 35975.86 35963.74 36080.70 -17914.94 0.789  1 0.374
 #> 
 #> [[13]]
-#>               AIC    SABIC       HQ      BIC    logLik   X2 df     p
-#> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33              
-#> x        35896.58 35976.57 35964.44 36081.41 -17915.29 0.08  1 0.778
+#>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
+#> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
+#> x        35896.58 35976.57 35964.45 36081.41 -17915.29 0.079  1 0.778
 #> 
 #> [[14]]
-#>               AIC    SABIC       HQ      BIC    logLik  X2 df     p
-#> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33             
-#> x        35894.16 35974.15 35962.02 36078.99 -17914.08 2.5  1 0.114
+#>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
+#> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
+#> x        35894.16 35974.15 35962.03 36078.99 -17914.08 2.501  1 0.114
 #> 
 #> [[15]]
 #>               AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> refmodel 35894.66 35972.22 35960.47 36073.89 -17915.33               
-#> x        35894.99 35974.97 35962.85 36079.82 -17914.49 1.672  1 0.196
+#> x        35894.99 35974.98 35962.86 36079.82 -17914.49 1.671  1 0.196
 #> 
 
 # quickly test with Wald test using DIF()
@@ -1866,12 +1866,12 @@ mod_fullconstrain <- multipleGroup(dat, model, group = group, #equal means, slop
 
 anova(mod_metric, mod_configural)
 #>                     AIC    SABIC       HQ      BIC    logLik    X2 df     p
-#> mod_metric     36900.54 37016.89 36999.25 37169.38 -18402.27               
-#> mod_configural 36916.10 37061.53 37039.49 37252.15 -18398.05 8.445 12 0.749
+#> mod_metric     36900.55 37016.90 36999.27 37169.40 -18402.28               
+#> mod_configural 36916.10 37061.53 37039.49 37252.15 -18398.05 8.458 12 0.748
 anova(mod_fullconstrain, mod_metric)
-#>                        AIC    SABIC       HQ      BIC    logLik      X2 df p
-#> mod_fullconstrain 37020.58 37093.29 37082.27 37188.60 -18480.29             
-#> mod_metric        36900.54 37016.89 36999.25 37169.38 -18402.27 156.036 18 0
+#>                        AIC    SABIC       HQ     BIC    logLik      X2 df p
+#> mod_fullconstrain 37020.58 37093.29 37082.27 37188.6 -18480.29             
+#> mod_metric        36900.55 37016.90 36999.27 37169.4 -18402.28 156.024 18 0
 
 # same as above, but with MHRM (generally  more accurate with 3+ factors, but slower)
 mod_configural <- multipleGroup(dat, model, group = group, method = 'MHRM')

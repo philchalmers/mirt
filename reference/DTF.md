@@ -132,21 +132,21 @@ plot(mod)
 
 DTF(mod)
 #>    sDTF.score sDTF(%).score    uDTF.score uDTF(%).score 
-#>     0.1743929     0.5813098     0.1771135     0.5903783 
+#>     0.1742381     0.5807936     0.1768790     0.5895966 
 if(interactive()) mirtCluster()
 DTF(mod, draws = 1000) #95% C.I. for sDTF containing 0. uDTF is very small
 #> $observed
 #>    sDTF.score sDTF(%).score    uDTF.score uDTF(%).score 
-#>     0.1743929     0.5813098     0.1771135     0.5903783 
+#>     0.1742381     0.5807936     0.1768790     0.5895966 
 #> 
 #> $CIs
 #>         sDTF.score sDTF(%).score uDTF.score uDTF(%).score
-#> CI_97.5  0.4730704     1.5769014 0.76493827     2.5497942
-#> CI_2.5  -0.1232603    -0.4108676 0.08069275     0.2689758
+#> CI_97.5  0.4728578     1.5761927 0.76382573     2.5460858
+#> CI_2.5  -0.1233776    -0.4112588 0.08052591     0.2684197
 #> 
 #> $tests
 #> P(sDTF.score = 0) 
-#>         0.2719623 
+#>         0.2723098 
 #> 
 DTF(mod, draws = 1000, plot='sDTF') #sDTF 95% C.I.'s across Theta always include 0
 
@@ -172,20 +172,20 @@ plot(mod2)
 # DIF(mod2, which.par=c('a1', 'd'), items2test=16:30)
 DTF(mod2)
 #>    sDTF.score sDTF(%).score    uDTF.score uDTF(%).score 
-#>     0.1937336     0.6457787     0.1943930     0.6479765 
+#>     0.1937326     0.6457755     0.1943941     0.6479805 
 DTF(mod2, draws=1000) #non-sig DTF due to item cancellation
 #> $observed
 #>    sDTF.score sDTF(%).score    uDTF.score uDTF(%).score 
-#>     0.1937336     0.6457787     0.1943930     0.6479765 
+#>     0.1937326     0.6457755     0.1943941     0.6479805 
 #> 
 #> $CIs
 #>          sDTF.score sDTF(%).score uDTF.score uDTF(%).score
-#> CI_97.5  0.49490356     1.6496785 0.66763070     2.2254357
-#> CI_2.5  -0.06004841    -0.2001614 0.08144079     0.2714693
+#> CI_97.5  0.49489929     1.6496643 0.66721389     2.2240463
+#> CI_2.5  -0.06005032    -0.2001677 0.08150929     0.2716976
 #> 
 #> $tests
 #> P(sDTF.score = 0) 
-#>         0.1694727 
+#>         0.1694625 
 #> 
 
 ## -------------
@@ -202,20 +202,20 @@ plot(mod3) #visable DTF happening
 # DIF(mod3, c('a1', 'd'), items2test=16:30)
 DTF(mod3) #unsigned bias. Signed bias indicates group 2 scores generally higher on average
 #>    sDTF.score sDTF(%).score    uDTF.score uDTF(%).score 
-#>    -0.8316425    -2.7721417     1.0763924     3.5879746 
+#>    -0.8316469    -2.7721564     1.0763764     3.5879215 
 DTF(mod3, draws=1000)
 #> $observed
 #>    sDTF.score sDTF(%).score    uDTF.score uDTF(%).score 
-#>    -0.8316425    -2.7721417     1.0763924     3.5879746 
+#>    -0.8316469    -2.7721564     1.0763764     3.5879215 
 #> 
 #> $CIs
 #>         sDTF.score sDTF(%).score uDTF.score uDTF(%).score
-#> CI_97.5 -0.5502245     -1.834082  1.3842485      4.614162
-#> CI_2.5  -1.1247665     -3.749222  0.7954355      2.651452
+#> CI_97.5 -0.5502286     -1.834095  1.3842245      4.614082
+#> CI_2.5  -1.1248276     -3.749425  0.7954269      2.651423
 #> 
 #> $tests
 #> P(sDTF.score = 0) 
-#>      2.746624e-08 
+#>      2.755211e-08 
 #> 
 DTF(mod3, draws=1000, plot='func')
 
@@ -227,21 +227,21 @@ Theta_nodes <- matrix(seq(-6,6,length.out = 100))
 sDTF <- DTF(mod3, Theta_nodes=Theta_nodes)
 head(sDTF)
 #>             Theta       sDTF
-#> score.1 -6.000000 0.03153745
-#> score.2 -5.878788 0.03604145
-#> score.3 -5.757576 0.04118127
-#> score.4 -5.636364 0.04704308
-#> score.5 -5.515152 0.05372335
-#> score.6 -5.393939 0.06132967
+#> score.1 -6.000000 0.03153670
+#> score.2 -5.878788 0.03604060
+#> score.3 -5.757576 0.04118032
+#> score.4 -5.636364 0.04704199
+#> score.5 -5.515152 0.05372212
+#> score.6 -5.393939 0.06132827
 sDTF <- DTF(mod3, Theta_nodes=Theta_nodes, draws=100)
 head(sDTF)
 #>             Theta       sDTF   CI_97.5      CI_2.5
-#> score.1 -6.000000 0.03153745 0.1630065 -0.01734414
-#> score.2 -5.878788 0.03604145 0.1785908 -0.01768205
-#> score.3 -5.757576 0.04118127 0.1955824 -0.01792158
-#> score.4 -5.636364 0.04704308 0.2140928 -0.01804281
-#> score.5 -5.515152 0.05372335 0.2342399 -0.01802425
-#> score.6 -5.393939 0.06132967 0.2561474 -0.01784329
+#> score.1 -6.000000 0.03153670 0.1630068 -0.01735279
+#> score.2 -5.878788 0.03604060 0.1785910 -0.01769146
+#> score.3 -5.757576 0.04118032 0.1955825 -0.01793183
+#> score.4 -5.636364 0.04704199 0.2140929 -0.01805400
+#> score.5 -5.515152 0.05372212 0.2342398 -0.01803648
+#> score.6 -5.393939 0.06132827 0.2561472 -0.01785667
 
 # }
 ```

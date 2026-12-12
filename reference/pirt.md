@@ -1585,11 +1585,11 @@ simmod.fill
 #> Number of rectangular quadrature: 30500
 #> Latent density type: Gaussian 
 #> 
-#> Log-likelihood = -18922.49
+#> Log-likelihood = -18927.86
 #> Estimated parameters: 33 
-#> AIC = 37910.98
-#> BIC = 38095.81; SABIC = 37990.96
-#> G2 (65502) = 8570.48, p = 1
+#> AIC = 37921.71
+#> BIC = 38106.54; SABIC = 38001.7
+#> G2 (65502) = 8581.22, p = 1
 #> RMSEA = 0, CFI = NaN, TLI = NaN
 
 # 3) Use model with filled-in E-table

@@ -2097,13 +2097,13 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod1</span>, <span class="st">'time'</span><span class="op">)</span> <span class="co">#time elapsed for each estimation component</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.261  0.029  0.063  0.152  0.000  0.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.199  0.024  0.055  0.105  0.000  0.000 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># optionally use Newton-Raphson for (generally) faster convergence in the M-step's</span></span></span>
 <span class="r-in"><span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, optimizer <span class="op">=</span> <span class="st">'NR'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod1</span>, <span class="st">'time'</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.155  0.022  0.053  0.061  0.000  0.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.109  0.021  0.042  0.035  0.000  0.000 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">mod2</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">2</span>, optimizer <span class="op">=</span> <span class="st">'NR'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># difficulty converging with reduced quadpts, reduce TOL</span></span></span>
@@ -2871,7 +2871,7 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Estimated parameters: 7 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> AIC = 4947.886</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> BIC = 4982.24; SABIC = 4960.008</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> G2 (25) = 21.81, p = 0.6467</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> G2 (25) = 21.81, p = 0.6468</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> RMSEA = 0, CFI = NaN, TLI = NaN</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_1</span>
@@ -2900,9 +2900,9 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="op">(</span><span class="va">ds</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="va">x</span><span class="op">[</span>,<span class="st">'d'</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     Item_1     Item_2     Item_3     Item_4     Item_5 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1.2529330 -0.4754351 -1.2327545 -0.1681543  0.6234109 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  1.2529512 -0.4754451 -1.2327746 -0.1681555  0.6234240 </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">ds</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4.857226e-15</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4.912737e-15</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># same likelihood location as: mirt(dat, 1, itemtype = 'Rasch')</span></span></span>
 <span class="r-in"><span></span></span>
@@ -3307,9 +3307,9 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span><span class="op">(</span><span class="va">z</span> <span class="op">&lt;-</span> <span class="va">cfs</span><span class="op">$</span><span class="va">lr.betas</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">cfs</span><span class="op">$</span><span class="va">lr.betas</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                     F1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)         NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> X1           5.4728845</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> X2          -7.9449116</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> X3          -0.2748305</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> X1           5.4728847</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> X2          -7.9449119</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> X3          -0.2748306</span>
 <span class="r-in"><span><span class="va">ps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">z</span><span class="op">[</span>,<span class="fl">1</span><span class="op">]</span><span class="op">)</span>, lower.tail<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span><span class="op">*</span><span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">ps</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">'p.'</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">ps</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ps</span></span></span>
@@ -4250,7 +4250,7 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span>   item.formula <span class="op">=</span> <span class="op">~</span> <span class="va">difficulty</span>, itemdesign<span class="op">=</span><span class="va">itemdesign</span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Observed log-likelihood/log-posterior may still be increasing.</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   Final values were: </span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   -17548.446, -17548.446, -17548.444</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   -17548.447, -17548.446, -17548.444</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">lltm</span>, <span class="va">lltm.int</span><span class="op">)</span> <span class="co"># same</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               AIC    SABIC       HQ      BIC    logLik X2 df   p</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> lltm     35104.89 35111.81 35112.35 35124.52 -17548.44          </span>
@@ -4783,7 +4783,7 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_19  1  1     NA 0 1 2.870  0.013</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_20  1  1     NA 0 1 3.716  0.832</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_21  1  1     NA 0 1 3.238  1.900</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_22  1  1     NA 0 1 4.412 -0.175</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_22  1  1     NA 0 1 4.408 -0.175</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_23  1  1     NA 0 1 3.538  0.866</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_24  1  1     NA 0 1 2.850  1.890</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_25  1  1     NA 0 1 1.197 -0.137</span>
@@ -4804,36 +4804,36 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>est<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod</span>, simplify<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span>, pop<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>a<span class="op">=</span><span class="va">as</span>, d<span class="op">=</span><span class="va">ds</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         est.a1 est.a2       est.d est.g est.u    est.d1      est.d2 pop.a.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1       1      0  1.31302745     0     1        NA          NA       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2       1      0 -0.56332983     0     1        NA          NA       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3       1      0  0.30308006     0     1        NA          NA       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4       1      0  0.66013376     0     1        NA          NA       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5       1      0  0.39263842     0     1        NA          NA       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6       1      0 -0.10531978     0     1        NA          NA       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7       1      0  1.40424151     0     1        NA          NA       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8       1      0 -0.14745245     0     1        NA          NA       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9       1      0  2.01304210     0     1        NA          NA       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10      0      1 -0.14051521     0     1        NA          NA       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11      0      1  1.22726229     0     1        NA          NA       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12      0      1  2.35001452     0     1        NA          NA       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13      0      1 -1.42946165     0     1        NA          NA       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14      0      1 -0.19284692     0     1        NA          NA       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15      0      1 -0.09796021     0     1        NA          NA       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16      0      1  0.62282172     0     1        NA          NA       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17      0      1 -0.28629879     0     1        NA          NA       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18      0      1 -2.59215413     0     1        NA          NA       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19      1      1          NA     0     1 2.8696010  0.01315105       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20      1      1          NA     0     1 3.7157417  0.83152980       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_21      1      1          NA     0     1 3.2381813  1.90019557       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_22      1      1          NA     0     1 4.4117886 -0.17467036       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_23      1      1          NA     0     1 3.5381487  0.86641278       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_24      1      1          NA     0     1 2.8503840  1.88959875       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_25      1      1          NA     0     1 1.1970784 -0.13672450       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_26      1      1          NA     0     1 1.0376782  0.97505066       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_27      1      1          NA     0     1 1.0632624  1.81841586       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_28      1      1          NA     0     1 0.9702887 -0.13762837       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_29      1      1          NA     0     1 0.9016123  1.00972867       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_30      1      1          NA     0     1 1.0148124  1.91401317       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1       1      0  1.31305857     0     1        NA          NA       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2       1      0 -0.56332864     0     1        NA          NA       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3       1      0  0.30309494     0     1        NA          NA       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4       1      0  0.66015389     0     1        NA          NA       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5       1      0  0.39265474     0     1        NA          NA       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6       1      0 -0.10531148     0     1        NA          NA       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7       1      0  1.40427432     0     1        NA          NA       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8       1      0 -0.14744485     0     1        NA          NA       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9       1      0  2.01308521     0     1        NA          NA       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10      0      1 -0.14050617     0     1        NA          NA       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11      0      1  1.22726999     0     1        NA          NA       0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12      0      1  2.35001983     0     1        NA          NA       0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13      0      1 -1.42945141     0     1        NA          NA       0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14      0      1 -0.19283784     0     1        NA          NA       0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15      0      1 -0.09795121     0     1        NA          NA       0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16      0      1  0.62283024     0     1        NA          NA       0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17      0      1 -0.28628963     0     1        NA          NA       0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18      0      1 -2.59214201     0     1        NA          NA       0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19      1      1          NA     0     1 2.8695725  0.01317453       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20      1      1          NA     0     1 3.7157964  0.83153895       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_21      1      1          NA     0     1 3.2382513  1.90019827       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_22      1      1          NA     0     1 4.4080982 -0.17451838       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_23      1      1          NA     0     1 3.5382474  0.86641588       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_24      1      1          NA     0     1 2.8504491  1.88960157       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_25      1      1          NA     0     1 1.1971435 -0.13672670       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_26      1      1          NA     0     1 1.0377620  0.97501232       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_27      1      1          NA     0     1 1.0633479  1.81833891       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_28      1      1          NA     0     1 0.9703907 -0.13765600       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_29      1      1          NA     0     1 0.9017247  1.00965278       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_30      1      1          NA     0     1 1.0148957  1.91392986       1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         pop.a.2 pop.d.d1    pop.d.d2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_1        0       NA  1.37095845</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_2        0       NA -0.56469817</span>

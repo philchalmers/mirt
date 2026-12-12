@@ -170,7 +170,7 @@ lagrange(mod, list(parnum[1:2], parnum[3:5]))
 # test all 5 slopes and first + last jointly
 lagrange(mod, list(parnum[1:5], parnum[c(1, 5)]))
 #>                 X2 df     p
-#> 1.5.9.13.17 -0.084  5     1
+#> 1.5.9.13.17 -0.086  5     1
 #> 1.17         4.439  2 0.109
 
 ######

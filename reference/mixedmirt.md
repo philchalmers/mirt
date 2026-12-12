@@ -1745,8 +1745,8 @@ rmod1b <- mixedmirt(dat, covdata, 1, fixed = ~ 0 + items + group)
 #> Calculating log-likelihood...
 anova(rmod0, rmod1b)
 #>             AIC    SABIC       HQ      BIC    logLik      X2 df p
-#> rmod0  9698.483 9716.375 9718.663 9751.310 -4838.242             
-#> rmod1b 9472.610 9493.755 9496.459 9535.041 -4723.305 229.873  2 0
+#> rmod0  9698.484 9716.376 9718.664 9751.311 -4838.242             
+#> rmod1b 9472.610 9493.755 9496.459 9535.041 -4723.305 229.875  2 0
 coef(rmod1a, simplify=TRUE)
 #> $items
 #>         a1      d g u
@@ -1852,14 +1852,14 @@ mod2 <- mirt(dat, model, itemtype = 'Rasch', covdata=covdata,
 coef(mod2)[11:12]
 #> $GroupPars
 #>     MEAN_1 MEAN_2   COV_11 COV_21   COV_22
-#> par      0      0 1.042369      0 1.103784
+#> par      0      0 1.042372      0 1.103786
 #> 
 #> $lr.betas
 #>                        F1        F2
 #> (Intercept)  0.0000000000 0.0000000
-#> groupg2      0.7224832835 0.9137153
-#> groupg3      1.7466899316 1.6929760
-#> contvar     -0.0005687011 0.0000000
+#> groupg2      0.7224926311 0.9137255
+#> groupg3      1.7467149000 1.6929946
+#> contvar     -0.0005686704 0.0000000
 #> 
 mod2b <- mixedmirt(dat, covdata, model, fixed = ~ 0 + items,
         lr.fixed = list(F1 = ~ group + contvar, F2 = ~ group))

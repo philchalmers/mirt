@@ -388,43 +388,43 @@ model <- multipleGroup(dat, 1, group, SE = TRUE,
 resulta1d <- DIF(model, c('a1', 'd'), plotdif = TRUE, items2test=1:10)
 
 resulta1d
-#>         groups converged     AIC   SABIC      HQ     BIC    X2 df     p adj_p
-#> Item_1   D1,D2      TRUE -43.490 -38.642 -39.377 -32.288 47.49  2     0 0.000
-#> Item_2   D1,D2      TRUE -33.840 -28.993 -29.727 -22.638 37.84  2     0 0.000
-#> Item_3   D1,D2      TRUE  -5.497  -0.649  -1.384   5.705 9.497  2 0.009 0.069
-#> Item_4   D1,D2      TRUE   2.395   7.242   6.508  13.596 1.605  2 0.448 1.000
-#> Item_5   D1,D2      TRUE   3.140   7.988   7.253  14.342  0.86  2 0.651 1.000
-#> Item_6   D1,D2      TRUE   1.122   5.970   5.235  12.324 2.878  2 0.237 1.000
-#> Item_7   D1,D2      TRUE   3.083   7.931   7.196  14.285 0.917  2 0.632 1.000
-#> Item_8   D1,D2      TRUE   2.857   7.705   6.970  14.059 1.143  2 0.565 1.000
-#> Item_9   D1,D2      TRUE   3.674   8.521   7.787  14.875 0.326  2 0.849 1.000
-#> Item_10  D1,D2      TRUE   3.154   8.001   7.267  14.355 0.846  2 0.655 1.000
+#>         groups converged     AIC   SABIC      HQ     BIC     X2 df     p adj_p
+#> Item_1   D1,D2      TRUE -43.487 -38.639 -39.373 -32.285 47.487  2     0 0.000
+#> Item_2   D1,D2      TRUE -33.837 -28.989 -29.724 -22.635 37.837  2     0 0.000
+#> Item_3   D1,D2      TRUE  -5.499  -0.651  -1.386   5.703  9.499  2 0.009 0.069
+#> Item_4   D1,D2      TRUE   2.395   7.242   6.508  13.596  1.605  2 0.448 1.000
+#> Item_5   D1,D2      TRUE   3.141   7.989   7.254  14.343  0.859  2 0.651 1.000
+#> Item_6   D1,D2      TRUE   1.124   5.971   5.237  12.325  2.876  2 0.237 1.000
+#> Item_7   D1,D2      TRUE   3.084   7.932   7.197  14.286  0.916  2 0.633 1.000
+#> Item_8   D1,D2      TRUE   2.856   7.704   6.969  14.058  1.144  2 0.564 1.000
+#> Item_9   D1,D2      TRUE   3.674   8.522   7.787  14.876  0.326  2  0.85 1.000
+#> Item_10  D1,D2      TRUE   3.155   8.002   7.268  14.357  0.845  2 0.655 1.000
 
 # test whether adding only slope constraints results in DIF for all items
 DIF(model, 'a1', items2test=1:10)
 #>         groups converged     AIC   SABIC      HQ     BIC     X2 df     p adj_p
-#> Item_1   D1,D2      TRUE -20.871 -18.447 -18.815 -15.270 22.871  1     0 0.000
-#> Item_2   D1,D2      TRUE -34.675 -32.252 -32.619 -29.075 36.675  1     0 0.000
-#> Item_3   D1,D2      TRUE   0.435   2.859   2.492   6.036  1.565  1 0.211 1.000
-#> Item_4   D1,D2      TRUE   1.980   4.404   4.036   7.581   0.02  1 0.887 1.000
-#> Item_5   D1,D2      TRUE   1.754   4.178   3.811   7.355  0.246  1  0.62 1.000
-#> Item_6   D1,D2      TRUE  -0.564   1.860   1.492   5.037  2.564  1 0.109 0.875
-#> Item_7   D1,D2      TRUE   1.093   3.517   3.150   6.694  0.907  1 0.341 1.000
-#> Item_8   D1,D2      TRUE   1.431   3.855   3.488   7.032  0.569  1 0.451 1.000
-#> Item_9   D1,D2      TRUE   1.863   4.287   3.920   7.464  0.137  1 0.712 1.000
-#> Item_10  D1,D2      TRUE   1.775   4.199   3.832   7.376  0.225  1 0.636 1.000
+#> Item_1   D1,D2      TRUE -20.868 -18.444 -18.811 -15.267 22.868  1     0 0.000
+#> Item_2   D1,D2      TRUE -34.672 -32.248 -32.615 -29.071 36.672  1     0 0.000
+#> Item_3   D1,D2      TRUE   0.431   2.855   2.488   6.032  1.569  1  0.21 1.000
+#> Item_4   D1,D2      TRUE   1.979   4.403   4.036   7.580  0.021  1 0.886 1.000
+#> Item_5   D1,D2      TRUE   1.755   4.179   3.812   7.356  0.245  1 0.621 1.000
+#> Item_6   D1,D2      TRUE  -0.562   1.861   1.494   5.038  2.562  1 0.109 0.875
+#> Item_7   D1,D2      TRUE   1.095   3.519   3.151   6.696  0.905  1 0.341 1.000
+#> Item_8   D1,D2      TRUE   1.429   3.853   3.486   7.030  0.571  1  0.45 1.000
+#> Item_9   D1,D2      TRUE   1.864   4.288   3.921   7.465  0.136  1 0.712 1.000
+#> Item_10  D1,D2      TRUE   1.776   4.200   3.833   7.377  0.224  1 0.636 1.000
 
 # Determine whether it's a1 or d parameter causing DIF (could be joint, however)
 (a1s <- DIF(model, 'a1', items2test = 1:3))
-#>        groups converged     AIC   SABIC      HQ     BIC     X2 df     p adj_p
-#> Item_1  D1,D2      TRUE -20.871 -18.447 -18.815 -15.270 22.871  1     0 0.000
-#> Item_2  D1,D2      TRUE -34.675 -32.252 -32.619 -29.075 36.675  1     0 0.000
-#> Item_3  D1,D2      TRUE   0.435   2.859   2.492   6.036  1.565  1 0.211 0.211
+#>        groups converged     AIC   SABIC      HQ     BIC     X2 df    p adj_p
+#> Item_1  D1,D2      TRUE -20.868 -18.444 -18.811 -15.267 22.868  1    0  0.00
+#> Item_2  D1,D2      TRUE -34.672 -32.248 -32.615 -29.071 36.672  1    0  0.00
+#> Item_3  D1,D2      TRUE   0.431   2.855   2.488   6.032  1.569  1 0.21  0.21
 (ds <- DIF(model, 'd', items2test = 1:3))
 #>        groups converged     AIC   SABIC      HQ     BIC     X2 df     p adj_p
-#> Item_1  D1,D2      TRUE -18.568 -16.145 -16.512 -12.968 20.568  1     0 0.000
+#> Item_1  D1,D2      TRUE -18.569 -16.145 -16.512 -12.968 20.569  1     0 0.000
 #> Item_2  D1,D2      TRUE   1.843   4.266   3.899   7.443  0.157  1 0.691 0.691
-#> Item_3  D1,D2      TRUE  -6.229  -3.805  -4.173  -0.628  8.229  1 0.004 0.008
+#> Item_3  D1,D2      TRUE  -6.228  -3.804  -4.172  -0.627  8.228  1 0.004 0.008
 
 ### drop down approach (freely estimating parameters across groups) when
 ### specifying a highly constrained model with estimated latent parameters
@@ -433,20 +433,20 @@ model_constrained <- multipleGroup(dat, 1, group,
 dropdown <- DIF(model_constrained, c('a1', 'd'), scheme = 'drop')
 dropdown
 #>         groups converged     AIC   SABIC      HQ     BIC     X2 df     p adj_p
-#> Item_1   D1,D2      TRUE -43.297 -38.450 -39.184 -32.096 47.297  2     0 0.000
-#> Item_2   D1,D2      TRUE -32.642 -27.794 -28.529 -21.440 36.642  2     0 0.000
+#> Item_1   D1,D2      TRUE -43.297 -38.449 -39.184 -32.095 47.297  2     0 0.000
+#> Item_2   D1,D2      TRUE -32.641 -27.794 -28.528 -21.439 36.641  2     0 0.000
 #> Item_3   D1,D2      TRUE -10.510  -5.662  -6.397   0.692  14.51  2 0.001 0.009
 #> Item_4   D1,D2      TRUE   1.885   6.733   5.998  13.087  2.115  2 0.347 1.000
 #> Item_5   D1,D2      TRUE   3.155   8.003   7.268  14.357  0.845  2 0.655 1.000
-#> Item_6   D1,D2      TRUE   1.914   6.761   6.027  13.116  2.086  2 0.352 1.000
+#> Item_6   D1,D2      TRUE   1.914   6.762   6.027  13.116  2.086  2 0.352 1.000
 #> Item_7   D1,D2      TRUE   3.887   8.735   8.000  15.089  0.113  2 0.945 1.000
-#> Item_8   D1,D2      TRUE   0.703   5.550   4.816  11.905  3.297  2 0.192 1.000
+#> Item_8   D1,D2      TRUE   0.703   5.550   4.816  11.904  3.297  2 0.192 1.000
 #> Item_9   D1,D2      TRUE   3.059   7.907   7.172  14.261  0.941  2 0.625 1.000
 #> Item_10  D1,D2      TRUE   3.631   8.479   7.744  14.833  0.369  2 0.832 1.000
 #> Item_11  D1,D2      TRUE  -0.765   4.083   3.348  10.437  4.765  2 0.092 1.000
 #> Item_12  D1,D2      TRUE   3.511   8.359   7.624  14.713  0.489  2 0.783 1.000
-#> Item_13  D1,D2      TRUE   3.416   8.263   7.529  14.618  0.584  2 0.747 1.000
-#> Item_14  D1,D2      TRUE  -0.690   4.157   3.423  10.511   4.69  2 0.096 1.000
+#> Item_13  D1,D2      TRUE   3.416   8.263   7.529  14.617  0.584  2 0.747 1.000
+#> Item_14  D1,D2      TRUE  -0.691   4.157   3.423  10.511  4.691  2 0.096 1.000
 #> Item_15  D1,D2      TRUE   3.599   8.447   7.712  14.801  0.401  2 0.818 1.000
 
 # View silent "DIF_coefficients" attribute
@@ -535,17 +535,17 @@ stepup <- DIF(model, c('a1', 'd'), scheme = 'add_sequential',
               items2test=1:10)
 stepup
 #>        groups converged     AIC   SABIC      HQ     BIC     X2 df     p adj_p
-#> Item_1  D1,D2      TRUE -43.161 -38.314 -39.048 -31.959 47.161  2     0 0.000
-#> Item_2  D1,D2      TRUE -34.224 -29.377 -30.111 -23.022 38.224  2     0 0.000
-#> Item_3  D1,D2      TRUE  -7.368  -2.520  -3.255   3.834 11.368  2 0.003 0.003
+#> Item_1  D1,D2      TRUE -43.160 -38.313 -39.047 -31.958  47.16  2     0 0.000
+#> Item_2  D1,D2      TRUE -34.223 -29.375 -30.110 -23.021 38.223  2     0 0.000
+#> Item_3  D1,D2      TRUE  -7.368  -2.521  -3.255   3.833 11.368  2 0.003 0.003
 
 # step down procedure for highly constrained model
 stepdown <- DIF(model_constrained, c('a1', 'd'), scheme = 'drop_sequential')
 stepdown
 #>        groups converged     AIC   SABIC      HQ     BIC     X2 df     p adj_p
-#> Item_1  D1,D2      TRUE -43.161 -38.314 -39.048 -31.959 47.161  2     0 0.000
-#> Item_2  D1,D2      TRUE -34.224 -29.377 -30.111 -23.022 38.224  2     0 0.000
-#> Item_3  D1,D2      TRUE  -7.368  -2.520  -3.255   3.834 11.368  2 0.003 0.003
+#> Item_1  D1,D2      TRUE -43.160 -38.313 -39.047 -31.958  47.16  2     0 0.000
+#> Item_2  D1,D2      TRUE -34.223 -29.375 -30.110 -23.021 38.223  2     0 0.000
+#> Item_3  D1,D2      TRUE  -7.368  -2.521  -3.255   3.833 11.368  2 0.003 0.003
 
 # view final MG model (only useful when scheme is 'add_sequential')
 updated_mod <- DIF(model, c('a1', 'd'), scheme = 'add_sequential',
@@ -672,15 +672,15 @@ coef(model, simplify=TRUE)
 dif <- DIF(model, which.par = c('a1', 'd'), items2test=1:9)
 dif
 #>          groups converged      AIC   SABIC      HQ     BIC      X2 df     p
-#> Item_1 g1,g2,g3      TRUE -100.312 -88.996 -91.670 -76.286 108.312  4     0
-#> Item_2 g1,g2,g3      TRUE  -39.696 -28.380 -31.054 -15.670  47.696  4     0
-#> Item_3 g1,g2,g3      TRUE   -8.644   2.672  -0.002  15.382  16.644  4 0.002
-#> Item_4 g1,g2,g3      TRUE    4.559  15.875  13.201  28.584   3.441  4 0.487
-#> Item_5 g1,g2,g3      TRUE    3.087  14.402  11.728  27.112   4.913  4 0.296
-#> Item_6 g1,g2,g3      TRUE    5.556  16.872  14.198  29.581   2.444  4 0.655
+#> Item_1 g1,g2,g3      TRUE -100.308 -88.992 -91.666 -76.282 108.308  4     0
+#> Item_2 g1,g2,g3      TRUE  -39.692 -28.376 -31.051 -15.667  47.692  4     0
+#> Item_3 g1,g2,g3      TRUE   -8.642   2.673  -0.001  15.383  16.642  4 0.002
+#> Item_4 g1,g2,g3      TRUE    4.561  15.877  13.203  28.586   3.439  4 0.487
+#> Item_5 g1,g2,g3      TRUE    3.087  14.403  11.729  27.113   4.913  4 0.296
+#> Item_6 g1,g2,g3      TRUE    5.556  16.872  14.198  29.582   2.444  4 0.655
 #> Item_7 g1,g2,g3      TRUE    4.844  16.160  13.486  28.869   3.156  4 0.532
-#> Item_8 g1,g2,g3      TRUE    4.504  15.819  13.145  28.529   3.496  4 0.478
-#> Item_9 g1,g2,g3      TRUE    2.263  13.578  10.904  26.288   5.737  4  0.22
+#> Item_8 g1,g2,g3      TRUE    4.502  15.817  13.143  28.527   3.498  4 0.478
+#> Item_9 g1,g2,g3      TRUE    2.265  13.581  10.907  26.290   5.735  4  0.22
 #>        adj_p
 #> Item_1 0.000
 #> Item_2 0.000
@@ -697,23 +697,23 @@ dif.posthoc <- DIF(model, which.par = c('a1', 'd'), items2test=1:2,
                    pairwise = TRUE)
 dif.posthoc
 #>     item groups converged     AIC   SABIC      HQ     BIC     X2 df     p adj_p
-#> 1 Item_1  g1,g2      TRUE -32.488 -26.830 -28.167 -20.475 36.488  2     0 0.000
-#> 2 Item_2  g1,g2      TRUE -19.000 -13.342 -14.679  -6.988     23  2     0 0.000
-#> 3 Item_1  g1,g3      TRUE -19.543 -13.885 -15.222  -7.530 23.543  2     0 0.000
-#> 4 Item_2  g1,g3      TRUE   1.728   7.385   6.048  13.740  2.272  2 0.321 0.321
-#> 5 Item_1  g2,g3      TRUE -90.300 -84.642 -85.979 -78.287   94.3  2     0 0.000
-#> 6 Item_2  g2,g3      TRUE -36.756 -31.098 -32.435 -24.743 40.756  2     0 0.000
+#> 1 Item_1  g1,g2      TRUE -32.484 -26.826 -28.163 -20.471 36.484  2     0 0.000
+#> 2 Item_2  g1,g2      TRUE -18.997 -13.339 -14.676  -6.985 22.997  2     0 0.000
+#> 3 Item_1  g1,g3      TRUE -19.546 -13.888 -15.225  -7.533 23.546  2     0 0.000
+#> 4 Item_2  g1,g3      TRUE   1.725   7.383   6.046  13.738  2.275  2 0.321 0.321
+#> 5 Item_1  g2,g3      TRUE -90.297 -84.639 -85.976 -78.284 94.297  2     0 0.000
+#> 6 Item_2  g2,g3      TRUE -36.753 -31.095 -32.432 -24.741 40.753  2     0 0.000
 
 # further probing for df = 1 tests, this time with Wald tests
 DIF(model, which.par = c('a1'), items2test=1:2, pairwise = TRUE,
     Wald=TRUE)
 #>     item groups      W df     p adj_p
-#> 1 Item_1  g1,g2 29.897  1     0 0.000
+#> 1 Item_1  g1,g2 29.899  1     0 0.000
 #> 2 Item_2  g1,g2 22.022  1     0 0.000
 #> 3 Item_1  g1,g3  0.076  1 0.783 0.783
 #> 4 Item_2  g1,g3  1.939  1 0.164 0.328
-#> 5 Item_1  g2,g3 27.618  1     0 0.000
-#> 6 Item_2  g2,g3 30.587  1     0 0.000
+#> 5 Item_1  g2,g3 27.615  1     0 0.000
+#> 6 Item_2  g2,g3 30.586  1     0 0.000
 DIF(model, which.par = c('d'), items2test=1:2, pairwise = TRUE,
     Wald=TRUE)
 #>     item groups      W df     p adj_p
@@ -826,7 +826,7 @@ coef(mod, simplify=TRUE)
 #> Item_2  1.078 -1.358 -2.091 -2.469 -3.046
 #> Item_3  1.299 -1.873 -2.476 -3.012 -3.267
 #> Item_4  0.292 -0.198 -0.643 -0.983 -1.503
-#> Item_5  1.097 -0.533 -1.406 -1.880 -2.765
+#> Item_5  1.097 -0.533 -1.407 -1.880 -2.765
 #> Item_6  1.097 -2.109 -2.479 -3.224 -4.192
 #> Item_7  0.808 -0.528 -1.016 -1.596 -2.279
 #> Item_8  0.806 -0.968 -1.857 -2.464 -2.868
@@ -854,7 +854,7 @@ coef(mod, simplify=TRUE)
 #> Item_2  1.078 -1.358 -2.091 -2.469 -3.046
 #> Item_3  1.299 -1.873 -2.476 -3.012 -3.267
 #> Item_4  0.292 -0.198 -0.643 -0.983 -1.503
-#> Item_5  1.097 -0.533 -1.406 -1.880 -2.765
+#> Item_5  1.097 -0.533 -1.407 -1.880 -2.765
 #> Item_6  1.097 -2.109 -2.479 -3.224 -4.192
 #> Item_7  0.808 -0.528 -1.016 -1.596 -2.279
 #> Item_8  0.806 -0.968 -1.857 -2.464 -2.868
@@ -883,8 +883,8 @@ if(FALSE)
 # test item for DIF, however omit d1 as this is not identified
 DIF(mod, which.par = c('a1', 'd2', 'd3', 'd4'),
     items2test=1, scheme = 'drop')
-#>        groups converged   AIC  SABIC     HQ    BIC    X2 df     p adj_p
-#> Item_1  D1,D2      TRUE 4.828 14.523 13.054 27.232 3.172  4 0.529 0.529
+#>        groups converged   AIC  SABIC     HQ    BIC    X2 df    p adj_p
+#> Item_1  D1,D2      TRUE 4.832 14.527 13.058 27.235 3.168  4 0.53  0.53
 
 # plot resulting DIF test
 difmod <- DIF(mod, which.par = c('a1', 'd2', 'd3', 'd4'),
