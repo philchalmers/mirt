@@ -531,6 +531,10 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
         compute_qmc_logden(pars=pars, gTheta=gTheta, nfact=nfact, J=J, dentype=dentype)
     else NULL
     start.time.SE <- proc.time()[3L]
+    # Gaussian latent groups (not bifactor, latent regression or QMC): the E-step uses the
+    # plain normal density, so the complete-data latent Hessian plus its missing information
+    # is the observed information (as for mixtures)
+    plain_gaussian <- dentype == 'Gaussian' && !full && !QMC && list$SE.type == 'Oakes'
     if(list$SE.type %in% c('SEM', 'Oakes', 'complete', 'sandwich', 'Louis', 'sandwich.Louis') && list$SE){
         h <- matrix(0, nfullpars, nfullpars)
         ind1 <- 1L
@@ -546,7 +550,7 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                 h[ind1:ind2, ind1:ind2] <- pars[[group]][[i]]@hessian <- deriv$hess
                 ind1 <- ind2 + 1L
             }
-            if(dentype == 'mixture'){
+            if(dentype == 'mixture' || plain_gaussian){
                 gp <- pars[[group]][[i+1L]]
                 deriv <- list(grad=numeric(length(gp@par)),
                               hess=matrix(0, length(gp@par), length(gp@par)))
@@ -651,7 +655,7 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
             pars <- reloadPars(longpars=longpars, pars=pars,
                                ngroups=ngroups, J=J)
             is.latent <- grepl('MEAN_', names(shortpars)) | grepl('COV_', names(shortpars))
-            if(dentype != 'mixture') missing_info[is.latent, is.latent] <- 0
+            if(dentype != 'mixture' && !plain_gaussian) missing_info[is.latent, is.latent] <- 0
             hess <- complete_info + missing_info
         }
         ret <- list(pars=pars, cycles = cycles, info=matrix(0), longpars=longpars, converge=converge,
