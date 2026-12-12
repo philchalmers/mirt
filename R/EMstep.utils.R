@@ -463,10 +463,19 @@ Mstep.NR <- function(p, est, longpars, pars, ngroups, J, gTheta, PrepList, L, AN
         }
         g <- grad[est]
         h <- hess[est, est]
-        inv <- try(MPinv(h), TRUE) #TODO this could be avoided if no constrains present
-        if(is(inv, 'try-error'))
-            stop('Newton-Raphson Hessian become non-positive definite in the M-step', call. = FALSE)
-        change <- as.vector(g %*% inv)
+        eh <- try(eigen(h, symmetric=TRUE), TRUE)
+        if(is(eh, 'try-error') || any(!is.finite(eh$values)))
+            stop('Newton-Raphson Hessian could not be decomposed in the M-step', call. = FALSE)
+        lam <- eh$values
+        tol_lam <- max(abs(lam)) * 1e-10
+        inv_lam <- ifelse(abs(lam) > tol_lam, 1 / abs(lam), 0)
+        change <- as.vector(eh$vectors %*% (inv_lam * crossprod(eh$vectors, g)))
+        if(all(abs(change) < control$tol) && any(lam < -tol_lam)){
+            # converged at a saddle: g ~ 0, so step along the direction of most positive
+            # curvature, where the log-likelihood increases to second order either way
+            v <- eh$vectors[ , which.min(lam)]
+            change <- .1 * v * (if(sum(v * g) < 0) -1 else 1)
+        }
         change <- ifelse(change > .25, .25, change)
         change <- ifelse(change < -.25, -.25, change)
         plast2 <- plast
