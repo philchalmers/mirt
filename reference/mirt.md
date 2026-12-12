@@ -367,6 +367,13 @@ mirt(
     `quadpts` is increased to 121, and this method is only applicable
     for unidimensional models estimated with the EM algorithm
 
+  - `'mixture-#'` estimates a mixture of `#` latent classes, each with
+    its own Gaussian latent density and item parameters (e.g.,
+    `'mixture-2'`). This is equivalent to
+    `multipleGroup(data, model, dentype = 'mixture-#')`, which also
+    provides the `nruns` argument for multiple random starts; see
+    [`multipleGroup`](https://philchalmers.github.io/mirt/reference/multipleGroup.md)
+
   Note that when `itemtype = 'ULL'` then a log-normal(0,1) density is
   used to support the unipolar scaling
 
@@ -2360,13 +2367,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.270  0.063  0.062  0.128  0.000  0.000 
+#>  0.196  0.023  0.052  0.108  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.135  0.024  0.047  0.044  0.000  0.001 
+#>  0.115  0.029  0.035  0.038  0.000  0.001 
 
 mod2 <- mirt(data, 2, optimizer = 'NR')
 # difficulty converging with reduced quadpts, reduce TOL
