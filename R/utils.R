@@ -656,7 +656,7 @@ updatePrior <- function(pars, gTheta, list, ngroups, nfact, J,
                     Prior[[g]] <- qmc_importance_prior(lt, qmc_logden[[g]], full=TRUE)
                 } else {
                     Prior[[g]] <- mirt_dmvnorm(th, lrPars@mus, gp$gcov, quad=TRUE)
-                    Prior[[g]] <- Prior[[g]]/rowSums(Prior[[g]])
+                    Prior[[g]] <- Prior[[g]] / sum(mirt_dmvnorm(th, numeric(nfact), diag(nfact)))
                 }
             } else {
                 if(!is.null(qmc_logden) && !is.null(qmc_logden[[g]])){
@@ -664,9 +664,7 @@ updatePrior <- function(pars, gTheta, list, ngroups, nfact, J,
                     Prior[[g]] <- matrix(qmc_importance_prior(lt, qmc_logden[[g]], full=FALSE))
                 } else {
                     Prior[[g]] <- mirt_dmvnorm(th, gp$gmeans, gp$gcov)
-                    Prior[[g]] <- if(dentype == 'mixture')
-                        Prior[[g]] / sum(mirt_dmvnorm(th, numeric(nfact), diag(nfact)))
-                    else Prior[[g]]/sum(Prior[[g]])
+                    Prior[[g]] <- Prior[[g]] / sum(mirt_dmvnorm(th, numeric(nfact), diag(nfact)))
                 }
             }
         }
@@ -2418,7 +2416,7 @@ BL.LL <- function(p, est, longpars, pars, ngroups, J, Theta, PrepList, specific,
                     Prior[[g]] <- qmc_importance_prior(lt, qmc_logden[[g]], full=TRUE)
                 } else {
                     Prior[[g]] <- mirt_dmvnorm(th_sub, lrPars@mus, gstructgrouppars[[g]]$gcov, quad=TRUE)
-                    Prior[[g]] <- Prior[[g]]/rowSums(Prior[[g]])
+                    Prior[[g]] <- Prior[[g]] / sum(mirt_dmvnorm(th_sub, numeric(ncol(th_sub)), diag(ncol(th_sub))))
                 }
             } else {
                 th_sub <- th_g[ ,seq_len(nfact_g),drop=FALSE]
@@ -2429,7 +2427,7 @@ BL.LL <- function(p, est, longpars, pars, ngroups, J, Theta, PrepList, specific,
                 } else {
                     Prior[[g]] <- mirt_dmvnorm(th_sub, gstructgrouppars[[g]]$gmeans,
                                                gstructgrouppars[[g]]$gcov)
-                    Prior[[g]] <- Prior[[g]]/sum(Prior[[g]])
+                    Prior[[g]] <- Prior[[g]] / sum(mirt_dmvnorm(th_sub, numeric(nfact_g), diag(nfact_g)))
                 }
             }
         }
