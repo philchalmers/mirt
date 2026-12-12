@@ -103,7 +103,8 @@
 #'   indicating that no MI draws will be performed
 #' @param use_dentype_estimate logical; if the density of the latent trait was estimated in the model
 #'   (e.g., via Davidian curves or empirical histograms), should this information be used to compute
-#'   the latent trait estimates? Only applicable for EAP-based estimates (EAP, EAPsum, and plausible)
+#'   the latent trait estimates? Only applicable for EAP-based estimates (EAP, EAPsum, and plausible),
+#'   and for MAP with empirical histogram models (\code{dentype = 'EH'} or \code{'EHW'})
 #' @param response.pattern an optional argument used to calculate the factor scores and standard
 #'   errors for a given response vector or matrix/data.frame. Not supported for
 #'   \code{MultipleGroupClass} objects; extract the desired group first with

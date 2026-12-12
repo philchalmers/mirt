@@ -24,10 +24,17 @@ setMethod(
                 if(!is.null(object@Internals$theta_lim))
                     theta_lim <- object@Internals$theta_lim
             }
+            if(use_dentype_estimate && object@ParObjects$pars[[extract.mirt(object, 'nitems')+1L]]@dentype %in% c('EH', 'EHW') &&
+               object@Model$nfact == 1L && !is.null(object@Internals$Prior)){
+                EH_grid <- as.vector(object@Model$Theta)
+                EH_logden <- splinefun(EH_grid, log(pmax(as.vector(object@Internals$Prior[[1L]]), 1e-300)) -
+                                           log(EH_grid[2L] - EH_grid[1L]), method='natural')
+                den_fun <- function(Theta, ...) exp(EH_logden(as.vector(Theta)))
+            }
         }
         if(!is.null(custom_den)) den_fun <- custom_den
-        if(use_dentype_estimate && !(method %in% c('EAP', 'EAPsum', 'EAPsum_2.0', 'plausible')))
-            stop("use_dentype_estimate only supported for EAP, EAPsum, or plausible method",
+        if(use_dentype_estimate && !(method %in% c('EAP', 'EAPsum', 'EAPsum_2.0', 'plausible', 'MAP')))
+            stop("use_dentype_estimate only supported for EAP, EAPsum, MAP, or plausible method",
                  call.=FALSE)
         if(method == 'classify')
             return.acov <- returnER <- full.scores.SE <- FALSE
@@ -323,7 +330,7 @@ setMethod(
                 if(use_dentype_estimate){
                     Theta <- ThetaShort <- object@Model$Theta
                     W <- object@Internals$Prior[[1L]]
-                    den_fun <- pars[[J+1L]]@den
+                    if(method != 'MAP') den_fun <- pars[[J+1L]]@den
                 }
                 itemtrace <- computeItemtrace(pars=pars, Theta=Theta, itemloc=itemloc,
                                               CUSTOM.IND=CUSTOM.IND, pis=pis)

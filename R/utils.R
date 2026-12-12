@@ -1843,6 +1843,8 @@ makeopts <- function(method = 'MHRM', draws = 2000L, calcLL = TRUE, quadpts = NU
     opts$method = method
     if(draws < 1) stop('draws must be greater than 0', call.=FALSE)
     opts$draws = draws
+    if(is.null(technical[['theta_lim']]) && !is.null(list(...)[['theta_lim']]))
+        technical[['theta_lim']] <- list(...)[['theta_lim']]
     opts$theta_lim = technical$theta_lim
     opts$calcLL = calcLL
     opts$quadpts = quadpts
@@ -2375,7 +2377,7 @@ BL.LL <- function(p, est, longpars, pars, ngroups, J, Theta, PrepList, specific,
         lrPars@mus <- lrPars@X %*% lrPars@beta
     }
     if(dentype %in% c('EH', 'EHW')){
-        Prior[[1L]] <- EHPrior[[1L]]
+        for(g in seq_len(ngroups)) Prior[[g]] <- EHPrior[[g]]
     } else if(dentype == 'custom'){
         for(g in seq_len(ngroups)){
             th_g <- if(!is.null(gTheta)) gTheta[[g]] else Theta
