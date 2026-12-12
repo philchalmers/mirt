@@ -442,37 +442,31 @@ itemfit(x, 'X2') # just X2
 #> 20 Item_20  37.207     8    0.043 0.000
 #> 21 baditem 228.367     8    0.117 0.000
 itemfit(x, 'X2', method = 'ML') # X2 with maximum-likelihood estimates for traits
-#> Warning: The following factor score estimates failed to converge successfully:
-#>     311,315,352,518,677,748,909,927,1081,1243,1277,1305,1415,1480,1620,1893
 #>       item      X2 df.X2 RMSEA.X2  p.X2
-#> 1   Item_1  35.941     8    0.042 0.000
-#> 2   Item_2  53.226     8    0.053 0.000
-#> 3   Item_3  47.010     8    0.049 0.000
-#> 4   Item_4  85.852     8    0.070 0.000
-#> 5   Item_5  85.280     8    0.070 0.000
-#> 6   Item_6   8.632     8    0.006 0.374
-#> 7   Item_7  57.623     8    0.056 0.000
-#> 8   Item_8  42.952     8    0.047 0.000
-#> 9   Item_9  55.180     8    0.054 0.000
-#> 10 Item_10  32.456     8    0.039 0.000
-#> 11 Item_11 131.613     8    0.088 0.000
-#> 12 Item_12  50.094     8    0.051 0.000
-#> 13 Item_13  55.846     8    0.055 0.000
-#> 14 Item_14  18.717     8    0.026 0.016
-#> 15 Item_15  12.402     8    0.017 0.134
-#> 16 Item_16  38.229     8    0.043 0.000
-#> 17 Item_17   4.413     8    0.000 0.818
-#> 18 Item_18  16.165     8    0.023 0.040
-#> 19 Item_19  14.190     8    0.020 0.077
-#> 20 Item_20  21.215     8    0.029 0.007
-#> 21 baditem 227.191     8    0.117 0.000
+#> 1   Item_1   9.646     8    0.010 0.291
+#> 2   Item_2  16.741     8    0.023 0.033
+#> 3   Item_3  17.932     8    0.025 0.022
+#> 4   Item_4  31.754     8    0.039 0.000
+#> 5   Item_5  31.828     8    0.039 0.000
+#> 6   Item_6   4.695     8    0.000 0.790
+#> 7   Item_7  14.711     8    0.020 0.065
+#> 8   Item_8  14.294     8    0.020 0.074
+#> 9   Item_9  18.559     8    0.026 0.017
+#> 10 Item_10  13.966     8    0.019 0.083
+#> 11 Item_11  29.444     8    0.037 0.000
+#> 12 Item_12  16.332     8    0.023 0.038
+#> 13 Item_13  24.496     8    0.032 0.002
+#> 14 Item_14   6.961     8    0.000 0.541
+#> 15 Item_15   7.279     8    0.000 0.507
+#> 16 Item_16  14.909     8    0.021 0.061
+#> 17 Item_17   5.023     8    0.000 0.755
+#> 18 Item_18   5.980     8    0.000 0.649
+#> 19 Item_19   5.253     8    0.000 0.730
+#> 20 Item_20   8.200     8    0.004 0.414
+#> 21 baditem 227.775     8    0.117 0.000
 itemfit(x, group.bins=15, empirical.plot = 1, method = 'ML') #empirical item plot with 15 points
-#> Warning: The following factor score estimates failed to converge successfully:
-#>     311,315,352,518,677,748,909,927,1081,1243,1277,1305,1415,1480,1620,1893
 
 itemfit(x, group.bins=15, empirical.plot = 21, method = 'ML')
-#> Warning: The following factor score estimates failed to converge successfully:
-#>     311,315,352,518,677,748,909,927,1081,1243,1277,1305,1415,1480,1620,1893
 
 
 # PV and X2* statistics (parametric bootstrap stats not run to save time)
