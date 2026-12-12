@@ -398,7 +398,7 @@ empirical_plot <- function(data, which.items = NULL, type = 'prop', group=NULL,
                 plt <- lattice::xyplot(cor_if_rm ~ mean|group, isbind,
                                        pch = 16, group=isbind$group,
                                        panel = function(x, y, subscripts, groups, ...) {
-                                           panel.xyplot(x, y, subscripts=subscripts, group=groups, ...)
+                                           panel.xyplot(x, y, subscripts=subscripts, groups=groups, ...)
                                            panel.text(x, y, labels = isbind$item[subscripts],
                                                       pos = 3, offset = 0.8, cex = 0.75, col = "black")
                                            panel.abline(h = discrim.cut, col='red', lty=2)
@@ -426,7 +426,7 @@ empirical_plot <- function(data, which.items = NULL, type = 'prop', group=NULL,
                 plt <- lattice::xyplot(alpha_if_rm ~ item, isbind, group=group,
                                        pch = 16,
                                        panel = function(x, y, groups, ...) {
-                                           panel.xyplot(x, y, type = 'b', lty = 'dashed', group=groups, ...)
+                                           panel.xyplot(x, y, type = 'b', lty = 'dashed', groups=groups, ...)
                                            alphas <- sapply(isummary, \(x) x$overall$alpha)
                                            panel.abline(h = alphas,
                                                         col=tpar$superpose.symbol$col[1:length(unique(group))], lty=2)
