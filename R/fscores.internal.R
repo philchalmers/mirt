@@ -400,8 +400,22 @@ setMethod(
     		} else if(method == "ML"){
                 isna <- apply(object@Data$tabdata[,-ncol(object@Data$tabdata),drop=FALSE], 1L,
                               function(x) sum(is.na(x)))[keep]
-    			allzero <- (rowSums(tabdata[,itemloc[-length(itemloc)], drop=FALSE]) + isna) == J
-    			allmcat <- (rowSums(tabdata[,itemloc[-1L]-1L, drop=FALSE]) + isna) == J
+                # a pattern has ML -Inf (+Inf) when every answered item is in the category that
+                # dominates as theta -> -Inf (+Inf). For ordinal items with positive slopes this
+                # is the lowest (highest) category, but not for nominal items or negative slopes
+                lowcat <- rep(1L, J)
+                highcat <- K
+                if(nfact == 1L){
+                    for(i in seq_len(J)){
+                        if(pars[[i]]@nfixedeffects > 0L) next
+                        P <- try(ProbTrace(pars[[i]], matrix(c(-30, 30))), silent=TRUE)
+                        if(is(P, 'try-error') || any(!is.finite(P))) next
+                        lowcat[i] <- which.max(P[1L, ])
+                        highcat[i] <- which.max(P[2L, ])
+                    }
+                }
+    			allzero <- (rowSums(tabdata[,itemloc[-length(itemloc)] + lowcat - 1L, drop=FALSE]) + isna) == J
+    			allmcat <- (rowSums(tabdata[,itemloc[-length(itemloc)] + highcat - 1L, drop=FALSE]) + isna) == J
     			scores[allmcat,] <- Inf
                 SEscores[allmcat,] <- NA
                 scores[allzero,] <- -Inf
@@ -1120,6 +1134,12 @@ ML <- function(ID, scores, pars, tabdata, itemloc, gp, prodlist, CUSTOM.IND,
         }
         if(return.acov) return(as.vector(vcov))
     } else SEest <- rep(NA, ncol(scores))
+    # an estimate that ran into the max_theta bound diverged: the ML is infinite there
+    diverged <- is.finite(est) & abs(est) > .95 * max_theta
+    if(any(diverged)){
+        est[diverged] <- Inf * sign(est[diverged])
+        SEest[diverged] <- NA
+    }
     return(c(est, SEest, estimate$code))
 }
 

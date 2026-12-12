@@ -591,8 +591,9 @@
 #'    Note that when \code{itemtype = 'ULL'} then a log-normal(0,1) density is used to support the unipolar scaling
 #' @param survey.weights a optional numeric vector of survey weights to apply for each case in the
 #'   data (EM estimation only). If not specified, all cases are weighted equally (the standard IRT
-#'   approach). The sum of the \code{survey.weights} must equal the total sample size for proper
-#'   weighting to be applied
+#'   approach). The weights act as frequency weights, so the log-likelihood and standard errors
+#'   reflect a sample size of \code{sum(survey.weights)}; to use them as sampling weights rescale
+#'   them to sum to the number of cases (a message is printed when they do not)
 #' @param GenRandomPars logical; generate random starting values prior to optimization instead of
 #'   using the fixed internal starting values?
 #' @param gpcm_mats a list of matrices specifying how the scoring coefficients in the (generalized)

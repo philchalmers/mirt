@@ -138,6 +138,17 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
             if(!is.null(latent.regression))
                 latent.regression$df <- latent.regression$df[keep_grp, , drop=FALSE]
         }
+        if(!is.null(survey.weights)){
+            stopifnot("survey.weights must be non-negative with a positive sum" =
+                          all(survey.weights >= 0) && sum(survey.weights) > 0)
+            # weights act as frequency counts, so the log-likelihood and SEs depend on their scale
+            if(opts$message && abs(sum(survey.weights) - length(survey.weights)) >
+               sqrt(.Machine$double.eps) * length(survey.weights))
+                message("survey.weights sum to ", format(sum(survey.weights), digits=6),
+                        " rather than the number of cases (", length(survey.weights), "). They are\n",
+                        "treated as frequency weights, so the log-likelihood and standard errors\n",
+                        "reflect a sample size of sum(survey.weights)")
+        }
         if(!is.null(customItems) || any(itemtype %in% Experimental_itemtypes()))
             opts$calcNull <- FALSE
         opts$times <- list(start.time=start.time)

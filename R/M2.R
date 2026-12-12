@@ -397,6 +397,19 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
                      PIs, EIs, EIs2, Prior, abcats, abcats2)
         Xi2 <- rbind(cbind(Xi2els$Xi11, Xi2els$Xi12), cbind(t(Xi2els$Xi12), Xi2els$Xi22))
         Nstar <- c(N, cN[lower.tri(cN)])
+        # With missing data each moment is a mean over the n_k persons who answered its
+        # items, so Cov(m_k, m_l) = Xi_kl * n_kl / (n_k * n_l), where n_kl counts the
+        # persons who answered the items of both moments (MCAR/MAR given the model).
+        # On the sqrt(n_k)-scaled residuals this is Xi_kl * n_kl / sqrt(n_k * n_l)
+        obsI <- !is.na(dat)
+        if(!all(obsI)){
+            map1 <- if(nrow(delta1) == nitems) seq_len(nitems) else rep(seq_len(nitems), K - 1L)
+            pr <- which(lower.tri(diag(nitems)), arr.ind=TRUE)
+            O <- cbind(obsI[ , map1, drop=FALSE], obsI[ , pr[,1L], drop=FALSE] &
+                           obsI[ , pr[,2L], drop=FALSE]) * 1
+            Nkl <- crossprod(O)
+            Xi2 <- Xi2 * Nkl / sqrt(outer(Nstar, Nstar))
+        }
         ret <- list(Xi2=Xi2, delta=delta, estpars=estpars,
                     p=sqrt(Nstar)*p, e=sqrt(Nstar)*e, SRMSR=SRMSR, N=Nstar,
                     N.ratio=Nstar/N.full)
@@ -489,6 +502,7 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
         }
     }
     delta <- delta[ ,estpars, drop=FALSE]
+    delta <- delta * unlist(lapply(ret, function(x) sqrt(x$N)))
     # orthogonal complement in case Jacobian rank deficient
     qrd <- qr(delta, tol=1e-12)
     tmp <- qr.Q(qrd, complete=TRUE)
@@ -500,8 +514,6 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
     C2 <- try(deltac %*% solve(t(deltac) %*% Xi2 %*% deltac) %*% t(deltac), TRUE)
     if(is(C2, 'try-error'))
         stop('Could not invert orthogonal complement matrix', call.=FALSE)
-    Ns.ratio <- do.call(c, lapply(ret, function(x) x$N.ratio))
-    C2 <- outer(sqrt(Ns.ratio), sqrt(Ns.ratio)) * C2
     M2 <- abs(t(p - e) %*% C2 %*% (p - e))
     # parameters that do not affect the moments (rank deficiency) do not use up df
     df <- length(p) - (extract.mirt(obj, 'nestpars') - (ncol(delta) - qrd$rank))
