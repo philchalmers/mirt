@@ -310,16 +310,17 @@ mirt(
   lower bounds box-constraints and `'nlminb'` when there are.
 
   Other options include the Newton-Raphson (`'NR'`), which can be more
-  efficient than the `'BFGS'` but not as stable for more complex IRT
-  models (such as the nominal or nested logit models) and the related
-  `'NR1'` which is also the Newton-Raphson but consists of only 1 update
-  that has been coupled with RM Hessian (only applicable when the MH-RM
-  algorithm is used). The MH-RM algorithm uses the `'NR1'` by default,
-  though currently the `'BFGS'`, `'L-BFGS-B'`, and `'NR'` are also
-  supported with this method (with fewer iterations by default) to
-  emulate stochastic EM updates. As well, the `'Nelder-Mead'` and
-  `'SANN'` estimators are available, but their routine use generally is
-  not required or recommended.
+  efficient than the `'BFGS'` (steps use the absolute eigenvalues of the
+  Hessian so that saddle points are avoided) but not as stable for more
+  complex IRT models (such as the nominal or nested logit models) and
+  the related `'NR1'` which is also the Newton-Raphson but consists of
+  only 1 update that has been coupled with RM Hessian (only applicable
+  when the MH-RM algorithm is used). The MH-RM algorithm uses the
+  `'NR1'` by default, though currently the `'BFGS'`, `'L-BFGS-B'`, and
+  `'NR'` are also supported with this method (with fewer iterations by
+  default) to emulate stochastic EM updates. As well, the
+  `'Nelder-Mead'` and `'SANN'` estimators are available, but their
+  routine use generally is not required or recommended.
 
   Additionally, estimation subroutines from the `Rsolnp` and `nloptr`
   packages are available by passing the arguments `'solnp'` and
@@ -405,9 +406,11 @@ mirt(
 
   a optional numeric vector of survey weights to apply for each case in
   the data (EM estimation only). If not specified, all cases are
-  weighted equally (the standard IRT approach). The sum of the
-  `survey.weights` must equal the total sample size for proper weighting
-  to be applied
+  weighted equally (the standard IRT approach). The weights act as
+  frequency weights, so the log-likelihood and standard errors reflect a
+  sample size of `sum(survey.weights)`; to use them as sampling weights
+  rescale them to sum to the number of cases (a message is printed when
+  they do not)
 
 - quadpts:
 
@@ -572,10 +575,11 @@ mirt(
   theta_lim
 
   :   range of integration grid for each dimension; default is
-      `c(-6, 6)`. Note that when `itemtype = 'ULL'` a log-normal
-      distribution is used and the range is change to `c(.01, and 6^2)`,
-      where the second term is the square of the `theta_lim` input
-      instead
+      `c(-6, 6)`. This may also be passed directly as an argument (e.g.,
+      `mirt(..., theta_lim = c(-4, 4))`). Note that when
+      `itemtype = 'ULL'` a log-normal distribution is used and the range
+      is change to `c(.01, and 6^2)`, where the second term is the
+      square of the `theta_lim` input instead
 
   set.seed
 
@@ -1416,7 +1420,7 @@ itemstats(data)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 28 EM iterations.
-#> mirt version: 1.48.8 
+#> mirt version: 1.49 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -1481,7 +1485,7 @@ plot(mod1, type = 'trace')
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 28 EM iterations.
-#> mirt version: 1.48.8 
+#> mirt version: 1.49 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -1504,7 +1508,7 @@ plot(mod1, type = 'trace')
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-05 tolerance after 74 EM iterations.
-#> mirt version: 1.48.8 
+#> mirt version: 1.49 
 #> M-step optimizer: BFGS 
 #> EM acceleration: none 
 #> Number of rectangular quadrature: 61
@@ -1564,7 +1568,7 @@ coef(mod2)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 28 EM iterations.
-#> mirt version: 1.48.8 
+#> mirt version: 1.49 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -1611,7 +1615,7 @@ plot(mod2, MI=200) #expected total score with 95% confidence intervals
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 43 EM iterations.
-#> mirt version: 1.48.8 
+#> mirt version: 1.49 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -1837,7 +1841,7 @@ anova(cmod, mod2)
 #> 
 #> Full-information item factor analysis with 2 factor(s).
 #> Converged within 1e-04 tolerance after 125 EM iterations.
-#> mirt version: 1.48.8 
+#> mirt version: 1.49 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 31
@@ -1939,7 +1943,7 @@ values #note that slopes are numbered 1,5,9,13, or index with values$parnum[valu
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 15 EM iterations.
-#> mirt version: 1.48.8 
+#> mirt version: 1.49 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -1983,7 +1987,7 @@ model <- 'F = 1-4
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 15 EM iterations.
-#> mirt version: 1.48.8 
+#> mirt version: 1.49 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2080,7 +2084,7 @@ anova(pmod1, pmod2)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 50 EM iterations.
-#> mirt version: 1.48.8 
+#> mirt version: 1.49 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2123,7 +2127,7 @@ coef(gpcmod)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 71 EM iterations.
-#> mirt version: 1.48.8 
+#> mirt version: 1.49 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2171,7 +2175,7 @@ itemplot(nomod, 3)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 110 EM iterations.
-#> mirt version: 1.48.8 
+#> mirt version: 1.49 
 #> M-step optimizer: nlminb 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2214,7 +2218,7 @@ plot(ggum, type = 'itemscore')
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 53 EM iterations.
-#> mirt version: 1.48.8 
+#> mirt version: 1.49 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2356,13 +2360,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.199  0.024  0.055  0.105  0.000  0.000 
+#>  0.235  0.029  0.065  0.122  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.109  0.021  0.042  0.035  0.000  0.000 
+#>  0.125  0.023  0.042  0.042  0.000  0.000 
 
 mod2 <- mirt(data, 2, optimizer = 'NR')
 # difficulty converging with reduced quadpts, reduce TOL
@@ -2702,7 +2706,7 @@ fulldata <- expand.table(LSAT7)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 0.001 tolerance after 73 MHRM iterations.
-#> mirt version: 1.48.8 
+#> mirt version: 1.49 
 #> M-step optimizer: NR1 
 #> Latent density type: Gaussian 
 #> Average MH acceptance ratio(s): 0.4 
@@ -2935,7 +2939,7 @@ model.combo <- '
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> FAILED TO CONVERGE within 1e-04 tolerance after 500 EM iterations.
-#> mirt version: 1.48.8 
+#> mirt version: 1.49 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2995,7 +2999,7 @@ summary(mod.quad)
 #> 
 #> Full-information item factor analysis with 2 factor(s).
 #> Converged within 1e-04 tolerance after 22 EM iterations.
-#> mirt version: 1.48.8 
+#> mirt version: 1.49 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 31
@@ -3120,7 +3124,7 @@ print(mod)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 35 EM iterations.
-#> mirt version: 1.48.8 
+#> mirt version: 1.49 
 #> M-step optimizer: solnp 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -3896,7 +3900,7 @@ mod2PL
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 28 EM iterations.
-#> mirt version: 1.48.8 
+#> mirt version: 1.49 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -3925,7 +3929,7 @@ mod2PL_asym
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 220 EM iterations.
-#> mirt version: 1.48.8 
+#> mirt version: 1.49 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61

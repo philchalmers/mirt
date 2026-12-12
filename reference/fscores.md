@@ -84,7 +84,10 @@ fscores(
 
   - `"MAP"` for the maximum a-posteriori (i.e, Bayes modal)
 
-  - `"ML"` for maximum likelihood
+  - `"ML"` for maximum likelihood. Response patterns with no finite ML
+    estimate (e.g., all lowest or all highest categories, after
+    accounting for negative slopes) return `-Inf` or `Inf` with `NA`
+    standard errors
 
   - `"WLE"` or `"WML"` for weighted maximum-likelihood estimation
 
@@ -241,7 +244,8 @@ fscores(
   logical; if the density of the latent trait was estimated in the model
   (e.g., via Davidian curves or empirical histograms), should this
   information be used to compute the latent trait estimates? Only
-  applicable for EAP-based estimates (EAP, EAPsum, and plausible)
+  applicable for EAP-based estimates (EAP, EAPsum, and plausible), and
+  for MAP with empirical histogram models (`dentype = 'EH'` or `'EHW'`)
 
 - QMC:
 
@@ -292,7 +296,9 @@ fscores(
 - max_theta:
 
   the maximum/minimum value any given factor score estimate will achieve
-  using any modal estimator method (e.g., MAP, WLE, ML)
+  using any modal estimator method (e.g., MAP, WLE, ML). ML estimates
+  that reach this bound are treated as diverging and returned as `-Inf`
+  or `Inf`
 
 - start:
 

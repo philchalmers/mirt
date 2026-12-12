@@ -29,7 +29,7 @@ for latent regression predictor effects."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.48.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -132,7 +132,9 @@ for latent regression predictor effects.</p>
       (see <code>quadpts</code> for the defaults. For a bifactor model, for example,
       this method requires exactly 2 dimensions). Model must have been fit using <code><a href="bfactor.html">bfactor</a></code></p></li>
 <li><p><code>"MAP"</code> for the maximum a-posteriori (i.e, Bayes modal)</p></li>
-<li><p><code>"ML"</code> for maximum likelihood</p></li>
+<li><p><code>"ML"</code> for maximum likelihood. Response patterns with no finite ML estimate
+      (e.g., all lowest or all highest categories, after accounting for negative slopes) return
+      <code>-Inf</code> or <code>Inf</code> with <code>NA</code> standard errors</p></li>
 <li><p><code>"WLE"</code> or <code>"WML"</code> for weighted maximum-likelihood estimation</p></li>
 <li><p><code>"EAPsum"</code> and <code>"EAPsum_2.0"</code> for the expected a-posteriori for each sum
       score (the latter is relevant for bifactor models)</p></li>
@@ -272,7 +274,8 @@ indicating that no MI draws will be performed</p></dd>
 <dt id="arg-use-dentype-estimate">use_dentype_estimate<a class="anchor" aria-label="anchor" href="#arg-use-dentype-estimate"></a></dt>
 <dd><p>logical; if the density of the latent trait was estimated in the model
 (e.g., via Davidian curves or empirical histograms), should this information be used to compute
-the latent trait estimates? Only applicable for EAP-based estimates (EAP, EAPsum, and plausible)</p></dd>
+the latent trait estimates? Only applicable for EAP-based estimates (EAP, EAPsum, and plausible),
+and for MAP with empirical histogram models (<code>dentype = 'EH'</code> or <code>'EHW'</code>)</p></dd>
 
 
 <dt id="arg-qmc">QMC<a class="anchor" aria-label="anchor" href="#arg-qmc"></a></dt>
@@ -314,7 +317,8 @@ that this only affect the goodness of fit tests and not the returned EAP for sum
 
 <dt id="arg-max-theta">max_theta<a class="anchor" aria-label="anchor" href="#arg-max-theta"></a></dt>
 <dd><p>the maximum/minimum value any given factor score estimate will achieve using
-any modal estimator method (e.g., MAP, WLE, ML)</p></dd>
+any modal estimator method (e.g., MAP, WLE, ML). ML estimates that reach this bound are
+treated as diverging and returned as <code>-Inf</code> or <code>Inf</code></p></dd>
 
 
 <dt id="arg-start">start<a class="anchor" aria-label="anchor" href="#arg-start"></a></dt>
