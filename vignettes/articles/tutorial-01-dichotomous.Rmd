@@ -203,8 +203,10 @@ round(prop.table(table(grp, option = SAT12[, 32]), 1), 2)
 
 For item 32 the keyed option, 5, is chosen by about the same share of students in every
 group, while option 3 rises from about a third of the lowest quarter to almost two thirds of
-the highest. That is the pattern of a miskeyed item, or of an item whose keyed answer is
-arguable, and it is worth checking against the item's content before any further analysis.
+the highest. That is the pattern of a miskeyed item. The key used here is the one distributed with the
+original TESTFACT analyses of these data, and, as the `?SAT12` help page notes, the key for
+item 32 should probably be 3 rather than 5. With real data, a pattern like this is a reason
+to check the key and the item's content before any further analysis.
 The nominal response model in [Tutorial 2](tutorial-02-polytomous.html) models every option at once and makes the same
 check inside the IRT model.
 
