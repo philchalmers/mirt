@@ -55,7 +55,9 @@ fscores(
       (see \code{quadpts} for the defaults. For a bifactor model, for example,
       this method requires exactly 2 dimensions). Model must have been fit using \code{\link{bfactor}}
     \item \code{"MAP"} for the maximum a-posteriori (i.e, Bayes modal)
-    \item \code{"ML"} for maximum likelihood
+    \item \code{"ML"} for maximum likelihood. Response patterns with no finite ML estimate
+      (e.g., all lowest or all highest categories, after accounting for negative slopes) return
+      \code{-Inf} or \code{Inf} with \code{NA} standard errors
     \item \code{"WLE"} or \code{"WML"} for weighted maximum-likelihood estimation
     \item \code{"EAPsum"} and \code{"EAPsum_2.0"} for the expected a-posteriori for each sum
       score (the latter is relevant for bifactor models)
@@ -151,7 +153,8 @@ indicating that no MI draws will be performed}
 
 \item{use_dentype_estimate}{logical; if the density of the latent trait was estimated in the model
 (e.g., via Davidian curves or empirical histograms), should this information be used to compute
-the latent trait estimates? Only applicable for EAP-based estimates (EAP, EAPsum, and plausible)}
+the latent trait estimates? Only applicable for EAP-based estimates (EAP, EAPsum, and plausible),
+and for MAP with empirical histogram models (\code{dentype = 'EH'} or \code{'EHW'})}
 
 \item{QMC}{logical; use quasi-Monte Carlo integration? If \code{quadpts} is omitted the
 default number of nodes is 5000}
@@ -181,7 +184,8 @@ to collapse across the conditioned total scores until the expected values are gr
 that this only affect the goodness of fit tests and not the returned EAP for sum scores table}
 
 \item{max_theta}{the maximum/minimum value any given factor score estimate will achieve using
-any modal estimator method (e.g., MAP, WLE, ML)}
+any modal estimator method (e.g., MAP, WLE, ML). ML estimates that reach this bound are
+treated as diverging and returned as \code{-Inf} or \code{Inf}}
 
 \item{start}{a matrix of starting values to use for iterative estimation methods. Default
 will start at a vector of 0's for each response pattern, or will start at the EAP

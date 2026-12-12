@@ -71,7 +71,9 @@
 #'       (see \code{quadpts} for the defaults. For a bifactor model, for example,
 #'       this method requires exactly 2 dimensions). Model must have been fit using \code{\link{bfactor}}
 #'     \item \code{"MAP"} for the maximum a-posteriori (i.e, Bayes modal)
-#'     \item \code{"ML"} for maximum likelihood
+#'     \item \code{"ML"} for maximum likelihood. Response patterns with no finite ML estimate
+#'       (e.g., all lowest or all highest categories, after accounting for negative slopes) return
+#'       \code{-Inf} or \code{Inf} with \code{NA} standard errors
 #'     \item \code{"WLE"} or \code{"WML"} for weighted maximum-likelihood estimation
 #'     \item \code{"EAPsum"} and \code{"EAPsum_2.0"} for the expected a-posteriori for each sum
 #'       score (the latter is relevant for bifactor models)
@@ -91,7 +93,8 @@
 #' @param theta_lim lower and upper range to evaluate latent trait integral for each dimension. If
 #'   omitted, a range will be generated automatically based on the number of dimensions
 #' @param max_theta the maximum/minimum value any given factor score estimate will achieve using
-#'   any modal estimator method (e.g., MAP, WLE, ML)
+#'   any modal estimator method (e.g., MAP, WLE, ML). ML estimates that reach this bound are
+#'   treated as diverging and returned as \code{-Inf} or \code{Inf}
 #' @param mean a vector for custom latent variable means. If NULL, the default for 'group' values
 #'   from the computed mirt object will be used
 #' @param cov a custom matrix of the latent variable covariance matrix. If NULL, the default for

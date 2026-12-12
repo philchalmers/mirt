@@ -70,7 +70,8 @@ see Cai and Hansen, 2013), and the hybrid C2 statistic which only collapses only
 moments (Cai and Monro, 2014). The C2 variant is mainly useful when polytomous response models
 do not have sufficient degrees of freedom to compute M2*. This function
 also computes associated fit indices that are based on
-fitting the null model. Supports single and multiple-group models.
+fitting the null model. Supports single and multiple-group models, as well as missing data
+(in which case each moment is weighted by the number of cases that observed it).
 If the latent trait density was approximated (e.g., Davidian curves, Empirical histograms, etc)
 then passing \code{use_dentype_estimate = TRUE} will use the internally saved quadrature and
 density components (where applicable).

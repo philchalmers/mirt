@@ -447,7 +447,8 @@
 #'   \code{'nlminb'} when there are.
 #'
 #'   Other options include the Newton-Raphson (\code{'NR'}),
-#'   which can be more efficient than the \code{'BFGS'} but not as stable for more complex
+#'   which can be more efficient than the \code{'BFGS'} (steps use the absolute eigenvalues of the
+#'   Hessian so that saddle points are avoided) but not as stable for more complex
 #'   IRT models (such as the nominal or nested logit models)
 #'   and the related \code{'NR1'} which is also the Newton-Raphson
 #'   but consists of only 1 update that has been coupled with RM Hessian (only
@@ -666,7 +667,8 @@
 #'     \item{NCYCLES}{maximum number of EM or MH-RM cycles; defaults are 500 and 2000}
 #'     \item{MAXQUAD}{maximum number of quadrature, which you can increase if you have more than
 #'       4GB or RAM on your PC; default 20000}
-#'     \item{theta_lim}{range of integration grid for each dimension; default is \code{c(-6, 6)}. Note that
+#'     \item{theta_lim}{range of integration grid for each dimension; default is \code{c(-6, 6)}.
+#'       This may also be passed directly as an argument (e.g., \code{mirt(..., theta_lim = c(-4, 4))}). Note that
 #'       when \code{itemtype = 'ULL'} a log-normal distribution is used and the range is change to
 #'       \code{c(.01, and 6^2)}, where the second term is the square of the \code{theta_lim} input instead}
 #'     \item{set.seed}{seed number used during estimation. Default is 12345}
