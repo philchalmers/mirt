@@ -2,6 +2,8 @@
 
 ## Changes in mirt 1.49
 
+CRAN release: 2026-12-13
+
 - [`fscores()`](https://philchalmers.github.io/mirt/reference/fscores.md)
   now supports plausible values for mixture models
   (`dentype = 'mixture-k'`) via `method = 'plausible'` or
