@@ -111,11 +111,11 @@ relates to reliability</li>
 <li>builds a summed-score conversion table with EAPsum</li>
 <li>draws plausible values for secondary analyses</li>
 <li>scores new response patterns and screens for person misfit</li>
+<li>simulates the bias and accuracy of each estimator across the
+scale</li>
 </ol>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://philchalmers.github.io/mirt/">mirt</a></span><span class="op">)</span></span></code></pre></div>
-<pre><code>Loading required package: stats4</code></pre>
-<pre><code>Loading required package: lattice</code></pre>
 <div class="section level2">
 <h2 id="data-and-model">1. Data and model<a class="anchor" aria-label="anchor" href="#data-and-model"></a>
 </h2>
@@ -123,7 +123,7 @@ relates to reliability</li>
 the responses completely at random so that the estimators must handle
 missing answers. Missing responses are simply left out of each person’s
 likelihood.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">key</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">4</span>,<span class="fl">5</span>,<span class="fl">2</span>,<span class="fl">3</span>,<span class="fl">1</span>,<span class="fl">2</span>,<span class="fl">1</span>,<span class="fl">3</span>,<span class="fl">1</span>,<span class="fl">2</span>,<span class="fl">4</span>,<span class="fl">2</span>,<span class="fl">1</span>,<span class="fl">5</span>,<span class="fl">3</span>,<span class="fl">4</span>,<span class="fl">4</span>,<span class="fl">1</span>,<span class="fl">4</span>,<span class="fl">3</span>,<span class="fl">3</span>,<span class="fl">4</span>,<span class="fl">1</span>,<span class="fl">3</span>,<span class="fl">5</span>,<span class="fl">1</span>,<span class="fl">3</span>,<span class="fl">1</span>,<span class="fl">5</span>,<span class="fl">4</span>,<span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">full</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/key2binary.html">key2binary</a></span><span class="op">(</span><span class="va">SAT12</span>, <span class="va">key</span><span class="op">)</span></span>
 <span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="va">full</span></span>
@@ -185,12 +185,12 @@ information and <span class="math inline">\(J(\theta) = \sum_j P'_j
 P''_j / \{P_j(1-P_j)\}\)</span>; Warm’s correction removes the
 <span class="math inline">\(O(1/n)\)</span> bias of the ML estimate. EAP
 and MAP use the latent density of the model, here <span class="math inline">\(N(0, 1)\)</span>, as a prior.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">methods</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"EAP"</span>, <span class="st">"MAP"</span>, <span class="st">"ML"</span>, <span class="st">"WLE"</span><span class="op">)</span></span>
 <span><span class="va">est</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">methods</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="fu"><a href="../reference/fscores.html">fscores</a></span><span class="op">(</span><span class="va">mod</span>, method <span class="op">=</span> <span class="va">m</span>, full.scores.SE <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code>Warning: The following factor score estimates failed to converge successfully:
     168</code></pre>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">theta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">est</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">se</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">est</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">methods</span></span>
@@ -208,11 +208,11 @@ value. EAP and MAP are pulled back toward the mean by the prior. With
 <code>max_theta</code> (default 20) and <code>theta_lim</code> these
 limits can be changed, but a perfect score never carries an ML
 estimate.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code>EAP MAP  ML WLE 
   0   0   3   0 </code></pre>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">finite</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span>, <span class="fl">1</span>, <span class="va">all</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[</span><span class="va">finite</span>, <span class="op">]</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <pre><code>      EAP   MAP    ML   WLE
@@ -223,11 +223,11 @@ WLE 0.990 0.990 0.995 1.000</code></pre>
 <p>On the 597 students with finite ML estimates, the four estimators
 correlate above 0.97; EAP and MAP are almost identical. They differ
 mostly in spread:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[</span><span class="va">finite</span>, <span class="op">]</span>, <span class="fl">2</span>, <span class="va">sd</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <pre><code>  EAP   MAP    ML   WLE 
 0.891 0.875 1.222 1.127 </code></pre>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">se</span><span class="op">[</span><span class="va">finite</span>, <span class="op">]</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <pre><code>  EAP   MAP    ML   WLE 
 0.418 0.414 0.491 0.472 </code></pre>
@@ -246,18 +246,18 @@ y)\} + E\{\operatorname{Var}(\theta \mid \mathbf y)\},
 \]</span></p>
 <p>so the variance of the EAP estimates plus the mean squared posterior
 SD should be close to the latent variance, 1:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var</a></span><span class="op">(</span><span class="va">theta</span><span class="op">[</span>, <span class="st">"EAP"</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">se</span><span class="op">[</span>, <span class="st">"EAP"</span><span class="op">]</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <pre><code>[1] 1.001</code></pre>
 <p>The first term is the variance the scores capture and the second the
 part they miss, so the ratio is a reliability coefficient.
 <code><a href="../reference/empirical_rxx.html">empirical_rxx()</a></code> computes it from the estimates and
 <code><a href="../reference/marginal_rxx.html">marginal_rxx()</a></code> from the test information:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/empirical_rxx.html">empirical_rxx</a></span><span class="op">(</span><span class="va">est</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span>   <span class="va">F1</span> </span>
 <span><span class="fl">0.822</span> </span></code></pre>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/marginal_rxx.html">marginal_rxx</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
 <pre><code>[1] 0.8364</code></pre>
 </div>
@@ -272,7 +272,7 @@ averages over the posterior: <span class="math inline">\(\hat\theta_s =
 s)\)</span>.</p>
 <p>A summed score is only meaningful when everyone answered the same
 items, so the table is built from a fit to the complete data:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_full</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mirt.html">mirt</a></span><span class="op">(</span><span class="va">full</span>, <span class="fl">1</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fscores.html">fscores</a></span><span class="op">(</span><span class="va">mod_full</span>, method <span class="op">=</span> <span class="st">"EAPsum"</span>, full.scores <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">tab</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">6</span>, <span class="fl">11</span>, <span class="fl">16</span>, <span class="fl">21</span>, <span class="fl">26</span>, <span class="fl">31</span><span class="op">)</span>, <span class="op">]</span></span></code></pre></div>
@@ -300,7 +300,7 @@ computed from them are biased. Plausible values are draws from each
 person’s posterior; their variance matches the latent variance on
 average, and an analysis repeated over several draws and combined with
 Rubin’s rules carries the measurement error correctly.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fscores.html">fscores</a></span><span class="op">(</span><span class="va">mod</span>, plausible.draws <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">pv</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, var <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <pre><code>       [,1]  [,2]  [,3]   [,4]   [,5]
@@ -317,7 +317,7 @@ the posterior.</p>
 <p><code><a href="../reference/fscores.html">fscores()</a></code> scores response patterns that were not in the
 calibration sample through <code>response.pattern</code>, using the item
 parameters of the fitted model:</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">new</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fl">16</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">16</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="fl">16</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/fscores.html">fscores</a></span><span class="op">(</span><span class="va">mod</span>, response.pattern <span class="op">=</span> <span class="va">new</span><span class="op">)</span></span></code></pre></div>
 <pre><code>         F1 SE_F1
@@ -330,12 +330,12 @@ E(\ell_0)\} / \sqrt{\operatorname{Var}(\ell_0)}\)</span>, where <span class="mat
 response pattern at <span class="math inline">\(\hat\theta\)</span>.
 Large negative values flag patterns that are unlikely under the model,
 such as able students who miss easy items.</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/personfit.html">personfit</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">pf</span><span class="op">$</span><span class="va">Zh</span><span class="op">)</span></span></code></pre></div>
 <pre><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
  -3.778  -0.376   0.416   0.222   0.945   2.211 </code></pre>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">pf</span><span class="op">$</span><span class="va">Zh</span> <span class="op">&lt;</span> <span class="op">-</span><span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <pre><code>[1] 0.03333</code></pre>
 <p>About 3.3% of the students fall below <span class="math inline">\(-2\)</span>, somewhat above the 2.3% expected from
@@ -343,6 +343,82 @@ a standard normal reference. These patterns are worth looking at before
 the scores are reported, but <span class="math inline">\(Z_h\)</span> is
 approximate with estimated <span class="math inline">\(\theta\)</span>,
 so it is a screening tool rather than a test.</p>
+</div>
+<div class="section level2">
+<h2 id="how-the-estimators-behave-across-the-scale">7. How the estimators behave across the scale<a class="anchor" aria-label="anchor" href="#how-the-estimators-behave-across-the-scale"></a>
+</h2>
+<p>Section 2 compared the estimators on real data, where the true <span class="math inline">\(\theta\)</span> is unknown. A simulation shows
+their bias and accuracy at known values. Using the item parameters of
+the complete-data fit as the truth, we generate 1000 response patterns
+at each of <span class="math inline">\(\theta = -3, -2, \dots,
+3\)</span> and score every pattern with all four methods:</p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">grid</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">3</span><span class="op">:</span><span class="fl">3</span></span>
+<span><span class="va">theta_true</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">grid</span>, each <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span>
+<span><span class="va">pars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod_full</span>, simplify <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span></span>
+<span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simdata.html">simdata</a></span><span class="op">(</span><span class="va">pars</span><span class="op">[</span>, <span class="st">"a1"</span>, drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span>, <span class="va">pars</span><span class="op">[</span>, <span class="st">"d"</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">theta_true</span><span class="op">)</span>,</span>
+<span>               itemtype <span class="op">=</span> <span class="st">"2PL"</span>, Theta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="va">theta_true</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">sim_est</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">methods</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/fscores.html">fscores</a></span><span class="op">(</span><span class="va">mod_full</span>, method <span class="op">=</span> <span class="va">m</span>, response.pattern <span class="op">=</span> <span class="va">sim</span><span class="op">)</span><span class="op">[</span>, <span class="st">"F1"</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
+<pre><code>Warning: The following factor score estimates failed to converge successfully:
+    1351</code></pre>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">finite</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">sim_est</span><span class="op">[</span>, <span class="st">"ML"</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">by_theta</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">f</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">grid</span>, <span class="kw">function</span><span class="op">(</span><span class="va">g</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">w</span> <span class="op">&lt;-</span> <span class="va">theta_true</span> <span class="op">==</span> <span class="va">g</span> <span class="op">&amp;</span> <span class="va">finite</span></span>
+<span>  <span class="fu">f</span><span class="op">(</span><span class="va">sim_est</span><span class="op">[</span><span class="va">w</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span> <span class="op">-</span> <span class="va">g</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">bias</span> <span class="op">&lt;-</span> <span class="fu">by_theta</span><span class="op">(</span><span class="va">colMeans</span><span class="op">)</span></span>
+<span><span class="va">rmse</span> <span class="op">&lt;-</span> <span class="fu">by_theta</span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">e</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/dimnames.html" class="external-link">dimnames</a></span><span class="op">(</span><span class="va">bias</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/dimnames.html" class="external-link">dimnames</a></span><span class="op">(</span><span class="va">rmse</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>theta <span class="op">=</span> <span class="va">grid</span>, <span class="va">methods</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">bias</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<pre><code>     
+theta    EAP    MAP     ML    WLE
+   -3  0.535  0.572 -0.101  0.028
+   -2  0.246  0.264 -0.036  0.000
+   -1  0.130  0.124 -0.002 -0.007
+   0   0.015 -0.002  0.005 -0.019
+   1  -0.125 -0.157  0.077  0.014
+   2  -0.437 -0.486  0.198  0.031
+   3  -0.984 -1.044  0.483 -0.009</code></pre>
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">rmse</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<pre><code>     
+theta   EAP   MAP    ML   WLE
+   -3 0.626 0.653 0.674 0.527
+   -2 0.409 0.413 0.423 0.403
+   -1 0.377 0.368 0.396 0.383
+   0  0.361 0.357 0.424 0.417
+   1  0.402 0.405 0.545 0.504
+   2  0.571 0.605 0.884 0.676
+   3  1.036 1.091 1.697 0.897</code></pre>
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>infinite_ML <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">!</span><span class="va">finite</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="va">infinite_ML</span> </span>
+<span>         <span class="fl">13</span> </span></code></pre>
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/matplot.html" class="external-link">matplot</a></span><span class="op">(</span><span class="va">grid</span>, <span class="va">bias</span>, type <span class="op">=</span> <span class="st">"b"</span>, pch <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, lty <span class="op">=</span> <span class="fl">1</span>, col <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>,</span>
+<span>        xlab <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span>, ylab <span class="op">=</span> <span class="st">"Bias"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fl">0</span>, lty <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topright"</span>, legend <span class="op">=</span> <span class="va">methods</span>, pch <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, col <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, lty <span class="op">=</span> <span class="fl">1</span>, bty <span class="op">=</span> <span class="st">"n"</span><span class="op">)</span></span></code></pre></div>
+<div class="figure" style="text-align: center">
+<p><img src="figures/tutorial-03-scoring-unnamed-chunk-13-1.png" alt="" width="85%"></p>
+</div>
+<p>The pattern is the classic one. EAP and MAP are pulled toward the
+prior mean, so they overestimate low abilities and underestimate high
+ones, by about a standard deviation at <span class="math inline">\(\theta = 3\)</span>, where this easy test has
+little information. ML is biased outward, and diverges for perfect and
+zero scores (excluded above). Warm’s WLE removes almost all of the bias.
+In mean squared error the order reverses near the centre, where EAP and
+MAP are the most accurate, because the small bias buys a large reduction
+in variance.</p>
+<p>The choice therefore depends on the use. For estimating a
+population’s distribution, or for reporting individual scores where most
+people are near the centre, EAP is a good default; for comparing
+individuals at the extremes, or for growth measures where shrinkage
+toward a common mean would hide change, WLE is preferable; and for
+secondary analyses, plausible values (section 5) are better than any
+point estimate.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
@@ -362,6 +438,8 @@ items with ordered responses. <em>Applied Psychological Measurement,
 <li>Warm, T. A. (1989). Weighted likelihood estimation of ability in
 item response theory. <em>Psychometrika, 54</em>(3), 427–450.</li>
 </ul>
+<hr>
+<p><em>Precompiled with mirt 1.49 on December 12, 2026.</em></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

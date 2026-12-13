@@ -408,7 +408,9 @@ independence, so the mildly negative values here are not a concern.</p>
 curves are drawn with <code>type = "trace"</code>:</p>
 <div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">m2pl</span>, type <span class="op">=</span> <span class="st">"trace"</span>, facet_items <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="tutorial-00-quickstart_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
+<div class="figure" style="text-align: center">
+<p><img src="figures/tutorial-00-quickstart-unnamed-chunk-13-1.png" alt=""></p>
+</div>
 <p>The Fisher information that item <span class="math inline">\(j\)</span> contributes at <span class="math inline">\(\theta\)</span> is, for the 2PL,</p>
 <p><span class="math display">\[
 I_j(\theta) = a_j^2 \, P_j(\theta) \, \{1 - P_j(\theta)\},
@@ -419,15 +421,60 @@ information is the sum over items, and the conditional standard error of
 <span class="math inline">\(\hat\theta\)</span> is approximately <span class="math inline">\(1 / \sqrt{I(\theta)}\)</span>.</p>
 <div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">m2pl</span>, type <span class="op">=</span> <span class="st">"infoSE"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="tutorial-00-quickstart_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
+<div class="figure" style="text-align: center">
+<p><img src="figures/tutorial-00-quickstart-unnamed-chunk-14-1.png" alt=""></p>
+</div>
 <div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/itemplot.html">itemplot</a></span><span class="op">(</span><span class="va">m2pl</span>, <span class="fl">3</span>, type <span class="op">=</span> <span class="st">"infotrace"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="tutorial-00-quickstart_files/figure-html/unnamed-chunk-15-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
+<div class="figure" style="text-align: center">
+<p><img src="figures/tutorial-00-quickstart-unnamed-chunk-15-1.png" alt=""></p>
+</div>
 <p>The test is most precise below the mean: all items are easy, so they
 discriminate best among examinees of low ability; the test information
 peaks at about <span class="math inline">\(\theta = -1.1\)</span>. Even
 there it is only about 1.47, so the standard error never drops below
 about 0.83. Five items cannot measure any examinee precisely.</p>
+<p>The expected summed score, <span class="math inline">\(E(S \mid
+\theta) = \sum_j P_j(\theta)\)</span>, links the latent scale back to
+the number-correct scale. <code>plot(type = "score")</code> draws it,
+and <code><a href="../reference/expected.test.html">expected.test()</a></code> evaluates it at chosen values of <span class="math inline">\(\theta\)</span>:</p>
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">m2pl</span>, type <span class="op">=</span> <span class="st">"score"</span><span class="op">)</span></span></code></pre></div>
+<div class="figure" style="text-align: center">
+<p><img src="figures/tutorial-00-quickstart-unnamed-chunk-16-1.png" alt=""></p>
+</div>
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/expected.test.html">expected.test</a></span><span class="op">(</span><span class="va">m2pl</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code>[1] 1.697 2.846 3.899 4.492 4.772</code></pre>
+<p>An examinee at the mean is expected to answer about 3.9 of the 5
+items correctly, which is another view of how easy the test is.</p>
+<p>Finally, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> re-expresses the slopes as
+standardized factor loadings, <span class="math inline">\(\lambda_j =
+(a_j / 1.702) / \sqrt{1 + (a_j / 1.702)^2}\)</span>, the metric of item
+factor analysis (see <a href="tutorial-05-multidimensional.html">Tutorial 5</a>):</p>
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">m2pl</span><span class="op">)</span></span></code></pre></div>
+<pre><code>          F1    h2
+Item.1 0.502 0.252
+Item.2 0.536 0.287
+Item.3 0.708 0.501
+Item.4 0.410 0.168
+Item.5 0.397 0.157
+
+       SE.F1
+Item.1 0.067
+Item.2 0.060
+Item.3 0.066
+Item.4 0.060
+Item.5 0.069
+
+SS loadings:  1.366 
+Proportion Var:  0.273 
+
+Factor correlations: 
+
+   F1
+F1  1</code></pre>
 </div>
 <div class="section level2">
 <h2 id="scores-and-reliability">6. Scores and reliability<a class="anchor" aria-label="anchor" href="#scores-and-reliability"></a>
@@ -441,7 +488,7 @@ posterior standard deviation as its standard error. Other estimators are
 available through <code>method</code> (<code>"MAP"</code>,
 <code>"ML"</code>, <code>"WLE"</code>, <code>"EAPsum"</code>, and
 plausible values with <code>plausible.draws</code>).</p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fscores.html">fscores</a></span><span class="op">(</span><span class="va">m2pl</span>, full.scores.SE <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">dat</span>, <span class="va">fs</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code>  Item.1 Item.2 Item.3 Item.4 Item.5    F1  SE_F1
@@ -456,7 +503,7 @@ same summed score but different patterns get different EAP estimates.
 <code>method = "EAPsum"</code> instead gives one estimate per summed
 score, which is convenient for score-conversion tables, and also
 compares the observed and expected frequencies of each summed score:</p>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/fscores.html">fscores</a></span><span class="op">(</span><span class="va">m2pl</span>, method <span class="op">=</span> <span class="st">"EAPsum"</span>, full.scores <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <pre><code>  Sum.Scores     F1 SE_F1 observed expected std.res
 0          0 -1.870 0.693       12    10.09   0.601
@@ -470,11 +517,11 @@ compares the observed and expected frequencies of each summed score:</p>
 \{\operatorname{Var}(\hat\theta) + \overline{SE^2}\}\)</span>;
 <code><a href="../reference/marginal_rxx.html">marginal_rxx()</a></code> integrates the test information over the
 latent density.</p>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/empirical_rxx.html">empirical_rxx</a></span><span class="op">(</span><span class="va">fs</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span>    <span class="va">F1</span> </span>
 <span><span class="fl">0.4522</span> </span></code></pre>
-<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/marginal_rxx.html">marginal_rxx</a></span><span class="op">(</span><span class="va">m2pl</span><span class="op">)</span></span></code></pre></div>
 <pre><code>[1] 0.4418</code></pre>
 <p>Both agree with coefficient alpha from section 1 (about 0.45): five
@@ -488,10 +535,10 @@ items give low reliability, whatever the model.</p>
 pulls out individual pieces, and <code><a href="../reference/extract.item.html">extract.item()</a></code> returns a
 single item that can be passed to functions such as
 <code><a href="../reference/probtrace.html">probtrace()</a></code> and <code><a href="../reference/iteminfo.html">iteminfo()</a></code>.</p>
-<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">m2pl</span>, <span class="st">"logLik"</span><span class="op">)</span></span></code></pre></div>
 <pre><code>[1] -2659</code></pre>
-<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">item3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/extract.item.html">extract.item</a></span><span class="op">(</span><span class="va">m2pl</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">theta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/probtrace.html">probtrace</a></span><span class="op">(</span><span class="va">item3</span>, <span class="va">theta</span><span class="op">)</span></span></code></pre></div>
@@ -499,12 +546,33 @@ single item that can be passed to functions such as
 [1,] 0.833048 0.1670
 [2,] 0.141338 0.8587
 [3,] 0.005401 0.9946</code></pre>
-<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/iteminfo.html">iteminfo</a></span><span class="op">(</span><span class="va">item3</span>, <span class="va">theta</span><span class="op">)</span></span></code></pre></div>
 <pre><code>[1] 0.40469 0.35313 0.01563</code></pre>
-<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">m2pl</span>, <span class="st">"m2pl.rds"</span><span class="op">)</span></span>
 <span><span class="va">m2pl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="st">"m2pl.rds"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="where-next">8. Where next<a class="anchor" aria-label="anchor" href="#where-next"></a>
+</h2>
+<ul>
+<li>
+<a href="tutorial-01-dichotomous.html">Tutorial 1</a> compares the
+Rasch, 2PL, 3PL and 4PL models on a longer test and goes further into
+item fit.</li>
+<li>
+<a href="tutorial-02-polytomous.html">Tutorial 2</a> covers items
+with ordered categories.</li>
+<li>
+<a href="tutorial-03-scoring.html">Tutorial 3</a> compares the
+scoring methods of <code><a href="../reference/fscores.html">fscores()</a></code> in detail.</li>
+<li>
+<a href="tutorials.html">Tutorials 4–9</a> cover multiple groups and
+DIF, multidimensional models, non-normal latent densities, constraints
+and custom items, inference and simulation, and latent class and mixture
+models.</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
@@ -532,6 +600,8 @@ Psychological Measurement, 24</em>(1), 50–64.</li>
 equating performance of the three-parameter logistic model. <em>Applied
 Psychological Measurement, 8</em>(2), 125–145.</li>
 </ul>
+<hr>
+<p><em>Precompiled with mirt 1.49 on December 12, 2026.</em></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

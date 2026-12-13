@@ -12,6 +12,7 @@ through the `dentype` argument. This tutorial
 2.  fits the normal model, empirical histograms and Davidian curves
 3.  chooses among them with information criteria
 4.  compares the recovery of the item parameters and of the scores
+5.  repeats the comparison over 50 simulated data sets
 
 ``` r
 
@@ -38,7 +39,7 @@ dat <- simdata(a, d, N, itemtype = "2PL", Theta = theta)
 hist(theta, breaks = 50, main = "True latent distribution", xlab = expression(theta))
 ```
 
-![](tutorial-06-latent-densities_files/figure-html/unnamed-chunk-2-1.png)
+![](figures/tutorial-06-latent-densities-unnamed-chunk-2-1.png)
 
 ## 2. Three ways to model the latent density
 
@@ -109,7 +110,7 @@ plot(fits$EHW, type = "empiricalhist", main = "Empirical histogram (EHW)")
 plot(fits$Davidian4, type = "Davidian", main = "Davidian curve, k = 4")
 ```
 
-![](tutorial-06-latent-densities_files/figure-html/unnamed-chunk-5-1.png)![](tutorial-06-latent-densities_files/figure-html/unnamed-chunk-5-2.png)
+![](figures/tutorial-06-latent-densities-unnamed-chunk-5-1.png)![](figures/tutorial-06-latent-densities-unnamed-chunk-5-2.png)
 
 Both recover the steep left edge and the long right tail of the true
 distribution. The histogram also shows a second bump near \\\theta =
@@ -189,6 +190,67 @@ The Davidian and extrapolated-histogram priors keep a long right tail
 and shrink less. Because the plain histogram’s slopes are inflated, its
 scores overshoot in the same region.
 
+## 6. Is this one data set typical?
+
+A single simulated data set can mislead. Repeating the simulation 50
+times, with the same item parameters and new people each time, shows
+whether the differences are systematic:
+
+``` r
+
+reps <- 50
+one_rep <- function(r) {
+  th <- matrix(scale(rchisq(N, df = 3)))
+  y <- simdata(a, d, N, itemtype = "2PL", Theta = th)
+  fit_n <- mirt(y, 1, verbose = FALSE)
+  fit_d <- mirt(y, 1, dentype = "Davidian-4", verbose = FALSE)
+  sapply(list(normal = fit_n, Davidian4 = fit_d), function(m) {
+    cf <- coef(m, simplify = TRUE)$items
+    eap <- fscores(m, use_dentype_estimate = TRUE)[, 1]
+    c(slope_rmse = sqrt(mean((cf[, "a1"] - a)^2)),
+      intercept_rmse = sqrt(mean((cf[, "d"] - d)^2)),
+      top_score_bias = mean(eap[th > 2] - th[th > 2]))
+  })
+}
+sims <- simplify2array(lapply(seq_len(reps), one_rep))
+```
+
+    Warning: Observed log-likelihood/log-posterior may still be increasing.
+      Final values were: 
+      -32101.363, -32101.361, -32101.358
+
+``` r
+
+round(apply(sims, 1:2, mean), 3)
+```
+
+                   normal Davidian4
+    slope_rmse      0.111     0.071
+    intercept_rmse  0.117     0.056
+    top_score_bias -0.784    -0.452
+
+``` r
+
+round(apply(sims, 1:2, sd) / sqrt(reps), 3)  # Monte Carlo standard errors
+```
+
+                   normal Davidian4
+    slope_rmse      0.002     0.002
+    intercept_rmse  0.002     0.002
+    top_score_bias  0.006     0.009
+
+The first table averages over the replications, the second gives the
+Monte Carlo standard errors of those averages. The root mean squared
+error of the item parameters is much smaller under the Davidian model:
+the intercepts’ error falls from 0.117 to 0.056, and the slopes’ from
+0.111 to 0.071. The scores of people more than two standard deviations
+above the mean are too low under both models, but the bias is -0.78 with
+the normal prior and -0.45 with the Davidian one. These are the same
+conclusions as from the single data set, now with a measure of their
+precision.
+
+## 7. Summary
+
 When the latent distribution is suspected to be skewed, comparing a
 Davidian model with the normal model costs little and protects both the
 item parameters and the scores at the ends of the scale. [Tutorial
@@ -206,3 +268,7 @@ takes the next step, mixtures of latent classes, with
 - Woods, C. M., & Lin, N. (2009). Item response theory with estimation
   of the latent density using Davidian curves. *Applied Psychological
   Measurement, 33*(2), 102–117.
+
+------------------------------------------------------------------------
+
+*Precompiled with mirt 1.49 on December 12, 2026.*

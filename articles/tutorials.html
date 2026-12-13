@@ -120,7 +120,8 @@ installed; the code can be copied from each page into an R session.</p>
 <td><a href="tutorial-00-quickstart.html">0. Quickstart</a></td>
 <td>The 2PL in slope–intercept form and EM estimation; Rasch vs 2PL;
 <span class="math inline">\(M_2\)</span>, <span class="math inline">\(S\text{-}X^2\)</span> and local dependence; item
-curves and information; EAP scores and reliability; saving a fit</td>
+curves and information; EAP scores and reliability; expected scores and
+factor loadings; saving a fit</td>
 <td><code>LSAT7</code></td>
 </tr>
 <tr class="even">
@@ -129,8 +130,8 @@ items</a></td>
 <td>Scoring with a key; Rasch, 2PL and 3PL with a prior on guessing;
 likelihood-ratio tests and <span class="math inline">\(M_2\)</span>;
 <span class="math inline">\(S\text{-}X^2\)</span> with FDR adjustment,
-infit and outfit; <span class="math inline">\(Q_3\)</span>; spotting a
-possibly miskeyed item</td>
+infit and outfit; <span class="math inline">\(Q_3\)</span>; checking a
+suspect key with the nominal model; the 4PL with priors</td>
 <td><code>SAT12</code></td>
 </tr>
 <tr class="odd">
@@ -139,52 +140,58 @@ items</a></td>
 <td>Graded response, rating scale, partial credit, generalized partial
 credit and nominal models; nested and non-nested comparisons; checking
 category order with the nominal model; category curves, information and
-conditional reliability</td>
+conditional reliability; the graded rating scale model; merging a sparse
+category</td>
 <td><code>Science</code></td>
 </tr>
 <tr class="even">
 <td><a href="tutorial-03-scoring.html">3. Scoring and reporting</a></td>
 <td>EAP, MAP, ML and WLE with missing responses; shrinkage and
 reliability; summed-score conversion tables; plausible values; scoring
-new patterns; person fit</td>
+new patterns; person fit; a simulation of each estimator’s bias and
+error across the scale</td>
 <td><code>SAT12</code></td>
 </tr>
 <tr class="odd">
 <td><a href="tutorial-04-dif.html">4. Multiple groups and DIF</a></td>
-<td>Identifying the scale across groups; screening all items; anchored
-DIF tests; DRF effect sizes; how DIF biases the group comparison</td>
+<td>Identifying the scale across groups; screening and sequential
+purification; anchored tests of uniform and non-uniform DIF; DRF effect
+sizes with confidence intervals; how DIF biases the group
+comparison</td>
 <td>simulated</td>
 </tr>
 <tr class="even">
 <td><a href="tutorial-05-multidimensional.html">5. Multidimensional and
 bifactor models</a></td>
-<td>The multidimensional 2PL and factor loadings; exploratory models and
-rotation; <code><a href="../reference/mirt.model.html">mirt.model()</a></code> syntax; <code><a href="../reference/bfactor.html">bfactor()</a></code> and
-explained common variance; how a unidimensional model overstates
-reliability</td>
+<td>The multidimensional 2PL and factor loadings; exploratory models,
+rotation and the number of factors; EM, QMCEM and MHRM;
+<code><a href="../reference/mirt.model.html">mirt.model()</a></code> syntax; <code><a href="../reference/bfactor.html">bfactor()</a></code> and explained
+common variance; how a unidimensional model overstates reliability</td>
 <td>simulated</td>
 </tr>
 <tr class="odd">
 <td><a href="tutorial-06-latent-densities.html">6. Latent distributions
 that are not normal</a></td>
 <td>Empirical histograms and Davidian curves; choosing a density;
-effects on item parameters and on scores at the ends of the scale</td>
+effects on item parameters and on scores at the ends of the scale; a
+50-replication check</td>
 <td>simulated</td>
 </tr>
 <tr class="even">
 <td><a href="tutorial-07-constraints-lltm-custom.html">7. Constraints,
 the LLTM and user-defined items</a></td>
 <td>The parameter table; equality constraints; the linear logistic test
-model with <code>item.formula</code>; a new item type with
-<code><a href="../reference/createItem.html">createItem()</a></code> and a prior to stabilize it</td>
+model with <code>item.formula</code> and its residuals; a new item type
+with <code><a href="../reference/createItem.html">createItem()</a></code> and a prior to stabilize it</td>
 <td>simulated</td>
 </tr>
 <tr class="odd">
 <td><a href="tutorial-08-inference-simulation.html">8. Inference and
 simulation</a></td>
 <td>Information-matrix methods; Wald and likelihood-ratio tests;
-profile-likelihood and bootstrap intervals; a Monte Carlo study of
-standard errors with SimDesign</td>
+profile-likelihood and bootstrap intervals; Monte Carlo studies with
+SimDesign of coverage across sample sizes and of sandwich standard
+errors under misspecification</td>
 <td>
 <code>LSAT7</code>, simulated</td>
 </tr>
@@ -193,8 +200,7 @@ standard errors with SimDesign</td>
 mixture models</a></td>
 <td>Latent class analysis with <code><a href="../reference/mdirt.html">mdirt()</a></code>; choosing the number
 of classes; classification accuracy; mixture Rasch models with
-<code><a href="../reference/multipleGroup.html">multipleGroup()</a></code>
-</td>
+<code><a href="../reference/multipleGroup.html">multipleGroup()</a></code>; local maxima and random starts</td>
 <td>simulated</td>
 </tr>
 </tbody>

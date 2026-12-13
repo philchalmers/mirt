@@ -196,6 +196,23 @@ cor(d_rasch, d_lltm)^2
 
     [1] 0.973
 
+Plotting the free Rasch intercepts against the LLTM predictions shows
+which items the features describe poorly; each cell of the design shares
+one prediction, so the vertical spread within a column is the
+item-specific residual \\\varepsilon_j\\:
+
+``` r
+
+plot(d_lltm, d_rasch, xlab = "LLTM prediction", ylab = "Rasch intercept",
+     pch = as.integer(design$operation), col = as.integer(design$steps))
+abline(0, 1, lty = 3)
+legend("topleft", bty = "n", pch = c(1:3, NA, NA), col = c(1, 1, 1, 1, 2),
+       lty = c(NA, NA, NA, 1, 1),
+       legend = c(levels(design$operation), "one step", "two steps"))
+```
+
+![](figures/tutorial-07-constraints-lltm-custom-unnamed-chunk-10-1.png)
+
 Interactions between features are tested by changing the formula:
 
 ``` r
@@ -282,7 +299,7 @@ cbind(round(cf, 2), xi = round(exp(cf[, "logxi"]), 2), true_xi = true$xi)
 ```
 
              a     d logxi    xi true_xi
-    LPE_1 2.47 -1.04 -0.78  0.46    4.00
+    LPE_1 2.48 -1.04 -0.78  0.46    4.00
     LPE_2 1.18  2.78  3.00 20.09    4.00
     LPE_3 1.18  7.17  3.00 20.09    0.25
     LPE_4 2.31 -0.24 -3.00  0.05    0.25
@@ -305,14 +322,6 @@ spec_lpe <- mirt.model("
   PRIOR = (17-20, logxi, norm, 0, 1)")
 mod_lpe_map <- mirt(dat2, spec_lpe, itemtype = itemtype, customItems = list(LPE = lpe),
                     verbose = FALSE)
-```
-
-    Warning: Observed log-likelihood/log-posterior may still be increasing.
-      Final values were: 
-      -31534.541, -31534.543, -31534.544
-
-``` r
-
 cf_map <- coef(mod_lpe_map, simplify = TRUE)$items[17:20, c("a", "d", "logxi")]
 cbind(round(cf_map, 2), xi = round(exp(cf_map[, "logxi"]), 2), true_xi = true$xi)
 ```
@@ -321,7 +330,7 @@ cbind(round(cf_map, 2), xi = round(exp(cf_map[, "logxi"]), 2), true_xi = true$xi
     LPE_1 2.37 -0.87 -0.69 0.50    4.00
     LPE_2 1.29  1.18  1.53 4.62    4.00
     LPE_3 1.22  4.30  0.13 1.14    0.25
-    LPE_4 1.19  2.48 -0.75 0.47    0.25
+    LPE_4 1.19  2.49 -0.75 0.47    0.25
 
 Because different parameter values can give almost the same curve, the
 curves are a better yardstick than the parameters. The largest vertical
@@ -356,3 +365,7 @@ the parameters usable.
 - Samejima, F. (2000). Logistic positive exponent family of models:
   Virtue of asymmetric item characteristic curves. *Psychometrika,
   65*(3), 319–335.
+
+------------------------------------------------------------------------
+
+*Precompiled with mirt 1.49 on December 12, 2026.*

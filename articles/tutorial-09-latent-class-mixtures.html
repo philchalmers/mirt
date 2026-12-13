@@ -110,11 +110,10 @@ number of classes</li>
 <li>combines classes with a continuous trait in a mixture IRT model with
 <code><a href="../reference/multipleGroup.html">multipleGroup()</a></code>
 </li>
+<li>shows why several random starts are needed</li>
 </ol>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://philchalmers.github.io/mirt/">mirt</a></span><span class="op">)</span></span></code></pre></div>
-<pre><code>Loading required package: stats4</code></pre>
-<pre><code>Loading required package: lattice</code></pre>
 <div class="section level2">
 <h2 id="latent-class-analysis">1. Latent class analysis<a class="anchor" aria-label="anchor" href="#latent-class-analysis"></a>
 </h2>
@@ -130,7 +129,7 @@ nodes are replaced by the classes.</p>
 <p>We simulate six right/wrong items for 1000 people in two classes,
 “masters” (40%) who answer most items correctly and “non-masters” (60%)
 who do not; item 4 is relatively easy for both.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">N</span> <span class="op">&lt;-</span> <span class="fl">1000</span></span>
 <span><span class="va">true_class</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"master"</span>, <span class="st">"non-master"</span><span class="op">)</span>, <span class="va">N</span>, replace <span class="op">=</span> <span class="cn">TRUE</span>, prob <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0.6</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>master       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.90</span>, <span class="fl">0.85</span>, <span class="fl">0.80</span>, <span class="fl">0.90</span>, <span class="fl">0.75</span>, <span class="fl">0.80</span><span class="op">)</span>,</span>
@@ -141,7 +140,7 @@ who do not; item 4 is relatively easy for both.</p>
 <p>Latent class models have local maxima, so <code>nruns</code> restarts
 the estimation from several random starting values and keeps the best
 solution:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lca</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="kw">function</span><span class="op">(</span><span class="va">C</span><span class="op">)</span> <span class="fu"><a href="../reference/mdirt.html">mdirt</a></span><span class="op">(</span><span class="va">dat</span>, <span class="va">C</span>, nruns <span class="op">=</span> <span class="fl">5</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">lca</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>classes <span class="op">=</span> <span class="fu"><a href="../reference/extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">m</span>, <span class="st">"nfact"</span><span class="op">)</span>,</span>
 <span>                          logLik <span class="op">=</span> <span class="fu"><a href="../reference/extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">m</span>, <span class="st">"logLik"</span><span class="op">)</span>,</span>
@@ -160,7 +159,7 @@ disagree, BIC is usually the safer guide for latent class models (Nylund
 et al., 2007).</p>
 <p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> gives each class’s probability and the
 response probabilities within each class:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">lca</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <pre><code>$Item_1
        category_1 category_2
@@ -207,7 +206,7 @@ the simulation, and the class proportions are close to 40% and 60%.</p>
 probabilities, <span class="math inline">\(P(c \mid \mathbf y_i) \propto
 \pi_c \prod_j p_{jc}^{y_{ij}}(1 - p_{jc})^{1-y_{ij}}\)</span>. Assigning
 each person to the most probable class:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">post</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fscores.html">fscores</a></span><span class="op">(</span><span class="va">lca</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">post</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code>  Class_1 Class_2
@@ -217,7 +216,7 @@ each person to the most probable class:</p>
 4   0.549   0.451
 5   0.051   0.949
 6   0.019   0.981</code></pre>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">assigned</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">post</span>, <span class="fl">1</span>, <span class="va">which.max</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">true_class</span>, <span class="va">assigned</span><span class="op">)</span></span></code></pre></div>
 <pre><code>            assigned
@@ -227,7 +226,7 @@ true_class     1   2
 <p>The proportion of people assigned correctly can be estimated without
 knowing the truth: the average of the largest posterior probability is
 the model’s own estimate of classification accuracy.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">post</span>, <span class="fl">1</span>, <span class="va">max</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code>[1] 0.9336</code></pre>
 <p>Here the estimate (0.934) is close to the actual proportion
@@ -247,7 +246,7 @@ no <code>group</code> argument.</p>
 the items get steadily harder; in the second class items 1–6 are 1.2
 logits harder and items 7–12 are 1.2 logits easier than in the
 first.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">N</span> <span class="op">&lt;-</span> <span class="fl">3000</span>; <span class="va">J</span> <span class="op">&lt;-</span> <span class="fl">12</span></span>
 <span><span class="va">d1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.5</span>, <span class="fl">1.5</span>, length.out <span class="op">=</span> <span class="va">J</span><span class="op">)</span></span>
 <span><span class="va">d2</span> <span class="op">&lt;-</span> <span class="va">d1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.2</span>, <span class="fl">1.2</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span>
@@ -260,7 +259,7 @@ first.</p>
 <span>                         itemtype <span class="op">=</span> <span class="st">"2PL"</span>, Theta <span class="op">=</span> <span class="va">theta</span><span class="op">[</span><span class="va">who</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <p>The one-class Rasch model and the two- and three-class mixtures:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rasch</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mirt.html">mirt</a></span><span class="op">(</span><span class="va">dat2</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"Rasch"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">mix2</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/multipleGroup.html">multipleGroup</a></span><span class="op">(</span><span class="va">dat2</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"Rasch"</span>, dentype <span class="op">=</span> <span class="st">"mixture-2"</span>,</span>
 <span>                       nruns <span class="op">=</span> <span class="fl">3</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
@@ -268,20 +267,20 @@ first.</p>
 <span>                       nruns <span class="op">=</span> <span class="fl">3</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <pre><code>Warning: Observed log-likelihood/log-posterior may still be increasing.
   Final values were: 
-  -19750.251, -19750.25, -19750.247</code></pre>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+  -19750.309, -19750.307, -19750.303</code></pre>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">rasch</span>, <span class="va">mix2</span><span class="op">)</span></span></code></pre></div>
 <pre><code>        AIC SABIC    HQ   BIC logLik      X2 df p
 rasch 39848 39885 39876 39926 -19911             
 mix2  39576 39652 39634 39738 -19761 299.986 14 0</code></pre>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">mix2</span>, <span class="va">mix3</span><span class="op">)</span></span></code></pre></div>
-<pre><code>       AIC SABIC    HQ   BIC logLik     X2 df    p
+<pre><code>       AIC SABIC    HQ   BIC logLik    X2 df     p
 mix2 39576 39652 39634 39738 -19761               
-mix3 39582 39698 39671 39829 -19750 21.481 14 0.09</code></pre>
+mix3 39583 39699 39671 39829 -19750 21.37 14 0.093</code></pre>
 <p>BIC clearly prefers two classes to one, and two to three. The
 intercepts of each class and the class proportions:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mix2</span>, simplify <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">cf</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">items</span><span class="op">[</span>, <span class="st">"d"</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code>        MIXTURE_1 MIXTURE_2
@@ -297,7 +296,7 @@ Item_9       1.82      0.64
 Item_10      2.11      0.81
 Item_11      2.12      1.18
 Item_12      2.13      1.61</code></pre>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">cf</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">class_proportion</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code>MIXTURE_1.pi MIXTURE_2.pi 
       0.4311       0.5689 </code></pre>
@@ -308,14 +307,14 @@ true 35%. Each class’s mean is fixed at 0 for identification, so the
 intercepts are compared within a class, not across classes. Posterior
 class probabilities come from <code><a href="../reference/fscores.html">fscores()</a></code> with
 <code>method = "classify"</code>:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">post2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fscores.html">fscores</a></span><span class="op">(</span><span class="va">mix2</span>, method <span class="op">=</span> <span class="st">"classify"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">mix_class</span>, assigned <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">post2</span>, <span class="fl">1</span>, <span class="va">which.max</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code>         assigned
 mix_class    1    2
         1  420 1517
         2  800  263</code></pre>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">post2</span>, <span class="fl">1</span>, <span class="va">max</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code>[1] 0.773</code></pre>
 <p>About three quarters of the people are classified correctly, and
@@ -326,6 +325,78 @@ explained either by a different class or by a different <span class="math inline
 models need large samples and several random starts, and their classes
 should be interpreted through the item parameters, as here, rather than
 taken as given.</p>
+</div>
+<div class="section level2">
+<h2 id="local-maxima-and-random-starts">4. Local maxima and random starts<a class="anchor" aria-label="anchor" href="#local-maxima-and-random-starts"></a>
+</h2>
+<p>The likelihood of a mixture model usually has several local maxima,
+which is why <code>nruns</code> restarts the estimation from random
+starting values. With <code>return_max = FALSE</code>,
+<code><a href="../reference/multipleGroup.html">multipleGroup()</a></code> returns every run instead of only the best
+one, which shows how much the starting values matter:</p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">runs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/multipleGroup.html">multipleGroup</a></span><span class="op">(</span><span class="va">dat2</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"Rasch"</span>, dentype <span class="op">=</span> <span class="st">"mixture-2"</span>,</span>
+<span>                      nruns <span class="op">=</span> <span class="fl">10</span>, return_max <span class="op">=</span> <span class="cn">FALSE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">ll</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">runs</span>, <span class="va">logLik</span><span class="op">)</span></span>
+<span><span class="va">props</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">runs</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">m</span>, simplify <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">class_proportion</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>run <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">ll</span><span class="op">)</span>, logLik <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">ll</span>, <span class="fl">2</span><span class="op">)</span>, smaller_class <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">props</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">[</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">ll</span><span class="op">)</span>, <span class="op">]</span></span></code></pre></div>
+<pre><code>   run logLik smaller_class
+3    3 -19761         0.431
+10  10 -19761         0.431
+7    7 -19761         0.431
+5    5 -19761         0.430
+9    9 -19761         0.433
+8    8 -19761         0.433
+6    6 -19761         0.433
+1    1 -19761         0.433
+4    4 -19761         0.433
+2    2 -19761         0.433</code></pre>
+<p>Here every run reaches the same maximum and the same class sizes,
+which is reassuring: with two well-separated classes and 3000 people the
+likelihood is well behaved. The three-class model, which section 3
+showed is more than the data support, is a different matter:</p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">runs3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/multipleGroup.html">multipleGroup</a></span><span class="op">(</span><span class="va">dat2</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"Rasch"</span>, dentype <span class="op">=</span> <span class="st">"mixture-3"</span>,</span>
+<span>                       nruns <span class="op">=</span> <span class="fl">10</span>, return_max <span class="op">=</span> <span class="cn">FALSE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<pre><code>Warning: Observed log-likelihood/log-posterior may still be increasing.
+  Final values were: 
+  -19752.277, -19752.277, -19752.275</code></pre>
+<pre><code>Warning: Observed log-likelihood/log-posterior may still be increasing.
+  Final values were: 
+  -19751.08, -19751.08, -19751.078</code></pre>
+<pre><code>Warning: Observed log-likelihood/log-posterior may still be increasing.
+  Final values were: 
+  -19750.178, -19750.176, -19750.175</code></pre>
+<pre><code>Warning: Observed log-likelihood/log-posterior may still be increasing.
+  Final values were: 
+  -19751.103, -19751.101, -19751.099</code></pre>
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ll3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">runs3</span>, <span class="va">logLik</span><span class="op">)</span></span>
+<span><span class="va">props3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">runs3</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">m</span>, simplify <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">class_proportion</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">props3</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"smallest"</span>, <span class="st">"middle"</span>, <span class="st">"largest"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>logLik <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">ll3</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">props3</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">ll3</span><span class="op">)</span>, <span class="op">]</span></span></code></pre></div>
+<pre><code>      logLik smallest middle largest
+ [1,] -19750    0.220  0.331   0.449
+ [2,] -19750    0.199  0.332   0.469
+ [3,] -19750    0.214  0.340   0.445
+ [4,] -19751    0.105  0.438   0.458
+ [5,] -19751    0.121  0.438   0.441
+ [6,] -19751    0.139  0.419   0.442
+ [7,] -19751    0.060  0.406   0.534
+ [8,] -19751    0.169  0.393   0.438
+ [9,] -19751    0.168  0.390   0.441
+[10,] -19752    0.244  0.318   0.438</code></pre>
+<p>The log-likelihoods of the ten runs are within about two points of
+each other, but the class sizes are not: the smallest class ranges from
+about 6% to 24% of the sample. The likelihood is nearly flat along these
+different solutions, which is what happens when a model has more classes
+than the data can identify, and a single run could have stopped at any
+of them. In practice: use at least 10 random starts, check that the best
+log-likelihood is reached by more than one run, and be wary of a
+solution found only once.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
@@ -344,6 +415,8 @@ on the number of classes in latent class analysis and growth mixture
 modeling: A Monte Carlo simulation study. <em>Structural Equation
 Modeling, 14</em>(4), 535–569.</li>
 </ul>
+<hr>
+<p><em>Precompiled with mirt 1.49 on December 12, 2026.</em></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

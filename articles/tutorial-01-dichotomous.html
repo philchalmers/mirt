@@ -113,12 +113,12 @@ guessing parameter</li>
 </li>
 <li>checks item fit (<span class="math inline">\(S\text{-}X^2\)</span>,
 infit and outfit) and local dependence</li>
-<li>looks at two items with almost no slope</li>
+<li>looks at two items with almost no slope, and checks the key of one
+with the nominal response model</li>
+<li>tries a 4PL with priors on both asymptotes</li>
 </ol>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://philchalmers.github.io/mirt/">mirt</a></span><span class="op">)</span></span></code></pre></div>
-<pre><code>Loading required package: stats4</code></pre>
-<pre><code>Loading required package: lattice</code></pre>
 <div class="section level2">
 <h2 id="scoring-the-data">1. Scoring the data<a class="anchor" aria-label="anchor" href="#scoring-the-data"></a>
 </h2>
@@ -127,12 +127,12 @@ on 32 multiple-choice items of a 12th-grade science test; a value of 8
 marks an omitted item. <code><a href="../reference/key2binary.html">key2binary()</a></code> scores each response as
 1 if it matches the key and 0 otherwise, so omissions are scored as
 wrong.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">key</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">4</span>,<span class="fl">5</span>,<span class="fl">2</span>,<span class="fl">3</span>,<span class="fl">1</span>,<span class="fl">2</span>,<span class="fl">1</span>,<span class="fl">3</span>,<span class="fl">1</span>,<span class="fl">2</span>,<span class="fl">4</span>,<span class="fl">2</span>,<span class="fl">1</span>,<span class="fl">5</span>,<span class="fl">3</span>,<span class="fl">4</span>,<span class="fl">4</span>,<span class="fl">1</span>,<span class="fl">4</span>,<span class="fl">3</span>,<span class="fl">3</span>,<span class="fl">4</span>,<span class="fl">1</span>,<span class="fl">3</span>,<span class="fl">5</span>,<span class="fl">1</span>,<span class="fl">3</span>,<span class="fl">1</span>,<span class="fl">5</span>,<span class="fl">4</span>,<span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/key2binary.html">key2binary</a></span><span class="op">(</span><span class="va">SAT12</span>, <span class="va">key</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span></code></pre></div>
 <pre><code>[1] 600  32</code></pre>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <pre><code> Item.1  Item.2  Item.3  Item.4  Item.5  Item.6  Item.7  Item.8  Item.9 Item.10 
    0.28    0.57    0.28    0.38    0.62    0.16    0.76    0.20    0.88    0.42 
@@ -174,7 +174,7 @@ added in the model syntax. With five options, <span class="math inline">\(g_j \a
 = 0.35\)</span>. The <code>PRIOR</code> line applies it to items 1 to
 32, and estimation becomes maximum a posteriori (MAP) for those
 parameters.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_rasch</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mirt.html">mirt</a></span><span class="op">(</span><span class="va">dat</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"Rasch"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">mod_2pl</span>   <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mirt.html">mirt</a></span><span class="op">(</span><span class="va">dat</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"2PL"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
@@ -183,7 +183,7 @@ parameters.</p>
 <span><span class="st">  PRIOR = (1-32, g, norm, -1.4, 0.5)"</span><span class="op">)</span></span>
 <span><span class="va">mod_3pl</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mirt.html">mirt</a></span><span class="op">(</span><span class="va">dat</span>, <span class="va">spec_3pl</span>, itemtype <span class="op">=</span> <span class="st">"3PL"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p>For comparison, the 3PL without a prior:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_3pl_ml</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mirt.html">mirt</a></span><span class="op">(</span><span class="va">dat</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"3PL"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">g_ml</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod_3pl_ml</span>, simplify <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span><span class="op">[</span>, <span class="st">"g"</span><span class="op">]</span></span>
 <span><span class="va">g_map</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod_3pl</span>, simplify <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span><span class="op">[</span>, <span class="st">"g"</span><span class="op">]</span></span>
@@ -201,7 +201,7 @@ between 0.08 and 0.27.</p>
 </h2>
 <p>The Rasch model is the 2PL with equal slopes, so the likelihood-ratio
 test applies:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">mod_rasch</span>, <span class="va">mod_2pl</span><span class="op">)</span></span></code></pre></div>
 <pre><code>            AIC SABIC    HQ   BIC logLik      X2 df p
 mod_rasch 19353 19393 19409 19498  -9643             
@@ -213,7 +213,7 @@ agrees: the items differ in how well they discriminate.</p>
 not maximised and the likelihood-ratio statistic does not have its usual
 distribution. <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> reports both the log-likelihood and
 the log-posterior, but no test:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">mod_2pl</span>, <span class="va">mod_3pl</span><span class="op">)</span></span></code></pre></div>
 <pre><code>          AIC SABIC    HQ   BIC logLik logPost df
 mod_2pl 19106 19184 19215 19387  -9489   -9489 NA
@@ -221,7 +221,7 @@ mod_3pl 19075 19192 19239 19497  -9441   -9454 32</code></pre>
 <p>A fairer comparison is limited-information fit. <span class="math inline">\(M_2\)</span> uses the proportion correct for every
 item and the joint proportion correct for every pair, and its RMSEA and
 SRMSR measure the size of the misfit:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>Rasch <span class="op">=</span> <span class="fu"><a href="../reference/M2.html">M2</a></span><span class="op">(</span><span class="va">mod_rasch</span><span class="op">)</span>, `2PL` <span class="op">=</span> <span class="fu"><a href="../reference/M2.html">M2</a></span><span class="op">(</span><span class="va">mod_2pl</span><span class="op">)</span>, `3PL` <span class="op">=</span> <span class="fu"><a href="../reference/M2.html">M2</a></span><span class="op">(</span><span class="va">mod_3pl</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code>         M2  df p RMSEA RMSEA_5 RMSEA_95 SRMSR   TLI   CFI
 Rasch 992.4 495 0 0.041   0.037    0.045 0.070 0.893 0.894
@@ -255,7 +255,7 @@ distribution of the summed score given <span class="math inline">\(\theta\)</spa
 Lord–Wingersky recursion. With 32 items there are many tests, so the
 <span class="math inline">\(p\)</span>-values are adjusted for the false
 discovery rate:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_2pl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/itemfit.html">itemfit</a></span><span class="op">(</span><span class="va">mod_2pl</span>, p.adjust <span class="op">=</span> <span class="st">"fdr"</span><span class="op">)</span></span>
 <span><span class="va">fit_2pl</span><span class="op">[</span><span class="va">fit_2pl</span><span class="op">$</span><span class="va">p.S_X2</span> <span class="op">&lt;</span> <span class="fl">0.05</span>, <span class="op">]</span></span></code></pre></div>
 <pre><code>      item S_X2 df.S_X2 RMSEA.S_X2 p.S_X2
@@ -275,11 +275,11 @@ P_{ij}(1 - P_{ij})\)</span>, which down-weights the responses of people
 far from the item. Both have expectation 1; values well below 1 mean the
 item discriminates more than the model allows and values above 1 mean
 less.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rasch_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/itemfit.html">itemfit</a></span><span class="op">(</span><span class="va">mod_rasch</span>, fit_stats <span class="op">=</span> <span class="st">"infit"</span><span class="op">)</span></span>
 <span><span class="va">rasch_fit</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">rasch_fit</span><span class="op">$</span><span class="va">infit</span><span class="op">)</span>, <span class="op">]</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">30</span><span class="op">:</span><span class="fl">32</span><span class="op">)</span>, <span class="op">]</span></span></code></pre></div>
 <pre><code>      item outfit z.outfit infit z.infit
-18 Item.18  0.766   -5.144 0.811  -5.447
+18 Item.18  0.766   -5.144 0.811  -5.446
 26 Item.26  0.794   -5.998 0.826  -6.395
 2   Item.2  0.797   -5.446 0.845  -5.720
 30 Item.30  1.097    2.472 1.086   2.817
@@ -301,7 +301,7 @@ P_j(\hat\theta_i)\)</span> of two items. With <span class="math inline">\(J\)</s
 independence is about <span class="math inline">\(-1/(J - 1) \approx
 -0.03\)</span>, and values above about 0.2 are often taken as a sign of
 dependence.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">q3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">mod_2pl</span>, type <span class="op">=</span> <span class="st">"Q3"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">q3</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/lower.tri.html" class="external-link">lower.tri</a></span><span class="op">(</span><span class="va">q3</span>, diag <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">q3</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
@@ -314,7 +314,7 @@ long test.</p>
 <h2 id="items-with-almost-no-slope">6. Items with almost no slope<a class="anchor" aria-label="anchor" href="#items-with-almost-no-slope"></a>
 </h2>
 <p>The 2PL slopes, sorted:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod_2pl</span>, simplify <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span><span class="op">[</span>, <span class="st">"a1"</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <pre><code>Item.32 Item.12 Item.30  Item.9  Item.4 Item.21 Item.23  Item.8 Item.16 Item.25 
@@ -329,14 +329,16 @@ Item.27 Item.31
 correctly says almost nothing about the student’s ability. Plotting the
 curves of the weakest and strongest items makes the difference
 visible:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod_2pl</span>, type <span class="op">=</span> <span class="st">"trace"</span>, which.items <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">32</span>, <span class="fl">31</span>, <span class="fl">2</span><span class="op">)</span>, facet_items <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="tutorial-01-dichotomous_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
+<div class="figure" style="text-align: center">
+<p><img src="figures/tutorial-01-dichotomous-unnamed-chunk-12-1.png" alt=""></p>
+</div>
 <p>Near-zero slopes on a multiple-choice test are often caused by a
 miskeyed item or by a distractor that attracts able students. The
 proportion choosing each option, split by the summed score on the other
 items, is a quick check:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">total</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">dat</span><span class="op">[</span>, <span class="op">-</span><span class="fl">32</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">grp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">total</span>, <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">total</span>, <span class="fl">0</span><span class="op">:</span><span class="fl">4</span> <span class="op">/</span> <span class="fl">4</span><span class="op">)</span>, include.lowest <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/proportions.html" class="external-link">prop.table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">grp</span>, option <span class="op">=</span> <span class="va">SAT12</span><span class="op">[</span>, <span class="fl">32</span><span class="op">]</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
@@ -353,10 +355,78 @@ of a miskeyed item. The key used here is the one distributed with the
 original TESTFACT analyses of these data, and, as the
 <code><a href="../reference/SAT12.html">?SAT12</a></code> help page notes, the key for item 32 should probably
 be 3 rather than 5. With real data, a pattern like this is a reason to
-check the key and the item’s content before any further analysis. The
-nominal response model in <a href="tutorial-02-polytomous.html">Tutorial
-2</a> models every option at once and makes the same check inside the
-IRT model.</p>
+check the key and the item’s content before any further analysis. ## 7.
+Checking the key with the nominal response model</p>
+<p>The nominal response model (see <a href="tutorial-02-polytomous.html">Tutorial 2</a>) can be fitted to the
+chosen options of item 32 directly, while the other 31 items stay scored
+right/wrong. Each option <span class="math inline">\(k\)</span> gets its
+own slope <span class="math inline">\(a\,s_k\)</span> and intercept
+<span class="math inline">\(d_k\)</span>, <span class="math inline">\(P(y = k \mid \theta) \propto \exp(a s_k \theta +
+d_k)\)</span>, so the option that is chosen more often as <span class="math inline">\(\theta\)</span> increases is the one with the
+largest slope, whatever the key says. Omitted responses are treated as
+missing.</p>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">item32</span> <span class="op">&lt;-</span> <span class="va">SAT12</span><span class="op">[</span>, <span class="fl">32</span><span class="op">]</span></span>
+<span><span class="va">item32</span><span class="op">[</span><span class="va">item32</span> <span class="op">==</span> <span class="fl">8</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
+<span><span class="va">mixdat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">dat</span><span class="op">[</span>, <span class="op">-</span><span class="fl">32</span><span class="op">]</span>, Item.32 <span class="op">=</span> <span class="va">item32</span><span class="op">)</span></span>
+<span><span class="va">mod_nom32</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mirt.html">mirt</a></span><span class="op">(</span><span class="va">mixdat</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"2PL"</span>, <span class="fl">31</span><span class="op">)</span>, <span class="st">"nominal"</span><span class="op">)</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">cf32</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod_nom32</span><span class="op">)</span><span class="op">$</span><span class="va">Item.32</span></span>
+<span><span class="va">option_slopes</span> <span class="op">&lt;-</span> <span class="va">cf32</span><span class="op">[</span><span class="fl">1</span>, <span class="st">"a1"</span><span class="op">]</span> <span class="op">*</span> <span class="va">cf32</span><span class="op">[</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"ak"</span>, <span class="fl">0</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">option_slopes</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"option"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">option_slopes</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<pre><code>option 1 option 2 option 3 option 4 option 5 
+   0.000   -0.442    0.393   -0.194    0.244 </code></pre>
+<p>Option 3 has the largest slope, and the keyed option 5 is barely
+above the reference option 1. The trace lines show the same thing:</p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/itemplot.html">itemplot</a></span><span class="op">(</span><span class="va">mod_nom32</span>, <span class="fl">32</span><span class="op">)</span></span></code></pre></div>
+<div class="figure" style="text-align: center">
+<p><img src="figures/tutorial-01-dichotomous-unnamed-chunk-15-1.png" alt=""></p>
+</div>
+<p>Rescoring item 32 with option 3 as the correct answer and refitting
+the 2PL:</p>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">dat_rekey</span> <span class="op">&lt;-</span> <span class="va">dat</span></span>
+<span><span class="va">dat_rekey</span><span class="op">[</span>, <span class="fl">32</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">SAT12</span><span class="op">[</span>, <span class="fl">32</span><span class="op">]</span> <span class="op">==</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">mod_rekey</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mirt.html">mirt</a></span><span class="op">(</span><span class="va">dat_rekey</span>, <span class="fl">1</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>original_key <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod_2pl</span>, simplify <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span><span class="op">[</span><span class="fl">32</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a1"</span>, <span class="st">"d"</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>      key_3        <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod_rekey</span>, simplify <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span><span class="op">[</span><span class="fl">32</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a1"</span>, <span class="st">"d"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
+<pre><code>                 a1       d
+original_key 0.1295 -1.6516
+key_3        0.4903 -0.2372</code></pre>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/itemfit.html">itemfit</a></span><span class="op">(</span><span class="va">mod_rekey</span><span class="op">)</span><span class="op">[</span><span class="fl">32</span>, <span class="op">]</span></span></code></pre></div>
+<pre><code>      item  S_X2 df.S_X2 RMSEA.S_X2 p.S_X2
+32 Item.32 23.51      20      0.017  0.265</code></pre>
+<p>The slope rises from 0.13 to 0.49 and the item fits. Whether 3 is the
+right key is a question about the item’s content, but the model has made
+the case for asking it.</p>
+</div>
+<div class="section level2">
+<h2 id="an-upper-asymptote-the-4pl">8. An upper asymptote: the 4PL<a class="anchor" aria-label="anchor" href="#an-upper-asymptote-the-4pl"></a>
+</h2>
+<p>The 4PL adds an upper asymptote <span class="math inline">\(u_j\)</span>, <span class="math inline">\(P = g_j
++ (u_j - g_j)\,\sigma(a_j\theta + d_j)\)</span>, for items that even
+very able students sometimes miss through carelessness. Like <span class="math inline">\(g_j\)</span>, <span class="math inline">\(u_j\)</span> is informed only by the few people at
+one end of the scale, so a prior is essentially required. Here <span class="math inline">\(\operatorname{logit}(u_j)
+\sim N(3, 0.5^2)\)</span>, which centres <span class="math inline">\(u_j\)</span> near 0.95:</p>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">spec_4pl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mirt.model.html">mirt.model</a></span><span class="op">(</span><span class="st">"</span></span>
+<span><span class="st">  F = 1-32</span></span>
+<span><span class="st">  PRIOR = (1-32, g, norm, -1.4, 0.5), (1-32, u, norm, 3, 0.5)"</span><span class="op">)</span></span>
+<span><span class="va">mod_4pl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mirt.html">mirt</a></span><span class="op">(</span><span class="va">dat</span>, <span class="va">spec_4pl</span>, itemtype <span class="op">=</span> <span class="st">"4PL"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod_4pl</span>, simplify <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span><span class="op">[</span>, <span class="st">"u"</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
+<pre><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+  0.941   0.953   0.955   0.959   0.961   0.982 </code></pre>
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/M2.html">M2</a></span><span class="op">(</span><span class="va">mod_4pl</span><span class="op">)</span></span></code></pre></div>
+<pre><code>         M2  df     p RMSEA RMSEA_5 RMSEA_95 SRMSR   TLI   CFI
+stats 497.2 400 0.001  0.02   0.014    0.026 0.042 0.974 0.979</code></pre>
+<p><span class="math inline">\(M_2\)</span> improves a little over the
+3PL, but the upper asymptotes barely move from the centre of the prior:
+with 600 students the data say almost nothing about <span class="math inline">\(u_j\)</span>, and the improvement in fit is bought
+with 32 parameters that the prior, not the data, determines. For this
+test the 2PL (or a 3PL with a prior) is the defensible choice.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
@@ -374,6 +444,8 @@ analysis</em>. MESA Press.</li>
 equating performance of the three-parameter logistic model. <em>Applied
 Psychological Measurement, 8</em>(2), 125–145.</li>
 </ul>
+<hr>
+<p><em>Precompiled with mirt 1.49 on December 12, 2026.</em></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

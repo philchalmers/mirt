@@ -13,6 +13,7 @@ probabilities. This tutorial
 4.  uses the nominal model to check whether the categories are ordered
     as intended
 5.  plots category curves and information, and checks fit
+6.  fits the graded rating scale model and merges a sparse category
 
 ``` r
 
@@ -221,7 +222,7 @@ spacing.
 plot(mod_grm, type = "trace")
 ```
 
-![](tutorial-02-polytomous_files/figure-html/unnamed-chunk-9-1.png)
+![](figures/tutorial-02-polytomous-unnamed-chunk-9-1.png)
 
 The information of a polytomous item is
 
@@ -237,14 +238,14 @@ several thresholds, the information is spread over a wider range of
 plot(mod_grm, type = "infotrace", facet_items = FALSE)
 ```
 
-![](tutorial-02-polytomous_files/figure-html/unnamed-chunk-10-1.png)
+![](figures/tutorial-02-polytomous-unnamed-chunk-10-1.png)
 
 ``` r
 
 plot(mod_grm, type = "rxx")
 ```
 
-![](tutorial-02-polytomous_files/figure-html/unnamed-chunk-10-2.png)
+![](figures/tutorial-02-polytomous-unnamed-chunk-10-2.png)
 
 `Future` contributes most of the information. The conditional
 reliability \\I(\theta) / \\I(\theta) + 1\\\\ peaks at about 0.71, stays
@@ -295,6 +296,97 @@ The SRMSR (0.07) shows that the residual correlations are modest. The
 item-level statistics and the nominal model above are the more
 informative checks for a scale this short.
 
+## 8. A rating scale version of the GRM
+
+The rating scale model constrains the GPCM so that all items share one
+set of step parameters. The graded rating scale model
+(`itemtype = "grsm"`; Muraki, 1990) does the same for the GRM: the
+category parameters (`b1`–`b3` below) are common to all items, each
+item’s are shifted by a single location parameter `c` (fixed at 0 for
+the first item), and the slopes stay free. It suits scales whose items
+share a response format, as here.
+
+``` r
+
+mod_grsm <- mirt(Science, 1, itemtype = "grsm", verbose = FALSE)
+coef(mod_grsm, simplify = TRUE)$items
+```
+
+               a1    b1    b2      b3       c
+    Comfort 1.718 3.549 1.683 -0.9554  0.0000
+    Work    1.117 3.549 1.683 -0.9554 -0.9469
+    Future  1.245 3.549 1.683 -0.9554 -0.2943
+    Benefit 1.114 3.549 1.683 -0.9554 -0.6830
+
+``` r
+
+anova(mod_grsm, mod_grm)
+```
+
+              AIC SABIC   HQ  BIC logLik     X2 df p
+    mod_grsm 3264  3272 3280 3304  -1622            
+    mod_grm  3250  3263 3275 3313  -1609 26.174  6 0
+
+As with the RSM in section 3, the common-threshold constraint is
+rejected: the items differ in the spacing of their categories, not only
+in their location.
+
+## 9. Merging a sparse category
+
+Only 5 people chose the lowest category of `Comfort`, so its first
+threshold has a large standard error:
+
+``` r
+
+mod_grm_se <- mirt(Science, 1, SE = TRUE, verbose = FALSE)
+coef(mod_grm_se, IRTpars = TRUE, printSE = TRUE)$Comfort
+```
+
+             a     b1      b2     b3
+    par 1.0418 -4.669 -2.5341 1.4073
+    SE  0.1883  0.813  0.3914 0.2307
+
+Merging categories 1 and 2 of that item removes the poorly determined
+threshold. The item then has three categories while the others keep
+four, which
+[`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.md)
+handles without any change to the call:
+
+``` r
+
+sci_merged <- Science
+sci_merged$Comfort[sci_merged$Comfort == 1] <- 2
+mod_merged <- mirt(sci_merged, 1, SE = TRUE, verbose = FALSE)
+coef(mod_merged, IRTpars = TRUE, printSE = TRUE)$Comfort
+```
+
+             a      b1     b2
+    par 0.9950 -2.6392 1.4541
+    SE  0.1806  0.4144 0.2424
+
+``` r
+
+c(original = marginal_rxx(mod_grm), merged = marginal_rxx(mod_merged))
+```
+
+    original   merged 
+      0.6688   0.6694 
+
+``` r
+
+cor(fscores(mod_grm), fscores(mod_merged))
+```
+
+           F1
+    F1 0.9998
+
+The remaining thresholds and the slope of `Comfort` hardly change, the
+reliability is the same, and the scores correlate almost perfectly.
+Merging costs nothing here and removes an unstable parameter; with a
+larger sample the rare category could be kept. Note that the two models
+are fitted to different data, so their likelihoods and information
+criteria cannot be compared.
+
 ## References
 
 - Bock, R. D. (1972). Estimating item parameters and latent ability when
@@ -305,6 +397,8 @@ informative checks for a scale this short.
   Mathematical and Statistical Psychology, 66*(2), 245–276.
 - Masters, G. N. (1982). A Rasch model for partial credit scoring.
   *Psychometrika, 47*(2), 149–174.
+- Muraki, E. (1990). Fitting a polytomous item response model to
+  Likert-type data. *Applied Psychological Measurement, 14*(1), 59–71.
 - Muraki, E. (1992). A generalized partial credit model: Application of
   an EM algorithm. *Applied Psychological Measurement, 16*(2), 159–176.
 - Samejima, F. (1969). Estimation of latent ability using a response
@@ -313,3 +407,7 @@ informative checks for a scale this short.
 - Thissen, D., Cai, L., & Bock, R. D. (2010). The nominal categories
   item response model. In M. L. Nering & R. Ostini (Eds.), *Handbook of
   polytomous item response theory models* (pp. 43–75). Routledge.
+
+------------------------------------------------------------------------
+
+*Precompiled with mirt 1.49 on December 12, 2026.*

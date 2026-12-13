@@ -376,7 +376,7 @@ a single item. The item characteristic (trace) curves are drawn with
 plot(m2pl, type = "trace", facet_items = FALSE)
 ```
 
-![](tutorial-00-quickstart_files/figure-html/unnamed-chunk-13-1.png)
+![](figures/tutorial-00-quickstart-unnamed-chunk-13-1.png)
 
 The Fisher information that item \\j\\ contributes at \\\theta\\ is, for
 the 2PL,
@@ -392,20 +392,76 @@ information is the sum over items, and the conditional standard error of
 plot(m2pl, type = "infoSE")
 ```
 
-![](tutorial-00-quickstart_files/figure-html/unnamed-chunk-14-1.png)
+![](figures/tutorial-00-quickstart-unnamed-chunk-14-1.png)
 
 ``` r
 
 itemplot(m2pl, 3, type = "infotrace")
 ```
 
-![](tutorial-00-quickstart_files/figure-html/unnamed-chunk-15-1.png)
+![](figures/tutorial-00-quickstart-unnamed-chunk-15-1.png)
 
 The test is most precise below the mean: all items are easy, so they
 discriminate best among examinees of low ability; the test information
 peaks at about \\\theta = -1.1\\. Even there it is only about 1.47, so
 the standard error never drops below about 0.83. Five items cannot
 measure any examinee precisely.
+
+The expected summed score, \\E(S \mid \theta) = \sum_j P_j(\theta)\\,
+links the latent scale back to the number-correct scale.
+`plot(type = "score")` draws it, and
+[`expected.test()`](https://philchalmers.github.io/mirt/reference/expected.test.md)
+evaluates it at chosen values of \\\theta\\:
+
+``` r
+
+plot(m2pl, type = "score")
+```
+
+![](figures/tutorial-00-quickstart-unnamed-chunk-16-1.png)
+
+``` r
+
+expected.test(m2pl, matrix(c(-2, -1, 0, 1, 2)))
+```
+
+    [1] 1.697 2.846 3.899 4.492 4.772
+
+An examinee at the mean is expected to answer about 3.9 of the 5 items
+correctly, which is another view of how easy the test is.
+
+Finally, [`summary()`](https://rdrr.io/r/base/summary.html) re-expresses
+the slopes as standardized factor loadings, \\\lambda_j = (a_j / 1.702)
+/ \sqrt{1 + (a_j / 1.702)^2}\\, the metric of item factor analysis (see
+[Tutorial
+5](https://philchalmers.github.io/mirt/articles/tutorial-05-multidimensional.md)):
+
+``` r
+
+summary(m2pl)
+```
+
+              F1    h2
+    Item.1 0.502 0.252
+    Item.2 0.536 0.287
+    Item.3 0.708 0.501
+    Item.4 0.410 0.168
+    Item.5 0.397 0.157
+
+           SE.F1
+    Item.1 0.067
+    Item.2 0.060
+    Item.3 0.066
+    Item.4 0.060
+    Item.5 0.069
+
+    SS loadings:  1.366 
+    Proportion Var:  0.273 
+
+    Factor correlations: 
+
+       F1
+    F1  1
 
 ## 6. Scores and reliability
 
@@ -521,6 +577,26 @@ saveRDS(m2pl, "m2pl.rds")
 m2pl <- readRDS("m2pl.rds")
 ```
 
+## 8. Where next
+
+- [Tutorial
+  1](https://philchalmers.github.io/mirt/articles/tutorial-01-dichotomous.md)
+  compares the Rasch, 2PL, 3PL and 4PL models on a longer test and goes
+  further into item fit.
+- [Tutorial
+  2](https://philchalmers.github.io/mirt/articles/tutorial-02-polytomous.md)
+  covers items with ordered categories.
+- [Tutorial
+  3](https://philchalmers.github.io/mirt/articles/tutorial-03-scoring.md)
+  compares the scoring methods of
+  [`fscores()`](https://philchalmers.github.io/mirt/reference/fscores.md)
+  in detail.
+- [Tutorials
+  4–9](https://philchalmers.github.io/mirt/articles/tutorials.md) cover
+  multiple groups and DIF, multidimensional models, non-normal latent
+  densities, constraints and custom items, inference and simulation, and
+  latent class and mixture models.
+
 ## References
 
 - Bock, R. D., & Aitkin, M. (1981). Marginal maximum likelihood
@@ -543,3 +619,7 @@ m2pl <- readRDS("m2pl.rds")
 - Yen, W. M. (1984). Effects of local item dependence on the fit and
   equating performance of the three-parameter logistic model. *Applied
   Psychological Measurement, 8*(2), 125–145.
+
+------------------------------------------------------------------------
+
+*Precompiled with mirt 1.49 on December 12, 2026.*

@@ -12,15 +12,12 @@ they handle extreme patterns. This tutorial
 3.  builds a summed-score conversion table with EAPsum
 4.  draws plausible values for secondary analyses
 5.  scores new response patterns and screens for person misfit
+6.  simulates the bias and accuracy of each estimator across the scale
 
 ``` r
 
 library(mirt)
 ```
-
-    Loading required package: stats4
-
-    Loading required package: lattice
 
 ## 1. Data and model
 
@@ -275,6 +272,100 @@ expected from a standard normal reference. These patterns are worth
 looking at before the scores are reported, but \\Z_h\\ is approximate
 with estimated \\\theta\\, so it is a screening tool rather than a test.
 
+## 7. How the estimators behave across the scale
+
+Section 2 compared the estimators on real data, where the true
+\\\theta\\ is unknown. A simulation shows their bias and accuracy at
+known values. Using the item parameters of the complete-data fit as the
+truth, we generate 1000 response patterns at each of \\\theta = -3, -2,
+\dots, 3\\ and score every pattern with all four methods:
+
+``` r
+
+grid <- -3:3
+theta_true <- rep(grid, each = 1000)
+pars <- coef(mod_full, simplify = TRUE)$items
+sim <- simdata(pars[, "a1", drop = FALSE], pars[, "d"], length(theta_true),
+               itemtype = "2PL", Theta = matrix(theta_true))
+sim_est <- sapply(methods, function(m)
+  fscores(mod_full, method = m, response.pattern = sim)[, "F1"])
+```
+
+    Warning: The following factor score estimates failed to converge successfully:
+        1351
+
+``` r
+
+finite <- is.finite(sim_est[, "ML"])
+by_theta <- function(f) t(sapply(grid, function(g) {
+  w <- theta_true == g & finite
+  f(sim_est[w, , drop = FALSE] - g)
+}))
+bias <- by_theta(colMeans)
+rmse <- by_theta(function(e) sqrt(colMeans(e^2)))
+dimnames(bias) <- dimnames(rmse) <- list(theta = grid, methods)
+round(bias, 3)
+```
+
+         
+    theta    EAP    MAP     ML    WLE
+       -3  0.535  0.572 -0.101  0.028
+       -2  0.246  0.264 -0.036  0.000
+       -1  0.130  0.124 -0.002 -0.007
+       0   0.015 -0.002  0.005 -0.019
+       1  -0.125 -0.157  0.077  0.014
+       2  -0.437 -0.486  0.198  0.031
+       3  -0.984 -1.044  0.483 -0.009
+
+``` r
+
+round(rmse, 3)
+```
+
+         
+    theta   EAP   MAP    ML   WLE
+       -3 0.626 0.653 0.674 0.527
+       -2 0.409 0.413 0.423 0.403
+       -1 0.377 0.368 0.396 0.383
+       0  0.361 0.357 0.424 0.417
+       1  0.402 0.405 0.545 0.504
+       2  0.571 0.605 0.884 0.676
+       3  1.036 1.091 1.697 0.897
+
+``` r
+
+c(infinite_ML = sum(!finite))
+```
+
+    infinite_ML 
+             13 
+
+``` r
+
+matplot(grid, bias, type = "b", pch = 1:4, lty = 1, col = 1:4,
+        xlab = expression(theta), ylab = "Bias")
+abline(h = 0, lty = 3)
+legend("topright", legend = methods, pch = 1:4, col = 1:4, lty = 1, bty = "n")
+```
+
+![](figures/tutorial-03-scoring-unnamed-chunk-13-1.png)
+
+The pattern is the classic one. EAP and MAP are pulled toward the prior
+mean, so they overestimate low abilities and underestimate high ones, by
+about a standard deviation at \\\theta = 3\\, where this easy test has
+little information. ML is biased outward, and diverges for perfect and
+zero scores (excluded above). Warm’s WLE removes almost all of the bias.
+In mean squared error the order reverses near the centre, where EAP and
+MAP are the most accurate, because the small bias buys a large reduction
+in variance.
+
+The choice therefore depends on the use. For estimating a population’s
+distribution, or for reporting individual scores where most people are
+near the centre, EAP is a good default; for comparing individuals at the
+extremes, or for growth measures where shrinkage toward a common mean
+would hide change, WLE is preferable; and for secondary analyses,
+plausible values (section 5) are better than any point estimate.
+
 ## References
 
 - Drasgow, F., Levine, M. V., & Williams, E. A. (1985). Appropriateness
@@ -289,3 +380,7 @@ with estimated \\\theta\\, so it is a screening tool rather than a test.
   39–49.
 - Warm, T. A. (1989). Weighted likelihood estimation of ability in item
   response theory. *Psychometrika, 54*(3), 427–450.
+
+------------------------------------------------------------------------
+
+*Precompiled with mirt 1.49 on December 12, 2026.*

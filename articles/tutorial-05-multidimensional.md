@@ -156,6 +156,77 @@ and 15 loading on both, and a factor correlation near 0.5. The order and
 sign of rotated factors are arbitrary, so here the second rotated factor
 corresponds to the first simulated one.
 
+### How many factors?
+
+The number of factors is itself a modelling choice. A third factor can
+be added and judged in the same way:
+
+``` r
+
+mod3 <- mirt(dat, 3, verbose = FALSE)
+sapply(list(`1` = mod1, `2` = mod2, `3` = mod3), function(m)
+  c(logLik = extract.mirt(m, "logLik"), AIC = extract.mirt(m, "AIC"),
+    BIC = extract.mirt(m, "BIC")))
+```
+
+                1      2      3
+    logLik -17653 -17425 -17411
+    AIC     35387  34968  34976
+    BIC     35599  35282  35385
+
+``` r
+
+head(round(summary(mod3, rotate = "oblimin", verbose = FALSE)$rotF, 2))
+```
+
+              F1   F2    F3
+    Item_1 -0.04 0.49  0.24
+    Item_2  0.01 0.57  0.11
+    Item_3  0.07 0.63 -0.02
+    Item_4 -0.06 0.48 -0.06
+    Item_5  0.25 0.32  0.01
+    Item_6  0.01 0.68 -0.14
+
+``` r
+
+colSums(summary(mod3, rotate = "oblimin", verbose = FALSE)$rotF^2)
+```
+
+        F1     F2     F3 
+    3.2603 2.8776 0.3242 
+
+AIC and BIC both prefer two factors. The third rotated factor has small
+loadings everywhere (its sum of squared loadings is a tenth of the
+others’): it is fitting noise. \\M_2\\ would not help here, since the
+two-factor model already fits.
+
+### Estimation in more dimensions
+
+With three factors the default EM uses \\15^3 = 3375\\ quadrature nodes.
+Two alternatives scale better. Quasi-Monte Carlo EM (`method = "QMCEM"`)
+replaces the grid with a fixed set of low-discrepancy points (5000 by
+default, whatever the dimension). The Metropolis–Hastings Robbins–Monro
+algorithm (`method = "MHRM"`; Cai, 2010) draws imputations of
+\\\boldsymbol\theta\\ by Metropolis–Hastings and updates the parameters
+with stochastic approximation, so its cost grows only linearly with the
+number of factors. Its log-likelihood is not a by-product of the
+algorithm and is estimated afterwards by Monte Carlo integration.
+
+``` r
+
+mod3_qmc  <- mirt(dat, 3, method = "QMCEM", verbose = FALSE)
+mod3_mhrm <- mirt(dat, 3, method = "MHRM", verbose = FALSE)
+sapply(list(EM = mod3, QMCEM = mod3_qmc, MHRM = mod3_mhrm), function(m)
+  c(logLik = extract.mirt(m, "logLik"), BIC = extract.mirt(m, "BIC")))
+```
+
+               EM  QMCEM   MHRM
+    logLik -17411 -17411 -17415
+    BIC     35385  35386  35393
+
+All three reach practically the same solution. For four or more factors,
+fixed quadrature becomes impractical and QMCEM or MHRM is the way to go.
+
 ## 4. Confirmatory models
 
 [`mirt.model()`](https://philchalmers.github.io/mirt/reference/mirt.model.md)
@@ -362,3 +433,7 @@ built from it, such as standard errors and classification accuracy.
 - Cai, L. (2010). High-dimensional exploratory item factor analysis by a
   Metropolis–Hastings Robbins–Monro algorithm. *Psychometrika, 75*(1),
   33–57.
+
+------------------------------------------------------------------------
+
+*Precompiled with mirt 1.49 on December 12, 2026.*

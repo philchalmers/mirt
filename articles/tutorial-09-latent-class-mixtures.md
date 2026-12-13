@@ -11,15 +11,12 @@ strategies. This tutorial
 2.  classifies people by their posterior class probabilities
 3.  combines classes with a continuous trait in a mixture IRT model with
     [`multipleGroup()`](https://philchalmers.github.io/mirt/reference/multipleGroup.md)
+4.  shows why several random starts are needed
 
 ``` r
 
 library(mirt)
 ```
-
-    Loading required package: stats4
-
-    Loading required package: lattice
 
 ## 1. Latent class analysis
 
@@ -212,7 +209,7 @@ mix3  <- multipleGroup(dat2, 1, itemtype = "Rasch", dentype = "mixture-3",
 
     Warning: Observed log-likelihood/log-posterior may still be increasing.
       Final values were: 
-      -19750.251, -19750.25, -19750.247
+      -19750.309, -19750.307, -19750.303
 
 ``` r
 
@@ -228,9 +225,9 @@ anova(rasch, mix2)
 anova(mix2, mix3)
 ```
 
-           AIC SABIC    HQ   BIC logLik     X2 df    p
+           AIC SABIC    HQ   BIC logLik    X2 df     p
     mix2 39576 39652 39634 39738 -19761               
-    mix3 39582 39698 39671 39829 -19750 21.481 14 0.09
+    mix3 39583 39699 39671 39829 -19750 21.37 14 0.093
 
 BIC clearly prefers two classes to one, and two to three. The intercepts
 of each class and the class proportions:
@@ -299,6 +296,95 @@ within the same class. Mixture IRT models need large samples and several
 random starts, and their classes should be interpreted through the item
 parameters, as here, rather than taken as given.
 
+## 4. Local maxima and random starts
+
+The likelihood of a mixture model usually has several local maxima,
+which is why `nruns` restarts the estimation from random starting
+values. With `return_max = FALSE`,
+[`multipleGroup()`](https://philchalmers.github.io/mirt/reference/multipleGroup.md)
+returns every run instead of only the best one, which shows how much the
+starting values matter:
+
+``` r
+
+runs <- multipleGroup(dat2, 1, itemtype = "Rasch", dentype = "mixture-2",
+                      nruns = 10, return_max = FALSE, verbose = FALSE)
+ll <- sapply(runs, logLik)
+props <- sapply(runs, function(m)
+  min(sapply(coef(m, simplify = TRUE), function(x) unlist(x$class_proportion))))
+data.frame(run = seq_along(ll), logLik = round(ll, 2), smaller_class = round(props, 3))[
+  order(-ll), ]
+```
+
+       run logLik smaller_class
+    3    3 -19761         0.431
+    10  10 -19761         0.431
+    7    7 -19761         0.431
+    5    5 -19761         0.430
+    9    9 -19761         0.433
+    8    8 -19761         0.433
+    6    6 -19761         0.433
+    1    1 -19761         0.433
+    4    4 -19761         0.433
+    2    2 -19761         0.433
+
+Here every run reaches the same maximum and the same class sizes, which
+is reassuring: with two well-separated classes and 3000 people the
+likelihood is well behaved. The three-class model, which section 3
+showed is more than the data support, is a different matter:
+
+``` r
+
+runs3 <- multipleGroup(dat2, 1, itemtype = "Rasch", dentype = "mixture-3",
+                       nruns = 10, return_max = FALSE, verbose = FALSE)
+```
+
+    Warning: Observed log-likelihood/log-posterior may still be increasing.
+      Final values were: 
+      -19752.277, -19752.277, -19752.275
+
+    Warning: Observed log-likelihood/log-posterior may still be increasing.
+      Final values were: 
+      -19751.08, -19751.08, -19751.078
+
+    Warning: Observed log-likelihood/log-posterior may still be increasing.
+      Final values were: 
+      -19750.178, -19750.176, -19750.175
+
+    Warning: Observed log-likelihood/log-posterior may still be increasing.
+      Final values were: 
+      -19751.103, -19751.101, -19751.099
+
+``` r
+
+ll3 <- sapply(runs3, logLik)
+props3 <- t(sapply(runs3, function(m)
+  sort(sapply(coef(m, simplify = TRUE), function(x) unlist(x$class_proportion)))))
+colnames(props3) <- c("smallest", "middle", "largest")
+cbind(logLik = round(ll3, 2), round(props3, 3))[order(-ll3), ]
+```
+
+          logLik smallest middle largest
+     [1,] -19750    0.220  0.331   0.449
+     [2,] -19750    0.199  0.332   0.469
+     [3,] -19750    0.214  0.340   0.445
+     [4,] -19751    0.105  0.438   0.458
+     [5,] -19751    0.121  0.438   0.441
+     [6,] -19751    0.139  0.419   0.442
+     [7,] -19751    0.060  0.406   0.534
+     [8,] -19751    0.169  0.393   0.438
+     [9,] -19751    0.168  0.390   0.441
+    [10,] -19752    0.244  0.318   0.438
+
+The log-likelihoods of the ten runs are within about two points of each
+other, but the class sizes are not: the smallest class ranges from about
+6% to 24% of the sample. The likelihood is nearly flat along these
+different solutions, which is what happens when a model has more classes
+than the data can identify, and a single run could have stopped at any
+of them. In practice: use at least 10 random starts, check that the best
+log-likelihood is reached by more than one run, and be wary of a
+solution found only once.
+
 ## References
 
 - Lazarsfeld, P. F., & Henry, N. W. (1968). *Latent structure analysis*.
@@ -313,3 +399,7 @@ parameters, as here, rather than taken as given.
   number of classes in latent class analysis and growth mixture
   modeling: A Monte Carlo simulation study. *Structural Equation
   Modeling, 14*(4), 535–569.
+
+------------------------------------------------------------------------
+
+*Precompiled with mirt 1.49 on December 12, 2026.*

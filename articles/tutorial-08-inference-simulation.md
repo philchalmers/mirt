@@ -8,8 +8,9 @@ hypothesis needs a test. This tutorial
 2.  tests linear hypotheses with Wald tests and compares them with
     likelihood-ratio tests
 3.  computes profile-likelihood and bootstrap confidence intervals
-4.  runs a small Monte Carlo study to check how well the standard errors
-    work at a given sample size
+4.  runs a Monte Carlo study of bias and coverage across sample sizes
+5.  compares model-based and sandwich standard errors when the model is
+    misspecified
 
 ``` r
 
@@ -172,7 +173,7 @@ model, and uses the spread of the refitted estimates:
 
 ``` r
 
-boots <- boot.mirt(mod, R = 200)
+boots <- boot.mirt(mod, R = 1000)
 boots
 ```
 
@@ -181,30 +182,47 @@ boots
 
 
     Call:
-    boot.mirt(x = mod, R = 200)
+    boot.mirt(x = mod, R = 1000)
 
 
     Bootstrap Statistics :
-         original    bias    std. error
-    t1*    0.9879  0.003763     0.18430
-    t2*    1.8561  0.003671     0.14228
-    t3*    1.0809  0.009097     0.17944
-    t4*    0.8080  0.005636     0.09097
-    t5*    1.7058  0.087225     0.38623
-    t6*    1.8042  0.076347     0.25805
-    t7*    0.7652  0.002952     0.12483
-    t8*    0.4860 -0.003960     0.07566
-    t9*    0.7358 -0.019132     0.15863
-    t10*   1.8545 -0.001958     0.11800
+         original     bias    std. error
+    t1*    0.9879  0.0138938     0.21051
+    t2*    1.8561  0.0133155     0.14320
+    t3*    1.0809  0.0134848     0.18277
+    t4*    0.8080  0.0094854     0.09395
+    t5*    1.7058  0.0498865     0.38354
+    t6*    1.8042  0.0439507     0.24256
+    t7*    0.7652 -0.0002237     0.14187
+    t8*    0.4860 -0.0011494     0.07472
+    t9*    0.7358  0.0013130     0.15768
+    t10*   1.8545  0.0108575     0.11667
+
+``` r
+
+boot::boot.ci(boots, index = 5, type = c("norm", "perc"))
+```
+
+    BOOTSTRAP CONFIDENCE INTERVAL CALCULATIONS
+    Based on 1000 bootstrap replicates
+
+    CALL : 
+    boot::boot.ci(boot.out = boots, type = c("norm", "perc"), index = 5)
+
+    Intervals : 
+    Level      Normal             Percentile     
+    95%   ( 0.904,  2.408 )   ( 1.178,  2.663 )  
+    Calculations and Intervals on Original Scale
 
 The bootstrap standard errors (column `std. error`, in the order of
 `wald(mod)`) are close to the analytic ones for most parameters. For the
 slope of item 3 (`t5`), the largest, the bootstrap standard error is
-about 20% larger and the bootstrap bias is positive, which is the same
-right skew the profile interval showed. 200 replications are enough for
-standard errors; percentile intervals need more, and can be obtained
-with [`boot::boot.ci()`](https://rdrr.io/pkg/boot/man/boot.ci.html) on
-the returned object.
+larger and the bootstrap bias is positive, the same right skew the
+profile interval showed.
+[`boot::boot.ci()`](https://rdrr.io/pkg/boot/man/boot.ci.html) turns the
+1000 replicates into intervals; the percentile interval for item 3’s
+slope is asymmetric, like the profile interval, while the
+normal-approximation interval is symmetric by construction.
 
 ## 4. A Monte Carlo check
 
@@ -223,7 +241,7 @@ summary:
 library(SimDesign)
 a <- matrix(c(0.8, 1.0, 1.2, 1.5, 2.0, 0.8, 1.0, 1.2, 1.5, 2.0))
 d <- matrix(c(-1.5, -0.5, 0, 0.5, 1.5, 1.5, 0.5, 0, -0.5, -1.5))
-Design <- createDesign(N = c(250, 1000))
+Design <- createDesign(N = c(250, 500, 1000, 2000))
 
 Generate <- function(condition, fixed_objects) {
   simdata(a, d, condition$N, itemtype = "2PL")
@@ -249,27 +267,91 @@ Summarise <- function(condition, results, fixed_objects) {
     coverage = mean(covered))
 }
 
-res <- runSimulation(Design, replications = 200, generate = Generate,
+res <- runSimulation(Design, replications = 500, generate = Generate,
                      analyse = Analyse, summarise = Summarise, verbose = FALSE)
 res[, intersect(c("N", "bias", "se_ratio", "coverage", "ERRORS"), names(res))]
 ```
 
-     [38;5;246m# A tibble: 2 × 4 [39m
+    # A tibble: 4 x 4
           N      bias se_ratio coverage
-       [3m [38;5;246m<dbl> [39m [23m      [3m [38;5;246m<dbl> [39m [23m     [3m [38;5;246m<dbl> [39m [23m     [3m [38;5;246m<dbl> [39m [23m
-     [38;5;250m1 [39m   250 0.037 [4m4 [24m [4m3 [24m [4m8 [24m   0.937 [4m5 [24m [4m4 [24m   0.946 [4m5 [24m
-     [38;5;250m2 [39m   [4m1 [24m000 0.007 [4m1 [24m [4m3 [24m [4m6 [24m2  1.007 [4m4 [24m    0.956 
+      <dbl>     <dbl>    <dbl>    <dbl>
+    1   250 0.043401   0.95856   0.954 
+    2   500 0.015371   0.99116   0.954 
+    3  1000 0.0087434  0.99150   0.9526
+    4  2000 0.0062673  0.99526   0.953 
 
 `bias` is the mean bias of the 10 slopes, `se_ratio` the ratio of the
 average estimated standard error to the empirical standard deviation of
 the estimates (1 is ideal), and `coverage` the proportion of 95% Wald
 intervals that contain the true slope. Replications that fail to
 converge are discarded and redrawn; when there are any, an `ERRORS`
-column counts them. With 250 people the slopes are biased upward and the
-coverage falls a little short; with 1000 people both are close to their
-nominal values. The same template, with a different generator or
-analysis, answers questions about other models, sample sizes and
-estimators before data are collected.
+column counts them. With 250 people the slopes are biased upward by
+about 0.04 and the standard errors are about 4% too small, but the Wald
+intervals still cover at close to the nominal 95%. Both the bias and the
+standard-error ratio improve steadily with \\N\\. For this ten-item
+test, then, 250 people already give trustworthy intervals for the
+slopes; a test with more extreme items or a 3PL would need its own
+check. The same template, with a different generator or analysis,
+answers questions about other models, sample sizes and estimators before
+data are collected.
+
+## 5. Standard errors when the model is wrong
+
+The observed-information standard errors assume the model is correct.
+When it is not, the estimates converge to the parameters of the closest
+model in the Kullback–Leibler sense, and only the sandwich estimator
+remains consistent for their sampling variability. A second simulation
+shows the difference: data are generated from a 3PL with lower
+asymptotes of 0.2, and a 2PL is fitted with Oakes and sandwich standard
+errors. Since the 2PL’s “true” slopes are unknown under
+misspecification, the criterion is the ratio of the average standard
+error to the empirical standard deviation of the estimates across
+replications:
+
+``` r
+
+Design2 <- createDesign(generating = c("2PL", "3PL"), SE.type = c("Oakes", "sandwich"))
+
+Generate2 <- function(condition, fixed_objects) {
+  g <- if (condition$generating == "3PL") 0.2 else 0
+  simdata(a, d, 1000, itemtype = "3PL", guess = g)
+}
+
+Analyse2 <- function(condition, dat, fixed_objects) {
+  mod <- mirt(dat, 1, SE = TRUE, SE.type = condition$SE.type, verbose = FALSE)
+  if (!extract.mirt(mod, "converged")) stop("model did not converge")
+  cf <- coef(mod, printSE = TRUE, as.data.frame = TRUE)
+  slopes <- grepl("a1$", rownames(cf))
+  c(est = cf[slopes, 1], se = cf[slopes, 2])
+}
+
+Summarise2 <- function(condition, results, fixed_objects) {
+  results <- as.matrix(results)
+  c(se_ratio = mean(colMeans(results[, 11:20]) / apply(results[, 1:10], 2, sd)))
+}
+
+res2 <- runSimulation(Design2, replications = 300, generate = Generate2,
+                      analyse = Analyse2, summarise = Summarise2, verbose = FALSE)
+res2[, c("generating", "SE.type", "se_ratio")]
+```
+
+    # A tibble: 4 x 3
+      generating SE.type  se_ratio
+      <chr>      <chr>       <dbl>
+    1 2PL        Oakes     0.99868
+    2 3PL        Oakes     0.98572
+    3 2PL        sandwich  1.0119 
+    4 3PL        sandwich  0.99790
+
+All four ratios are within Monte Carlo error of 1: with 300 replications
+a ratio is only estimated to within about \\\pm 0.04\\. For this mild
+misspecification, a lower asymptote of 0.2 that the 2PL ignores, the
+model-based standard errors are as good as the sandwich ones. The
+sandwich estimator earns its keep when the misfit is severe, or when the
+data are clustered or weighted, where the model’s information matrix no
+longer describes the sampling variability. That the difference is small
+here is itself a useful result, and the same template can test any other
+misspecification of interest.
 
 ## References
 
@@ -285,6 +367,12 @@ estimators before data are collected.
 - Meng, X.-L., & Rubin, D. B. (1991). Using EM to obtain asymptotic
   variance-covariance matrices: The SEM algorithm. *Journal of the
   American Statistical Association, 86*(416), 899–909.
+- White, H. (1982). Maximum likelihood estimation of misspecified
+  models. *Econometrica, 50*(1), 1–25.
 - Oakes, D. (1999). Direct calculation of the information matrix via the
   EM algorithm. *Journal of the Royal Statistical Society: Series B,
   61*(2), 479–482.
+
+------------------------------------------------------------------------
+
+*Precompiled with mirt 1.49 on December 12, 2026.*

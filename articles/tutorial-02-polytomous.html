@@ -112,6 +112,7 @@ ones with information criteria</li>
 <li>uses the nominal model to check whether the categories are ordered
 as intended</li>
 <li>plots category curves and information, and checks fit</li>
+<li>fits the graded rating scale model and merges a sparse category</li>
 </ol>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://philchalmers.github.io/mirt/">mirt</a></span><span class="op">)</span></span></code></pre></div>
@@ -281,7 +282,9 @@ test above could not distinguish from equal spacing.</p>
 </h2>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod_grm</span>, type <span class="op">=</span> <span class="st">"trace"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="tutorial-02-polytomous_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
+<div class="figure" style="text-align: center">
+<p><img src="figures/tutorial-02-polytomous-unnamed-chunk-9-1.png" alt="" width="85%"></p>
+</div>
 <p>The information of a polytomous item is</p>
 <p><span class="math display">\[
 I_j(\theta) = \sum_{k} \frac{\{P'_{jk}(\theta)\}^2}{P_{jk}(\theta)},
@@ -293,10 +296,14 @@ With several thresholds, the information is spread over a wider range of
 item.</p>
 <div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod_grm</span>, type <span class="op">=</span> <span class="st">"infotrace"</span>, facet_items <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="tutorial-02-polytomous_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
+<div class="figure" style="text-align: center">
+<p><img src="figures/tutorial-02-polytomous-unnamed-chunk-10-1.png" alt="" width="85%"></p>
+</div>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod_grm</span>, type <span class="op">=</span> <span class="st">"rxx"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="tutorial-02-polytomous_files/figure-html/unnamed-chunk-10-2.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
+<div class="figure" style="text-align: center">
+<p><img src="figures/tutorial-02-polytomous-unnamed-chunk-10-2.png" alt="" width="85%"></p>
+</div>
 <p><code>Future</code> contributes most of the information. The
 conditional reliability <span class="math inline">\(I(\theta) /
 \{I(\theta) + 1\}\)</span> peaks at about 0.71, stays above 0.6 from
@@ -335,6 +342,72 @@ The item-level statistics and the nominal model above are the more
 informative checks for a scale this short.</p>
 </div>
 <div class="section level2">
+<h2 id="a-rating-scale-version-of-the-grm">8. A rating scale version of the GRM<a class="anchor" aria-label="anchor" href="#a-rating-scale-version-of-the-grm"></a>
+</h2>
+<p>The rating scale model constrains the GPCM so that all items share
+one set of step parameters. The graded rating scale model
+(<code>itemtype = "grsm"</code>; Muraki, 1990) does the same for the
+GRM: the category parameters (<code>b1</code>–<code>b3</code> below) are
+common to all items, each item’s are shifted by a single location
+parameter <code>c</code> (fixed at 0 for the first item), and the slopes
+stay free. It suits scales whose items share a response format, as
+here.</p>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mod_grsm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mirt.html">mirt</a></span><span class="op">(</span><span class="va">Science</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"grsm"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod_grsm</span>, simplify <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span></span></code></pre></div>
+<pre><code>           a1    b1    b2      b3       c
+Comfort 1.718 3.549 1.683 -0.9554  0.0000
+Work    1.117 3.549 1.683 -0.9554 -0.9469
+Future  1.245 3.549 1.683 -0.9554 -0.2943
+Benefit 1.114 3.549 1.683 -0.9554 -0.6830</code></pre>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">mod_grsm</span>, <span class="va">mod_grm</span><span class="op">)</span></span></code></pre></div>
+<pre><code>          AIC SABIC   HQ  BIC logLik     X2 df p
+mod_grsm 3264  3272 3280 3304  -1622            
+mod_grm  3250  3263 3275 3313  -1609 26.174  6 0</code></pre>
+<p>As with the RSM in section 3, the common-threshold constraint is
+rejected: the items differ in the spacing of their categories, not only
+in their location.</p>
+</div>
+<div class="section level2">
+<h2 id="merging-a-sparse-category">9. Merging a sparse category<a class="anchor" aria-label="anchor" href="#merging-a-sparse-category"></a>
+</h2>
+<p>Only 5 people chose the lowest category of <code>Comfort</code>, so
+its first threshold has a large standard error:</p>
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mod_grm_se</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mirt.html">mirt</a></span><span class="op">(</span><span class="va">Science</span>, <span class="fl">1</span>, SE <span class="op">=</span> <span class="cn">TRUE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod_grm_se</span>, IRTpars <span class="op">=</span> <span class="cn">TRUE</span>, printSE <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">Comfort</span></span></code></pre></div>
+<pre><code>         a     b1      b2     b3
+par 1.0418 -4.669 -2.5341 1.4073
+SE  0.1883  0.813  0.3914 0.2307</code></pre>
+<p>Merging categories 1 and 2 of that item removes the poorly determined
+threshold. The item then has three categories while the others keep
+four, which <code><a href="../reference/mirt.html">mirt()</a></code> handles without any change to the
+call:</p>
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sci_merged</span> <span class="op">&lt;-</span> <span class="va">Science</span></span>
+<span><span class="va">sci_merged</span><span class="op">$</span><span class="va">Comfort</span><span class="op">[</span><span class="va">sci_merged</span><span class="op">$</span><span class="va">Comfort</span> <span class="op">==</span> <span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">2</span></span>
+<span><span class="va">mod_merged</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mirt.html">mirt</a></span><span class="op">(</span><span class="va">sci_merged</span>, <span class="fl">1</span>, SE <span class="op">=</span> <span class="cn">TRUE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod_merged</span>, IRTpars <span class="op">=</span> <span class="cn">TRUE</span>, printSE <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">Comfort</span></span></code></pre></div>
+<pre><code>         a      b1     b2
+par 0.9950 -2.6392 1.4541
+SE  0.1806  0.4144 0.2424</code></pre>
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>original <span class="op">=</span> <span class="fu"><a href="../reference/marginal_rxx.html">marginal_rxx</a></span><span class="op">(</span><span class="va">mod_grm</span><span class="op">)</span>, merged <span class="op">=</span> <span class="fu"><a href="../reference/marginal_rxx.html">marginal_rxx</a></span><span class="op">(</span><span class="va">mod_merged</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code>original   merged 
+  0.6688   0.6694 </code></pre>
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="fu"><a href="../reference/fscores.html">fscores</a></span><span class="op">(</span><span class="va">mod_grm</span><span class="op">)</span>, <span class="fu"><a href="../reference/fscores.html">fscores</a></span><span class="op">(</span><span class="va">mod_merged</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code>       F1
+F1 0.9998</code></pre>
+<p>The remaining thresholds and the slope of <code>Comfort</code> hardly
+change, the reliability is the same, and the scores correlate almost
+perfectly. Merging costs nothing here and removes an unstable parameter;
+with a larger sample the rare category could be kept. Note that the two
+models are fitted to different data, so their likelihoods and
+information criteria cannot be compared.</p>
+</div>
+<div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <ul>
@@ -347,6 +420,9 @@ Journal of Mathematical and Statistical Psychology, 66</em>(2),
 245–276.</li>
 <li>Masters, G. N. (1982). A Rasch model for partial credit scoring.
 <em>Psychometrika, 47</em>(2), 149–174.</li>
+<li>Muraki, E. (1990). Fitting a polytomous item response model to
+Likert-type data. <em>Applied Psychological Measurement, 14</em>(1),
+59–71.</li>
 <li>Muraki, E. (1992). A generalized partial credit model: Application
 of an EM algorithm. <em>Applied Psychological Measurement, 16</em>(2),
 159–176.</li>
@@ -358,6 +434,8 @@ categories item response model. In M. L. Nering &amp; R. Ostini (Eds.),
 <em>Handbook of polytomous item response theory models</em> (pp. 43–75).
 Routledge.</li>
 </ul>
+<hr>
+<p><em>Precompiled with mirt 1.49 on December 12, 2026.</em></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -13,16 +13,14 @@ tutorial
     \\M_2\\
 4.  checks item fit (\\S\text{-}X^2\\, infit and outfit) and local
     dependence
-5.  looks at two items with almost no slope
+5.  looks at two items with almost no slope, and checks the key of one
+    with the nominal response model
+6.  tries a 4PL with priors on both asymptotes
 
 ``` r
 
 library(mirt)
 ```
-
-    Loading required package: stats4
-
-    Loading required package: lattice
 
 ## 1. Scoring the data
 
@@ -211,7 +209,7 @@ rasch_fit[order(rasch_fit$infit), ][c(1:3, 30:32), ]
 ```
 
           item outfit z.outfit infit z.infit
-    18 Item.18  0.766   -5.144 0.811  -5.447
+    18 Item.18  0.766   -5.144 0.811  -5.446
     26 Item.26  0.794   -5.998 0.826  -6.395
     2   Item.2  0.797   -5.446 0.845  -5.720
     30 Item.30  1.097    2.472 1.086   2.817
@@ -273,7 +271,7 @@ curves of the weakest and strongest items makes the difference visible:
 plot(mod_2pl, type = "trace", which.items = c(12, 32, 31, 2), facet_items = FALSE)
 ```
 
-![](tutorial-01-dichotomous_files/figure-html/unnamed-chunk-12-1.png)
+![](figures/tutorial-01-dichotomous-unnamed-chunk-12-1.png)
 
 Near-zero slopes on a multiple-choice test are often caused by a
 miskeyed item or by a distractor that attracts able students. The
@@ -302,11 +300,105 @@ original TESTFACT analyses of these data, and, as the
 [`?SAT12`](https://philchalmers.github.io/mirt/reference/SAT12.md) help
 page notes, the key for item 32 should probably be 3 rather than 5. With
 real data, a pattern like this is a reason to check the key and the
-item’s content before any further analysis. The nominal response model
-in [Tutorial
-2](https://philchalmers.github.io/mirt/articles/tutorial-02-polytomous.md)
-models every option at once and makes the same check inside the IRT
-model.
+item’s content before any further analysis. \## 7. Checking the key with
+the nominal response model
+
+The nominal response model (see [Tutorial
+2](https://philchalmers.github.io/mirt/articles/tutorial-02-polytomous.md))
+can be fitted to the chosen options of item 32 directly, while the other
+31 items stay scored right/wrong. Each option \\k\\ gets its own slope
+\\a\\s_k\\ and intercept \\d_k\\, \\P(y = k \mid \theta) \propto \exp(a
+s_k \theta + d_k)\\, so the option that is chosen more often as
+\\\theta\\ increases is the one with the largest slope, whatever the key
+says. Omitted responses are treated as missing.
+
+``` r
+
+item32 <- SAT12[, 32]
+item32[item32 == 8] <- NA
+mixdat <- data.frame(dat[, -32], Item.32 = item32)
+mod_nom32 <- mirt(mixdat, 1, itemtype = c(rep("2PL", 31), "nominal"), verbose = FALSE)
+cf32 <- coef(mod_nom32)$Item.32
+option_slopes <- cf32[1, "a1"] * cf32[1, paste0("ak", 0:4)]
+names(option_slopes) <- paste("option", 1:5)
+round(option_slopes, 3)
+```
+
+    option 1 option 2 option 3 option 4 option 5 
+       0.000   -0.442    0.393   -0.194    0.244 
+
+Option 3 has the largest slope, and the keyed option 5 is barely above
+the reference option 1. The trace lines show the same thing:
+
+``` r
+
+itemplot(mod_nom32, 32)
+```
+
+![](figures/tutorial-01-dichotomous-unnamed-chunk-15-1.png)
+
+Rescoring item 32 with option 3 as the correct answer and refitting the
+2PL:
+
+``` r
+
+dat_rekey <- dat
+dat_rekey[, 32] <- as.integer(SAT12[, 32] == 3)
+mod_rekey <- mirt(dat_rekey, 1, verbose = FALSE)
+rbind(original_key = coef(mod_2pl, simplify = TRUE)$items[32, c("a1", "d")],
+      key_3        = coef(mod_rekey, simplify = TRUE)$items[32, c("a1", "d")])
+```
+
+                     a1       d
+    original_key 0.1295 -1.6516
+    key_3        0.4903 -0.2372
+
+``` r
+
+itemfit(mod_rekey)[32, ]
+```
+
+          item  S_X2 df.S_X2 RMSEA.S_X2 p.S_X2
+    32 Item.32 23.51      20      0.017  0.265
+
+The slope rises from 0.13 to 0.49 and the item fits. Whether 3 is the
+right key is a question about the item’s content, but the model has made
+the case for asking it.
+
+## 8. An upper asymptote: the 4PL
+
+The 4PL adds an upper asymptote \\u_j\\, \\P = g_j + (u_j -
+g_j)\\\sigma(a_j\theta + d_j)\\, for items that even very able students
+sometimes miss through carelessness. Like \\g_j\\, \\u_j\\ is informed
+only by the few people at one end of the scale, so a prior is
+essentially required. Here \\\operatorname{logit}(u_j) \sim N(3,
+0.5^2)\\, which centres \\u_j\\ near 0.95:
+
+``` r
+
+spec_4pl <- mirt.model("
+  F = 1-32
+  PRIOR = (1-32, g, norm, -1.4, 0.5), (1-32, u, norm, 3, 0.5)")
+mod_4pl <- mirt(dat, spec_4pl, itemtype = "4PL", verbose = FALSE)
+summary(coef(mod_4pl, simplify = TRUE)$items[, "u"])
+```
+
+       Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+      0.941   0.953   0.955   0.959   0.961   0.982 
+
+``` r
+
+M2(mod_4pl)
+```
+
+             M2  df     p RMSEA RMSEA_5 RMSEA_95 SRMSR   TLI   CFI
+    stats 497.2 400 0.001  0.02   0.014    0.026 0.042 0.974 0.979
+
+\\M_2\\ improves a little over the 3PL, but the upper asymptotes barely
+move from the centre of the prior: with 600 students the data say almost
+nothing about \\u_j\\, and the improvement in fit is bought with 32
+parameters that the prior, not the data, determines. For this test the
+2PL (or a 3PL with a prior) is the defensible choice.
 
 ## References
 
@@ -321,3 +413,7 @@ model.
 - Yen, W. M. (1984). Effects of local item dependence on the fit and
   equating performance of the three-parameter logistic model. *Applied
   Psychological Measurement, 8*(2), 125–145.
+
+------------------------------------------------------------------------
+
+*Precompiled with mirt 1.49 on December 12, 2026.*
