@@ -249,7 +249,7 @@ test_that('exploratory gpcm/nominal rotations preserve the fitted model', {
     }
     mod_mix <- mirt(dat_mix, 2,
                     itemtype = c('2PL', '2PL', 'graded', 'gpcm', 'nominal', 'gpcm', 'gpcm'),
-                    verbose = FALSE, TOL = 1e-3)
+                    verbose = FALSE)
     a0_mix <- t(sapply(1:7, \(j) extract.item(mod_mix, j)@par[1:2]))
     L0_mix <- margL_mix(mod_mix, a0_mix, diag(2))
     for(rotate in c('none', 'varimax', 'oblimin')){

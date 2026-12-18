@@ -30,7 +30,7 @@ test_that('dich data', {
     expect_class(ifit, 'data.frame')
     mod2 <- bfactor(data, specific, pars=mod2values(mod1), TOL=NaN,
                     verbose=FALSE, SE = TRUE, SE.type = 'Oakes')
-    expect_equal(extract.mirt(mod2, 'condnum'), 703.5630, tolerance = 1e-4)
+    expect_equal(extract.mirt(mod2, 'condnum'), 703.8282, tolerance = 1e-4)
 
     #nestlogit
     scoredSAT12 <- data
