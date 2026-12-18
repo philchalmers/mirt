@@ -15,7 +15,7 @@ plink package."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +68,7 @@ plink package."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Translate mirt parameters into suitable structure for plink package</h1>
-      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/v1.49/R/read.mirt.R" class="external-link"><code>R/read.mirt.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/main/R/read.mirt.R" class="external-link"><code>R/read.mirt.R</code></a></small>
       <div class="d-none name"><code>read.mirt.Rd</code></div>
     </div>
 
@@ -119,8 +119,8 @@ single object returned by <code>multipleGroup</code></p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mirt(data = data, model = 1)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 1 factor(s).</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 28 EM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 16 EM iterations.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.1 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: BFGS </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: Ramsay </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 61</span>
@@ -171,29 +171,29 @@ single object returned by <code>multipleGroup</code></p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mirt(data = data, model = 2)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 2 factor(s).</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 436 EM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 273 EM iterations.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.1 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: BFGS </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: Ramsay </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 31</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Latent density type: Gaussian </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood = -2653.52</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood = -2653.518</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Estimated parameters: 14 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> AIC = 5335.039</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> BIC = 5403.748; SABIC = 5359.283</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> G2 (17) = 21.13, p = 0.2205</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> AIC = 5335.036</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> BIC = 5403.745; SABIC = 5359.28</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> G2 (17) = 21.13, p = 0.2207</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> RMSEA = 0.016, CFI = NaN, TLI = NaN</span>
 <span class="r-in"><span><span class="va">plinkpars</span> <span class="op">&lt;-</span> <span class="fu">read.mirt</span><span class="op">(</span><span class="va">mod1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">plinkpars</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> An object of class "irt.pars"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Slot "pars":</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              a1         a2            </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -2.0068324  0.8699598 2.6475574 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.8488500 -0.5222086 0.7876515 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -2.1525221 -1.8361910 2.4826139 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.7559373 -0.0280526 0.4847335 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -0.7573057  0.0000000 1.8641106 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              a1          a2            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -2.0236233  0.88192883 2.6630566 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.8437169 -0.51109048 0.7853224 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -2.2242242 -1.91748360 2.5521242 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.7537377 -0.02594168 0.4844280 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -0.7556792  0.00000000 1.8634016 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Slot "cat":</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2 2 2 2 2</span>
@@ -241,11 +241,11 @@ single object returned by <code>multipleGroup</code></p></dd>
 <span class="r-in"><span><span class="va">plinkpars</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> An object of class "irt.pars"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Slot "pars":</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              a1         a2       b1       b2        b3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -1.3350281 0.09676376 5.210669 2.865549 -1.602826</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.8789508 1.85253465 3.703802 1.153176 -2.904255</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -1.4696076 1.16485648 4.663467 1.956626 -1.735796</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -1.7220434 0.00000000 3.988789 1.195247 -2.043998</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             a1         a2       b1       b2        b3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -1.336267 0.09506174 5.212057 2.866430 -1.603316</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.898458 1.93531440 3.792484 1.181996 -2.975287</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -1.458898 1.13256568 4.626798 1.939558 -1.721037</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -1.720745 0.00000000 3.987364 1.194665 -2.043138</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Slot "cat":</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4 4 4 4</span>
@@ -301,72 +301,72 @@ single object returned by <code>multipleGroup</code></p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Maximum iterations reached for true score: 0 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $tse</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         theta g2       g1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 -160.732949  0 0.000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   -3.233741  1 0.973481</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   -1.910192  2 2.023409</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   -0.999050  3 3.021848</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5    0.048359  4 3.973672</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6   57.433636  5 5.000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 -160.786280  0 0.000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   -3.234536  1 0.973335</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   -1.910110  2 2.023540</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   -0.998980  3 3.021965</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5    0.048208  4 3.973557</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6   57.512035  5 5.000000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $ose</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $ose$scores</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   eap.theta.g2 eap.sd.g2 g2        g1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1    -1.896444  0.698843  0 0.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    -1.474472  0.697610  1 0.9893317</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    -1.002953  0.716007  2 1.9956600</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4    -0.455590  0.747730  3 2.9912425</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5     0.123384  0.782773  4 3.9901784</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6     0.678747  0.812793  5 4.9949444</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    -1.896300  0.698797  0 0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    -1.474516  0.697550  1 0.9893573</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    -1.003078  0.715994  2 1.9956923</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4    -0.455602  0.747759  3 2.9912218</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     0.123446  0.782771  4 3.9901178</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6     0.678707  0.812768  5 4.9949004</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $ose$dist</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $ose$dist$g2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      score       pop1       pop2        syn</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]     0 0.03273187 0.03273187 0.03273187</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]     1 0.17343742 0.17343742 0.17343742</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]     2 0.48733074 0.48733074 0.48733074</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]     3 0.99873451 0.99873451 0.99873451</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]     4 1.61799716 1.61799716 1.61799716</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]     5 1.56457520 1.56457520 1.56457520</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]     0 0.03272203 0.03272203 0.03272203</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]     1 0.17343856 0.17343856 0.17343856</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]     2 0.48733821 0.48733821 0.48733821</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]     3 0.99869219 0.99869219 0.99869219</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]     4 1.61803334 1.61803334 1.61803334</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]     5 1.56458258 1.56458258 1.56458258</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $ose$dist$g1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      score      pop1      pop2       syn</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]     0 0.0338755 0.0338755 0.0338755</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]     1 0.1748815 0.1748815 0.1748815</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]     2 0.4863770 0.4863770 0.4863770</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]     3 1.0132130 1.0132130 1.0132130</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]     4 1.6175460 1.6175460 1.6175460</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]     5 1.5489139 1.5489139 1.5489139</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      score       pop1       pop2        syn</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]     0 0.03386732 0.03386732 0.03386732</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]     1 0.17487015 0.17487015 0.17487015</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]     2 0.48637477 0.48637477 0.48637477</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]     3 1.01325445 1.01325445 1.01325445</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]     4 1.61765398 1.61765398 1.61765398</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]     5 1.54878623 1.54878623 1.54878623</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/pkg/plink/man/equate-methods.html" class="external-link">equate</a></span><span class="op">(</span><span class="va">out</span>, method <span class="op">=</span> <span class="st">'OSE'</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $scores</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   eap.theta.g2 eap.sd.g2 g2        g1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1    -1.896444  0.698843  0 0.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    -1.474472  0.697610  1 0.9893317</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    -1.002953  0.716007  2 1.9956600</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4    -0.455590  0.747730  3 2.9912425</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5     0.123384  0.782773  4 3.9901784</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6     0.678747  0.812793  5 4.9949444</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    -1.896300  0.698797  0 0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    -1.474516  0.697550  1 0.9893573</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    -1.003078  0.715994  2 1.9956923</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4    -0.455602  0.747759  3 2.9912218</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     0.123446  0.782771  4 3.9901178</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6     0.678707  0.812768  5 4.9949004</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $dist</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $dist$g2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      score       pop1       pop2        syn</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]     0 0.03273187 0.03273187 0.03273187</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]     1 0.17343742 0.17343742 0.17343742</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]     2 0.48733074 0.48733074 0.48733074</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]     3 0.99873451 0.99873451 0.99873451</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]     4 1.61799716 1.61799716 1.61799716</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]     5 1.56457520 1.56457520 1.56457520</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]     0 0.03272203 0.03272203 0.03272203</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]     1 0.17343856 0.17343856 0.17343856</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]     2 0.48733821 0.48733821 0.48733821</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]     3 0.99869219 0.99869219 0.99869219</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]     4 1.61803334 1.61803334 1.61803334</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]     5 1.56458258 1.56458258 1.56458258</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $dist$g1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      score      pop1      pop2       syn</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]     0 0.0338755 0.0338755 0.0338755</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]     1 0.1748815 0.1748815 0.1748815</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]     2 0.4863770 0.4863770 0.4863770</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]     3 1.0132130 1.0132130 1.0132130</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]     4 1.6175460 1.6175460 1.6175460</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]     5 1.5489139 1.5489139 1.5489139</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      score       pop1       pop2        syn</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]     0 0.03386732 0.03386732 0.03386732</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]     1 0.17487015 0.17487015 0.17487015</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]     2 0.48637477 0.48637477 0.48637477</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]     3 1.01325445 1.01325445 1.01325445</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]     4 1.61765398 1.61765398 1.61765398</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]     5 1.54878623 1.54878623 1.54878623</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>

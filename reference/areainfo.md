@@ -69,14 +69,14 @@ mod <- mirt(dat, 1)
 
 areainfo(mod, c(-2,0), which.items = 1) #item 1
 #>  LowerBound UpperBound      Info TotalInfo Proportion nitems
-#>          -2          0 0.3899825 0.9879254  0.3947489      1
+#>          -2          0 0.3897564 0.9876446  0.3946323      1
 # \donttest{
 areainfo(mod, c(-2,0), which.items = 1:3) #items 1 to 3
-#>  LowerBound UpperBound     Info TotalInfo Proportion nitems
-#>          -2          0 2.095673  3.774611  0.5552023      3
+#>  LowerBound UpperBound    Info TotalInfo Proportion nitems
+#>          -2          0 2.09682  3.775518  0.5553729      3
 areainfo(mod, c(-2,0)) # all items (total test information)
 #>  LowerBound UpperBound     Info TotalInfo Proportion nitems
-#>          -2          0 2.568988  5.275594  0.4869571      5
+#>          -2          0 2.570056   5.27637   0.487088      5
 
 # plot the area
 area <- areainfo(mod, c(-2,0))

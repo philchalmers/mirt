@@ -17,7 +17,7 @@ a user input matrix of \(\theta\)'s."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@ a user input matrix of \(\theta\)'s."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Simulate response patterns</h1>
-      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/v1.49/R/simdata.R" class="external-link"><code>R/simdata.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/main/R/simdata.R" class="external-link"><code>R/simdata.R</code></a></small>
       <div class="d-none name"><code>simdata.Rd</code></div>
     </div>
 
@@ -395,16 +395,16 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">dat</span>, <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod</span>, simplify<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                a1           d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  1.5912124  0.09329250 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  1.6611479  0.77704003 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  1.6100289  0.04348744 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  1.5251147 -0.39866322 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  1.7126206 -0.69888431 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  0.9352647 -1.71863199 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  0.9211469  0.73522267 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  0.9893392 -1.25501247 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  0.9999014  0.41687594 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 0.9416579 -1.00423353 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  1.5911834  0.09309017 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  1.6611905  0.77685192 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  1.6100010  0.04328251 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  1.5250613 -0.39885626 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  1.7125908 -0.69911275 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  0.9352239 -1.71874118 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  0.9211146  0.73510428 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  0.9892959 -1.25514297 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  0.9998687  0.41674560 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 0.9416163 -1.00436724 0 1</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            F1    h2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  0.683 0.466</span>
@@ -661,7 +661,7 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># alternatively, define a suitable object with functions from the mirtCAT package</span></span></span>
 <span class="r-in"><span><span class="co"># help(generate.mirt_object)</span></span></span>
-<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/philchalmers/mirtCAT" class="external-link">mirtCAT</a></span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://philchalmers.github.io/mirtCAT/">mirtCAT</a></span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Loading required package: shiny</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">nitems</span> <span class="op">&lt;-</span> <span class="fl">50</span></span></span>
@@ -678,7 +678,7 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5 1.0394247  0.3835373 0.2361323</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6 1.1479152  1.3522255 0.1990177</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/mirtCAT/man/generate.mirt_object.html" class="external-link">generate.mirt_object</a></span><span class="op">(</span><span class="va">pars</span>, <span class="st">'3PL'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirtCAT/reference/generate.mirt_object.html">generate.mirt_object</a></span><span class="op">(</span><span class="va">pars</span>, <span class="st">'3PL'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">simdata</span><span class="op">(</span>N<span class="op">=</span><span class="fl">200</span>, model<span class="op">=</span><span class="va">obj</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#### 10 item GGUMs test with 4 categories each</span></span></span>

@@ -60,14 +60,14 @@ mod2 <- mirt(dat, 1, '3PL')
 
 # standard LR test
 anova(mod1, mod2)
-#>          AIC    SABIC       HQ      BIC    logLik  X2 df     p
-#> mod1 5337.61 5354.927 5356.263 5386.688 -2658.805             
-#> mod2 5346.11 5372.085 5374.089 5419.726 -2658.055 1.5  5 0.913
+#>           AIC    SABIC       HQ      BIC    logLik    X2 df     p
+#> mod1 5337.610 5354.927 5356.263 5386.688 -2658.805               
+#> mod2 5346.109 5372.084 5374.088 5419.725 -2658.054 1.502  5 0.913
 
 # bootstrap LR test (run in parallel to save time)
 if(interactive()) mirtCluster()
 boot.LR(mod1, mod2, R=200)
-#> [1] 0.3432836
+#> [1] 0.3482587
 
 # }
 ```

@@ -25,7 +25,7 @@ a set of 'anchor' items and have freely estimated hyper-parameters in the focal 
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,7 +78,7 @@ a set of 'anchor' items and have freely estimated hyper-parameters in the focal 
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Differential item functioning statistics</h1>
-      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/v1.49/R/DIF.R" class="external-link"><code>R/DIF.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/main/R/DIF.R" class="external-link"><code>R/DIF.R</code></a></small>
       <div class="d-none name"><code>DIF.Rd</code></div>
     </div>
 
@@ -319,7 +319,7 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       For effective DIF testing, freeing the focal group hyper-parameters is recommended.</span>
 <span class="r-in"><span><span class="va">dif</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         groups converged     AIC   SABIC      HQ     BIC     X2 df     p adj_p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1   D1,D2      TRUE -34.621 -29.773 -30.507 -23.419 38.621  2     0 0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1   D1,D2      TRUE -34.620 -29.773 -30.507 -23.419  38.62  2     0 0.000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_2   D1,D2      TRUE -20.364 -15.516 -16.251  -9.162 24.364  2     0 0.000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_3   D1,D2      TRUE -10.101  -5.253  -5.988   1.101 14.101  2 0.001 0.011</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_4   D1,D2      TRUE  -0.356   4.492   3.757  10.846  4.356  2 0.113 1.000</span>
@@ -340,78 +340,78 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">dif</span>, <span class="st">"DIF_coefficients"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           a1         d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D1 0.7472578 0.3483822 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D2 0.7472578 0.3483822 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D1 0.7473683 0.3482662 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D2 0.7473683 0.3482662 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           a1          d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D1 0.8277687 -0.6535244 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D2 0.8277687 -0.6535244 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D1 0.8277502 -0.6535557 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D2 0.8277502 -0.6535557 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          a1          d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D1 1.213165 -0.1452843 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D2 1.213165 -0.1452843 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D1 1.213192 -0.1451844 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D2 1.213192 -0.1451844 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          a1         d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D1 1.017216 0.9327436 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D2 1.017216 0.9327436 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D1 1.017084 0.9329224 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D2 1.017084 0.9329224 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          a1         d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D1 1.216819 0.1966309 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D2 1.216819 0.1966309 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D1 1.216808 0.1967793 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D2 1.216808 0.1967793 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           a1        d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D1 0.5196433 0.652555 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D2 0.5196433 0.652555 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           a1         d g u</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D1 0.5196609 0.6525316 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D2 0.5196609 0.6525316 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_7</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          a1        d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D1 1.348864 1.016455 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D2 1.348864 1.016455 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D1 1.348654 1.016621 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D2 1.348654 1.016621 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          a1          d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D1 1.089472 -0.3447219 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D2 1.089472 -0.3447219 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         a1          d g u</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D1 1.08946 -0.3446429 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D2 1.08946 -0.3446429 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          a1         d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D1 0.993117 -1.006033 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D2 0.993117 -1.006033 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           a1         d g u</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D1 0.9930908 -1.006005 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D2 0.9930908 -1.006005 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_10</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          a1         d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D1 0.791053 -1.099697 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D2 0.791053 -1.099697 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D1 0.791101 -1.099621 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D2 0.791101 -1.099621 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_11</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          a1        d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D1 1.053996 1.235564 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D2 1.053996 1.235564 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D1 1.053958 1.235621 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D2 1.053958 1.235621 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_12</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          a1          d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D1 1.593305 -0.1832728 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D2 1.593305 -0.1832728 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D1 1.593276 -0.1832056 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D2 1.593276 -0.1832056 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_13</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          a1         d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D1 1.389336 0.4619023 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D2 1.389336 0.4619023 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D1 1.389314 0.4621597 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D2 1.389314 0.4621597 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_14</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          a1         d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D1 1.294955 0.4870637 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D2 1.294955 0.4870637 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         a1         d g u</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D1 1.29499 0.4871278 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D2 1.29499 0.4871278 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_15</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           a1           d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D1 0.8797218 -0.04575426 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D2 0.8797218 -0.04575426 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D1 0.8797615 -0.04558764 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D2 0.8797615 -0.04558764 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># same as above, but using Wald tests with Benjamini &amp; Hochberg adjustment</span></span></span>
@@ -419,21 +419,21 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-msg co"><span class="r-pr">#&gt;</span> NOTE: No hyper-parameters were estimated in the DIF model. </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       For effective DIF testing, freeing the focal group hyper-parameters is recommended.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         groups      W df     p adj_p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1   D1,D2 36.513  2     0 0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2   D1,D2 22.089  2     0 0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3   D1,D2 13.444  2 0.001 0.006</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4   D1,D2  4.293  2 0.117 0.251</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5   D1,D2  3.009  2 0.222 0.370</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6   D1,D2  0.558  2 0.756 0.810</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7   D1,D2  0.658  2  0.72 0.810</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8   D1,D2  6.238  2 0.044 0.111</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9   D1,D2  3.438  2 0.179 0.336</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10  D1,D2  0.785  2 0.675 0.810</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11  D1,D2  8.621  2 0.013 0.050</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12  D1,D2  2.485  2 0.289 0.433</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13  D1,D2  2.133  2 0.344 0.469</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14  D1,D2  8.062  2 0.018 0.053</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15  D1,D2  0.168  2 0.919 0.919</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1   D1,D2 36.510  2     0 0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2   D1,D2 22.088  2     0 0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3   D1,D2 13.446  2 0.001 0.006</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4   D1,D2  4.295  2 0.117 0.250</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5   D1,D2  3.011  2 0.222 0.370</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6   D1,D2  0.558  2 0.757 0.811</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7   D1,D2  0.660  2 0.719 0.811</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8   D1,D2  6.240  2 0.044 0.110</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9   D1,D2  3.440  2 0.179 0.336</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10  D1,D2  0.785  2 0.675 0.811</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11  D1,D2  8.625  2 0.013 0.050</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12  D1,D2  2.488  2 0.288 0.432</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13  D1,D2  2.135  2 0.344 0.469</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14  D1,D2  8.067  2 0.018 0.053</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15  D1,D2  0.169  2 0.919 0.919</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># equate the groups by assuming the last 5 items have no DIF</span></span></span>
 <span class="r-in"><span><span class="va">itemnames</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span></span>

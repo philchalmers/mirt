@@ -52,8 +52,8 @@ itemstats(dat)
 #> mirt(data = dat)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
-#> Converged within 1e-04 tolerance after 28 EM iterations.
-#> mirt version: 1.49 
+#> Converged within 1e-04 tolerance after 16 EM iterations.
+#> mirt version: 1.49.1 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -76,7 +76,7 @@ coef(mod)
 #> 
 #> $Item.3
 #>        a1     d g u
-#> par 1.706 1.804 0 1
+#> par 1.707 1.805 0 1
 #> 
 #> $Item.4
 #>        a1     d g u
@@ -84,7 +84,7 @@ coef(mod)
 #> 
 #> $Item.5
 #>        a1     d g u
-#> par 0.736 1.855 0 1
+#> par 0.736 1.854 0 1
 #> 
 #> $GroupPars
 #>     MEAN_1 COV_11
@@ -143,8 +143,8 @@ itemstats(dat)
 #> mirt(data = dat, model = 1)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
-#> Converged within 1e-04 tolerance after 28 EM iterations.
-#> mirt version: 1.49 
+#> Converged within 1e-04 tolerance after 16 EM iterations.
+#> mirt version: 1.49.1 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -167,7 +167,7 @@ coef(mod)
 #> 
 #> $Item.3
 #>        a1     d g u
-#> par 1.706 1.804 0 1
+#> par 1.707 1.805 0 1
 #> 
 #> $Item.4
 #>        a1     d g u
@@ -175,7 +175,7 @@ coef(mod)
 #> 
 #> $Item.5
 #>        a1     d g u
-#> par 0.736 1.855 0 1
+#> par 0.736 1.854 0 1
 #> 
 #> $GroupPars
 #>     MEAN_1 COV_11

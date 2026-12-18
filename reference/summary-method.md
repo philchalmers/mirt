@@ -100,18 +100,18 @@ summary(x)
 #> Rotated factor loadings: 
 #> 
 #>             F1     F2    h2
-#> Comfort  0.602  0.031 0.382
-#> Work    -0.057  0.797 0.592
-#> Future   0.330  0.515 0.548
-#> Benefit  0.723 -0.024 0.506
+#> Comfort  0.605  0.027 0.383
+#> Work    -0.051  0.806 0.611
+#> Future   0.346  0.498 0.541
+#> Benefit  0.724 -0.027 0.505
 #> 
-#> Rotated SS loadings:  0.997 0.902 
+#> Rotated SS loadings:  1.012 0.9 
 #> 
 #> Factor correlations: 
 #> 
 #>       F1 F2
 #> F1 1.000   
-#> F2 0.511  1
+#> F2 0.501  1
 summary(x, rotate = 'varimax')
 #> 
 #> Rotation:  varimax 
@@ -119,12 +119,12 @@ summary(x, rotate = 'varimax')
 #> Rotated factor loadings: 
 #> 
 #>            F1    F2    h2
-#> Comfort 0.579 0.216 0.382
-#> Work    0.121 0.760 0.592
-#> Future  0.428 0.605 0.548
-#> Benefit 0.683 0.200 0.506
+#> Comfort 0.581 0.212 0.383
+#> Work    0.122 0.772 0.611
+#> Future  0.435 0.593 0.541
+#> Benefit 0.684 0.195 0.505
 #> 
-#> Rotated SS loadings:  0.999 1.03 
+#> Rotated SS loadings:  1.009 1.031 
 #> 
 #> Factor correlations: 
 #> 

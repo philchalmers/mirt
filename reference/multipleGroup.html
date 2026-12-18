@@ -27,7 +27,7 @@ mixture models to estimate any latent group components."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,7 +80,7 @@ mixture models to estimate any latent group components."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Multiple Group Estimation</h1>
-      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/v1.49/R/multipleGroup.R" class="external-link"><code>R/multipleGroup.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/main/R/multipleGroup.R" class="external-link"><code>R/multipleGroup.R</code></a></small>
       <div class="d-none name"><code>multipleGroup.Rd</code></div>
     </div>
 
@@ -357,7 +357,7 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-in"><span><span class="co"># limited information fit statistics</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="M2.html">M2</a></span><span class="op">(</span><span class="va">mod_configural</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            M2  df     p RMSEA RMSEA_5 RMSEA_95 SRMSR.D1 SRMSR.D2   TLI CFI</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> stats 142.987 180 0.981     0       0        0    0.024    0.019 1.005   1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> stats 142.988 180 0.981     0       0        0    0.024    0.019 1.005   1</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">mod_metric</span> <span class="op">&lt;-</span> <span class="fu">multipleGroup</span><span class="op">(</span><span class="va">dat</span>, <span class="fl">1</span>, group <span class="op">=</span> <span class="va">group</span>,</span></span>
 <span class="r-in"><span>                            invariance<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'slopes'</span>, <span class="st">'free_var'</span><span class="op">)</span><span class="op">)</span> <span class="co">#equal slopes</span></span></span>
@@ -370,7 +370,7 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-in"><span>                             invariance<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'slopes'</span>, <span class="st">'intercepts'</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod_fullconstrain</span>, <span class="st">'time'</span><span class="op">)</span> <span class="co">#time of estimation components</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.260  0.039  0.056  0.147  0.000  0.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.156  0.029  0.047  0.064  0.000  0.000 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># optionally use Newton-Raphson for (generally) faster convergence in the</span></span></span>
 <span class="r-in"><span><span class="co">#  M-step's, though occasionally less stable</span></span></span>
@@ -378,7 +378,7 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-in"><span>                             invariance<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'slopes'</span>, <span class="st">'intercepts'</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod_fullconstrain</span>, <span class="st">'time'</span><span class="op">)</span> <span class="co">#time of estimation components</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.175  0.041  0.064  0.053  0.000  0.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.135  0.031  0.051  0.040  0.000  0.000 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod_scalar2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -869,12 +869,12 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            a1      d g u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  1.246  0.546 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  1.356 -0.720 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  1.356 -0.721 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  1.199 -0.201 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  1.006  0.861 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  1.224  0.131 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  0.515  0.673 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  1.305  0.999 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  1.305  0.998 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  0.943 -0.328 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  0.916 -1.058 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 0.731 -1.079 0 1</span>
@@ -897,18 +897,18 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            a1      d g u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  1.246  0.599 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  1.356 -0.462 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  1.356 -0.463 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  1.199 -0.264 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  1.006  1.001 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  1.224  0.266 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  0.515  0.631 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  1.374  1.031 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  1.375  1.031 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  1.268 -0.367 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  1.061 -0.952 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 0.826 -1.115 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 0.827 -1.115 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 1.282  1.308 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 1.625 -0.107 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 1.523  0.493 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 1.626 -0.107 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 1.524  0.493 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 1.545  0.532 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 0.885 -0.030 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -1037,7 +1037,7 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 1 factor(s).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Converged within NaN tolerance after 1 EM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.1 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: nlminb </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: Ramsay </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 61</span>
@@ -1609,20 +1609,20 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       For effective DIF testing, freeing the focal group hyper-parameters is recommended.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         groups      W df     p adj_p</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_1   D1,D2  4.636  2 0.098 0.246</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2   D1,D2  7.265  2 0.026 0.099</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3   D1,D2 10.375  2 0.006 0.055</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4   D1,D2  3.210  2 0.201 0.335</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5   D1,D2  3.618  2 0.164 0.307</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6   D1,D2  0.820  2 0.664 0.804</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7   D1,D2  0.575  2  0.75 0.804</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2   D1,D2  7.259  2 0.027 0.100</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3   D1,D2 10.378  2 0.006 0.054</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4   D1,D2  3.208  2 0.201 0.335</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5   D1,D2  3.616  2 0.164 0.308</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6   D1,D2  0.821  2 0.663 0.803</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7   D1,D2  0.576  2  0.75 0.803</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_8   D1,D2  5.782  2 0.056 0.167</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9   D1,D2  3.802  2 0.149 0.307</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10  D1,D2  0.722  2 0.697 0.804</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11  D1,D2  8.922  2 0.012 0.058</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12  D1,D2  2.340  2  0.31 0.463</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13  D1,D2  2.162  2 0.339 0.463</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14  D1,D2  9.848  2 0.007 0.055</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15  D1,D2  0.204  2 0.903 0.903</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9   D1,D2  3.799  2  0.15 0.308</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10  D1,D2  0.721  2 0.697 0.803</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11  D1,D2  8.925  2 0.012 0.058</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12  D1,D2  2.337  2 0.311 0.462</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13  D1,D2  2.163  2 0.339 0.462</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14  D1,D2  9.851  2 0.007 0.054</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15  D1,D2  0.203  2 0.903 0.903</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
@@ -1982,56 +1982,56 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-out co"><span class="r-pr">#&gt;</span> [5,]      0      0      0      0      0      0      0      0      0       0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [6,]      0      0      0      0      0      0      0      0      0       0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      Item_11 Item_12 Item_13 Item_14 Item_15        F1     SE_F1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]       0       0       0       0       0 -2.137056 0.6262714</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]       0       0       0       1       0 -1.785692 0.5741235</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]       0       0       0       2       0 -1.726621 0.5800312</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]       0       0       0       3       0 -1.688716 0.5856268</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]       0       0       0       3       1 -1.439230 0.5535499</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]       0       2       0       0       0 -1.582715 0.5660598</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]       0       0       0       0       0 -2.137022 0.6262661</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]       0       0       0       1       0 -1.785649 0.5741144</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]       0       0       0       2       0 -1.726580 0.5800220</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]       0       0       0       3       0 -1.688676 0.5856173</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]       0       0       0       3       1 -1.439188 0.5535383</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]       0       2       0       0       0 -1.582669 0.5660487</span>
 <span class="r-in"><span><span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">mod_configural</span>, method <span class="op">=</span> <span class="st">'EAPsum'</span>, full.scores <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $D1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Sum.Scores     F1 SE_F1 observed expected std.res</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0           0 -2.137 0.626        6    5.731   0.112</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1           1 -1.842 0.589        6   10.082   1.286</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2           2 -1.645 0.575       19   15.026   1.025</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3           3 -1.491 0.568       22   21.117   0.192</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4           4 -1.323 0.548       31   26.167   0.945</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5           5 -1.173 0.534       21   30.811   1.768</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6           6 -1.033 0.523       30   34.974   0.841</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7           7 -0.898 0.510       37   38.286   0.208</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8           8 -0.770 0.500       47   40.921   0.950</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0           0 -2.137 0.626        6    5.732   0.112</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1           1 -1.842 0.589        6   10.084   1.286</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2           2 -1.645 0.575       19   15.028   1.024</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3           3 -1.491 0.568       22   21.119   0.192</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4           4 -1.323 0.548       31   26.170   0.944</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5           5 -1.173 0.534       21   30.813   1.768</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6           6 -1.033 0.523       30   34.975   0.841</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7           7 -0.898 0.510       37   38.288   0.208</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8           8 -0.770 0.499       47   40.922   0.950</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 9           9 -0.648 0.490       40   42.896   0.442</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10         10 -0.531 0.481       54   44.208   1.473</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11         11 -0.417 0.473       52   44.945   1.052</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12         12 -0.307 0.466       50   45.161   0.720</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13         13 -0.201 0.460       35   44.909   1.479</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14         14 -0.097 0.455       41   44.252   0.489</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15         15  0.005 0.450       33   43.244   1.558</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16         16  0.104 0.446       50   41.936   1.245</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17         17  0.202 0.443       38   40.375   0.374</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18         18  0.298 0.440       34   38.606   0.741</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19         19  0.394 0.437       40   36.668   0.550</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20         20  0.488 0.436       30   34.599   0.782</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21         21  0.582 0.435       42   32.431   1.680</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22         22  0.675 0.434       32   30.195   0.328</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23         23  0.768 0.434       28   27.920   0.015</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24         24  0.861 0.434       19   25.631   1.310</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25         25  0.954 0.435       34   23.350   2.204</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10         10 -0.530 0.481       54   44.208   1.473</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11         11 -0.417 0.473       52   44.944   1.052</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12         12 -0.307 0.466       50   45.160   0.720</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13         13 -0.201 0.460       35   44.908   1.478</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14         14 -0.097 0.455       41   44.251   0.489</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15         15  0.005 0.450       33   43.243   1.558</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16         16  0.104 0.446       50   41.934   1.246</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17         17  0.202 0.443       38   40.373   0.374</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18         18  0.298 0.440       34   38.604   0.741</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19         19  0.394 0.437       40   36.667   0.550</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20         20  0.488 0.436       30   34.597   0.782</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21         21  0.582 0.435       42   32.430   1.681</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22         22  0.675 0.434       32   30.194   0.329</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23         23  0.768 0.434       28   27.919   0.015</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 24         24  0.861 0.434       19   25.630   1.310</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25         25  0.954 0.435       34   23.349   2.204</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 26         26  1.048 0.436       21   21.099   0.022</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27         27  1.142 0.438       18   18.899   0.207</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27         27  1.142 0.438       18   18.898   0.207</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 28         28  1.237 0.441       21   16.765   1.034</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 29         29  1.334 0.444       10   14.717   1.229</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29         29  1.334 0.444       10   14.717   1.230</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 30         30  1.431 0.447       11   12.767   0.495</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 31         31  1.530 0.451        8   10.931   0.887</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 32         32  1.631 0.456        8    9.221   0.402</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 33         33  1.733 0.461        8    7.648   0.127</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 34         34  1.838 0.466        6    6.221   0.089</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32         32  1.631 0.455        8    9.221   0.402</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 33         33  1.733 0.461        8    7.649   0.127</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 34         34  1.838 0.466        6    6.222   0.089</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 35         35  1.946 0.472        1    4.949   1.775</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 36         36  2.056 0.479        4    3.835   0.084</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 37         37  2.169 0.486        6    2.881   1.838</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 38         38  2.287 0.494        3    2.086   0.632</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 38         38  2.287 0.494        3    2.087   0.632</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 39         39  2.409 0.503        3    1.445   1.293</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 40         40  2.535 0.512        1    0.946   0.055</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 40         40  2.535 0.512        1    0.947   0.055</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 41         41  2.668 0.522        0    0.580   0.761</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 42         42  2.809 0.534        0    0.324   0.569</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 43         43  2.955 0.544        0    0.158   0.397</span>
@@ -2040,52 +2040,52 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $D2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Sum.Scores     F1 SE_F1 observed expected std.res</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0           0 -2.051 0.591        9   11.036   0.613</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1           1 -1.750 0.548       23   16.140   1.708</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2           2 -1.554 0.530       22   20.995   0.219</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3           3 -1.412 0.524       31   27.050   0.759</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4           4 -1.240 0.493       35   30.434   0.828</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5           5 -1.095 0.475       33   33.197   0.034</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6           6 -0.964 0.460       34   35.476   0.248</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7           7 -0.836 0.444       32   36.880   0.804</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8           8 -0.718 0.431       32   37.812   0.945</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9           9 -0.607 0.419       31   38.353   1.187</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10         10 -0.501 0.409       28   38.516   1.695</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11         11 -0.400 0.400       46   38.404   1.226</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12         12 -0.303 0.393       41   38.063   0.476</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13         13 -0.210 0.386       36   37.526   0.249</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14         14 -0.119 0.381       33   36.830   0.631</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0           0 -2.052 0.591        9   11.019   0.608</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1           1 -1.751 0.548       23   16.119   1.714</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2           2 -1.555 0.530       22   20.971   0.225</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3           3 -1.412 0.524       31   27.022   0.765</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4           4 -1.241 0.493       35   30.406   0.833</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5           5 -1.095 0.474       33   33.171   0.030</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6           6 -0.964 0.460       34   35.451   0.244</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7           7 -0.837 0.444       32   36.858   0.800</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8           8 -0.719 0.431       32   37.792   0.942</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9           9 -0.608 0.419       31   38.336   1.185</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10         10 -0.502 0.409       28   38.502   1.693</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11         11 -0.401 0.400       46   38.393   1.228</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12         12 -0.304 0.393       41   38.055   0.477</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13         13 -0.210 0.386       36   37.520   0.248</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14         14 -0.120 0.381       33   36.827   0.631</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 15         15 -0.031 0.376       37   36.003   0.166</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16         16  0.055 0.372       33   35.064   0.349</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17         17  0.140 0.369       33   34.032   0.177</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18         18  0.223 0.366       42   32.921   1.582</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19         19  0.305 0.364       28   31.744   0.665</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20         20  0.386 0.363       29   30.511   0.274</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21         21  0.466 0.362       30   29.230   0.142</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22         22  0.546 0.362       24   27.908   0.740</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23         23  0.626 0.362       28   26.553   0.281</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24         24  0.706 0.363       29   25.169   0.764</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25         25  0.787 0.364       27   23.761   0.664</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26         26  0.868 0.366       29   22.334   1.411</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27         27  0.950 0.369       19   20.892   0.414</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 28         28  1.033 0.372       17   19.437   0.553</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 29         29  1.117 0.376       13   17.975   1.174</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 30         30  1.203 0.380       19   16.510   0.613</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 31         31  1.291 0.385       17   15.044   0.504</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 32         32  1.381 0.391       17   13.583   0.927</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 33         33  1.473 0.398       16   12.135   1.109</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 34         34  1.568 0.405       11   10.703   0.091</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 35         35  1.667 0.414        8    9.299   0.426</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 36         36  1.769 0.423       11    7.936   1.088</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 37         37  1.874 0.433        3    6.617   1.406</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 38         38  1.984 0.444        6    5.370   0.272</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 39         39  2.101 0.457        4    4.219   0.107</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 40         40  2.219 0.469        2    3.152   0.649</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 41         41  2.344 0.482        2    2.236   0.158</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 42         42  2.484 0.501        0    1.485   1.219</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 43         43  2.612 0.511        0    0.842   0.918</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 44         44  2.766 0.525        0    0.438   0.662</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 45         45  2.988 0.555        0    0.185   0.431</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16         16  0.055 0.372       33   35.066   0.349</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17         17  0.139 0.369       33   34.036   0.178</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18         18  0.222 0.366       42   32.927   1.581</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19         19  0.304 0.364       28   31.752   0.666</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20         20  0.385 0.363       29   30.520   0.275</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21         21  0.465 0.362       30   29.240   0.140</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22         22  0.545 0.362       24   27.920   0.742</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23         23  0.625 0.362       28   26.566   0.278</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 24         24  0.706 0.363       29   25.182   0.761</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25         25  0.786 0.364       27   23.775   0.661</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26         26  0.867 0.366       29   22.348   1.407</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27         27  0.949 0.369       19   20.906   0.417</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28         28  1.032 0.372       17   19.452   0.556</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29         29  1.116 0.376       13   17.990   1.176</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30         30  1.202 0.380       19   16.524   0.609</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31         31  1.290 0.385       17   15.058   0.500</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32         32  1.380 0.391       17   13.597   0.923</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 33         33  1.473 0.398       16   12.148   1.105</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 34         34  1.568 0.405       11   10.715   0.087</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 35         35  1.666 0.414        8    9.309   0.429</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 36         36  1.768 0.423       11    7.945   1.084</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 37         37  1.874 0.433        3    6.625   1.408</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 38         38  1.984 0.444        6    5.377   0.269</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 39         39  2.100 0.457        4    4.225   0.109</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 40         40  2.218 0.469        2    3.156   0.651</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 41         41  2.344 0.483        2    2.240   0.160</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 42         42  2.484 0.501        0    1.487   1.219</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 43         43  2.611 0.511        0    0.844   0.918</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 44         44  2.765 0.525        0    0.439   0.663</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 45         45  2.988 0.555        0    0.186   0.431</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># constrain slopes within each group to be equal (but not across groups)</span></span></span>
@@ -2113,61 +2113,61 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-in"><span><span class="va">EH</span> <span class="op">&lt;-</span> <span class="fu">multipleGroup</span><span class="op">(</span><span class="va">dat</span>, <span class="fl">1</span>, group<span class="op">=</span><span class="va">group</span>, dentype<span class="op">=</span><span class="st">"empiricalhist"</span>, invariance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Observed log-likelihood/log-posterior may still be increasing.</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   Final values were: </span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   -107960.158, -107960.064, -107959.978</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   -107958.899, -107958.879, -107958.859</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">EH</span>, simplify<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $G1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            a1      d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  0.759 -1.830 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  1.062 -0.555 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  1.235 -1.117 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  0.611 -0.953 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  1.088 -0.132 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  1.054  0.502 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  0.849  1.581 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  0.870 -0.779 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  0.902  1.658 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 0.812 -1.188 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 0.903  0.661 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 0.841  2.646 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 0.843 -0.064 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 1.009 -0.600 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 1.167  0.013 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 1.008  1.886 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17 0.885 -1.124 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18 0.790  1.420 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19 0.799  1.316 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20 1.565  0.294 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_21 1.002  0.001 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_22 0.929 -0.497 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_23 0.903 -0.383 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_24 1.120  0.702 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_25 0.850  2.002 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_26 0.706 -0.208 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_27 1.048 -1.279 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_28 0.826 -0.770 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_29 1.062  0.221 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_30 0.737 -0.333 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_31 1.208 -0.178 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_32 0.917 -0.202 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_33 0.859 -1.360 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_34 0.913 -0.252 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_35 0.767  0.886 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_36 0.783  0.763 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_37 0.630  0.550 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_38 0.736 -0.405 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_39 0.917 -0.166 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_40 0.895 -1.251 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_41 1.251 -0.040 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_42 0.882  0.202 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_43 0.796  1.639 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_44 1.022  1.038 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_45 0.812 -0.470 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_46 0.807  0.336 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_47 0.815 -1.121 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_48 0.739  0.892 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_49 0.904  1.036 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_50 0.895  2.124 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  0.758 -1.829 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  1.058 -0.553 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  1.231 -1.115 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  0.609 -0.952 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  1.084 -0.130 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  1.050  0.504 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  0.846  1.583 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  0.867 -0.777 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  0.899  1.660 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 0.810 -1.186 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 0.899  0.663 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 0.837  2.647 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 0.840 -0.062 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 1.006 -0.598 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 1.163  0.016 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 1.005  1.888 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17 0.882 -1.122 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18 0.787  1.421 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19 0.796  1.318 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20 1.559  0.297 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_21 0.998  0.003 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_22 0.925 -0.495 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_23 0.900 -0.382 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_24 1.116  0.704 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_25 0.847  2.004 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_26 0.704 -0.206 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_27 1.045 -1.277 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_28 0.824 -0.769 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_29 1.058  0.223 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_30 0.734 -0.331 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_31 1.204 -0.176 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_32 0.914 -0.200 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_33 0.856 -1.359 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_34 0.910 -0.250 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_35 0.764  0.888 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_36 0.780  0.765 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_37 0.628  0.551 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_38 0.734 -0.404 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_39 0.914 -0.164 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_40 0.892 -1.250 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_41 1.247 -0.038 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_42 0.879  0.203 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_43 0.794  1.641 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_44 1.019  1.040 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_45 0.809 -0.469 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_46 0.804  0.337 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_47 0.812 -1.120 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_48 0.736  0.893 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_49 0.901  1.037 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_50 0.891  2.125 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $means</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> F1 </span>
@@ -2181,56 +2181,56 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-out co"><span class="r-pr">#&gt;</span> $G2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            a1      d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  0.759 -1.830 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  1.062 -0.555 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  1.235 -1.117 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  0.611 -0.953 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  1.088 -0.132 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  1.054  0.502 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  0.849  1.581 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  0.870 -0.779 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  0.902  1.658 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 0.812 -1.188 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 0.903  0.661 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 0.841  2.646 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 0.843 -0.064 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 1.009 -0.600 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 1.167  0.013 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 1.008  1.886 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17 0.885 -1.124 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18 0.790  1.420 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19 0.799  1.316 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20 1.565  0.294 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_21 1.002  0.001 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_22 0.929 -0.497 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_23 0.903 -0.383 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_24 1.120  0.702 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_25 0.850  2.002 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_26 0.706 -0.208 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_27 1.048 -1.279 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_28 0.826 -0.770 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_29 1.062  0.221 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_30 0.737 -0.333 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_31 1.208 -0.178 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_32 0.917 -0.202 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_33 0.859 -1.360 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_34 0.913 -0.252 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_35 0.767  0.886 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_36 0.783  0.763 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_37 0.630  0.550 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_38 0.736 -0.405 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_39 0.917 -0.166 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_40 0.895 -1.251 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_41 1.251 -0.040 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_42 0.882  0.202 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_43 0.796  1.639 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_44 1.022  1.038 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_45 0.812 -0.470 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_46 0.807  0.336 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_47 0.815 -1.121 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_48 0.739  0.892 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_49 0.904  1.036 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_50 0.895  2.124 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  0.758 -1.829 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  1.058 -0.553 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  1.231 -1.115 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  0.609 -0.952 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  1.084 -0.130 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  1.050  0.504 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  0.846  1.583 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  0.867 -0.777 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  0.899  1.660 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 0.810 -1.186 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 0.899  0.663 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 0.837  2.647 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 0.840 -0.062 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 1.006 -0.598 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 1.163  0.016 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 1.005  1.888 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17 0.882 -1.122 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18 0.787  1.421 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19 0.796  1.318 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20 1.559  0.297 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_21 0.998  0.003 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_22 0.925 -0.495 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_23 0.900 -0.382 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_24 1.116  0.704 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_25 0.847  2.004 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_26 0.704 -0.206 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_27 1.045 -1.277 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_28 0.824 -0.769 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_29 1.058  0.223 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_30 0.734 -0.331 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_31 1.204 -0.176 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_32 0.914 -0.200 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_33 0.856 -1.359 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_34 0.910 -0.250 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_35 0.764  0.888 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_36 0.780  0.765 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_37 0.628  0.551 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_38 0.734 -0.404 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_39 0.914 -0.164 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_40 0.892 -1.250 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_41 1.247 -0.038 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_42 0.879  0.203 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_43 0.794  1.641 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_44 1.019  1.040 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_45 0.809 -0.469 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_46 0.804  0.337 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_47 0.812 -1.120 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_48 0.736  0.893 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_49 0.901  1.037 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_50 0.891  2.125 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $means</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> F1 </span>
@@ -2248,11 +2248,11 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-in"><span><span class="va">EH1</span> <span class="op">&lt;-</span> <span class="fu">multipleGroup</span><span class="op">(</span><span class="va">dat</span>, <span class="fl">1</span>, group<span class="op">=</span><span class="va">group</span>, dentype<span class="op">=</span><span class="st">"empiricalhist"</span>, invariance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Observed log-likelihood/log-posterior may still be increasing.</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   Final values were: </span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   -107959.595, -107959.541, -107959.489</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   -107958.858, -107958.838, -107958.818</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">EH</span>, <span class="va">EH1</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          AIC    SABIC       HQ      BIC    logLik    X2 df     p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> EH  216599.8 217659.4 217358.4 218739.8 -107959.9               </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> EH1 216602.9 217668.7 217365.9 218755.4 -107959.4 0.916  2 0.632</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          AIC    SABIC       HQ      BIC    logLik    X2 df    p</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> EH  216597.7 217657.3 217356.2 218737.7 -107958.8              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> EH1 216601.6 217667.4 217364.6 218754.2 -107958.8 0.082  2 0.96</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#--------------------------------</span></span></span>
 <span class="r-in"><span><span class="co"># Mixture model (no prior group variable specified)</span></span></span>
@@ -2282,9 +2282,9 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-out co"><span class="r-pr">#&gt;</span>            a1      d g u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  1.302  0.772 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  1.302  1.476 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  1.302 -0.553 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  1.302 -0.552 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  1.302 -1.588 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  1.302 -1.545 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  1.302 -1.544 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  1.302  2.084 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  1.302 -0.510 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  1.302  0.606 0 1</span>
@@ -2297,7 +2297,7 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 1.302  0.138 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 1.302  0.434 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_17 1.302 -0.368 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18 1.302 -1.633 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18 1.302 -1.632 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_19 1.302  1.799 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_20 1.302 -0.024 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -2311,7 +2311,7 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $class_proportion</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     pi</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.655</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.656</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $MIXTURE_2</span>
@@ -2319,23 +2319,23 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-out co"><span class="r-pr">#&gt;</span>            a1      d g u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  0.681  0.664 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  0.681  0.805 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  0.681 -0.039 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  0.681 -0.040 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  0.681 -0.416 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  0.681  0.530 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  0.681 -2.045 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  0.681  0.770 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  0.681 -0.314 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  0.681 -0.030 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 0.681 -0.820 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 0.681 -0.252 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 0.681  1.939 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 0.681  0.642 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 0.681  0.593 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 0.681 -0.749 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 0.681  0.852 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17 0.681 -0.950 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  0.681 -2.050 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  0.681  0.769 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  0.681 -0.315 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  0.681 -0.031 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 0.681 -0.821 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 0.681 -0.253 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 0.681  1.938 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 0.681  0.641 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 0.681  0.592 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 0.681 -0.750 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 0.681  0.851 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17 0.681 -0.951 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_18 0.681 -0.345 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19 0.681  1.230 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19 0.681  1.229 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_20 0.681  0.271 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $means</span>
@@ -2348,7 +2348,7 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $class_proportion</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     pi</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.345</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.344</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod_mix</span><span class="op">)</span></span></span>
@@ -2377,7 +2377,7 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-out co"><span class="r-pr">#&gt;</span> [19,] 0.608 0.369</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [20,] 0.608 0.369</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> SS loadings:  7.386 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> SS loadings:  7.385 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Proportion Var:  0.369 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Factor correlations: </span>
@@ -2385,7 +2385,7 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-out co"><span class="r-pr">#&gt;</span>    F1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> F1  1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Class proportion:  0.655 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Class proportion:  0.656 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ----------</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> GROUP: MIXTURE_2 </span>
@@ -2419,7 +2419,7 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-out co"><span class="r-pr">#&gt;</span>    F1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> F1  1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Class proportion:  0.345 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Class proportion:  0.344 </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod_mix</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="multipleGroup-18.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod_mix</span>, type <span class="op">=</span> <span class="st">'trace'</span><span class="op">)</span></span></span>
@@ -2431,42 +2431,42 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">mod_mix</span><span class="op">)</span><span class="op">)</span> <span class="co"># theta estimates</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              F1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -0.3609178</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -1.6950807</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.8217168</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]  0.8090483</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]  0.7936363</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]  0.2286020</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -0.3605002</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -1.6951177</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.8213081</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]  0.8095312</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]  0.7940781</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]  0.2284609</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">mod_mix</span>, method <span class="op">=</span> <span class="st">'classify'</span><span class="op">)</span><span class="op">)</span> <span class="co"># classification probability</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         CLASS_1   CLASS_2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.04826707 0.9517329</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.74223456 0.2577654</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.02496631 0.9750337</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 0.02929597 0.9707040</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] 0.07220958 0.9277904</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [6,] 0.42428417 0.5757158</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.04831038 0.9516896</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.74219140 0.2578086</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.02499106 0.9750089</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 0.02936702 0.9706330</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] 0.07232331 0.9276767</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,] 0.42574202 0.5742580</span>
 <span class="r-in"><span><span class="fu"><a href="itemfit.html">itemfit</a></span><span class="op">(</span><span class="va">mod_mix</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       item   S_X2 df.S_X2 RMSEA.S_X2 p.S_X2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   Item_1 30.498      12      0.032  0.002</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   Item_2 36.271      12      0.037  0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   Item_3 15.756      12      0.014  0.203</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   Item_4  9.334      11      0.000  0.591</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5   Item_5 21.638      12      0.023  0.042</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6   Item_6 26.071      13      0.026  0.017</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7   Item_7  8.624      12      0.000  0.735</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8   Item_8 16.652      12      0.016  0.163</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9   Item_9 22.772      12      0.024  0.030</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10 Item_10 14.622      12      0.012  0.263</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   Item_1 30.491      12      0.032  0.002</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   Item_2 36.272      12      0.037  0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   Item_3 15.751      12      0.014  0.203</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   Item_4  9.331      11      0.000  0.591</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   Item_5 21.633      12      0.023  0.042</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6   Item_6 26.073      13      0.026  0.017</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7   Item_7  8.626      12      0.000  0.735</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8   Item_8 16.654      12      0.016  0.163</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9   Item_9 22.771      12      0.024  0.030</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 Item_10 14.621      12      0.012  0.263</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 11 Item_11  7.357      12      0.000  0.833</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 12 Item_12 14.964      12      0.013  0.243</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13 Item_13 10.222      12      0.000  0.597</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14 Item_14 17.414      13      0.015  0.181</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15 Item_15  9.436      12      0.000  0.665</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16 Item_16 11.408      12      0.000  0.494</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17 Item_17 16.483      12      0.016  0.170</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18 Item_18 11.717      11      0.007  0.385</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13 Item_13 10.221      12      0.000  0.597</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14 Item_14 17.415      13      0.015  0.181</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15 Item_15  9.435      12      0.000  0.665</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16 Item_16 11.402      12      0.000  0.495</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17 Item_17 16.484      12      0.016  0.170</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18 Item_18 11.719      11      0.007  0.385</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 19 Item_19 11.425      12      0.000  0.493</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20 Item_20 15.291      12      0.014  0.226</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20 Item_20 15.287      12      0.014  0.226</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Above works fine, but its generally a good idea to evaluate models</span></span></span>
 <span class="r-in"><span><span class="co"># with multiple random starting values in case local maximums are an issue.</span></span></span>
@@ -2480,8 +2480,8 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-out co"><span class="r-pr">#&gt;</span>     nruns = 5)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 1 factor(s).</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 58 EM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 32 EM iterations.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.1 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: BFGS </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: Ramsay </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 61</span>
@@ -2490,7 +2490,7 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood = -17271.09</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Estimated parameters: 43 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> AIC = 34628.19</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> BIC = 34856.66; SABIC = 34720.06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> BIC = 34856.65; SABIC = 34720.06</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> G2 (1048532) = 12931.52, p = 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> RMSEA = 0, CFI = NaN, TLI = NaN</span>
 <span class="r-in"><span></span></span>
@@ -2505,13 +2505,13 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>EAP_mix1<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">mix1</span><span class="op">)</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>           EAP_mix2<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">mix2</span><span class="op">)</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>           EAP<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">mod_mix</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      EAP_mix1   EAP_mix2        EAP</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 -0.46823421 -0.3555457 -0.3609861</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 -1.65665303 -1.8056233 -1.6950401</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 -0.83303093 -0.8214973 -0.8217853</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  0.46049686  0.8194937  0.8089769</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5  0.46049686  0.8194937  0.7935688</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6  0.07565017  0.3412955  0.2286019</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     EAP_mix1    EAP_mix2        EAP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 -0.3550003 -0.46836345 -0.3604826</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 -1.8052343 -1.65685241 -1.6950673</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 -0.8210129 -0.83318365 -0.8213174</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  0.8202040  0.46041303  0.8096240</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  0.8202040  0.46041303  0.7941524</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  0.3419398  0.07555083  0.2284188</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">############</span></span></span>
 <span class="r-in"><span><span class="co"># Mixture 2PL model</span></span></span>
@@ -2524,13 +2524,13 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-out co"><span class="r-pr">#&gt;</span> $MIXTURE_1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            a1      d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  0.517  0.673 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  0.517  0.672 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  0.516  0.826 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  0.533 -0.012 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  0.386 -0.363 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  0.452  0.552 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  0.730 -1.903 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  1.031  0.879 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  1.032  0.879 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  0.744 -0.274 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  0.900  0.038 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 0.710 -0.777 0 1</span>
@@ -2540,7 +2540,7 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 1.184  0.723 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 0.812 -0.716 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 0.582  0.843 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17 0.792 -0.952 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17 0.792 -0.953 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_18 0.657 -0.289 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_19 0.498  1.222 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_20 0.468  0.304 0 1</span>
@@ -2598,11 +2598,11 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-in"><span><span class="fu"><a href="itemfit.html">itemfit</a></span><span class="op">(</span><span class="va">mod_mix2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       item   S_X2 df.S_X2 RMSEA.S_X2 p.S_X2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1   Item_1 21.271      12      0.023  0.047</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   Item_2 44.607      13      0.040  0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   Item_3 14.259      12      0.011  0.284</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   Item_2 44.609      13      0.040  0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   Item_3 14.260      12      0.011  0.284</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4   Item_4  6.551      11      0.000  0.834</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5   Item_5 20.641      12      0.022  0.056</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6   Item_6 27.961      13      0.028  0.009</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6   Item_6 27.960      13      0.028  0.009</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 7   Item_7  8.628      12      0.000  0.734</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 8   Item_8 16.262      12      0.015  0.180</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 9   Item_9 21.305      12      0.023  0.046</span>
@@ -2610,11 +2610,11 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-out co"><span class="r-pr">#&gt;</span> 11 Item_11  7.091      12      0.000  0.852</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 12 Item_12 13.834      12      0.010  0.311</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 13 Item_13 10.444      12      0.000  0.577</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14 Item_14 15.706      13      0.012  0.265</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14 Item_14 15.705      13      0.012  0.265</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 15 Item_15  9.439      12      0.000  0.665</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 16 Item_16 10.128      12      0.000  0.605</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 17 Item_17 17.474      12      0.017  0.133</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18 Item_18 11.838      11      0.007  0.376</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18 Item_18 11.837      11      0.007  0.376</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 19 Item_19  8.069      11      0.000  0.707</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 20 Item_20 14.542      12      0.012  0.267</span>
 <span class="r-in"><span></span></span>
@@ -2694,26 +2694,26 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-out co"><span class="r-pr">#&gt;</span> $MIXTURE_2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            a1      d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  2.060 -1.777 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  1.991 -2.103 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  1.910 -2.088 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  2.195 -2.195 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  1.740 -0.793 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  2.060 -1.776 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  1.991 -2.102 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  1.910 -2.087 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  2.195 -2.194 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  1.740 -0.792 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  1.551 -0.694 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  1.653 -0.780 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  1.633 -0.881 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  1.851  0.125 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 1.757  0.144 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  1.851  0.126 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 1.757  0.145 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 1.977  0.276 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 1.980  0.090 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 1.828  1.150 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 1.829  1.151 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 1.600  1.052 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 1.703  1.234 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 1.703  1.235 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 1.588  0.982 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17 2.103  2.577 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18 1.642  2.136 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19 1.664  2.027 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20 1.677  2.362 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17 2.103  2.578 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18 1.643  2.137 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19 1.664  2.028 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20 1.677  2.363 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $means</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> F </span>
@@ -2733,39 +2733,39 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-in"><span><span class="va">pi_hat</span> <span class="op">&lt;-</span> <span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">zi2PL.fit</span>, method <span class="op">=</span> <span class="st">'classify'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">pi_hat</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            CLASS_1 CLASS_2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 1.219783e-162       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 1.779145e-208       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 5.385815e-222       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 9.441314e-163       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] 3.655196e-114       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]  2.978899e-27       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 1.219741e-162       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 1.778606e-208       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 5.387681e-222       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 9.441338e-163       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] 3.656583e-114       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]  2.979942e-27       1</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">pi_hat</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           CLASS_1     CLASS_2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [995,] 0.9979939 0.002006107</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [996,] 0.9979939 0.002006107</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [997,] 0.9979939 0.002006107</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [998,] 0.9979939 0.002006107</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [999,] 0.9979939 0.002006107</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1000,] 0.9979939 0.002006107</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [995,] 0.9979941 0.002005891</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [996,] 0.9979941 0.002005891</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [997,] 0.9979941 0.002005891</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [998,] 0.9979941 0.002005891</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [999,] 0.9979941 0.002005891</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1000,] 0.9979941 0.002005891</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># EAP estimates (not useful for zip class)</span></span></span>
 <span class="r-in"><span><span class="va">fs</span> <span class="op">&lt;-</span> <span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">zi2PL.fit</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fs</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 F</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]  0.006078248</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]  0.527711382</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]  0.774598238</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]  0.056922714</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -0.374531688</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [6,] -1.563908676</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]  0.005883995</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]  0.527533321</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]  0.774357344</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]  0.056729620</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -0.374812894</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,] -1.564028274</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">fs</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 F</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [995,] -99.80387</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [996,] -99.80387</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [997,] -99.80387</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [998,] -99.80387</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [999,] -99.80387</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1000,] -99.80387</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [995,] -99.80389</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [996,] -99.80389</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [997,] -99.80389</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [998,] -99.80389</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [999,] -99.80389</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1000,] -99.80389</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">########################################</span></span></span>
 <span class="r-in"><span><span class="co"># Zero-inflated graded response model (Magnus and Garnier-Villarreal, 2022)</span></span></span>
@@ -2815,26 +2815,26 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">modGRM</span>, simplify<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            a1     d1     d2     d3     d4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  2.818 -1.826 -2.108 -2.958 -3.294</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  2.839 -0.045 -0.390 -0.777 -1.579</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  1.763  0.319 -0.583 -1.261 -2.134</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  2.340  0.701  0.219 -0.426 -1.439</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  2.560 -0.715 -1.049 -1.516 -2.237</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  2.134  0.028 -0.655 -1.075 -1.896</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  3.303  1.013  0.521 -0.141 -1.018</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  2.933  0.194 -0.360 -0.809 -1.113</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  2.761 -0.060 -0.714 -1.065 -1.795</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 2.751  0.836 -0.077 -0.646 -1.238</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 2.031 -0.244 -1.229 -2.072 -2.613</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 2.590  1.020  0.247 -0.687 -1.675</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 2.278  0.128 -0.763 -1.380 -2.433</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 3.058  0.039 -0.489 -1.357 -2.148</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 4.557 -0.411 -1.117 -1.869 -2.317</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 2.128  0.296 -0.311 -0.687 -1.412</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17 3.586  0.889  0.234 -0.350 -1.277</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18 2.403 -0.667 -1.617 -2.110 -2.716</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19 1.822 -1.505 -2.149 -2.868 -3.596</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20 2.852 -0.144 -0.796 -1.750 -2.374</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  2.813 -1.812 -2.094 -2.943 -3.280</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  2.836 -0.032 -0.377 -0.765 -1.566</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  1.761  0.326 -0.575 -1.253 -2.127</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  2.338  0.711  0.229 -0.416 -1.429</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  2.556 -0.704 -1.037 -1.504 -2.226</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  2.132  0.037 -0.645 -1.066 -1.886</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  3.300  1.027  0.535 -0.127 -1.003</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  2.930  0.207 -0.347 -0.796 -1.100</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  2.758 -0.048 -0.702 -1.053 -1.782</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 2.749  0.847 -0.065 -0.634 -1.226</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 2.029 -0.235 -1.220 -2.063 -2.604</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 2.588  1.031  0.258 -0.676 -1.664</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 2.276  0.138 -0.753 -1.370 -2.423</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 3.055  0.053 -0.475 -1.344 -2.134</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 4.548 -0.389 -1.095 -1.847 -2.295</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 2.126  0.305 -0.302 -0.678 -1.403</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17 3.582  0.905  0.250 -0.334 -1.261</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18 2.400 -0.656 -1.606 -2.100 -2.705</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19 1.819 -1.497 -2.140 -2.859 -3.588</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20 2.848 -0.131 -0.783 -1.737 -2.361</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $means</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> F1 </span>
@@ -2903,26 +2903,26 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-out co"><span class="r-pr">#&gt;</span> $MIXTURE_2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            a1     d1     d2     d3     d4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  1.615 -0.658 -0.942 -1.793 -2.129</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  1.515  1.133  0.789  0.404 -0.389</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  0.717  1.120  0.211 -0.450 -1.291</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  1.077  1.692  1.196  0.556 -0.425</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  1.395  0.361  0.028 -0.436 -1.152</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  1.044  0.942  0.261 -0.153 -0.954</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  1.709  2.352  1.855  1.197  0.337</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  1.542  1.400  0.849  0.405  0.105</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  1.469  1.089  0.437  0.090 -0.630</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 1.359  1.973  1.054  0.494 -0.084</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 1.010  0.635 -0.341 -1.165 -1.691</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 1.232  2.114  1.319  0.399 -0.555</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 1.154  1.101  0.210 -0.396 -1.423</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 1.660  1.311  0.782 -0.081 -0.863</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 2.585  1.484  0.770  0.011 -0.441</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 0.981  1.200  0.591  0.221 -0.482</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17 1.903  2.343  1.689  1.111  0.199</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18 1.294  0.349 -0.595 -1.082 -1.678</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19 0.980 -0.712 -1.351 -2.062 -2.782</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20 1.540  1.045  0.395 -0.550 -1.166</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  1.615 -0.657 -0.940 -1.791 -2.127</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  1.515  1.135  0.790  0.405 -0.387</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  0.717  1.120  0.212 -0.450 -1.290</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  1.077  1.693  1.198  0.557 -0.423</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  1.395  0.363  0.030 -0.435 -1.151</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  1.044  0.943  0.263 -0.152 -0.953</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  1.710  2.354  1.857  1.199  0.339</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  1.542  1.402  0.850  0.407  0.107</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  1.469  1.091  0.439  0.091 -0.628</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 1.359  1.974  1.055  0.495 -0.082</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 1.010  0.636 -0.340 -1.163 -1.690</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 1.232  2.115  1.320  0.401 -0.553</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 1.154  1.102  0.211 -0.395 -1.422</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 1.660  1.312  0.784 -0.079 -0.862</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 2.585  1.487  0.773  0.014 -0.438</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 0.981  1.201  0.592  0.222 -0.481</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17 1.903  2.345  1.691  1.113  0.201</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18 1.293  0.350 -0.593 -1.081 -1.676</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19 0.980 -0.711 -1.350 -2.061 -2.780</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20 1.540  1.046  0.396 -0.548 -1.164</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $means</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> F </span>
@@ -2942,39 +2942,39 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-in"><span><span class="va">pi_hat</span> <span class="op">&lt;-</span> <span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">ziGRM.fit</span>, method <span class="op">=</span> <span class="st">'classify'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">pi_hat</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            CLASS_1 CLASS_2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 1.149704e-298       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 9.717694e-247       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 3.467642e-213       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 3.084875e-223       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] 7.146809e-125       1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [6,] 2.084214e-208       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 1.149558e-298       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 9.709850e-247       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 3.469568e-213       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 3.085506e-223       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] 7.156193e-125       1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,] 2.085398e-208       1</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">pi_hat</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          CLASS_1      CLASS_2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [995,] 0.999753 0.0002470017</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [996,] 0.999753 0.0002470017</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [997,] 0.999753 0.0002470017</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [998,] 0.999753 0.0002470017</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [999,] 0.999753 0.0002470017</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1000,] 0.999753 0.0002470017</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           CLASS_1      CLASS_2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [995,] 0.9997536 0.0002463704</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [996,] 0.9997536 0.0002463704</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [997,] 0.9997536 0.0002463704</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [998,] 0.9997536 0.0002463704</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [999,] 0.9997536 0.0002463704</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1000,] 0.9997536 0.0002463704</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># EAP estimates (not useful for zip class)</span></span></span>
 <span class="r-in"><span><span class="va">fs</span> <span class="op">&lt;-</span> <span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">ziGRM.fit</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fs</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                F</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]  0.02919883</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]  0.77039922</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.08656417</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.30226047</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -1.28578210</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [6,] -0.46549339</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]  0.02811012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]  0.76939247</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.08757396</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.30329481</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -1.28670980</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,] -0.46647247</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">fs</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 F</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [995,] -99.97597</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [996,] -99.97597</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [997,] -99.97597</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [998,] -99.97597</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [999,] -99.97597</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1000,] -99.97597</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [995,] -99.97603</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [996,] -99.97603</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [997,] -99.97603</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [998,] -99.97603</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [999,] -99.97603</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1000,] -99.97603</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>

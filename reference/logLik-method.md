@@ -29,7 +29,7 @@ Package for the R Environment. *Journal of Statistical Software, 48*(6),
 # \donttest{
 x <- mirt(Science, 1)
 logLik(x)
-#> [1] -1608.87
+#> [1] -1608.869
 
 # }
 ```

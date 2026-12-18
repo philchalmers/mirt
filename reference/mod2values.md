@@ -84,7 +84,7 @@ coef(mod2, simplify=TRUE)
 #> Item.1 1.011 1.868 0 1
 #> Item.2 1.011 0.791 0 1
 #> Item.3 1.011 1.461 0 1
-#> Item.4 1.011 0.521 0 1
+#> Item.4 1.011 0.522 0 1
 #> Item.5 1.011 1.993 0 1
 #> 
 #> $means
@@ -104,8 +104,8 @@ coef(mod3, simplify=TRUE)
 #> Item_1 0.755 2.730 0 1
 #> Item_2 0.755 0.999 0 1
 #> Item_3 0.755 0.240 0 1
-#> Item_4 0.755 1.307 0 1
-#> Item_5 0.755 2.100 0 1
+#> Item_4 0.755 1.306 0 1
+#> Item_5 0.755 2.099 0 1
 #> 
 #> $means
 #> F1 
@@ -121,10 +121,10 @@ sv <- mirt(Science, itemtype=c('graded', rep('gpcm', 3)), pars='values')
 mod3 <- mirt(Science, pars = sv)  # itemtype omitted
 coef(mod3, simplify=TRUE)$items
 #>                a1       d1       d2         d3 ak0 ak1 ak2 ak3 d0
-#> Comfort 1.0278666 4.842467 2.629427 -1.4610757  NA  NA  NA  NA NA
-#> Work    0.8622915 1.735970 2.608453  0.8615093   0   1   2   3  0
-#> Future  2.1388465 4.498623 6.612162  4.8108955   0   1   2   3  0
-#> Benefit 0.7208997 2.096130 2.894803  1.7189648   0   1   2   3  0
+#> Comfort 1.0250318 4.839890 2.627799 -1.4595886  NA  NA  NA  NA NA
+#> Work    0.8615444 1.735430 2.607974  0.8618955   0   1   2   3  0
+#> Future  2.1602702 4.538405 6.666747  4.8533366   0   1   2   3  0
+#> Benefit 0.7187651 2.093600 2.891739  1.7174683   0   1   2   3  0
 extract.mirt(mod3, 'itemtype')
 #> [1] "graded" "gpcm"   "gpcm"   "gpcm"  
 

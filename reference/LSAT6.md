@@ -49,7 +49,7 @@ model <- 'F = 1-5
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 12 EM iterations.
-#> mirt version: 1.49 
+#> mirt version: 1.49.1 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -63,13 +63,13 @@ model <- 'F = 1-5
 #> RMSEA = 0, CFI = NaN, TLI = NaN
 M2(mod)
 #>          M2 df     p RMSEA RMSEA_5 RMSEA_95 SRMSR   TLI CFI
-#> stats 5.293  9 0.808     0       0    0.023 0.022 1.073   1
+#> stats 5.291  9 0.808     0       0    0.023 0.022 1.073   1
 itemfit(mod)
 #>     item  S_X2 df.S_X2 RMSEA.S_X2 p.S_X2
 #> 1 Item_1 0.436       2          0  0.804
 #> 2 Item_2 1.576       2          0  0.455
-#> 3 Item_3 0.871       1          0  0.351
-#> 4 Item_4 0.190       2          0  0.909
+#> 3 Item_3 0.872       1          0  0.350
+#> 4 Item_4 0.190       2          0  0.910
 #> 5 Item_5 0.190       2          0  0.909
 coef(mod, simplify=TRUE)
 #> $items
@@ -77,8 +77,8 @@ coef(mod, simplify=TRUE)
 #> Item_1 0.755 2.730 0 1
 #> Item_2 0.755 0.999 0 1
 #> Item_3 0.755 0.240 0 1
-#> Item_4 0.755 1.307 0 1
-#> Item_5 0.755 2.100 0 1
+#> Item_4 0.755 1.306 0 1
+#> Item_5 0.755 2.099 0 1
 #> 
 #> $means
 #> F 

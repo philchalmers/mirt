@@ -76,7 +76,7 @@ coef(mod)
 #> $Item.1
 #>            a1     d  g  u
 #> par     0.988 1.856  0  1
-#> CI_2.5  0.641 1.598 NA NA
+#> CI_2.5  0.640 1.598 NA NA
 #> CI_97.5 1.335 2.114 NA NA
 #> 
 #> $Item.2
@@ -87,9 +87,9 @@ coef(mod)
 #> 
 #> $Item.3
 #>            a1     d  g  u
-#> par     1.706 1.804  0  1
+#> par     1.707 1.805  0  1
 #> CI_2.5  1.078 1.404 NA NA
-#> CI_97.5 2.334 2.205 NA NA
+#> CI_97.5 2.336 2.206 NA NA
 #> 
 #> $Item.4
 #>            a1     d  g  u
@@ -99,7 +99,7 @@ coef(mod)
 #> 
 #> $Item.5
 #>            a1     d  g  u
-#> par     0.736 1.855  0  1
+#> par     0.736 1.854  0  1
 #> CI_2.5  0.440 1.630 NA NA
 #> CI_97.5 1.032 2.079 NA NA
 #> 
@@ -114,7 +114,7 @@ coef(mod)
 #   with the parameter index
 (infonames <- wald(mod))
 #>  a1.1   d.2  a1.5   d.6  a1.9  d.10 a1.13  d.14 a1.17  d.18 
-#> 0.988 1.856 1.081 0.808 1.706 1.804 0.765 0.486 0.736 1.855 
+#> 0.988 1.856 1.081 0.808 1.707 1.805 0.765 0.486 0.736 1.854 
 index <- m2v(mod)
 index[index$est, ]
 #>    group   item class name parnum value lbound ubound  est const nconst
@@ -122,12 +122,12 @@ index[index$est, ]
 #> 2    all Item.1  dich    d      2 1.856   -Inf    Inf TRUE  none   none
 #> 5    all Item.2  dich   a1      5 1.081   -Inf    Inf TRUE  none   none
 #> 6    all Item.2  dich    d      6 0.808   -Inf    Inf TRUE  none   none
-#> 9    all Item.3  dich   a1      9 1.706   -Inf    Inf TRUE  none   none
-#> 10   all Item.3  dich    d     10 1.804   -Inf    Inf TRUE  none   none
+#> 9    all Item.3  dich   a1      9 1.707   -Inf    Inf TRUE  none   none
+#> 10   all Item.3  dich    d     10 1.805   -Inf    Inf TRUE  none   none
 #> 13   all Item.4  dich   a1     13 0.765   -Inf    Inf TRUE  none   none
 #> 14   all Item.4  dich    d     14 0.486   -Inf    Inf TRUE  none   none
 #> 17   all Item.5  dich   a1     17 0.736   -Inf    Inf TRUE  none   none
-#> 18   all Item.5  dich    d     18 1.855   -Inf    Inf TRUE  none   none
+#> 18   all Item.5  dich    d     18 1.854   -Inf    Inf TRUE  none   none
 #>    prior.type prior_1 prior_2
 #> 1        none     NaN     NaN
 #> 2        none     NaN     NaN
@@ -144,16 +144,16 @@ index[index$est, ]
 L <- matrix(0, 1, 10)
 L[1,3] <- 1
 wald(mod, L)
-#>    W df p
-#> 1 41  1 0
+#>        W df p
+#> 1 41.013  1 0
 
 # same as above using character syntax input
 infonames
 #>  a1.1   d.2  a1.5   d.6  a1.9  d.10 a1.13  d.14 a1.17  d.18 
-#> 0.988 1.856 1.081 0.808 1.706 1.804 0.765 0.486 0.736 1.855 
+#> 0.988 1.856 1.081 0.808 1.707 1.805 0.765 0.486 0.736 1.854 
 wald(mod, "a1.5 = 0")
-#>    W df p
-#> 1 41  1 0
+#>        W df p
+#> 1 41.013  1 0
 
 # simultaneously test equal factor slopes for item 1 and 2, and 4 and 5
 L <- matrix(0, 2, 10)
@@ -165,15 +165,15 @@ L
 #> [2,]    0    0    0    0    0    0    1    0   -1     0
 wald(mod, L)
 #>       W df     p
-#> 1 0.153  2 0.926
+#> 1 0.154  2 0.926
 
 # Again, using more efficient syntax
 infonames
 #>  a1.1   d.2  a1.5   d.6  a1.9  d.10 a1.13  d.14 a1.17  d.18 
-#> 0.988 1.856 1.081 0.808 1.706 1.804 0.765 0.486 0.736 1.855 
+#> 0.988 1.856 1.081 0.808 1.707 1.805 0.765 0.486 0.736 1.854 
 wald(mod, c("a1.1 = a1.5", "a1.13 = a1.17"))
 #>       W df     p
-#> 1 0.153  2 0.926
+#> 1 0.154  2 0.926
 
 # log-Liklihood tests (requires estimating a new model)
 cmodel <- 'theta = 1-5

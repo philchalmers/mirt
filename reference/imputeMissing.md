@@ -53,8 +53,8 @@ dat <- expand.table(LSAT7)
 #> mirt(data = dat, model = 1)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
-#> Converged within 1e-04 tolerance after 28 EM iterations.
-#> mirt version: 1.49 
+#> Converged within 1e-04 tolerance after 16 EM iterations.
+#> mirt version: 1.49.1 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -76,8 +76,8 @@ for(i in 1:20)
 #> mirt(data = dat, model = 1)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
-#> Converged within 1e-04 tolerance after 24 EM iterations.
-#> mirt version: 1.49 
+#> Converged within 1e-04 tolerance after 16 EM iterations.
+#> mirt version: 1.49.1 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -98,8 +98,8 @@ fulldata <- imputeMissing(mod, scores)
 #> mirt(data = fulldata, model = 1)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
-#> Converged within 1e-04 tolerance after 25 EM iterations.
-#> mirt version: 1.49 
+#> Converged within 1e-04 tolerance after 16 EM iterations.
+#> mirt version: 1.49.1 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -118,7 +118,7 @@ group <- sample(c('group1', 'group2'), 1000, TRUE)
 mod2 <- multipleGroup(dat, 1, group, TOL=1e-2)
 #> Warning: Observed log-likelihood/log-posterior may still be increasing.
 #>   Final values were: 
-#>   -2643.446, -2643.372, -2643.267
+#>   -2643.451, -2643.375, -2643.268
 fs <- fscores(mod2)
 fulldata2 <- imputeMissing(mod2, fs)
 

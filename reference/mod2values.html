@@ -17,7 +17,7 @@ characteristics (similar to using the pars = 'values' for obtaining starting val
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@ characteristics (similar to using the pars = 'values' for obtaining starting val
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Convert an estimated mirt model to a data.frame</h1>
-      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/v1.49/R/mod2values.R" class="external-link"><code>R/mod2values.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/main/R/mod2values.R" class="external-link"><code>R/mod2values.R</code></a></small>
       <div class="d-none name"><code>mod2values.Rd</code></div>
     </div>
 
@@ -160,7 +160,7 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item.1 1.011 1.868 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item.2 1.011 0.791 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item.3 1.011 1.461 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item.4 1.011 0.521 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.4 1.011 0.522 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item.5 1.011 1.993 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $means</span>
@@ -180,8 +180,8 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_1 0.755 2.730 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_2 0.755 0.999 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_3 0.755 0.240 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4 0.755 1.307 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5 0.755 2.100 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4 0.755 1.306 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5 0.755 2.099 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $means</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> F1 </span>
@@ -197,10 +197,10 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="va">mod3</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">Science</span>, pars <span class="op">=</span> <span class="va">sv</span><span class="op">)</span>  <span class="co"># itemtype omitted</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod3</span>, simplify<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                a1       d1       d2         d3 ak0 ak1 ak2 ak3 d0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Comfort 1.0278666 4.842467 2.629427 -1.4610757  NA  NA  NA  NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Work    0.8622915 1.735970 2.608453  0.8615093   0   1   2   3  0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Future  2.1388465 4.498623 6.612162  4.8108955   0   1   2   3  0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Benefit 0.7208997 2.096130 2.894803  1.7189648   0   1   2   3  0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Comfort 1.0250318 4.839890 2.627799 -1.4595886  NA  NA  NA  NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Work    0.8615444 1.735430 2.607974  0.8618955   0   1   2   3  0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Future  2.1602702 4.538405 6.666747  4.8533366   0   1   2   3  0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Benefit 0.7187651 2.093600 2.891739  1.7174683   0   1   2   3  0</span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod3</span>, <span class="st">'itemtype'</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "graded" "gpcm"   "gpcm"   "gpcm"  </span>
 <span class="r-in"><span></span></span>

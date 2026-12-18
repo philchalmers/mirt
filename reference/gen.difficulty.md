@@ -59,35 +59,35 @@ Phil Chalmers <rphilip.chalmers@gmail.com>
 mod <- mirt(Science, 1)
 coef(mod, simplify=TRUE, IRTpars = TRUE)$items
 #>                a        b1         b2        b3
-#> Comfort 1.041755 -4.669193 -2.5341299 1.4072541
-#> Work    1.225962 -2.385068 -0.7350678 1.8488053
-#> Future  2.293372 -2.282226 -0.9652918 0.8562529
-#> Benefit 1.094915 -3.057698 -0.9056673 1.5419094
+#> Comfort 1.040795 -4.672272 -2.5358221 1.4080779
+#> Work    1.225840 -2.385314 -0.7351190 1.8488844
+#> Future  2.299703 -2.280269 -0.9645037 0.8553315
+#> Benefit 1.093962 -3.059545 -0.9063074 1.5426627
 
 gen.difficulty(mod)
 #>    Comfort       Work     Future    Benefit 
-#> -2.3089094 -0.5741303 -0.9207845 -0.8530161 
+#> -2.3103354 -0.5741879 -0.9202659 -0.8536011 
 gen.difficulty(mod, type = 'mean')
 #>    Comfort       Work     Future    Benefit 
-#> -1.9320231 -0.4237770 -0.7970883 -0.8071519 
+#> -1.9333388 -0.4238496 -0.7964805 -0.8077300 
 
 # also works for dichotomous items (though this is unnecessary)
 dat <- expand.table(LSAT7)
 mod <- mirt(dat, 1)
 coef(mod, simplify=TRUE, IRTpars = TRUE)$items
 #>                a          b g u
-#> Item.1 0.9879254 -1.8787456 0 1
-#> Item.2 1.0808847 -0.7475160 0 1
-#> Item.3 1.7058006 -1.0576962 0 1
-#> Item.4 0.7651853 -0.6351358 0 1
-#> Item.5 0.7357980 -2.5204102 0 1
+#> Item.1 0.9876446 -1.8791018 0 1
+#> Item.2 1.0808513 -0.7475175 0 1
+#> Item.3 1.7070221 -1.0573547 0 1
+#> Item.4 0.7651173 -0.6351996 0 1
+#> Item.5 0.7357343 -2.5205608 0 1
 
 gen.difficulty(mod)
 #>     Item.1     Item.2     Item.3     Item.4     Item.5 
-#> -1.8787448 -0.7475182 -1.0576961 -0.6351601 -2.5204127 
+#> -1.8791010 -0.7475197 -1.0573547 -0.6352239 -2.5205632 
 gen.difficulty(mod, type = 'mean')
 #>     Item.1     Item.2     Item.3     Item.4     Item.5 
-#> -1.8787456 -0.7475160 -1.0576962 -0.6351358 -2.5204102 
+#> -1.8791018 -0.7475175 -1.0573547 -0.6351996 -2.5205608 
 
 # }
 ```

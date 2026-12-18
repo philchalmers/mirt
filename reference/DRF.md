@@ -717,8 +717,8 @@ plot(mod1)
 DRF(mod1) #does not account for group differences! Need anchors
 #> No hyper-parameters were estimated in the DIF model. For effective
 #>                  DRF testing freeing the focal group hyper-parameters is recommended.
-#>            groups n_focal_items  sDRF  uDRF  dDRF  sDRF* uDRF* dDRF*
-#> 1 Group_1,Group_2            30 -3.25 3.268 3.642 -0.534 0.536 0.598
+#>            groups n_focal_items   sDRF  uDRF  dDRF  sDRF* uDRF* dDRF*
+#> 1 Group_1,Group_2            30 -3.254 3.271 3.645 -0.534 0.537 0.599
 
 mod2 <- multipleGroup(dat, model, group=group, SE=TRUE,
                       invariance=c('free_means', 'free_var'))

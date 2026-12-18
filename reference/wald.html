@@ -19,7 +19,7 @@ the estimated model contains constrained parameters (e.g., 1PL)."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,7 +72,7 @@ the estimated model contains constrained parameters (e.g., 1PL)."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Wald statistics for mirt models</h1>
-      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/v1.49/R/wald.R" class="external-link"><code>R/wald.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/main/R/wald.R" class="external-link"><code>R/wald.R</code></a></small>
       <div class="d-none name"><code>wald.Rd</code></div>
     </div>
 
@@ -144,7 +144,7 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            a1     d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par     0.988 1.856  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  0.641 1.598 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  0.640 1.598 NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5 1.335 2.114 NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.2</span>
@@ -155,9 +155,9 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            a1     d  g  u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par     1.706 1.804  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par     1.707 1.805  0  1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  1.078 1.404 NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5 2.334 2.205 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5 2.336 2.206 NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            a1     d  g  u</span>
@@ -167,7 +167,7 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            a1     d  g  u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par     0.736 1.855  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par     0.736 1.854  0  1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  0.440 1.630 NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5 1.032 2.079 NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -182,7 +182,7 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="co">#   with the parameter index</span></span></span>
 <span class="r-in"><span><span class="op">(</span><span class="va">infonames</span> <span class="op">&lt;-</span> <span class="fu">wald</span><span class="op">(</span><span class="va">mod</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  a1.1   d.2  a1.5   d.6  a1.9  d.10 a1.13  d.14 a1.17  d.18 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0.988 1.856 1.081 0.808 1.706 1.804 0.765 0.486 0.736 1.855 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.988 1.856 1.081 0.808 1.707 1.805 0.765 0.486 0.736 1.854 </span>
 <span class="r-in"><span><span class="va">index</span> <span class="op">&lt;-</span> <span class="fu"><a href="mod2values.html">m2v</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">index</span><span class="op">[</span><span class="va">index</span><span class="op">$</span><span class="va">est</span>, <span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    group   item class name parnum value lbound ubound  est const nconst</span>
@@ -190,12 +190,12 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2    all Item.1  dich    d      2 1.856   -Inf    Inf TRUE  none   none</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5    all Item.2  dich   a1      5 1.081   -Inf    Inf TRUE  none   none</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6    all Item.2  dich    d      6 0.808   -Inf    Inf TRUE  none   none</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9    all Item.3  dich   a1      9 1.706   -Inf    Inf TRUE  none   none</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10   all Item.3  dich    d     10 1.804   -Inf    Inf TRUE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9    all Item.3  dich   a1      9 1.707   -Inf    Inf TRUE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10   all Item.3  dich    d     10 1.805   -Inf    Inf TRUE  none   none</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 13   all Item.4  dich   a1     13 0.765   -Inf    Inf TRUE  none   none</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 14   all Item.4  dich    d     14 0.486   -Inf    Inf TRUE  none   none</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 17   all Item.5  dich   a1     17 0.736   -Inf    Inf TRUE  none   none</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18   all Item.5  dich    d     18 1.855   -Inf    Inf TRUE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18   all Item.5  dich    d     18 1.854   -Inf    Inf TRUE  none   none</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    prior.type prior_1 prior_2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1        none     NaN     NaN</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2        none     NaN     NaN</span>
@@ -212,16 +212,16 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="va">L</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">10</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">L</span><span class="op">[</span><span class="fl">1</span>,<span class="fl">3</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span></span></span>
 <span class="r-in"><span><span class="fu">wald</span><span class="op">(</span><span class="va">mod</span>, <span class="va">L</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    W df p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 41  1 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        W df p</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 41.013  1 0</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># same as above using character syntax input</span></span></span>
 <span class="r-in"><span><span class="va">infonames</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  a1.1   d.2  a1.5   d.6  a1.9  d.10 a1.13  d.14 a1.17  d.18 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0.988 1.856 1.081 0.808 1.706 1.804 0.765 0.486 0.736 1.855 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.988 1.856 1.081 0.808 1.707 1.805 0.765 0.486 0.736 1.854 </span>
 <span class="r-in"><span><span class="fu">wald</span><span class="op">(</span><span class="va">mod</span>, <span class="st">"a1.5 = 0"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    W df p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 41  1 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        W df p</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 41.013  1 0</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># simultaneously test equal factor slopes for item 1 and 2, and 4 and 5</span></span></span>
 <span class="r-in"><span><span class="va">L</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">10</span><span class="op">)</span></span></span>
@@ -233,15 +233,15 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span> [2,]    0    0    0    0    0    0    1    0   -1     0</span>
 <span class="r-in"><span><span class="fu">wald</span><span class="op">(</span><span class="va">mod</span>, <span class="va">L</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       W df     p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.153  2 0.926</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.154  2 0.926</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Again, using more efficient syntax</span></span></span>
 <span class="r-in"><span><span class="va">infonames</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  a1.1   d.2  a1.5   d.6  a1.9  d.10 a1.13  d.14 a1.17  d.18 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0.988 1.856 1.081 0.808 1.706 1.804 0.765 0.486 0.736 1.855 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.988 1.856 1.081 0.808 1.707 1.805 0.765 0.486 0.736 1.854 </span>
 <span class="r-in"><span><span class="fu">wald</span><span class="op">(</span><span class="va">mod</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a1.1 = a1.5"</span>, <span class="st">"a1.13 = a1.17"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       W df     p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.153  2 0.926</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.154  2 0.926</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># log-Liklihood tests (requires estimating a new model)</span></span></span>
 <span class="r-in"><span><span class="va">cmodel</span> <span class="op">&lt;-</span> <span class="st">'theta = 1-5</span></span></span>

@@ -65,15 +65,15 @@ mod <- mirt(dat)
 theta_se <- fscores(mod, full.scores.SE = TRUE)
 empirical_rxx(theta_se)
 #>        F1 
-#> 0.6200703 
+#> 0.6200791 
 
 theta_se <- fscores(mod, full.scores.SE = TRUE, method = 'ML')
 empirical_rxx(theta_se)
 #>        F1 
-#> 0.5636644 
+#> 0.5636661 
 empirical_rxx(theta_se, T_as_X = TRUE)
-#>        F1 
-#> 0.2258948 
+#>     F1 
+#> 0.2259 
 
 # }
 ```

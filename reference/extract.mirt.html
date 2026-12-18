@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,7 +66,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Extract various elements from estimated model objects</h1>
-      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/v1.49/R/extract.mirt.R" class="external-link"><code>R/extract.mirt.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/main/R/extract.mirt.R" class="external-link"><code>R/extract.mirt.R</code></a></small>
       <div class="d-none name"><code>extract.mirt.Rd</code></div>
     </div>
 
@@ -289,7 +289,7 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">Science</span>, <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">extract.mirt</span><span class="op">(</span><span class="va">mod</span>, <span class="st">'logLik'</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] -1608.87</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] -1608.869</span>
 <span class="r-in"><span><span class="fu">extract.mirt</span><span class="op">(</span><span class="va">mod</span>, <span class="st">'K'</span><span class="op">)</span>  <span class="co"># unique categories for each item</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4 4 4 4</span>
 <span class="r-in"><span></span></span>
@@ -299,16 +299,16 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">grp1</span> <span class="op">&lt;-</span> <span class="fu"><a href="extract.group.html">extract.group</a></span><span class="op">(</span><span class="va">mod2</span>, <span class="fl">1</span><span class="op">)</span> <span class="co">#extract single group model</span></span></span>
 <span class="r-in"><span><span class="fu">extract.mirt</span><span class="op">(</span><span class="va">mod2</span>, <span class="st">'parvec'</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1]  0.8316800  4.8913029  2.5597789 -1.3592138  0.8289135  2.4772334</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [7]  0.7025447 -2.1135580  2.8809926  5.4820292  2.2126281 -2.5451325</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [13]  0.6920437  3.0133748  0.8608953 -1.5516666  1.1955161  4.8900152</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1]  0.8268052  4.8876093  2.5569162 -1.3573639  0.8281166  2.4766670</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [7]  0.7021147 -2.1131716  2.9365840  5.5583080  2.2448463 -2.5809965</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [13]  0.6874844  3.0108876  0.8601516 -1.5498889  1.1955161  4.8900152</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [19]  2.6929286 -1.5545256  1.7621713  3.6416308  1.1724290 -2.5499919</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [25]  2.4324588  6.4188352  2.6336468 -1.8297283  1.4875546  3.8081350</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [25]  2.4324587  6.4188351  2.6336467 -1.8297283  1.4875546  3.8081350</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [31]  1.1473714 -1.8343958</span>
 <span class="r-in"><span><span class="fu">extract.mirt</span><span class="op">(</span><span class="va">grp1</span>, <span class="st">'parvec'</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1]  0.8316800  4.8913029  2.5597789 -1.3592138  0.8289135  2.4772334</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [7]  0.7025447 -2.1135580  2.8809926  5.4820292  2.2126281 -2.5451325</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [13]  0.6920437  3.0133748  0.8608953 -1.5516666</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1]  0.8268052  4.8876093  2.5569162 -1.3573639  0.8281166  2.4766670</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [7]  0.7021147 -2.1131716  2.9365840  5.5583080  2.2448463 -2.5809965</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [13]  0.6874844  3.0108876  0.8601516 -1.5498889</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>

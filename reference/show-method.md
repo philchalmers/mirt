@@ -34,14 +34,14 @@ show(x)
 #> mirt(data = Science, model = 1)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
-#> Converged within 1e-04 tolerance after 36 EM iterations.
-#> mirt version: 1.49 
+#> Converged within 1e-04 tolerance after 22 EM iterations.
+#> mirt version: 1.49.1 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
 #> Latent density type: Gaussian 
 #> 
-#> Log-likelihood = -1608.87
+#> Log-likelihood = -1608.869
 #> Estimated parameters: 16 
 #> AIC = 3249.739
 #> BIC = 3313.279; SABIC = 3262.512

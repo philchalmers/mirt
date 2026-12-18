@@ -609,7 +609,7 @@ RMSD_DIF(mod)
 #> Item_9  0.016 0.016
 #> Item_10 0.013 0.013
 #> Item_11 0.005 0.005
-#> Item_12 0.014 0.014
+#> Item_12 0.015 0.015
 #> Item_13 0.024 0.024
 #> Item_14 0.006 0.006
 #> Item_15 0.019 0.019
@@ -631,7 +631,7 @@ RMSD_DIF(mod, probfun=FALSE)
 #> Item_9     0.016
 #> Item_10    0.013
 #> Item_11    0.005
-#> Item_12    0.014
+#> Item_12    0.015
 #> Item_13    0.024
 #> Item_14    0.006
 #> Item_15    0.019
@@ -645,7 +645,7 @@ RMSD_DIF(mod, probfun=FALSE)
 mod2 <- mirt(Science)
 RMSD_DIF(mod2)
 #>           P.1   P.2   P.3   P.4
-#> Comfort 0.023 0.019 0.024 0.014
+#> Comfort 0.023 0.019 0.025 0.014
 #> Work    0.019 0.014 0.026 0.028
 #> Future  0.013 0.012 0.005 0.004
 #> Benefit 0.033 0.038 0.026 0.021

@@ -17,7 +17,7 @@ These estimates are used to gauge how difficult a polytomous item may be."></hea
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@ These estimates are used to gauge how difficult a polytomous item may be."></hea
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Generalized item difficulty summaries</h1>
-      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/v1.49/R/gen.difficulty.R" class="external-link"><code>R/gen.difficulty.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/main/R/gen.difficulty.R" class="external-link"><code>R/gen.difficulty.R</code></a></small>
       <div class="d-none name"><code>gen.difficulty.Rd</code></div>
     </div>
 
@@ -132,35 +132,35 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">Science</span>, <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod</span>, simplify<span class="op">=</span><span class="cn">TRUE</span>, IRTpars <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                a        b1         b2        b3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Comfort 1.041755 -4.669193 -2.5341299 1.4072541</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Work    1.225962 -2.385068 -0.7350678 1.8488053</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Future  2.293372 -2.282226 -0.9652918 0.8562529</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Benefit 1.094915 -3.057698 -0.9056673 1.5419094</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Comfort 1.040795 -4.672272 -2.5358221 1.4080779</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Work    1.225840 -2.385314 -0.7351190 1.8488844</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Future  2.299703 -2.280269 -0.9645037 0.8553315</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Benefit 1.093962 -3.059545 -0.9063074 1.5426627</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">gen.difficulty</span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Comfort       Work     Future    Benefit </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -2.3089094 -0.5741303 -0.9207845 -0.8530161 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -2.3103354 -0.5741879 -0.9202659 -0.8536011 </span>
 <span class="r-in"><span><span class="fu">gen.difficulty</span><span class="op">(</span><span class="va">mod</span>, type <span class="op">=</span> <span class="st">'mean'</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Comfort       Work     Future    Benefit </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -1.9320231 -0.4237770 -0.7970883 -0.8071519 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -1.9333388 -0.4238496 -0.7964805 -0.8077300 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># also works for dichotomous items (though this is unnecessary)</span></span></span>
 <span class="r-in"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="expand.table.html">expand.table</a></span><span class="op">(</span><span class="va">LSAT7</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">dat</span>, <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod</span>, simplify<span class="op">=</span><span class="cn">TRUE</span>, IRTpars <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                a          b g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item.1 0.9879254 -1.8787456 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item.2 1.0808847 -0.7475160 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item.3 1.7058006 -1.0576962 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item.4 0.7651853 -0.6351358 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item.5 0.7357980 -2.5204102 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.1 0.9876446 -1.8791018 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.2 1.0808513 -0.7475175 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.3 1.7070221 -1.0573547 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.4 0.7651173 -0.6351996 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.5 0.7357343 -2.5205608 0 1</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">gen.difficulty</span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     Item.1     Item.2     Item.3     Item.4     Item.5 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -1.8787448 -0.7475182 -1.0576961 -0.6351601 -2.5204127 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -1.8791010 -0.7475197 -1.0573547 -0.6352239 -2.5205632 </span>
 <span class="r-in"><span><span class="fu">gen.difficulty</span><span class="op">(</span><span class="va">mod</span>, type <span class="op">=</span> <span class="st">'mean'</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     Item.1     Item.2     Item.3     Item.4     Item.5 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -1.8787456 -0.7475160 -1.0576962 -0.6351358 -2.5204102 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -1.8791018 -0.7475175 -1.0573547 -0.6351996 -2.5205608 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>

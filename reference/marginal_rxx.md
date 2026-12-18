@@ -54,7 +54,7 @@ mod <- mirt(dat)
 
 # marginal estimate treating item parameters as known
 marginal_rxx(mod)
-#> [1] 0.6092894
+#> [1] 0.6092987
 
 # compare to alpha
 itemstats(dat)$overall$alpha
@@ -65,21 +65,21 @@ itemstats(dat)$overall$alpha
 # empirical estimate (assuming the same prior)
 fscores(mod, returnER = TRUE)
 #>        F1 
-#> 0.6200703 
+#> 0.6200791 
 
 # empirical rxx the alternative way, given theta scores and SEs
 fs <- fscores(mod, full.scores.SE=TRUE)
 head(fs)
 #>             F1     SE_F1
-#> [1,] -1.580133 0.6699424
-#> [2,] -1.580133 0.6699424
-#> [3,] -1.580133 0.6699424
-#> [4,] -1.580133 0.6699424
-#> [5,] -1.580133 0.6699424
-#> [6,] -1.580133 0.6699424
+#> [1,] -1.580132 0.6699338
+#> [2,] -1.580132 0.6699338
+#> [3,] -1.580132 0.6699338
+#> [4,] -1.580132 0.6699338
+#> [5,] -1.580132 0.6699338
+#> [6,] -1.580132 0.6699338
 empirical_rxx(fs)
 #>        F1 
-#> 0.6200703 
+#> 0.6200791 
 
 #############
 # example demonstrating correlation attenuation
@@ -108,14 +108,14 @@ mod <- mirt(dat)
 fs <- fscores(mod)
 cor(fs, X)
 #>         [,1]
-#> F1 0.4238245
+#> F1 0.4238207
 
 # correction for attenuation, r_x.theta = r_x.theta.hat / sqrt(rxx_theta.hat)
 (rxx <- marginal_rxx(mod))  # alternatively, could use empirical_rxx()
-#> [1] 0.744259
+#> [1] 0.7443399
 cor(fs, X) / sqrt(rxx)  # correction estimate
 #>         [,1]
-#> F1 0.4912743
+#> F1 0.4912432
 cor(X, theta)           # compare to true correlation
 #> [1] 0.4505407
 

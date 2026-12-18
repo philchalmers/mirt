@@ -23,7 +23,7 @@ of most constrained model to least constrained."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -76,7 +76,7 @@ of most constrained model to least constrained."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Compare nested models with likelihood-based statistics</h1>
-      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/v1.49/R/SingleGroup-methods.R" class="external-link"><code>R/SingleGroup-methods.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/main/R/SingleGroup-methods.R" class="external-link"><code>R/SingleGroup-methods.R</code></a></small>
       <div class="d-none name"><code>anova-method.Rd</code></div>
     </div>
 
@@ -158,23 +158,23 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="va">x2</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">Science</span>, <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">x2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         AIC    SABIC       HQ      BIC    logLik     X2 df     p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> x  3249.739 3262.512 3274.922 3313.279 -1608.870                </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> x2 3241.938 3257.106 3271.843 3317.392 -1601.969 13.801  3 0.003</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x  3249.739 3262.512 3274.921 3313.279 -1608.869                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x2 3241.935 3257.103 3271.839 3317.389 -1601.967 13.804  3 0.003</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># compare three models sequentially (X2 not always meaningful)</span></span></span>
 <span class="r-in"><span><span class="va">x3</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">Science</span>, <span class="fl">1</span>, <span class="st">'gpcm'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">x4</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">Science</span>, <span class="fl">1</span>, <span class="st">'nominal'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">x2</span>, <span class="va">x3</span>, <span class="va">x4</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         AIC    SABIC       HQ      BIC    logLik      X2 df     p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> x  3249.739 3262.512 3274.922 3313.279 -1608.870                 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> x2 3241.938 3257.106 3271.843 3317.392 -1601.969  13.801  3 0.003</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> x3 3257.366 3270.139 3282.549 3320.906 -1612.683 -21.428  3   NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> x4 3264.910 3284.069 3302.684 3360.220 -1608.455   8.456  8  0.39</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x  3249.739 3262.512 3274.921 3313.279 -1608.869                 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x2 3241.935 3257.103 3271.839 3317.389 -1601.967  13.804  3 0.003</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x3 3257.363 3270.136 3282.546 3320.903 -1612.682 -21.428  3   NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x4 3264.904 3284.063 3302.678 3360.214 -1608.452   8.459  8  0.39</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># in isolation</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        AIC    SABIC       HQ      BIC   logLik</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> x 3249.739 3262.512 3274.922 3313.279 -1608.87</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        AIC    SABIC       HQ      BIC    logLik</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x 3249.739 3262.512 3274.921 3313.279 -1608.869</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># with priors on first model</span></span></span>
 <span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="st">"Theta = 1-4</span></span></span>
@@ -183,7 +183,7 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">xp</span>, <span class="va">x2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         AIC    SABIC       HQ      BIC    logLik   logPost df</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> xp 3249.829 3262.602 3275.012 3313.369 -1608.915 -1622.881 NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> x2 3241.938 3257.106 3271.843 3317.392 -1601.969 -1601.969  3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x2 3241.935 3257.103 3271.839 3317.389 -1601.967 -1601.967  3</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">xp</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         AIC    SABIC       HQ      BIC    logLik   logPost</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> xp 3249.829 3262.602 3275.012 3313.369 -1608.915 -1622.881</span>
@@ -195,11 +195,11 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">mod2</span><span class="op">)</span> <span class="co">#unbounded test</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           AIC    SABIC       HQ      BIC    logLik    X2 df    p</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mod  5337.610 5354.927 5356.263 5386.688 -2658.805              </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mod2 5339.587 5358.636 5360.106 5393.573 -2658.794 0.023  1 0.88</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mod2 5339.559 5358.607 5360.077 5393.544 -2658.779 0.052  1 0.82</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">mod2</span>, bounded <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="co">#bounded</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           AIC    SABIC       HQ      BIC    logLik    X2 df    p</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mod  5337.610 5354.927 5356.263 5386.688 -2658.805              </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mod2 5339.587 5358.636 5360.106 5393.573 -2658.794 0.023  1 0.44</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mod2 5339.559 5358.607 5360.077 5393.544 -2658.779 0.052  1 0.41</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># priors</span></span></span>
 <span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="st">'F = 1-5</span></span></span>
@@ -207,15 +207,15 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="va">mod1b</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">dat</span>, <span class="va">model</span>, itemtype <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">'2PL'</span>, <span class="fl">4</span><span class="op">)</span>, <span class="st">'3PL'</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">mod1b</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            AIC   SABIC       HQ      BIC    logLik   logPost</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mod1b 5339.571 5358.62 5360.089 5393.557 -2658.786 -2659.705</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mod1b 5339.571 5358.62 5360.089 5393.556 -2658.786 -2659.705</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">model2</span> <span class="op">&lt;-</span> <span class="st">'F = 1-5</span></span></span>
 <span class="r-in"><span><span class="st">          PRIOR = (1-5, g, norm, -1, 1)'</span></span></span>
 <span class="r-in"><span><span class="va">mod2b</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">dat</span>, <span class="va">model2</span>, itemtype <span class="op">=</span> <span class="st">'3PL'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">mod1b</span>, <span class="va">mod2b</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            AIC    SABIC       HQ      BIC    logLik   logPost df</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mod1b 5339.571 5358.620 5360.089 5393.557 -2658.786 -2659.705 NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mod2b 5348.306 5374.282 5376.286 5421.923 -2659.153 -2664.008  4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mod1b 5339.571 5358.620 5360.089 5393.556 -2658.786 -2659.705 NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mod2b 5348.307 5374.282 5376.286 5421.923 -2659.153 -2664.007  4</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>

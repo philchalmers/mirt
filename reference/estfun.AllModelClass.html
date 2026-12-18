@@ -29,7 +29,7 @@ the model itself along with its matching normalized density."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,7 +82,7 @@ the model itself along with its matching normalized density."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Extract Empirical Estimating Functions</h1>
-      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/v1.49/R/estfun.R" class="external-link"><code>R/estfun.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/main/R/estfun.R" class="external-link"><code>R/estfun.R</code></a></small>
       <div class="d-none name"><code>estfun.AllModelClass.Rd</code></div>
     </div>
 
@@ -159,9 +159,9 @@ centering argument contributed by Rudolf Debelak
 <span class="r-in"><span><span class="co"># get the gradient</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">sc1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          a1.1           d.2          a1.5           d.6          a1.9 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -2.477600e-03 -1.749068e-03  8.292831e-05 -1.521604e-03  1.198404e-02 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0012980573  0.0016522448 -0.0009592083  0.0014817857  0.0030153768 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          d.10         a1.13          d.14         a1.17          d.18 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  6.498262e-03 -2.188204e-03  4.417930e-03 -8.004882e-04 -5.566577e-04 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.0014214207 -0.0050953381  0.0016403741 -0.0024369453  0.0019000063 </span>
 <span class="r-in"><span><span class="co"># calculate the OPG estimate of the variance-covariance matrix "by hand"</span></span></span>
 <span class="r-in"><span><span class="va">vc1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">mod1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/crossprod.html" class="external-link">crossprod</a></span><span class="op">(</span><span class="va">sc1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/chol2inv.html" class="external-link">chol2inv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/chol.html" class="external-link">chol</a></span><span class="op">(</span><span class="va">vc1</span><span class="op">)</span><span class="op">)</span>, check.attributes <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
@@ -188,13 +188,13 @@ centering argument contributed by Rudolf Debelak
 <span class="r-in"><span><span class="va">sc2</span> <span class="op">&lt;-</span> <span class="fu">estfun.AllModelClass</span><span class="op">(</span><span class="va">mod2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">sc2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          a1.1           d.2          a1.5           d.6          a1.9 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -3.118728e-04 -2.982410e-03 -2.735485e-04 -6.118069e-04  7.440279e-03 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -1.195090e-04 -2.782673e-04  2.122656e-04 -5.219543e-04  1.431370e-03 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          d.10         a1.13          d.14         a1.17          d.18 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  7.274125e-03 -9.423217e-04 -3.379603e-04  6.496281e-04 -1.868471e-03 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  9.335597e-04  1.008345e-03 -1.991258e-04 -2.199985e-04 -5.078022e-04 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         a1.23          d.24         a1.27          d.28         a1.31 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -1.197098e-04 -4.435649e-04 -2.378475e-05  1.458023e-04  6.403262e-04 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -3.221901e-04 -6.303950e-04  1.672133e-04 -3.271195e-04  1.200294e-04 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          d.32         a1.35          d.36         a1.39          d.40 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1.212925e-03 -1.443583e-04  4.381246e-05  4.279434e-04 -9.488836e-04 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -3.263198e-05  7.541576e-04 -1.426995e-04  4.545310e-04  2.953387e-04 </span>
 <span class="r-in"><span><span class="va">vc2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">mod2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/crossprod.html" class="external-link">crossprod</a></span><span class="op">(</span><span class="va">sc2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/chol2inv.html" class="external-link">chol2inv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/chol.html" class="external-link">chol</a></span><span class="op">(</span><span class="va">vc2</span><span class="op">)</span><span class="op">)</span>, check.attributes <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
@@ -208,11 +208,11 @@ centering argument contributed by Rudolf Debelak
 <span class="r-in"><span><span class="va">sc3</span> <span class="op">&lt;-</span> <span class="fu">estfun.AllModelClass</span><span class="op">(</span><span class="va">mod3</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">sc3</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          a1.1          a3.3           d.4          a1.7          a3.9 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.0018172801  0.0007522911  0.0008693077  0.0026167974 -0.0065562618 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  1.419507e-03  3.368176e-04 -1.508604e-05  6.068012e-04 -7.148554e-03 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          d.10         a1.13         a2.14          d.16         a1.19 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.0010184719  0.0002582749 -0.0123565804  0.0003107030 -0.0001820340 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  4.858443e-04  9.747999e-05 -1.191961e-02  1.879968e-04  9.324793e-04 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         a2.20          d.22         a1.25         a3.27          d.28 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0048417996  0.0020931538 -0.0005721500 -0.0060778033 -0.0028105998 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -6.281691e-03 -5.622772e-05 -6.933449e-04 -5.367476e-03  1.437887e-04 </span>
 <span class="r-in"><span><span class="va">vc3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">mod3</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/crossprod.html" class="external-link">crossprod</a></span><span class="op">(</span><span class="va">sc3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/chol2inv.html" class="external-link">chol2inv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/chol.html" class="external-link">chol</a></span><span class="op">(</span><span class="va">vc3</span><span class="op">)</span><span class="op">)</span>, check.attributes <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
@@ -227,9 +227,9 @@ centering argument contributed by Rudolf Debelak
 <span class="r-in"><span><span class="co"># get the gradient</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">sc4</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          a1.1           d.2          a1.5           d.6          a1.9 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0067330450 -0.0001045753  0.0019680853  0.0007675188  0.0088929479 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -3.647537e-03 -8.615222e-05  1.476165e-03 -8.672373e-05  5.583740e-03 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          d.10         a1.13          d.14         a1.17          d.18 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.0012985459  0.0016433039 -0.0008952128 -0.0071939497 -0.0031136208 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -2.396016e-04 -2.456277e-03 -1.567722e-04 -2.287025e-03  8.947433e-05 </span>
 <span class="r-in"><span><span class="co"># to calculate the OPG estimate of the variance-covariance matrix "by hand",</span></span></span>
 <span class="r-in"><span><span class="co"># the weights must be adjusted by taking their square root</span></span></span>
 <span class="r-in"><span><span class="va">sc4_crp</span> <span class="op">&lt;-</span> <span class="fu">estfun.AllModelClass</span><span class="op">(</span><span class="va">mod4</span>,</span></span>

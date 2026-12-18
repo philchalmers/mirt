@@ -15,7 +15,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +68,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Function to calculate the marginal reliability</h1>
-      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/v1.49/R/marginal_rxx.R" class="external-link"><code>R/marginal_rxx.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/main/R/marginal_rxx.R" class="external-link"><code>R/marginal_rxx.R</code></a></small>
       <div class="d-none name"><code>marginal_rxx.Rd</code></div>
     </div>
 
@@ -124,7 +124,7 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># marginal estimate treating item parameters as known</span></span></span>
 <span class="r-in"><span><span class="fu">marginal_rxx</span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.6092894</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.6092987</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># compare to alpha</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="itemstats.html">itemstats</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span><span class="op">$</span><span class="va">overall</span><span class="op">$</span><span class="va">alpha</span></span></span>
@@ -135,21 +135,21 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="co"># empirical estimate (assuming the same prior)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">mod</span>, returnER <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        F1 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0.6200703 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.6200791 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># empirical rxx the alternative way, given theta scores and SEs</span></span></span>
 <span class="r-in"><span><span class="va">fs</span> <span class="op">&lt;-</span> <span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">mod</span>, full.scores.SE<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fs</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             F1     SE_F1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -1.580133 0.6699424</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -1.580133 0.6699424</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -1.580133 0.6699424</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -1.580133 0.6699424</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -1.580133 0.6699424</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [6,] -1.580133 0.6699424</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -1.580132 0.6699338</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -1.580132 0.6699338</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -1.580132 0.6699338</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -1.580132 0.6699338</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -1.580132 0.6699338</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,] -1.580132 0.6699338</span>
 <span class="r-in"><span><span class="fu"><a href="empirical_rxx.html">empirical_rxx</a></span><span class="op">(</span><span class="va">fs</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        F1 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0.6200703 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.6200791 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#############</span></span></span>
 <span class="r-in"><span><span class="co"># example demonstrating correlation attenuation</span></span></span>
@@ -178,14 +178,14 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="va">fs</span> <span class="op">&lt;-</span> <span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">fs</span>, <span class="va">X</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         [,1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> F1 0.4238245</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> F1 0.4238207</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># correction for attenuation, r_x.theta = r_x.theta.hat / sqrt(rxx_theta.hat)</span></span></span>
 <span class="r-in"><span><span class="op">(</span><span class="va">rxx</span> <span class="op">&lt;-</span> <span class="fu">marginal_rxx</span><span class="op">(</span><span class="va">mod</span><span class="op">)</span><span class="op">)</span>  <span class="co"># alternatively, could use empirical_rxx()</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.744259</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.7443399</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">fs</span>, <span class="va">X</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">rxx</span><span class="op">)</span>  <span class="co"># correction estimate</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         [,1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> F1 0.4912743</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> F1 0.4912432</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">X</span>, <span class="va">theta</span><span class="op">)</span>           <span class="co"># compare to true correlation</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.4505407</span>
 <span class="r-in"><span></span></span>

@@ -1813,8 +1813,8 @@ anova(mod0, mod1b)
 coef(mod1a)$lr.betas
 #>                    F1
 #> (Intercept) 0.0000000
-#> groupg2     0.7910307
-#> groupg3     1.7064184
+#> groupg2     0.7910618
+#> groupg3     1.7064848
 summary(mod1b)
 #> 
 #> Call:

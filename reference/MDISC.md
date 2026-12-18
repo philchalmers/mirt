@@ -46,7 +46,7 @@ Phil Chalmers <rphilip.chalmers@gmail.com>
 mod <- mirt(Science, 2)
 MDISC(mod)
 #>  Comfort     Work   Future  Benefit 
-#> 1.338530 2.050473 1.875270 1.722043 
+#> 1.339644 2.133698 1.846913 1.720745 
 
 # }
 ```

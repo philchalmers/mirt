@@ -15,7 +15,7 @@ range."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +68,7 @@ range."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Reverse score one or more items from a response matrix</h1>
-      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/v1.49/R/reverse.score.R" class="external-link"><code>R/reverse.score.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/main/R/reverse.score.R" class="external-link"><code>R/reverse.score.R</code></a></small>
       <div class="d-none name"><code>reverse.score.Rd</code></div>
     </div>
 
@@ -162,27 +162,27 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="co"># fitted model has negative slopes due to flipped scoring</span></span></span>
 <span class="r-in"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod</span>, simplify<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  a1          d1         d2          d3         d4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1   -1.7883098  2.31995288  1.4499834  1.07726421  0.4510197</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2    1.0769866  0.36191208 -0.4796053 -0.77937162 -1.9037988</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3    2.0870495  0.89367114  0.4259646 -0.35856200 -1.0589551</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4    1.0650652  2.30861621  1.6791993  1.13148980  0.4942154</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  -11.4060505  1.73798765  1.0440471 -0.16089560 -1.0876508</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6    0.2942558  0.94241730  0.3792134 -0.10333893 -0.8226098</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7    4.1129557  0.87257493  0.1039055 -0.41943179 -1.0620040</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8    0.1449906  1.97055826  1.2737632  0.63847030  0.4085881</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9    0.4696289  1.27148178  0.3775533  0.01052184 -0.9478330</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10  -0.3739309  0.76112262  0.4617020  0.04222674 -0.2764863</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11   0.2515094  0.01994729 -0.2106310 -0.90307832 -1.5791507</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12   4.2893751 -0.01594705 -0.5478900 -0.77386779 -1.0680246</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13   2.5148791 -0.42978095 -1.0988879 -1.53643200 -2.4275679</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14   4.5781642  1.56567048  0.4968111 -0.19671080 -0.9985485</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15   0.3902411  1.83912307  1.3005456  0.66219058 -0.2833309</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16   1.4550661 -0.66105067 -1.3785125 -1.49246863 -2.2246198</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17   3.5799803  1.30852675  0.7649316  0.16509885 -0.7689310</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18   2.5408922  0.96129403  0.5650282 -0.43645974 -0.7919668</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19   1.5596373  1.30292181  0.6382722  0.03209491 -0.7689053</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20   1.1586202  0.79856397  0.1092070 -0.26714791 -0.7051084</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  a1           d1         d2          d3         d4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1   -1.7893736  2.314356458  1.4446363  1.07212097  0.4463267</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2    1.0787165  0.364450381 -0.4770599 -0.77683363 -1.9013112</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3    2.0915036  0.898391701  0.4307358 -0.35350149 -1.0537808</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4    1.0662091  2.310871038  1.6815059  1.13387685  0.4967130</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  -12.0154937  1.785538440  1.0616920 -0.19107338 -1.1558826</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6    0.2946980  0.943136077  0.3799379 -0.10262102 -0.8219068</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7    4.1265528  0.882835490  0.1150886 -0.40778604 -1.0505224</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8    0.1452906  1.970914380  1.2741149  0.63881827  0.4089354</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9    0.4697434  1.272444385  0.3786137  0.01162798 -0.9466225</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10  -0.3745690  0.760241558  0.4608160  0.04132984 -0.2773906</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11   0.2519612  0.020555148 -0.2100244 -0.90247858 -1.5785619</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12   4.3127897 -0.005815698 -0.5384362 -0.76477535 -1.0593260</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13   2.5177722 -0.423311145 -1.0919458 -1.52926174 -2.4201519</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14   4.5831136  1.573115890  0.5061885 -0.18573419 -0.9851884</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15   0.3910518  1.840144230  1.3015578  0.66318002 -0.2823925</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16   1.4571197 -0.657368648 -1.3747005 -1.48860889 -2.2208396</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17   3.5823697  1.314476370  0.7717935  0.17345037 -0.7581201</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18   2.5466105  0.967368453  0.5713023 -0.42989706 -0.7854091</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19   1.5618407  1.306519239  0.6420964  0.03611309 -0.7647208</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20   1.1604568  0.801318884  0.1120520 -0.26426750 -0.7022187</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod</span>, type <span class="op">=</span> <span class="st">'itemscore'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="reverse.score-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
@@ -233,26 +233,26 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="va">mod2</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">revdat</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod2</span>, simplify<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                    a1          d1          d2          d3         d4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1.RS   1.7901718 -0.47020423 -1.09635906 -1.46895051 -2.3387232</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2      1.0776078  0.35073997 -0.49079883 -0.79052751 -1.9147922</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3      2.0884401  0.87114963  0.40337312 -0.38093467 -1.0810479</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4      1.0649146  2.29754853  1.66804690  1.12027064  0.4830812</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5.RS  11.7687575  0.97113547  0.02139226 -1.21634700 -1.9259345</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6      0.2943092  0.93944969  0.37623506 -0.10630691 -0.8255798</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7      4.1171834  0.82635722  0.05814954 -0.46467930 -1.1068153</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8      0.1451793  1.96909071  1.27229211  0.63699976  0.4071182</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9      0.4694871  1.26664759  0.37277717  0.00574058 -0.9525291</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10.RS  0.3742519  0.27270242 -0.04603928 -0.46552604 -0.7649342</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11     0.2517395  0.01742505 -0.21317429 -0.90562414 -1.5817076</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12     4.3047387 -0.06511026 -0.59784126 -0.82422241 -1.1185195</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13     2.5190756 -0.45761311 -1.12678857 -1.56424704 -2.4551758</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14     4.5744997  1.51157765  0.44372720 -0.24860516 -1.0481648</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15     0.3904429  1.83522215  1.29664120  0.65827189 -0.2872616</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16     1.4567669 -0.67657459 -1.39406916 -1.50794145 -2.2400164</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17     3.5769208  1.26677582  0.72365082  0.12492814 -0.8069567</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18     2.5421257  0.93354704  0.53733383 -0.46392718 -0.8192254</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19     1.5594394  1.28637378  0.62177933  0.01574451 -0.7849071</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20     1.1594008  0.78662321  0.09713840 -0.27921560 -0.7171663</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1.RS   1.7894822 -0.44825948 -1.07408054 -1.44660384 -2.3163048</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2      1.0786775  0.36332915 -0.47819226 -0.77796702 -1.9024128</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3      2.0913707  0.89616536  0.42849876 -0.35572643 -1.0559827</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4      1.0661206  2.30977395  1.68039139  1.13276569  0.4956020</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5.RS  12.0117584  1.14257817  0.17803945 -1.07472394 -1.7983494</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6      0.2946790  0.94283254  0.37963306 -0.10292533 -0.8222084</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7      4.1261910  0.87833704  0.11054828 -0.41229793 -1.0549938</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8      0.1452855  1.97076302  1.27396196  0.63866641  0.4087829</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9      0.4697271  1.27196624  0.37812940  0.01114382 -0.9471030</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10.RS  0.3745588  0.27699424 -0.04172792 -0.46121540 -0.7606395</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11     0.2519540  0.02029185 -0.21028677 -0.90274125 -1.5788223</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12     4.3130603 -0.01068050 -0.54343943 -0.76976120 -1.0643355</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13     2.5179751 -0.42606532 -1.09475167 -1.53207266 -2.4229518</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14     4.5827145  1.56818574  0.50120134 -0.19072804 -0.9901415</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15     0.3910200  1.83974252  1.30115504  0.66278075 -0.2827875</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16     1.4572042 -0.65898548 -1.37637945 -1.49028548 -2.2224899</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17     3.5819921  1.31056638  0.76787359  0.16954804 -0.7619538</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18     2.5464056  0.96460713  0.56853287 -0.43265761 -0.7881630</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19     1.5617041  1.30487722  0.64043995  0.03446362 -0.7663447</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20     1.1604189  0.80010787  0.11081646 -0.26550613 -0.7034543</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod2</span>, type <span class="op">=</span> <span class="st">'itemscore'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="reverse.score-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>

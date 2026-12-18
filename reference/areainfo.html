@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,7 +66,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Function to calculate the area under a selection of information curves</h1>
-      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/v1.49/R/areainfo.R" class="external-link"><code>R/areainfo.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/philchalmers/mirt/blob/main/R/areainfo.R" class="external-link"><code>R/areainfo.R</code></a></small>
       <div class="d-none name"><code>areainfo.Rd</code></div>
     </div>
 
@@ -137,14 +137,14 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">areainfo</span><span class="op">(</span><span class="va">mod</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>,<span class="fl">0</span><span class="op">)</span>, which.items <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="co">#item 1</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  LowerBound UpperBound      Info TotalInfo Proportion nitems</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          -2          0 0.3899825 0.9879254  0.3947489      1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          -2          0 0.3897564 0.9876446  0.3946323      1</span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="fu">areainfo</span><span class="op">(</span><span class="va">mod</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>,<span class="fl">0</span><span class="op">)</span>, which.items <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span> <span class="co">#items 1 to 3</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  LowerBound UpperBound     Info TotalInfo Proportion nitems</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          -2          0 2.095673  3.774611  0.5552023      3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  LowerBound UpperBound    Info TotalInfo Proportion nitems</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          -2          0 2.09682  3.775518  0.5553729      3</span>
 <span class="r-in"><span><span class="fu">areainfo</span><span class="op">(</span><span class="va">mod</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>,<span class="fl">0</span><span class="op">)</span><span class="op">)</span> <span class="co"># all items (total test information)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  LowerBound UpperBound     Info TotalInfo Proportion nitems</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          -2          0 2.568988  5.275594  0.4869571      5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          -2          0 2.570056   5.27637   0.487088      5</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># plot the area</span></span></span>
 <span class="r-in"><span><span class="va">area</span> <span class="op">&lt;-</span> <span class="fu">areainfo</span><span class="op">(</span><span class="va">mod</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>,<span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></span>

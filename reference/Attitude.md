@@ -81,35 +81,35 @@ mod.rho <- mirt(df, 1, itemtype = 'sslm')
 coef(mod.rho)
 #> $hideous
 #>     a1      d log_rho1
-#> par  1 -0.929    0.089
+#> par  1 -0.918    0.091
 #> 
 #> $state_teaching
 #>     a1      d log_rho1
-#> par  1 -3.072    1.274
+#> par  1 -3.262    1.329
 #> 
 #> $deterrent
 #>     a1      d log_rho1
-#> par  1 -2.529    1.124
+#> par  1 -2.441    1.099
 #> 
 #> $believe_not.necessary
-#>     a1      d log_rho1
-#> par  1 -0.012   -0.236
+#>     a1     d log_rho1
+#> par  1 0.001   -0.236
 #> 
 #> $necessary_wish.not
 #>     a1     d log_rho1
-#> par  1 2.101    0.703
+#> par  1 2.126    0.708
 #> 
 #> $must.have
 #>     a1     d log_rho1
-#> par  1 2.719    0.915
+#> par  1 2.739    0.917
 #> 
 #> $justified
 #>     a1     d log_rho1
-#> par  1 2.278    0.605
+#> par  1 2.279    0.598
 #> 
 #> $deserved
-#>     a1     d log_rho1
-#> par  1 8.142    2.032
+#>     a1      d log_rho1
+#> par  1 12.144    2.452
 #> 
 #> $GroupPars
 #>     MEAN_1 COV_11
@@ -118,14 +118,14 @@ coef(mod.rho)
 coef(mod.rho, simplify=TRUE)  # slope-intercept-log_rho
 #> $items
 #>                       a1      d log_rho1
-#> hideous                1 -0.929    0.089
-#> state_teaching         1 -3.072    1.274
-#> deterrent              1 -2.529    1.124
-#> believe_not.necessary  1 -0.012   -0.236
-#> necessary_wish.not     1  2.101    0.703
-#> must.have              1  2.719    0.915
-#> justified              1  2.278    0.605
-#> deserved               1  8.142    2.032
+#> hideous                1 -0.918    0.091
+#> state_teaching         1 -3.262    1.329
+#> deterrent              1 -2.441    1.099
+#> believe_not.necessary  1  0.001   -0.236
+#> necessary_wish.not     1  2.126    0.708
+#> must.have              1  2.739    0.917
+#> justified              1  2.279    0.598
+#> deserved               1 12.144    2.452
 #> 
 #> $means
 #> F1 
@@ -137,15 +137,15 @@ coef(mod.rho, simplify=TRUE)  # slope-intercept-log_rho
 #> 
 coef(mod.rho, simplify=TRUE, IRTpars=TRUE)  # discrimination-difficulty-rho
 #> $items
-#>                       a      b  rho1
-#> hideous               1  0.929 1.093
-#> state_teaching        1  3.072 3.575
-#> deterrent             1  2.529 3.076
-#> believe_not.necessary 1  0.012 0.790
-#> necessary_wish.not    1 -2.101 2.020
-#> must.have             1 -2.719 2.497
-#> justified             1 -2.278 1.830
-#> deserved              1 -8.142 7.629
+#>                       a       b   rho1
+#> hideous               1   0.918  1.095
+#> state_teaching        1   3.262  3.778
+#> deterrent             1   2.441  3.000
+#> believe_not.necessary 1  -0.001  0.790
+#> necessary_wish.not    1  -2.126  2.030
+#> must.have             1  -2.739  2.503
+#> justified             1  -2.279  1.819
+#> deserved              1 -12.144 11.607
 #> 
 #> $means
 #> F1 
@@ -252,33 +252,33 @@ plot(mod, type = 'trace') # notice that all curves have a fixed height of .5
 anova(mod, mod.rho) # original model fits much worse
 #>             AIC   SABIC      HQ     BIC   logLik      X2 df p
 #> mod     581.139 571.917 587.275 597.051 -282.569             
-#> mod.rho 422.326 403.882 434.599 454.149 -195.163 174.813  8 0
+#> mod.rho 422.278 403.835 434.551 454.102 -195.139 174.861  8 0
 M2(mod)
 #>            M2 df p RMSEA RMSEA_5 RMSEA_95 SRMSR   TLI   CFI
-#> stats 271.098 28 0 0.405   0.358    0.445 0.423 0.359 0.359
+#> stats 271.095 28 0 0.405   0.358    0.445 0.423 0.359 0.359
 M2(mod.rho)
 #>           M2 df     p RMSEA RMSEA_5 RMSEA_95 SRMSR   TLI   CFI
-#> stats 34.709 20 0.022 0.118   0.045     0.18  0.08 0.946 0.961
+#> stats 35.637 20 0.017 0.121   0.051    0.183  0.08 0.942 0.959
 itemfit(mod, p.adjust='fdr')
 #>                    item   S_X2 df.S_X2 RMSEA.S_X2 p.S_X2
-#> 1               hideous  9.192       4      0.156  0.075
-#> 2        state_teaching 37.649       4      0.398  0.000
-#> 3             deterrent 23.743       4      0.305  0.000
+#> 1               hideous  9.192       4      0.157  0.075
+#> 2        state_teaching 37.650       4      0.398  0.000
+#> 3             deterrent 23.745       4      0.305  0.000
 #> 4 believe_not.necessary  6.454       3      0.147  0.105
 #> 5    necessary_wish.not 14.371       3      0.267  0.007
-#> 6             must.have  8.953       3      0.193  0.048
-#> 7             justified  4.967       4      0.068  0.291
+#> 6             must.have  8.954       3      0.194  0.048
+#> 7             justified  4.968       4      0.068  0.291
 #> 8              deserved 11.061       3      0.225  0.023
 itemfit(mod.rho, p.adjust='fdr')
 #>                    item   S_X2 df.S_X2 RMSEA.S_X2 p.S_X2
-#> 1               hideous  0.893       2      0.000  0.640
-#> 2        state_teaching 12.861       2      0.320  0.013
-#> 3             deterrent  1.824       1      0.125  0.301
-#> 4 believe_not.necessary  0.310       1      0.000  0.640
-#> 5    necessary_wish.not  2.816       1      0.185  0.249
-#> 6             must.have  1.465       1      0.094  0.301
-#> 7             justified  1.494       1      0.097  0.301
-#> 8              deserved  6.713       2      0.211  0.139
+#> 1               hideous  0.955       2      0.000  0.620
+#> 2        state_teaching 12.866       2      0.320  0.013
+#> 3             deterrent  1.841       1      0.126  0.311
+#> 4 believe_not.necessary  0.342       1      0.000  0.620
+#> 5    necessary_wish.not  2.769       1      0.183  0.256
+#> 6             must.have  1.420       1      0.089  0.311
+#> 7             justified  1.664       1      0.112  0.311
+#> 8              deserved  6.755       2      0.212  0.137
 
 # }
 
