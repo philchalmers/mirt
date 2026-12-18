@@ -55,7 +55,7 @@ test_that('unfolding', {
     mod2a <- mirt(dat, 'F1 = 1-3
                         F2 = 3-5', c(rep('2PL',4), 'hcm'), verbose=FALSE, SE=TRUE)
     expect_equal(-2469.595, logLik(mod2a), tolerance = .01)
-    expect_equal(618.4735, extract.mirt(mod2a, 'condnum'), tolerance=.1)
+    expect_equal(708.8600, extract.mirt(mod2a, 'condnum'), tolerance=.1)
     mod2b <- mirt(dat, 2, c(rep('2PL',4), 'hcm'), verbose=FALSE)
     expect_equal(-2465.09, logLik(mod2b), tolerance = .01)
 

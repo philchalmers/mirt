@@ -101,6 +101,13 @@ Mstep <- function(pars, est, longpars, ngroups, J, gTheta, itemloc, PrepList, L,
         if(Moptim == 'BFGS'){
             if(is.null(control$maxit))
                 control$maxit <- max(ceiling(Mrate * 50), 15)
+            # tighter than optim's default (sqrt(eps) relative to the full-data
+            # objective), which otherwise leaves M-step noise larger than TOL
+            if(is.null(control$reltol))
+                control$reltol <- 1e-10
+            if(is.null(control$parscale))
+                control$parscale <- Mstep.parscale(pars=pars, est=est, gTheta=gTheta, J=J,
+                                                   L=L, constrain=constrain)
             opt <- try(optim(p, fn=Mstep.LL, gr=Mstep.grad, method='BFGS', control=control,
                              DERIV=DERIV, rlist=rlist, CUSTOM.IND=CUSTOM.IND, SLOW.IND=SLOW.IND,
                              est=est, longpars=longpars, pars=pars, ngroups=ngroups, J=J, gTheta=gTheta,
@@ -219,6 +226,33 @@ Mstep <- function(pars, est, longpars, ngroups, J, gTheta, itemloc, PrepList, L,
     longpars <- longpars_constrain(longpars=longpars, constrain=constrain,
                                    nconstrain=nconstrain)
     longpars
+}
+
+# Diagonal preconditioner for the BFGS M-step: parscale = 1/sqrt(|diag(H)|)
+Mstep.parscale <- function(pars, est, gTheta, J, L, constrain){
+    h <- numeric(length(est))
+    usefixed <- pars[[1L]][[1L]]@nfixedeffects > 0
+    for(g in seq_along(pars)){
+        for(i in seq_len(J + 1L)){
+            x <- pars[[g]][[i]]
+            if(!any(x@est)) next
+            Theta <- gTheta[[g]]
+            if(usefixed && i <= J)
+                Theta <- cbind(x@fixed.design[rep(1, nrow(Theta)), , drop=FALSE], Theta)
+            deriv <- try(Deriv(x=x, Theta=Theta, estHess=TRUE), silent=TRUE)
+            if(is(deriv, 'try-error') || !is.matrix(deriv$hess) ||
+               nrow(deriv$hess) != length(x@parnum)) next
+            h[x@parnum] <- abs(diag(deriv$hess))
+        }
+    }
+    if(length(constrain)) h <- as.vector(L %*% h)
+    h <- h[est]
+    ok <- is.finite(h) & h > 0
+    if(!any(ok)) return(rep(1, sum(est)))
+    ps <- numeric(length(h))
+    ps[ok] <- 1 / sqrt(h[ok])
+    ps[!ok] <- median(ps[ok])
+    ps
 }
 
 Mstep.LL <- function(p, est, longpars, pars, ngroups, J, gTheta, PrepList, L, CUSTOM.IND,

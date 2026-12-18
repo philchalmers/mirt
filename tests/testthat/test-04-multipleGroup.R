@@ -64,7 +64,7 @@ test_that('one factor', {
                             dentype="empiricalhist", optimizer = 'NR', technical=list(warn=FALSE))
     expect_class(mod_EH, 'MultipleGroupClass')
     cfs <- as.numeric(do.call(c, coef(mod_EH)[[1L]]))
-    expect_equal(cfs, c(0.9915433,0.5344622,0,1,1.163903,-0.6905668,0,1,0.8828766,-0.1765539,0,1,0.8374425,0.8539179,0,1,1.031439,0.1393504,0,1,0.5279401,0.689807,0,1,1.179048,1.011893,0,1,0.8773885,-0.3201687,0,1,0.8273324,-1.047761,0,1,0.6713642,-1.076773,0,1,0.7647824,1.196511,0,1,1.385943,-0.2402286,0,1,1.196881,0.4558509,0,1,0.963759,0.4638302,0,1,0.8105823,-0.05165506,0,1,0,1),
+    expect_equal(cfs, c(1.0044229,0.5285833,0,1,1.186468,-0.6972339,0,1,0.8923878,-0.1808729,0,1,0.8557766,0.8504609,0,1,1.055944,0.1342130,0,1,0.5403032,0.687097,0,1,1.201846,1.006423,0,1,0.8961194,-0.3251283,0,1,0.8316206,-1.049521,0,1,0.6778847,-1.080550,0,1,0.7766438,1.191905,0,1,1.402273,-0.2467251,0,1,1.223807,0.4504758,0,1,0.977247,0.4583421,0,1,0.8235138,-0.05598334,0,1,0,1),
                  tolerance = 1e-2)
     set.seed(1)
     mod_mixture <- suppressWarnings(multipleGroup(dat, 1, itemtype = 'Rasch', GenRandomPars = TRUE,
@@ -155,9 +155,9 @@ test_that('one factor', {
     x <- multipleGroup(dat, 1, group=group, method='EM', verbose = FALSE)
     expect_class(x, 'MultipleGroupClass')
     out <- empirical_ES(x)
-    expect_equal(as.numeric(out[1,]), c(-0.01984901,0.1397911,-0.02010119,0.1390092,-0.03393749,-2.687888,-0.4657692,3.53414,3.553989), tolerance=1e-4)
+    expect_equal(as.numeric(out[1,]), c(-0.02143607,0.1399050,-0.02168795,0.1391327,-0.03665083,-2.686173,-0.4673340,3.53406,3.555499), tolerance=1e-4)
     out2 <- empirical_ES(x, DIF = FALSE)
-    expect_equal(as.numeric(out2$Value), c(-0.8379638,1.252605,0.9030441,-0.05802242,-0.8532262,1.260376,0.9277066,-1.727569,-1.356197), tolerance=1e-4)
+    expect_equal(as.numeric(out2$Value), c(-0.8815493,1.285932,0.9409764,-0.06104607,-0.8970707,1.294511,0.9660771,-1.713442,-1.381555), tolerance=1e-4)
 
     dat[1,1] <- dat[2,2] <- NA
     x2 <- multipleGroup(dat, 1, group=group, method='EM', verbose = FALSE)

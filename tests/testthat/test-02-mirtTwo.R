@@ -8,7 +8,7 @@ test_that('poly', {
     expect_equal(cfs, c(1.041, 4.864, 2.64, -1.466, 1.226, 2.924, 0.901, -2.266, 2.296, 5.238, 2.216, -1.965, 1.095, 3.348, 0.992, -1.688, 0, 1),
                  tolerance = 1e-2)
     C2 <- M2(modp1, type = 'C2')
-    expect_equal(C2$M2, 19.17929, tolerance=1e-4)
+    expect_equal(C2$M2, 19.17734, tolerance=1e-4)
     expect_equal(C2$p, 6.84337e-05, tolerance=1e-4)
     modp2 <- mirt(Science, 1, 'sequential', verbose=FALSE)
     expect_class(modp2, 'SingleGroupClass')
@@ -21,23 +21,23 @@ test_that('poly', {
     modLouis <- mirt(Science, 1, SE=T, SE.type='Louis', verbose=FALSE)
     expect_class(modp1, 'SingleGroupClass')
     cfs <- as.numeric(do.call(c, coef(modLouis, printSE=TRUE)))
-    expect_equal(cfs, c(1.04236, 0.18838, 4.86544, 0.49088, 2.64044, 0.22267, -1.46621, 0.15868, 1.22569, 0.18189, 2.924, 0.23928, 0.90115, 0.14289, -2.26661, 0.20308, 2.29058, 0.48269, 5.22988, 0.72817, 2.21201, 0.3564, -1.96222, 0.32209, 1.09557, 0.18336, 3.34845, 0.27659, 0.9919, 0.14053, -1.68846, 0.16864, 0, NA, 1, NA),
+    expect_equal(cfs, c(1.04080, 0.18821, 4.86288, 0.49048, 2.63927, 0.22248, -1.46552, 0.15856, 1.22584, 0.18171, 2.924, 0.23921, 0.90114, 0.14288, -2.26644, 0.20299, 2.29970, 0.48769, 5.24394, 0.73564, 2.21807, 0.3597, -1.96701, 0.32475, 1.09396, 0.18320, 3.34703, 0.27638, 0.9915, 0.14044, -1.68762, 0.16852, 0, NA, 1, NA),
                  tolerance = 1e-3)
-    expect_equal(modLouis@OptimInfo$condnum, 98.26492, tolerance = 1e-2)
+    expect_equal(modLouis@OptimInfo$condnum, 99.41941, tolerance = 1e-2)
     modsandwich <- mirt(Science, 1, SE=T, SE.type='sandwich.Louis', verbose=FALSE)
     expect_class(modsandwich, 'SingleGroupClass')
     cfs <- as.numeric(do.call(c, coef(modsandwich, printSE=TRUE)))
-    expect_equal(cfs, c(1.04236, 0.23843, 4.86544, 0.46794, 2.64044, 0.24659, -1.46621, 0.17162, 1.22569, 0.1922, 2.924, 0.24655, 0.90115, 0.14592, -2.26661, 0.19899, 2.29058, 0.52026, 5.22988, 0.80736, 2.21201, 0.373, -1.96222, 0.33683, 1.09557, 0.22701, 3.34845, 0.29203, 0.9919, 0.14491, -1.68846, 0.18015, 0, NA, 1, NA),
+    expect_equal(cfs, c(1.04080, 0.23841, 4.86288, 0.46753, 2.63927, 0.24642, -1.46552, 0.17151, 1.22584, 0.1917, 2.924, 0.24637, 0.90114, 0.14589, -2.26644, 0.19877, 2.29970, 0.52756, 5.24394, 0.81846, 2.21807, 0.3776, -1.96701, 0.34062, 1.09396, 0.22699, 3.34703, 0.29188, 0.9915, 0.14482, -1.68762, 0.18006, 0, NA, 1, NA),
                  tolerance = 1e-3)
-    expect_equal(extract.mirt(modsandwich, 'condnum'), 141.5391, tolerance = 1e-2)
+    expect_equal(extract.mirt(modsandwich, 'condnum'), 144.4515, tolerance = 1e-2)
     modsandwich <- mirt(Science, 1, SE=T, SE.type='sandwich', verbose=FALSE)
     expect_class(modsandwich, 'SingleGroupClass')
     cfs <- as.numeric(do.call(c, coef(modsandwich, printSE=TRUE)))
-    expect_equal(cfs, c(1.04236, 0.23843, 4.86544, 0.46794, 2.64044, 0.24659, -1.46621, 0.17162, 1.22569, 0.1922, 2.924, 0.24655, 0.90115, 0.14592, -2.26661, 0.19899, 2.29058, 0.52026, 5.22988, 0.80736, 2.21201, 0.373, -1.96222, 0.33683, 1.09557, 0.22701, 3.34845, 0.29203, 0.9919, 0.14491, -1.68846, 0.18015, 0, NA, 1, NA),
+    expect_equal(cfs, c(1.04080, 0.23841, 4.86288, 0.46753, 2.63927, 0.24642, -1.46552, 0.17151, 1.22584, 0.1917, 2.924, 0.24637, 0.90114, 0.14589, -2.26644, 0.19877, 2.29970, 0.52756, 5.24394, 0.81846, 2.21807, 0.3776, -1.96701, 0.34062, 1.09396, 0.22699, 3.34703, 0.29188, 0.9915, 0.14482, -1.68762, 0.18006, 0, NA, 1, NA),
                  tolerance = 1e-3)
-    expect_equal(extract.mirt(modsandwich, 'condnum'), 141.5346, tolerance = 1e-2)
+    expect_equal(extract.mirt(modsandwich, 'condnum'), 144.4515, tolerance = 1e-2)
     modOakes <- mirt(Science, 1, SE=T, SE.type='Oakes', verbose=FALSE)
-    expect_equal(modOakes@OptimInfo$condnum, 97.8644, tolerance = 1e-4)
+    expect_equal(modOakes@OptimInfo$condnum, 99.4194, tolerance = 1e-4)
     modp1 <- mirt(Science, 1, verbose=FALSE)
     expect_class(modp1, 'SingleGroupClass')
     expect_equal(extract.mirt(modp1, 'df'), 239)
@@ -52,7 +52,7 @@ test_that('poly', {
                  tolerance = 1e-2)
     modp1 <- mirt(Science, 1, SE=TRUE, SE.type = 'SEM', verbose=FALSE)
     expect_class(modp1, 'SingleGroupClass')
-    expect_equal(extract.mirt(modp1, 'condnum'), 108.8042, tolerance = 1e-2)
+    expect_equal(extract.mirt(modp1, 'condnum'), 115.6701, tolerance = 1e-2)
     cfs <- as.numeric(do.call(c, coef(modp1)))
     expect_equal(cfs, c(1.041, 0.656, 1.425, 4.863, 3.849, 5.876, 2.639, 2.196, 3.083, -1.466, -1.782, -1.149, 1.226, 0.887, 1.565, 2.924, 2.45, 3.398, 0.901, 0.614, 1.188, -2.266, -2.639, -1.894, 2.3, 1.325, 3.275, 5.244, 3.804, 6.685, 2.218, 1.488, 2.949, -1.967, -2.605, -1.329, 1.094, 0.727, 1.461, 3.347, 2.801, 3.893, 0.991, 0.717, 1.266, -1.688, -2.018, -1.357, 0, NA, NA, 1, NA, NA),
                  tolerance = 1e-2)
@@ -76,7 +76,7 @@ test_that('poly', {
     expect_true(mirt:::closeEnough(cfs - c(1.132,4.795,2.677,-1.507,1.132,2.856,0.874,-2.211,2.216,5.127,2.16,-1.927,1.128,3.374,0.999,-1.707,0,1),
                                    -1e-2, 1e-2))
     modOakes <- mirt(Science, newmodel, SE=T, SE.type='Oakes', verbose=FALSE)
-    expect_equal(modOakes@OptimInfo$condnum, 106.0775, tolerance = 1e-4)
+    expect_equal(modOakes@OptimInfo$condnum, 107.2179, tolerance = 1e-4)
 
     modp4 <- mirt(Science, 1, itemtype = c(rep('graded',3), 'nominal'), verbose=FALSE)
     expect_class(modp4, 'SingleGroupClass')
@@ -91,7 +91,7 @@ test_that('poly', {
     modp6 <- mirt(Science, 1, dentype="empiricalhist", verbose = FALSE, TOL=1e-3, technical=list(warn=FALSE))
     expect_class(modp6, 'SingleGroupClass')
     cfs <- as.numeric(do.call(c, coef(modp6, verbose = FALSE)))
-    expect_equal(cfs, c(0.856,5.072,2.639,-1.35,1.095,2.951,0.968,-2.181,2.601,5.541,2.634,-1.752,0.988,3.443,1.058,-1.595,0,1),
+    expect_equal(cfs, c(0.885,5.148,2.703,-1.276,1.137,3.033,1.053,-2.084,2.940,5.976,3.035,-1.571,1.023,3.515,1.135,-1.508,0,1),
                  tolerance = 1e-2)
 
     fm0 <- fscores(modp1, method='EAP', response.pattern = c(1,2,3,4), full.scores=FALSE)
@@ -104,7 +104,7 @@ test_that('poly', {
     fm2 <- fscores(modp2, rotate = 'oblimin', verbose = FALSE, full.scores=FALSE)
     expect_class(fm2, 'matrix')
     expect_true(mirt:::closeEnough(abs(as.numeric(fm2[1:6,c('F1','F2')])) -
-                                       c(c(2.662,2.104,0.788,1.578,2.322,0.516,2.315,0.629,0.162,0.51,2.223,1.537)),
+                                       c(c(2.668,2.103,0.783,1.570,2.327,0.5255,2.291,0.579,0.2333,0.5714,2.204,1.555)),
                                    -1e-2, 1e-2))
     fm3 <- fscores(modp3, rotate = 'oblimin', full.scores = TRUE, verbose = FALSE)
     expect_class(fm3, 'matrix')
@@ -130,8 +130,8 @@ test_that('poly', {
     expect_class(IP1, 'trellis')
     expect_class(IP2, 'trellis')
     fit <- suppressMessages(itemfit(modp2, c('S_X2', 'Zh')))
-    expect_equal(fit$Zh, c(1.505113, 5.391407, 3.529149, 4.815629), tolerance=1e-4)
-    expect_equal(fit$S_X2, c(3.941804,10.58528,6.913239,10.11068), tolerance=1e-4)
+    expect_equal(fit$Zh, c(1.508827, 5.625004, 3.419868, 4.808845), tolerance=1e-4)
+    expect_equal(fit$S_X2, c(3.946676,10.61712,6.872526,10.09721), tolerance=1e-4)
     fs <- fscores(modp1, method = 'WLE', verbose=FALSE, full.scores=FALSE)
     expect_equal(as.numeric(fs[1:3, 5:6]), c(-5.7024116, -2.1162737, -1.1386969,  1.5797286,
                                              0.6321478,  0.6544024), tolerance = 1e-4)
@@ -164,10 +164,10 @@ test_that('poly', {
     graded <- mirt(data, 1, verbose = FALSE)
     gM2 <- M2(graded, calcNull=TRUE)
     # was 16.68317 and CFI .9723554: the complement now matches svd() and qr(LAPACK = TRUE)
-    expect_equal(gM2$M2, 13.82871, tolerance = 1e-4)
+    expect_equal(gM2$M2, 13.83576, tolerance = 1e-4)
     expect_equal(gM2$df, 5)
     expect_equal(gM2$CFI, .9976359, tolerance = 1e-4)
-    expect_equal(gM2$SRMSR, 0.01984457, tolerance = 1e-4)
+    expect_equal(gM2$SRMSR, 0.01985070, tolerance = 1e-4)
 
     #item and test info
     Theta <- matrix(seq(-4,4,.01))
@@ -180,9 +180,9 @@ test_that('poly', {
     expect_class(tinfo, 'numeric')
 
     ER <- fscores(modp2, returnER = TRUE)
-    expect_equal(as.numeric(ER), c(0.5971615, 0.6197533), tolerance=1e-4)
+    expect_equal(as.numeric(ER), c(0.5985220, 0.6225485), tolerance=1e-4)
     suppressWarnings(ER2 <- fscores(modp2, returnER = TRUE, mean = c(-1, 1), cov = matrix(c(1.5,1,1,2), 2)))
-    expect_equal(as.numeric(ER2), c(0.6160923, 0.6702524), tolerance=1e-4)
+    expect_equal(as.numeric(ER2), c(0.6181636, 0.6732835), tolerance=1e-4)
 })
 
 test_that('exploratory gpcm/nominal rotations preserve the fitted model', {

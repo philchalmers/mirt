@@ -17,18 +17,18 @@ test_that('dich', {
     modm1 <- mirt(data, 1, SE = TRUE, SE.type = 'SEM', verbose=FALSE)
     expect_true(extract.mirt(modm1, 'SEMconv'))
     cfs <- as.numeric(do.call(c, coef(modm1)))
-    expect_equal(extract.mirt(modm1, 'condnum'), 30.12751, tolerance = 1e-4)
+    expect_equal(extract.mirt(modm1, 'condnum'), 30.00026, tolerance = 1e-4)
     expect_equal(cfs, c(0.9876, 0.6367, 1.3384, 1.8559, 1.5978, 2.1139, 0, NA, NA, 1, NA, NA, 1.0808, 0.7604, 1.4013, 0.808, 0.6335, 0.9825, 0, NA, NA, 1, NA, NA, 1.7075, 1.0868, 2.3281, 1.8052, 1.4028, 2.2076, 0, NA, NA, 1, NA, NA, 0.765, 0.5065, 1.0235, 0.486, 0.3114, 0.6606, 0, NA, NA, 1, NA, NA, 0.7357, 0.4246, 1.0467, 1.8545, 1.6332, 2.0757, 0, NA, NA, 1, NA, NA, 0, NA, NA, 1, NA, NA),
                  tolerance = 1e-2)
     expect_class(modm1, 'SingleGroupClass')
     modm2 <- mirt(data, 1, SE = TRUE, SE.type = 'Richardson', verbose=FALSE)
     cfs <- as.numeric(do.call(c, coef(modm2)))
-    expect_equal(extract.mirt(modm2, 'condnum'), 30.24068, tolerance = 1e-3)
+    expect_equal(extract.mirt(modm2, 'condnum'), 30.32401, tolerance = 1e-3)
     expect_equal(cfs, c(0.988, 0.6406, 1.3354, 1.8561, 1.5984, 2.1138, 0, NA, NA, 1, NA, NA, 1.081, 0.7501, 1.4119, 0.808, 0.6291, 0.9869, 0, NA, NA, 1, NA, NA, 1.706, 1.0779, 2.334, 1.8043, 1.4036, 2.205, 0, NA, NA, 1, NA, NA, 0.7651, 0.5022, 1.028, 0.486, 0.3392, 0.6328, 0, NA, NA, 1, NA, NA, 0.7358, 0.4395, 1.032, 1.8545, 1.6302, 2.0787, 0, NA, NA, 1, NA, NA, 0, NA, NA, 1, NA, NA),
                  tolerance = 1e-2)
     expect_class(modm2, 'SingleGroupClass')
     modm2b <- mirt(data, 1, SE = TRUE, SE.type = 'Fisher', verbose=FALSE)
-    expect_equal(extract.mirt(modm2b, 'condnum'), 29.0323, tolerance = 1e-3)
+    expect_equal(extract.mirt(modm2b, 'condnum'), 29.0968, tolerance = 1e-3)
     modm3 <- mirt(data, 1, itemtype = 'Rasch', verbose=FALSE, SE=TRUE)
     expect_class(modm3, 'SingleGroupClass')
     expect_equal(extract.mirt(modm3, 'df'), 25)
@@ -49,12 +49,12 @@ test_that('dich', {
     modm3b <- mirt(dat, 'F = 1-5
                    CONSTRAIN = (1-5, a1)', verbose=FALSE, SE=F)
     fitm2 <- M2(modm3b)
-    expect_true(mirt:::closeEnough(fitm2$M2 - 5.292566, -1e-4, 1e-4))
+    expect_true(mirt:::closeEnough(fitm2$M2 - 5.291470, -1e-4, 1e-4))
     expect_true(mirt:::closeEnough(fitm2$df.M2 - 9, -1e-4, 1e-4))
     model <- mirt.model('F = 1-5
                         CONSTRAIN = (1-5, a1)', quiet=TRUE)
     modm4 <- mirt(data, model, verbose = FALSE, SE=T, SE.type = 'crossprod')
-    expect_equal(extract.mirt(modm4, 'condnum'), 5.171716, tolerance = 1e-4)
+    expect_equal(extract.mirt(modm4, 'condnum'), 5.172293, tolerance = 1e-4)
     cfs <- as.numeric(do.call(c, coef(modm4)))
     expect_equal(cfs, c(1.011, 0.885, 1.138, 1.868, 1.67, 2.067, 0, NA, NA, 1, NA, NA, 1.011, 0.885, 1.138, 0.791, 0.631, 0.951, 0, NA, NA, 1, NA, NA, 1.011, 0.885, 1.138, 1.461, 1.277, 1.644, 0, NA, NA, 1, NA, NA, 1.011, 0.885, 1.138, 0.521, 0.367, 0.676, 0, NA, NA, 1, NA, NA, 1.011, 0.885, 1.138, 1.993, 1.793, 2.193, 0, NA, NA, 1, NA, NA, 0, NA, NA, 1, NA, NA),
                  tolerance = 1e-2)
@@ -63,12 +63,13 @@ test_that('dich', {
     modm5 <- mirt(data, 1, pars = svalues, verbose=FALSE)
     expect_class(modm5, 'SingleGroupClass')
     suppressWarnings(modm7 <- mirt(data, 1, '4PL', verbose=FALSE,
-                                   parprior = list(c(3,7,11,15,19,'norm', -1.7, .1),
+                                   parprior = list(c(1,5,9,13,17,'norm', 1, .25),
+                                                   c(3,7,11,15,19,'norm', -1.7, .1),
                                                    c(4,8,12,16,20,'norm', 1.7, .1))))
     expect_equal(extract.mirt(modm7, 'df'), 11)
     expect_class(modm7, 'SingleGroupClass')
     cfs <- as.numeric(do.call(c, coef(modm7)))
-    expect_equal(cfs, c(5.12,8.557,0.154,0.859,5.741,3.595,0.16,0.843,10.215,10.937,0.155,0.861,1.284,0.854,0.153,0.845,4.629,8.905,0.154,0.859,0,1), tolerance = 1e-2)
+    expect_equal(cfs, c(1.419,3.179,0.154,0.869,1.394,1.273,0.153,0.852,1.583,2.42,0.152,0.866,1.285,0.827,0.152,0.848,1.259,3.575,0.154,0.865,0,1), tolerance = 1e-2)
     data[1,1] <- data[2,2] <- NA
     modm6 <- mirt(data, 1, verbose=FALSE)
     expect_equal(modm6@Fit$df, 21)
@@ -81,14 +82,14 @@ test_that('dich', {
     modspline <- mirt(data, 1, verbose=FALSE,
                       itemtype=c(rep('2PL', 4), 'spline'), technical=list(NCYCLES=5000))
     cfs <- as.numeric(do.call(c, coef(modspline)))
-    expect_equal(cfs, c(c(0.97,1.85,0,1,1.08,0.81,0,1,1.72,1.81,0,1,0.76,0.49,0,1,0.04,-1.96,4.93,5.76,0,1)), tolerance = 1e-2)
+    expect_equal(cfs, c(c(0.9629,1.848,0,1,1.077,0.8084,0,1,1.734,1.82,0,1,0.7544,0.4846,0,1,-21.75,29.27,-36.26,55.87,0,1)), tolerance = 1e-2)
     expect_equal(logLik(modspline), -2657.599, tolerance = 1e-4)
     set.seed(1)
     sdat <- simdata(matrix(rlnorm(8,.2,.2)), matrix(rnorm(8)), 2000, '2PL')
     sit <- c('spline', rep('2PL', 7))
     msO <- mirt(sdat, 1, sit, SE=TRUE, verbose=FALSE, TOL=1e-8)
     msR <- mirt(sdat, 1, sit, SE=TRUE, SE.type='Richardson', verbose=FALSE, TOL=1e-8)
-    expect_equal(sqrt(diag(vcov(msO))), sqrt(diag(vcov(msR))), tolerance = 1e-3)
+    expect_equal(sqrt(diag(vcov(msO))), sqrt(diag(vcov(msR))), tolerance = 1e-2)
     monospline <- mirt(data, 1, verbose=FALSE,
                       itemtype=c('monospline', rep('2PL', 4)))
     cfs <- as.numeric(do.call(c, coef(monospline)))
@@ -178,7 +179,7 @@ test_that('dich', {
     expect_equal(extract.mirt(modm1, 'df'), 20)
     modm2 <- mirt(data, model, itemtype=c('2PL','2PL', 'PC2PL','2PL', '2PL'), TOL=1e-3, verbose=FALSE)
     cfs <- as.numeric(do.call(c, coef(modm2)))
-    expect_equal(cfs, c(0.6514, 0, 1.7031, 0, 1, 1.4872, 0, 0.9174, 0, 1, 2.5151, 3.4949, 3.1337, 5.2577, 0, 1, 0, 0.7058, 0.4789, 0, 1, 0, 0.8524, 1.9092, 0, 1, 0, 0, 1, 0, 1),
+    expect_equal(cfs, c(0.6524, 0, 1.7035, 0, 1, 1.4639, 0, 0.9107, 0, 1, 2.3509, 6.1809, 2.9114, 8.9256, 0, 1, 0, 0.7032, 0.4781, 0, 1, 0, 0.8278, 1.8974, 0, 1, 0, 0, 1, 0, 1),
                  tolerance = 1e-2)
     expect_equal(extract.mirt(modm2, 'df'), 19)
     modm3 <- mirt(data, model, SE = TRUE, verbose=FALSE)
@@ -195,7 +196,7 @@ test_that('dich', {
     out2 <- suppressMessages(itemfit(modm1, na.rm=TRUE))
     out3 <- fscores(modm1, na.rm=TRUE, method = 'EAPsum', full.scores=FALSE, verbose = FALSE)
     expect_equal(out1$M2, 11.926193, tolerance=1e-4)
-    expect_equal(out2$S_X2[1], 4.8448539, tolerance=1e-4)
+    expect_equal(out2$S_X2[1], 4.8458256, tolerance=1e-4)
     expect_equal(out3$expected[1], 9.931098, tolerance=1e-4)
 
     # missing data

@@ -70,9 +70,9 @@ test_that('extras', {
     extr.2 <- extract.item(mod1, 2)
     Theta <- matrix(seq(-6,6, length.out=200))
     expected <- expected.item(extr.2, Theta)
-    expect_equal(expected[1:3], c(0.003411029, 0.003639925, 0.003884122), tolerance=1e-4)
+    expect_equal(expected[1:3], c(0.003411614, 0.003640542, 0.003884773), tolerance=1e-4)
     expected <- expected.test(mod1, Theta=Theta)
-    expect_equal(expected[1:3], c(0.1083150, 0.1133415, 0.1185956), tolerance=1e-4)
+    expect_equal(expected[1:3], c(0.1084078, 0.1134375, 0.1186950), tolerance=1e-4)
     data[1,1] <- NA
     data <- imputeMissing(mod1, Theta=fscores(mod1, full.scores=TRUE), warn=FALSE)
     expect_class(data, 'matrix')
@@ -80,7 +80,7 @@ test_that('extras', {
     pb <- probtrace(extr.2, Theta)
     expect_equal(pb[1:3, 1], c(0.9965890, 0.9963601, 0.9961159), tolerance = 1e-5)
     ti <- testinfo(mod1, Theta=Theta)
-    expect_equal(ti[1:3], c(0.06607895, 0.06918330, 0.07242870), tolerance = 1e-5)
+    expect_equal(ti[1:3], c(0.06610918, 0.06921396, 0.07245976), tolerance = 1e-5)
     Theta_big <- matrix(seq(-6, 6, length.out=3000))
     trace_serial <- mirt:::computeItemtrace(mod1@ParObjects$pars, Theta_big, mod1@Model$itemloc,
                                             CUSTOM.IND=mod1@Internals$CUSTOM.IND, omp_threads=1L)
@@ -108,6 +108,6 @@ test_that('extras', {
                  technical=list(warn=FALSE))
     expect_equal(extract.mirt(mod3, 'logLik'), -3721.461, tolerance = 1e-4)
     cfs <- as.vector(coef(mod3, simplify=TRUE)$items)
-    expect_equal(abs(cfs), abs(c(0.7835446,2.088519,4.489773,0.6727285,0.2357904,0.3148114,1.736133,0.3861383,0.07062774,6.563708,1.01623,0.05366885,0.2764068,-5.030398,-0.1089204,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,0,0,0,0,3,3,3,3,0,0,0,0,0,0,0,0,0,0,0,0,2.737057,9.954572,8.696347,2.051471,1.746521,1.493303,4.871186,2.184036,5.174404,13.00528,12.46809,2.830379,4.335373,6.261805,7.718796,3.259992,3.88189,5.255669,9.140148,1.683119,4.413986,6.18042,8.669859,3.579751,NA,NA,NA,NA,4,4,4,4,NA,NA,NA,NA,5,5,5,5,NA,NA,NA,NA,0,0,0,0,NA,NA,NA,NA,0,0,0,0,NA,NA,NA,NA,4.178023,5.776866,7.750279,3.300487,NA,NA,NA,NA,3.043197,4.313529,5.190609,1.550788)), tolerance=1e-4)
+    expect_equal(abs(cfs), abs(c(0.7824446,2.846219,4.495137,0.6691562,0.2347178,0.3143569,1.745452,0.3845436,0.07011393,9.031682,1.00122,0.05824209,0.2763579,-4.490559,-0.0980398,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,0,0,0,0,3,3,3,3,0,0,0,0,0,0,0,0,0,0,0,0,2.736355,13.448667,8.700797,2.048049,1.745023,1.495001,4.896554,2.181875,5.173204,17.58225,12.47259,2.826308,4.334357,5.734923,7.756919,3.256985,3.88127,7.089731,9.145718,1.680582,4.412781,5.65301,8.712371,3.576497,NA,NA,NA,NA,4,4,4,4,NA,NA,NA,NA,5,5,5,5,NA,NA,NA,NA,0,0,0,0,NA,NA,NA,NA,0,0,0,0,NA,NA,NA,NA,4.177052,5.249402,7.788980,3.297769,NA,NA,NA,NA,3.042918,3.786550,5.216701,1.549342)), tolerance=1e-4)
 
 })

@@ -31,8 +31,8 @@ test_that('DIF', {
 
     WALD <- suppressMessages(DIF(model1a, which.par='d', items2test = 1:3, Wald=TRUE))
     expect_class(WALD, 'data.frame')
-    expect_equal(WALD$W[1], 1.532718, tolerance = 1e-3)
-    expect_equal(WALD$p[1], 0.2157049, tolerance = 1e-3)
+    expect_equal(WALD$W[1], 1.535315, tolerance = 1e-3)
+    expect_equal(WALD$p[1], 0.2153165, tolerance = 1e-3)
     WALD2 <- suppressMessages(DIF(model1a, which.par=c('a1', 'd'), Wald=TRUE, p.adjust = 'fdr'))
     expect_equal(as.numeric(WALD2$adj_p), c(0.02473307,0.01580279,0.1261503,0.4299811,0.4672727,0.4565218,0.05971613,0.5671398,0.4299811,0.4565218), tolerance = 1e-3)
 

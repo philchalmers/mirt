@@ -48,7 +48,7 @@ test_that('old2PL', {
     expect_class(coef(mod), 'list')
 
     fs <- fscores(mod)
-    expect_equal(unname(fs[1,]), c(-1.828444), tolerance = 1e-4)
+    expect_equal(unname(fs[1,]), c(-1.827720), tolerance = 1e-4)
 })
 
 

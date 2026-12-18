@@ -246,6 +246,7 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
     } else {
         #EM
         for (cycles in seq_len(NCYCLES)){
+            lastPrior <- if(cycles > 1L) Prior else NULL
             #priors
             start <- proc.time()[3L]
             if(length(lrPars)) lrPars@mus <- lrPars@X %*% lrPars@beta
@@ -358,7 +359,9 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                 printf('\rIteration: %d, Log-Lik: %.3f, Max-Change: %.5f',
                             cycles, LL + LP, max(abs(preMstep.longpars - longpars)))
 
-            if(hasConverged(preMstep.longpars, longpars, TOL)){
+            EHsettled <- !(dentype %in% c('EH', 'EHW')) || is.null(lastPrior) ||
+                max(abs(unlist(Prior) - unlist(lastPrior))) < TOL
+            if(hasConverged(preMstep.longpars, longpars, TOL) && EHsettled){
                 pars <- reloadPars(longpars=longpars, pars=pars,
                                    ngroups=ngroups, J=J)
                 if(length(lrPars)){
