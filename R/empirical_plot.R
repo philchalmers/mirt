@@ -629,7 +629,9 @@ empirical_plot <- function(data, which.items = NULL, type = 'prop', group=NULL,
 #'
 #' @param r square matrix (correlations, or any matrix with values on a common
 #'              scale), or a data.frame/non-square matrix of raw data, in which
-#'              case \code{cor(r, use = "pairwise.complete.obs")} is computed
+#'              case \code{cor(r, use = "pairwise.complete.obs")} is computed.
+#'              When \code{symmetric = FALSE} any J x K matrix (e.g., a matrix
+#'              of factor loadings) is plotted as given
 #' @param numbers    print the (rounded) values in the cells
 #' @param colors     if FALSE, a grey scale is used
 #' @param n          number of colour bins
@@ -662,8 +664,15 @@ empirical_plot <- function(data, which.items = NULL, type = 'prop', group=NULL,
 #' @param drop.zero  drop the leading zero of the printed values (.45, -.45)
 #' @param upper      draw the upper triangle?
 #' @param diag       draw the diagonal?
-#' @param symmetric  if \code{TRUE} and \code{r} is square, row i is plotted in the same position
-#'              as column i
+#' @param symmetric  if \code{TRUE} (default), \code{r} is treated as a symmetric
+#'              correlation-type matrix (raw data are converted with \code{cor()}),
+#'              and the \code{upper}, \code{diag}, and \code{pval} triangle options apply.
+#'              If \code{FALSE}, \code{r} is plotted cell-by-cell as a general
+#'              J x K matrix (rows on the y-axis, columns on the x-axis), such as
+#'              a matrix of (standardized) factor loadings. In this case \code{upper}
+#'              and \code{diag} are ignored, \code{labels} names the columns,
+#'              \code{select} subsets the rows, and \code{pval} (also J x K) is
+#'              only used to draw significance stars on every cell
 #' @param  xaxis       1 = x labels at the bottom, 3 = at the top
 #' @param  xlas       rotation (degrees) of x labels
 #' @param  gr         colour-ramp function, e.g., \code{colorRampPalette(c("red","white","blue"))}
@@ -686,44 +695,60 @@ plot_cors <- function(r, numbers = TRUE, colors = TRUE, n = 51,
     stopifnot(requireNamespace("lattice", quietly = TRUE))
     if (is.data.frame(r)) r <- as.matrix(r)
     if (!is.matrix(r)) stop("'r' must be a matrix or data.frame")
-    if (nrow(r) != ncol(r)) r <- stats::cor(r, use = "pairwise.complete.obs")
+    if (symmetric && nrow(r) != ncol(r))
+        r <- stats::cor(r, use = "pairwise.complete.obs")
+    if (!is.null(pval)) {
+        pval <- as.matrix(pval)
+        if (!all(dim(pval) == dim(r))) stop("'pval' must have the same dimensions as 'r'")
+    }
 
     ## names
     if (is.null(labels)) labels <- colnames(r)
-    if (is.null(labels)) labels <- paste0("V", seq_len(ncol(r)))
-    if (is.null(rownames(r))) rownames(r) <- labels
+    if (is.null(labels))
+        labels <- paste0(if (symmetric) "V" else "F", seq_len(ncol(r)))
+    if (is.null(rownames(r)))
+        rownames(r) <- if (symmetric) labels else paste0("V", seq_len(nrow(r)))
     colnames(r) <- labels
     if (!is.null(pval)) { dimnames(pval) <- dimnames(r) }
 
     ## subset
     if (!is.null(select)) {
-        r <- r[select, select, drop = FALSE]
-        if (!is.null(pval)) pval <- pval[select, select, drop = FALSE]
+        csel <- if (symmetric) select else seq_len(ncol(r))
+        r <- r[select, csel, drop = FALSE]
+        if (!is.null(pval)) pval <- pval[select, csel, drop = FALSE]
     }
+    pr <- nrow(r)
     p <- ncol(r)
     nms <- colnames(r)
 
-    ## mask triangles
-    keep <- matrix(TRUE, p, p)
-    if (!upper) keep[upper.tri(keep)] <- FALSE
-    if (!diag)  diag(keep) <- FALSE
+    ## mask triangles (symmetric matrices only)
+    keep <- matrix(TRUE, pr, p)
+    if (symmetric) {
+        if (!upper) keep[upper.tri(keep)] <- FALSE
+        if (!diag)  diag(keep) <- FALSE
+    }
 
     ## long format; row 1 plotted at the top
-    df <- expand.grid(row = seq_len(p), col = seq_len(p))
+    df <- expand.grid(row = seq_len(pr), col = seq_len(p))
     df$z <- as.vector(r)               # row varies fastest = column-major, matching as.vector()
     df$z[!as.vector(keep)] <- NA
     ## when p-values are supplied the upper triangle holds p-values: those
     ## cells get no fill, so they are excluded from the colour variable
     has.p <- !is.null(pval)
-    is.up <- df$row < df$col
-    is.lo <- df$row > df$col
+    if (symmetric) {
+        is.up <- df$row < df$col
+        is.lo <- df$row > df$col
+    } else {                            # no triangles: stars on every cell
+        is.up <- rep(FALSE, nrow(df))
+        is.lo <- rep(TRUE, nrow(df))
+    }
     if (has.p) df$z[is.up] <- NA
     df$zc <- pmin(pmax(df$z, zlim[1]), zlim[2])   # clamp to colour range
 
     ## p-value matrix, symmetrised (use the other triangle if one is missing)
     if (has.p) {
         pm <- pval
-        pm[is.na(pm)] <- t(pm)[is.na(pm)]
+        if (symmetric) pm[is.na(pm)] <- t(pm)[is.na(pm)]
         pv <- as.vector(pm)
     }
     if (stars && !has.p) stop("'stars = TRUE' requires 'pval'")
@@ -733,7 +758,7 @@ plot_cors <- function(r, numbers = TRUE, colors = TRUE, n = 51,
     if (numbers) {
         txt <- formatC(df$z, digits = digits, format = "f")
         ## unit diagonal printed as "1" rather than "1.00" to save space
-        is.unit <- df$row == df$col & !is.na(df$z) & abs(df$z - 1) < 1e-8
+        is.unit <- symmetric & df$row == df$col & !is.na(df$z) & abs(df$z - 1) < 1e-8
         txt[is.unit] <- "1"
         ## drop the leading zero (0.45 -> .45, -0.45 -> -.45) to save space
         if (drop.zero) txt <- sub("^(-?)0\\.", "\\1.", txt)
@@ -747,7 +772,7 @@ plot_cors <- function(r, numbers = TRUE, colors = TRUE, n = 51,
         st[!is.lo | is.na(st)] <- ""
         txt <- paste0(txt, st)
     }
-    if (has.p) {                        # p-values in the upper triangle
+    if (has.p && symmetric) {           # p-values in the upper triangle
         up <- is.up & keep[cbind(df$row, df$col)] & !is.na(pv)
         ptxt <- ifelse(pv < 10^-pdigits, paste0("<.", strrep("0", pdigits - 1), "1"),
                        formatC(pv, digits = pdigits, format = "f"))
@@ -777,14 +802,14 @@ plot_cors <- function(r, numbers = TRUE, colors = TRUE, n = 51,
     ## axes: y runs top-to-bottom, so reverse ylim
     sc <- list(x = list(at = seq_len(p), labels = nms, rot = xlas, tck = 0,
                         alternating = if (xaxis == 3) 2 else 1),
-               y = list(at = seq_len(p), labels = rownames(r), rot = 0, tck = 0,
+               y = list(at = seq_len(pr), labels = rownames(r), rot = 0, tck = 0,
                         alternating = 1))
 
     lattice::levelplot(
         zc ~ col * row, data = df,
         main = main, xlab = NULL, ylab = NULL,
         at = brks, col.regions = cols, colorkey = ck,
-        scales = sc, xlim = c(.5, p + .5), ylim = c(p + .5, .5),
+        scales = sc, xlim = c(.5, p + .5), ylim = c(pr + .5, .5),
         aspect = "iso", border = border,
         panel = function(x, y, z, subscripts, ...) {
             lattice::panel.levelplot(x, y, z, subscripts, ...)
@@ -794,7 +819,7 @@ plot_cors <- function(r, numbers = TRUE, colors = TRUE, n = 51,
                 if (fit && length(s)) {
                     fs <- lattice::trellis.par.get("fontsize")$text
                     wi <- grid::convertWidth(grid::unit(1, "npc"), "inches", valueOnly = TRUE) / p
-                    hi <- grid::convertHeight(grid::unit(1, "npc"), "inches", valueOnly = TRUE) / p
+                    hi <- grid::convertHeight(grid::unit(1, "npc"), "inches", valueOnly = TRUE) / pr
                     str <- df$txt[s]
                     u   <- unique(str)
                     gp  <- grid::gpar(fontsize = fs)
