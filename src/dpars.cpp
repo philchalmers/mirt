@@ -1315,6 +1315,12 @@ RcppExport SEXP dparsPoly(SEXP Rpar, SEXP RTheta, SEXP Rot, SEXP Rdat, SEXP Rnze
 	END_RCPP
 }
 
+// Divide-by-total models, P_j = exp(z_j) / sum_k exp(z_k), evaluated at one
+// quadrature node. Adds the log-likelihood gradient/Hessian contributions
+//   dLL/dp       = sum_j r_j z'_j(p) - n zbar'(p)
+//   d2LL/dp dq   = sum_j r_j z''_j(p,q) - n [zbar''(p,q) + Cov_P(z'(p), z'(q))]
+// where n = sum_j r_j, zbar' = sum_j P_j z'_j. Z1 is ncat x npar (row-major
+// z1[j*npar + p]); Z2 (ncat x npar x npar, z2[(j*npar + p)*npar + q]) may be empty.
 static void dbt_accumulate(vector<double> &grad, NumericMatrix &hess,
     const vector<double> &P, const vector<double> &r, const vector<double> &z1,
     const vector<double> &z2, const int &ncat, const int &npar, const int &estHess)
@@ -1451,10 +1457,6 @@ void d_lca(vector<double> &grad, NumericMatrix &hess, const vector<double> &par,
     const int &N, const int &nfact, const int &estHess)
 {
     const int ncat = dat.ncol();
-    if(estHess){
-        d_numerical(grad, hess, par, Theta,
-            ot, dat, N, nfact, ncat, 0, estHess, 10);
-    }
     vector<double> p(N*ncat);
     P_lca(p, par, Theta, item_Q, N, ncat, nfact, 0);
     const NumericMatrix P = vec2mat(p, N, ncat);
@@ -1471,6 +1473,24 @@ void d_lca(vector<double> &grad, NumericMatrix &hess, const vector<double> &par,
                 grad[ind] += val * item_Q(k, j);
                 ind++;
             }
+        }
+    }
+    if(estHess){
+        // z_k = sum_j par[(k-1)*nfact + j] theta_j Q_kj is linear in the parameters
+        const int npar = par.size();
+        vector<double> z1(ncat * npar, 0.0), z2, gtmp(npar), Pi(ncat), ri(ncat);
+        for (int i = 0; i < N; ++i){
+            int ind = 0;
+            for (int k = 0; k < ncat; ++k){
+                Pi[k] = P(i,k);
+                ri[k] = dat(i,k);
+                if(k == 0) continue;
+                for (int j = 0; j < nfact; ++j){
+                    z1[k*npar + ind] = Theta(i,j) * item_Q(k,j);
+                    ++ind;
+                }
+            }
+            dbt_accumulate(gtmp, hess, Pi, ri, z1, z2, ncat, npar, estHess);
         }
     }
 }

@@ -179,7 +179,7 @@ test_that('dich', {
     expect_equal(extract.mirt(modm1, 'df'), 20)
     modm2 <- mirt(data, model, itemtype=c('2PL','2PL', 'PC2PL','2PL', '2PL'), TOL=1e-3, verbose=FALSE)
     cfs <- as.numeric(do.call(c, coef(modm2)))
-    expect_equal(cfs, c(0.6524, 0, 1.7035, 0, 1, 1.4639, 0, 0.9107, 0, 1, 2.3509, 6.1809, 2.9114, 8.9256, 0, 1, 0, 0.7032, 0.4781, 0, 1, 0, 0.8278, 1.8974, 0, 1, 0, 0, 1, 0, 1),
+    expect_equal(cfs, c(0.6525, 0, 1.7035, 0, 1, 1.4643, 0, 0.9108, 0, 1, 2.3038, 8.2584, 2.8544, 11.8119, 0, 1, 0, 0.7033, 0.4781, 0, 1, 0, 0.8223, 1.8946, 0, 1, 0, 0, 1, 0, 1),
                  tolerance = 1e-2)
     expect_equal(extract.mirt(modm2, 'df'), 19)
     modm3 <- mirt(data, model, SE = TRUE, verbose=FALSE)

@@ -1370,215 +1370,90 @@ setMethod(
     }
 )
 
+# analytic derivatives of the partially compensatory item, mirroring P_comp():
+# P1 = g + (u - g) * prod_j L_j^cpow_j, with L_j = plogis(eta_j) and eta_j linear
+# in the parameters (slope, intercept and any fixed-effect terms of component j)
+derivs.partcomp <- function(x, Theta, hess = FALSE, theta = TRUE){
+    par <- x@par
+    npar <- length(par)
+    N <- nrow(Theta)
+    cpow <- x@cpow
+    J <- length(cpow)
+    fi <- x@factor.ind
+    fixed <- x@fixed.ind
+    usefixed <- ncol(Theta) != J
+    g <- plogis(par[npar - 1L])
+    u <- plogis(par[npar])
+    del <- u - g
+    gg <- g * (1 - g)
+    uu <- u * (1 - u)
+    logPS <- numeric(N)
+    L1 <- matrix(0, N, npar)
+    L2 <- if(hess) array(0, c(N, npar, npar)) else NULL
+    T1 <- T2 <- matrix(0, N, ncol(Theta))
+    for(j in seq_len(J)){
+        # columns of par entering eta_j, and their multipliers
+        idx <- c(fi[j], fi[j] + J)
+        X <- cbind(Theta[,fi[j]], 1)
+        if(usefixed && fixed[j] != 0){
+            kk <- fixed[j]:(fixed[j+1L] - 1L)
+            idx <- c(kk, idx)
+            X <- cbind(Theta[,kk, drop=FALSE], X)
+        }
+        eta <- as.vector(X %*% par[idx])
+        Lj <- plogis(eta)
+        logPS <- logPS + cpow[j] * log(Lj)
+        f1 <- cpow[j] * (1 - Lj)
+        f2 <- -cpow[j] * Lj * (1 - Lj)
+        for(p in seq_along(idx)){
+            L1[,idx[p]] <- L1[,idx[p]] + f1 * X[,p]
+            if(hess)
+                for(q in seq_along(idx))
+                    L2[,idx[p],idx[q]] <- L2[,idx[p],idx[q]] + f2 * X[,p] * X[,q]
+        }
+        T1[,fi[j]] <- T1[,fi[j]] + f1 * par[fi[j]]
+        T2[,fi[j]] <- T2[,fi[j]] + f2 * par[fi[j]]^2
+    }
+    PS <- exp(logPS)
+    d1 <- del * PS * L1
+    d1[,npar - 1L] <- gg * (1 - PS)
+    d1[,npar] <- uu * PS
+    dp1 <- array(0, c(N, 2L, npar))
+    dp1[,2L,] <- d1
+    dp1[,1L,] <- -d1
+    ret <- list(dp1=dp1)
+    if(hess){
+        H <- array(0, c(N, npar, npar))
+        ab <- seq_len(npar - 2L)
+        for(p in ab){
+            for(q in ab)
+                H[,p,q] <- del * PS * (L1[,p] * L1[,q] + L2[,p,q])
+            H[,p,npar - 1L] <- H[,npar - 1L,p] <- -gg * PS * L1[,p]
+            H[,p,npar] <- H[,npar,p] <- uu * PS * L1[,p]
+        }
+        H[,npar - 1L,npar - 1L] <- gg * (1 - 2*g) * (1 - PS)
+        H[,npar,npar] <- uu * (1 - 2*u) * PS
+        dp2 <- array(0, c(N, 2L, npar, npar))
+        dp2[,2L,,] <- H
+        dp2[,1L,,] <- -H
+        ret$dp2 <- dp2
+    }
+    if(theta){
+        g1 <- del * PS * T1
+        g2 <- del * PS * (T1^2 + T2)
+        ret$dTheta <- array(c(-g1, g1), c(N, ncol(Theta), 2L))
+        ret$dTheta <- aperm(ret$dTheta, c(1L, 3L, 2L))
+        ret$d2Theta <- aperm(array(c(-g2, g2), c(N, ncol(Theta), 2L)), c(1L, 3L, 2L))
+    }
+    ret
+}
+
 setMethod(
     f = "Deriv",
     signature = signature(x = 'partcomp', Theta = 'matrix'),
     definition = function(x, Theta, estHess = FALSE, offterm = numeric(1L)){
-        #local derivative from previous version with small mod
-        #u and g in logit form
-        dpars.comp <- function(lambda,zeta,g,r,f,Thetas,estHess, factor.ind, fixed.ind)
-        {
-            nfact <- length(lambda)
-            pars <- c(lambda,zeta,g)
-            pgrad <- function(pars, r, thetas, cpow, factor.ind, fixed.ind){
-                nfact <- ncol(thetas)
-                if(nfact != length(cpow)){
-                    a <- pars[seq_len(nfact)]
-                    d <- pars[(nfact+1L):(length(pars)-1L)]
-                    c <- pars[length(pars)]
-                    P <- P.comp(c(a,d,c,999), thetas, cpow, factor.ind=factor.ind,
-                                fixed.ind=fixed.ind)[,2L]
-                    Pstar <- P.comp(c(a,d,-999,999), thetas, cpow, factor.ind=factor.ind,
-                                    fixed.ind=fixed.ind)[,2L]
-                } else {
-                    a <- pars[seq_len(nfact)]
-                    d <- pars[(nfact+1L):(length(pars)-1L)]
-                    c <- pars[length(pars)]
-                    P <- P.comp(c(a,d,c,999), thetas, cpow, factor.ind=factor.ind,
-                                fixed.ind=fixed.ind)[,2L]
-                    Pstar <- P.comp(c(a,d,-999,999),thetas,cpow, factor.ind=factor.ind,
-                                    fixed.ind=fixed.ind)[,2L]
-                }
-                Qstar <- 1 - Pstar
-                Q <- 1 - P
-                c <- antilogit(c)
-                g_1g <- c * (1 - c)
-                const1 <- (r/P - (f-r)/Q)
-                da <- rep(0,nfact)
-                dd <- numeric(length(cpow))
-                dc <- sum(r/P * (g_1g * (1 - Pstar)) + (f-r)/Q * (g_1g * (Pstar - 1)))
-                for(i in seq_len(length(cpow))){
-                    if(nfact != length(cpow)){
-                        if(cpow[i] == 0) next
-                        pick <- fixed.ind[i]:(fixed.ind[i+1]-1)
-                        dstar <- sum(a[pick] * thetas[1,pick])
-                        Pk <- (P.mirt(c(a[factor.ind[i]], d[i] + dstar,-999,999),
-                                      matrix(thetas[,factor.ind[i]]))[,2L])^cpow[i]
-                        Qk <- 1 - Pk
-                        dd[i] <- sum((1-c)*Pstar*Qk*const1)
-                        da[factor.ind[i]] <- sum((1-c)*Pstar*Qk*thetas[,factor.ind[i]]*const1)
-                        for(j in 1:length(pick))
-                            da[pick[j]] <- dd[i] * thetas[1,pick[j]]
-                    } else {
-                        Pk <- (P.mirt(c(a[i],d[i],-999,999),matrix(thetas[,i]))[,2L])^cpow[i]
-                        Qk <- 1 - Pk
-                        dd[i] <- sum((1-c)*Pstar*Qk*const1)
-                        da[i] <- sum((1-c)*Pstar*Qk*thetas[,i]*const1)
-                    }
-                }
-                return(c(da,dd,dc,0))
-            }
-            phess <- function(pars, r, thetas, cpow, factor.ind, fixed.ind){
-                nfact <- ncol(thetas)
-                if(nfact != length(cpow)){
-                    stop('nfact not equal to length of cpow')
-                } else {
-                    a <- pars[seq_len(nfact)]
-                    d <- pars[(nfact+1L):(length(pars)-1L)]
-                    c <- pars[length(pars)]
-                    P <- P.comp(c(a,d,c,999), thetas, cpow, factor.ind=factor.ind,
-                                fixed.ind=fixed.ind)[,2L]
-                    Pstar <- P.comp(c(a,d,-999,999),thetas, cpow, factor.ind=factor.ind,
-                                    fixed.ind=fixed.ind)[,2L]
-                }
-                Qstar <- 1 - Pstar
-                Q <- 1 - P
-                g <- c <- antilogit(c)
-                g_1g <- c * (1 - c)
-                const1 <- (r/P - (f-r)/Q)
-                const2 <- (r/P^2 + (f-r)/Q^2)
-                hess <- matrix(0,nfact*2+1,nfact*2+1)
-                dNames <- paste("d",seq_len(nfact),sep='_')
-                aNames <- paste("a",seq_len(nfact),sep='_')
-                Names <- c(paste("d",seq_len(nfact),sep='_'),paste("a",1:nfact,sep='_'),'c_0')
-                for(i in seq_len(nfact*2+1L)){
-                    for(j in seq_len(nfact*2+1L)){
-                        if(i <= j){
-                            d1 <- strsplit(Names[c(i,j)],"_")[[1L]]
-                            d2 <- strsplit(Names[c(i,j)],"_")[[2L]]
-                            k <- as.numeric(d1[2L])
-                            m <- as.numeric(d2[2L])
-                            Pk <- P.mirt(c(a[k],d[k],-999,999),matrix(thetas[,k]))[,2L]
-                            Qk <- 1 - Pk
-                            Pm <- P.mirt(c(a[m],d[m],-999,999),matrix(thetas[,m]))[,2L]
-                            Qm <- 1 - Pm
-                            if(i == j && d1[1L] == 'd'){
-                                hess[i,i] <- sum(r/P * ((1-g)*(Pstar - 3*Pstar*Pk + 2*Pstar*Pk^2) ) -
-                                                     r/P^2 * ((1-g) * (Pstar - Pstar*Pk))^2 +
-                                                     (f-r)/Q * ((1-g)*(-Pstar + 3*Pstar*Pk - 2*Pstar*Pk^2)) -
-                                                     (f-r)/Q^2 * ((1-g)*(-Pstar + Pstar*Pk))^2)
-                                next
-                            }
-                            if(i == j && d1[1L] == 'a'){
-                                hess[i,i] <- sum(r/P * ((1-g)*thetas[,k]^2*(Pstar - 3*Pstar*Pk + 2*Pstar*Pk^2) ) -
-                                        r/P^2 * ((1-g)*thetas[,k] * (Pstar - Pstar*Pk))^2 +
-                                        (f-r)/Q * ((1-g)*thetas[,k]^2*(-Pstar + 3*Pstar*Pk - 2*Pstar*Pk^2)) -
-                                        (f-r)/Q^2 * ((1-g)*thetas[,k] * (-Pstar + Pstar*Pk))^2)
-                                next
-                            }
-                            if(i == j && d1[1L] == 'c'){
-                                hess[i,i] <- sum(r/P * (g_1g * (2.0*(1-g) - 1.0 - 2.0*(1-g)*Pstar + Pstar)) -
-                                        r/P^2 * (g_1g * (1.0 - Pstar)) * (g_1g * (1.0 - Pstar)) +
-                                        (f-r)/Q * (g_1g * (-2.0*(1-g) + 1.0 + 2.0*(1-g)*Pstar - Pstar)) -
-                                        (f-r)/Q^2 * (g_1g * (-1.0 + Pstar)) * (g_1g * (-1.0 + Pstar)))
-                                next
-                            }
-                            if(d1[1L] == 'a' && d2[1L] == 'a'){
-                                hess[i,j] <- hess[j,i] <- sum((1-c)*thetas[,k]*thetas[,m]*
-                                                                  Qk*Pstar*Qm*(const1 - Pstar*(1-c)*const2))
-                                next
-                            }
-                            if(d1[1L] == 'd' && d2[1L] == 'd'){
-                                hess[i,j] <- hess[j,i] <- sum((1-c)*Qk*Pstar*Qm*(const1 - Pstar*(1-c)*const2))
-                                next
-                            }
-                            if(d1[1L] == 'a' && d2[1L] == 'c'){
-                                hess[i,j] <- hess[j,i] <- sum(r/P*(g_1g*thetas[,k]*(-Pstar + Pstar*Pk)) -
-                                                                  r/P^2*((1-g)*thetas[,k]*(Pstar - Pstar*Pk)*(g_1g*(1 - Pstar))) +
-                                                                 (f-r)/Q * (g_1g*thetas[,k]*(Pstar - Pstar*Pk))-
-                                                                  (f-r)/Q^2 * ((1-g)*thetas[,k]*(-Pstar + Pstar*Pk)*(g_1g*(-1 + Pstar))))
-                                next
-                            }
-                            if(d1[1L] == 'd' && d2[1L] == 'c'){
-                                hess[i,j] <- hess[j,i] <- sum(r/P*(g_1g*(-Pstar + Pstar*Pk)) -
-                                                                  r/P^2*((1-g)*(Pstar - Pstar*Pk)*(g_1g*(1 - Pstar))) +
-                                                                  (f-r)/Q * (g_1g*(Pstar - Pstar*Pk))-
-                                                                  (f-r)/Q^2 * ((1-g)*(-Pstar + Pstar*Pk)*(g_1g*(-1 + Pstar))))
-                                next
-                            }
-                            if(d1[1L] == 'd' && d2[1L] == 'a' && d1[2] == d2[2]){
-                                hess[i,j] <- hess[j,i] <- sum(
-                                        r/P * ((1-g)*thetas[,k]*(Pstar - 3*Pstar*Pk + 2*Pstar*Pk^2) ) -
-                                        r/P^2 * ((1-g)*thetas[,k] * (Pstar - Pstar*Pk) * (1-g)*(Pstar - Pstar*Pk)) +
-                                        (f-r)/Q * ((1-g)*thetas[,k]*(-Pstar + 3*Pstar*Pk - 2*Pstar*Pk^2)) -
-                                        (f-r)/Q^2 * ((1-g)*thetas[,k] * (-Pstar + Pstar*Pk) * (1-g)*(-Pstar + Pstar*Pk)))
-                                next
-                            }
-                            if(d1[1L] == 'd' && d2[1L] == 'a' && d1[2] != d2[2]){
-                                hess[i,j] <- hess[j,i] <- sum(r/P * ((1-g)*thetas[,m]*(Pstar - Pstar*Pk - Pstar*Pm + Pstar^2)) -
-                                            r/P^2 * ((1-g)*thetas[,m] * (Pstar - Pstar*Pm) * (1-g)*(Pstar - Pstar*Pk))  +
-                                            (f-r)/Q * ((1-g)*thetas[,m]*(-Pstar + Pstar*Pk + Pstar*Pm - Pstar^2)) -
-                                            (f-r)/Q^2 * ((1-g)*thetas[,m] * (-Pstar + Pstar*Pm) * (1-g)*(-Pstar + Pstar*Pk)))
-                                next
-                            }
-                        }
-                    }
-                }
-                return(hess)
-            }
-
-            # old pars in the form d, a, g
-            g <- pgrad(pars, r, Thetas, x@cpow, factor.ind=factor.ind, fixed.ind=fixed.ind)
-            if(estHess){
-                if(x@nfixedeffects == 0)
-                    h <- phess(pars, r, Thetas, x@cpow, factor.ind=factor.ind,
-                               fixed.ind=fixed.ind)
-                else{
-                    h <- matrix(0, length(x@par), length(x@par))
-                    if(estHess && any(x@est)){
-                        h[x@est, x@est] <- numerical_deriv(x@par[x@est], EML, obj=x,
-                                                           Theta=Thetas, gradient=FALSE)
-                    }
-                }
-            } else h <- matrix(0, length(g), length(g))
-
-            #translate into current version
-            grad <- g
-            hess <- matrix(0, ncol(h) + 1L, ncol(h) + 1L)
-            if(estHess && x@nfixedeffects == 0){
-                hess[seq_len(nfact), seq_len(nfact)] <- h[(nfact+1L):(nfact*2),(nfact+1L):(nfact*2)] #a block
-                hess[(nfact+1L):(nfact*2),(nfact+1L):(nfact*2)] <- h[seq_len(nfact), seq_len(nfact)] #d block
-                hess[nfact*2 + 1L, nfact*2 + 1L] <- h[nfact*2 + 1L, nfact*2 + 1L] #g
-                hess[nfact*2 + 1L, 1L:nfact] <- hess[1:nfact, nfact*2 + 1L] <-
-                    h[nfact*2 + 1L, (nfact+1L):(nfact*2)] #ga
-                hess[nfact*2 + 1L, (nfact+1L):(nfact*2)] <- hess[(nfact+1L):(nfact*2), nfact*2 + 1L] <-
-                    h[nfact*2 + 1L, seq_len(nfact)] #gd
-                hess[(nfact+1L):(nfact*2), seq_len(nfact)] <- t(h[(nfact+1L):(nfact*2), seq_len(nfact)])
-                hess[seq_len(nfact), (nfact+1L):(nfact*2)] <- t(h[seq_len(nfact), (nfact+1L):(nfact*2)]) #ads
-            } else hess <- h
-
-            return(list(grad=grad, hess=hess))
-        }
-        #####
-        f <- rowSums(x@dat)
-        r <- x@dat[ ,2L]
-        g <- x@par[length(x@par)-1L]
-        tmp <- dpars.comp(lambda=ExtractLambdas(x),zeta=ExtractZetas(x),
-                          g=g, r=r, f=f, Thetas=Theta, estHess=estHess && x@nfixedeffects != 0,
-                          factor.ind=x@factor.ind, fixed.ind=x@fixed.ind)
-        ret <- list(grad=tmp$grad, hess=tmp$hess)
-        if(x@any.prior) ret <- DerivativePriors(x=x, grad=ret$grad, hess=ret$hess)
-        if(estHess && x@nfixedeffects > 0){
-            hess <- matrix(0, length(x@par), length(x@par))
-            pick <- x@est & c(x@fixed.design != 0, rep(TRUE, length(x@cpow)*2), TRUE, TRUE)
-            if(estHess && any(pick)){
-                x@est <- pick
-                hess[pick, pick] <- numerical_deriv(x@par[pick], EML, obj=x,
-                                                    Theta=Theta, gradient=FALSE)
-            }
-            ret$hess <- hess
-        }
-        return(ret)
+        dd <- derivs.partcomp(x, Theta, hess=estHess, theta=FALSE)
+        Deriv_from_dp(x, Theta, dp1=dd$dp1, dp2=dd$dp2, estHess=estHess)
     }
 )
 
@@ -1586,27 +1461,8 @@ setMethod(
     f = "DerivTheta",
     signature = signature(x = 'partcomp', Theta = 'matrix'),
     definition = function(x, Theta){
-        N <- nrow(Theta)
-        nfact <- ncol(Theta)
-        parlength <- length(x@par)
-        u <- x@par[parlength]
-        g <- x@par[parlength - 1L]
-        d <- ExtractZetas(x)
-        a <- ExtractLambdas(x)
-        Pstar <- P.comp(c(a, d, -999, 999), Theta, cpow=x@cpow,
-                        factor.ind=x@factor.ind, fixed.ind=x@fixed.ind)[,2L]
-        g <- antilogit(g)
-        u <- antilogit(u)
-        grad <- hess <- vector('list', 2L)
-        grad[[1L]] <- grad[[2L]] <- hess[[1L]] <- hess[[2L]] <- matrix(0, N, nfact)
-        for(j in seq_len(nfact)){
-            Pn <- P.mirt(c(a[j], d[j], -999, 999), Theta)[,2L]
-            grad[[2L]][ ,j] <- (u-g)*Pstar*a[j]*(1 - Pn)
-            grad[[1L]][ ,j] <- -1*grad[[2L]][ ,j]
-            hess[[2L]][ ,j] <- (u-g)*a[j]^2*Pstar*(1 - 3*Pn + 2*Pn^2)
-            hess[[1L]][ ,j] <- -1*hess[[2L]][ ,j]
-        }
-        return(list(grad=grad, hess=hess))
+        dd <- derivs.partcomp(x, Theta)
+        DerivTheta_from_arrays(dd$dTheta, dd$d2Theta)
     }
 )
 
@@ -1614,8 +1470,7 @@ setMethod(
     f = "dP",
     signature = signature(x = 'partcomp', Theta = 'matrix'),
     definition = function(x, Theta){
-        # message('partcomp derivatives not optimized') ##TODO
-        numDeriv_dP(x, Theta)
+        dP_from_dp1(derivs.partcomp(x, Theta, theta=FALSE)$dp1)
     }
 )
 
@@ -1903,58 +1758,130 @@ setMethod(
     }
 )
 
+# analytic derivatives of the nested logit item. Correct category:
+# Pd = g + (u - g) L, L = plogis(a'theta + d); distractors: (1 - Pd) * Pn_k, with
+# Pn the nominal model z_k = ak_k * sum(theta) + dk_k.
+# par = c(a, d, logit g, logit u, ak, dk)
+derivs.nestlogit <- function(x, Theta, hess = FALSE, theta = TRUE){
+    nfact <- x@nfact
+    ncat <- x@ncat
+    nd <- ncat - 1L
+    npar <- length(x@par)
+    N <- nrow(Theta)
+    correct <- x@correctcat
+    a <- x@par[seq_len(nfact)]
+    d <- x@par[nfact + 1L]
+    g <- plogis(x@par[nfact + 2L])
+    u <- plogis(x@par[nfact + 3L])
+    ak <- x@par[nfact + 3L + seq_len(nd)]
+    dk <- x@par[nfact + 3L + nd + seq_len(nd)]
+    del <- u - g
+    gg <- g * (1 - g)
+    uu <- u * (1 - u)
+    L <- plogis(as.vector(Theta %*% a) + d)
+    LL <- L * (1 - L)
+    LLL <- LL * (1 - 2 * L)
+    Pd <- g + del * L
+    s <- rowSums(Theta)
+    zn <- outer(s, ak) + matrix(dk, N, nd, byrow=TRUE)
+    zn <- zn - zn[cbind(seq_len(N), max.col(zn, ties.method='first'))]
+    Pn <- exp(zn) / rowSums(exp(zn))
+    # dichotomous part: derivatives of Pd for c(a, d, g, u)
+    ndich <- nfact + 3L
+    X <- cbind(Theta, 1)
+    D1 <- cbind(del * LL * X, gg * (1 - L), uu * L)
+    # nominal part: derivatives of Pn for c(ak, dk)
+    Z1 <- array(0, c(N, nd, 2L*nd))
+    for(k in seq_len(nd)){
+        Z1[,k,k] <- s
+        Z1[,k,nd + k] <- 1
+    }
+    nom <- dbt_derivs(Pn, Z1, hess=hess)
+    dist <- seq_len(ncat)[-correct]
+    dp1 <- array(0, c(N, ncat, npar))
+    dp1[,correct,seq_len(ndich)] <- D1
+    for(p in seq_len(ndich))
+        dp1[,dist,p] <- -D1[,p] * Pn
+    nidx <- ndich + seq_len(2L*nd)
+    dp1[,dist,nidx] <- (1 - Pd) * nom$dp1
+    ret <- list(dp1=dp1)
+    if(hess){
+        D2 <- array(0, c(N, ndich, ndich))
+        for(p in seq_len(nfact + 1L)){
+            for(q in p:(nfact + 1L))
+                D2[,p,q] <- D2[,q,p] <- del * LLL * X[,p] * X[,q]
+            D2[,p,nfact + 2L] <- D2[,nfact + 2L,p] <- -gg * LL * X[,p]
+            D2[,p,nfact + 3L] <- D2[,nfact + 3L,p] <- uu * LL * X[,p]
+        }
+        D2[,nfact + 2L,nfact + 2L] <- gg * (1 - 2*g) * (1 - L)
+        D2[,nfact + 3L,nfact + 3L] <- uu * (1 - 2*u) * L
+        dp2 <- array(0, c(N, ncat, npar, npar))
+        for(p in seq_len(ndich)){
+            for(q in p:ndich){
+                dp2[,correct,p,q] <- dp2[,correct,q,p] <- D2[,p,q]
+                dp2[,dist,p,q] <- dp2[,dist,q,p] <- -D2[,p,q] * Pn
+            }
+            for(q in seq_len(2L*nd))
+                dp2[,dist,p,nidx[q]] <- dp2[,dist,nidx[q],p] <- -D1[,p] * nom$dp1[,,q]
+        }
+        dp2[,dist,nidx,nidx] <- (1 - Pd) * nom$dp2
+        ret$dp2 <- dp2
+    }
+    if(theta){
+        tt <- dbt_derivs(Pn, array(matrix(ak, N, nd, byrow=TRUE), c(N, nd, 1L)), hess=TRUE)
+        dPn <- matrix(tt$dp1, N, nd)
+        d2Pn <- matrix(tt$dp2, N, nd)
+        dT <- d2T <- array(0, c(N, ncat, nfact))
+        for(m in seq_len(nfact)){
+            dPd <- del * LL * a[m]
+            d2Pd <- del * LLL * a[m]^2
+            dT[,correct,m] <- dPd
+            d2T[,correct,m] <- d2Pd
+            dT[,dist,m] <- -dPd * Pn + (1 - Pd) * dPn
+            d2T[,dist,m] <- -d2Pd * Pn - 2 * dPd * dPn + (1 - Pd) * d2Pn
+        }
+        ret$dTheta <- dT
+        ret$d2Theta <- d2T
+    }
+    ret
+}
+
 setMethod(
     f = "Deriv",
     signature = signature(x = 'nestlogit', Theta = 'matrix'),
     definition = function(x, Theta, estHess = FALSE, offterm = numeric(1L)){
-        #u and g in logit
-        grad <- rep(0, length(x@par))
-        hess <- matrix(0, length(x@par), length(x@par))
-        dat <- x@dat
-        if(estHess && any(x@est))
-            hess[x@est, x@est] <- numerical_deriv(x@par[x@est], EML, obj=x, Theta=Theta,
-                                                  gradient = FALSE)
-        nfact <- x@nfact
-        a <- x@par[seq_len(x@nfact)]
-        d <- x@par[x@nfact+1L]
-        g <- x@par[x@nfact+2L]
-        u <- x@par[x@nfact+3L]
-        ak <- x@par[(x@nfact+4L):(x@nfact+4L+x@ncat-2L)]
-        dk <- x@par[(length(x@par)-length(ak)+1):length(x@par)]
-        correct <- x@correctcat
-        Pd <- P.mirt(c(a, d, g, u), Theta=Theta)[,2L]
-        g <- antilogit(g)
-        u <- antilogit(u)
-        Qd <- 1 - Pd
-        Pstar <- P.mirt(c(a, d, -999, 999), Theta=Theta)[,2L]
-        Qstar <- 1 - Pstar
-        num <- P.nominal(c(rep(1, nfact), ak, dk), ncat=length(dk),
-                         Theta=Theta, returnNum=TRUE)
-        den <- rowSums(num)
-        Pn <- num/den
-        cdat <- dat[,correct]
-        idat <- dat[,-correct]
-        nd <- ncol(idat)
-        g_1g <- g * (1 - g)
-        u_1u <- u * (1 - u)
-        for(i in seq_len(nfact))
-            grad[i] <- sum( (u-g) * Theta[,i] * Qstar * Pstar * (
-                cdat / Pd - rowSums(idat/Qd)) )
-        grad[nfact+1L] <- sum( (u-g) * Qstar * Pstar * (
-                cdat / Pd - rowSums(idat/Qd)) )
-        grad[nfact+2L] <- sum( ((cdat * g_1g * (1-Pstar)/Pd) + rowSums(idat * g_1g * (Pstar - 1)/Qd)) )
-        grad[nfact+3L] <- sum( (cdat * u_1u * Pstar / Pd - rowSums(idat * u_1u * Pstar / Qd) ))
-        for(j in seq_len(nd)){
-            grad[nfact+3L+j] <- sum((
-                (idat[,j] * Qd * rowSums(Theta) * (Pn[,j] - Pn[,j]^2)) / (Qd * Pn[,j]) -
-                    rowSums(idat[,-j, drop=FALSE]) * rowSums(Theta) * Pn[,j]))
-            grad[nfact+3L+nd+j] <- sum((
-                (idat[,j] * Qd * (Pn[,j] - Pn[,j]^2)) / (Qd * Pn[,j]) -
-                    rowSums(idat[,-j, drop=FALSE]) * Pn[,j]))
+        if(estHess){
+            dd <- derivs.nestlogit(x, Theta, hess=TRUE, theta=FALSE)
+            return(Deriv_from_dp(x, Theta, dp1=dd$dp1, dp2=dd$dp2, estHess=TRUE))
         }
-        ret <- list(grad=grad, hess=hess)
+        # gradient only: dlog(P_correct)/dp = Pd'/Pd and dlog(P_k)/dp = -Pd'/(1 - Pd)
+        # for the dichotomous part; dlog(P_k)/dq = z'_k - zbar' for the nominal part
+        nfact <- x@nfact
+        nd <- x@ncat - 1L
+        N <- nrow(Theta)
+        a <- x@par[seq_len(nfact)]
+        g <- plogis(x@par[nfact + 2L])
+        u <- plogis(x@par[nfact + 3L])
+        ak <- x@par[nfact + 3L + seq_len(nd)]
+        dk <- x@par[nfact + 3L + nd + seq_len(nd)]
+        L <- plogis(as.vector(Theta %*% a) + x@par[nfact + 1L])
+        Pd <- g + (u - g) * L
+        s <- rowSums(Theta)
+        zn <- outer(s, ak) + matrix(dk, N, nd, byrow=TRUE)
+        zn <- zn - zn[cbind(seq_len(N), max.col(zn, ties.method='first'))]
+        Pn <- exp(zn) / rowSums(exp(zn))
+        rc <- x@dat[ ,x@correctcat]
+        rd <- x@dat[ ,-x@correctcat, drop=FALSE]
+        nD <- rowSums(rd)
+        w <- rc / Pd - nD / (1 - Pd)
+        LL <- L * (1 - L)
+        res <- rd - nD * Pn
+        grad <- c(colSums(w * (u - g) * LL * cbind(Theta, 1)),
+                  sum(w * g * (1 - g) * (1 - L)), sum(w * u * (1 - u) * L),
+                  colSums(s * res), colSums(res))
+        ret <- list(grad=grad, hess=matrix(0, length(x@par), length(x@par)))
         if(x@any.prior) ret <- DerivativePriors(x=x, grad=ret$grad, hess=ret$hess)
-        return(ret)
+        ret
     }
 )
 
@@ -1962,54 +1889,8 @@ setMethod(
     f = "DerivTheta",
     signature = signature(x = 'nestlogit', Theta = 'matrix'),
     definition = function(x, Theta){
-        a <- x@par[seq_len(x@nfact)]
-        d <- x@par[x@nfact+1L]
-        g <- x@par[x@nfact+2L]
-        u <- x@par[x@nfact+3L]
-        ak <- x@par[(x@nfact+4L):(x@nfact+4L+x@ncat-2L)]
-        dk <- x@par[(length(x@par)-length(ak)+1):length(x@par)]
-        Pn <- P.nominal(c(rep(1,ncol(Theta)), ak, dk), ncat=length(dk), Theta=Theta)
-        Num <- P.nominal(c(rep(1,ncol(Theta)), ak, dk), ncat=length(dk),
-                         Theta=Theta, returnNum = TRUE)
-        Den <- rowSums(Num)
-        Pstar <- P.mirt(c(a, d, -999, 999), Theta)[,2L]
-        Q <- P.mirt(c(a, d, g, u), Theta)[,1]
-        g <- antilogit(g)
-        u <- antilogit(u)
-        Num2 <- P <- matrix(0, nrow(Theta), x@ncat)
-        P[,-x@correctcat] <- Pn
-        Num2[,-x@correctcat] <- Num
-        Num <- Num2
-        ak2 <- dk2 <- numeric(x@ncat)
-        ak2[-x@correctcat] <- ak
-        dk2[-x@correctcat] <- dk
-        ak <- ak2
-        dk <- dk2
-        grad <- hess <- vector('list', x@ncat)
-        for(i in seq_len(x@ncat))
-            grad[[i]] <- hess[[i]] <- matrix(0, nrow(Theta), x@nfact)
-        for(j in seq_len(x@nfact)){
-            for(i in seq_len(x@ncat)){
-                if(i == x@correctcat){
-                    grad[[i]][ ,j] <- (u-g) * a[j] * (Pstar * (1 - Pstar))
-                    hess[[i]][ ,j] <- 2 * (u - g) * a[j]^2 * ((1 - Pstar)^2 * Pstar) -
-                        (u - g) * a[j]^2 * (Pstar * (1 - Pstar))
-                } else {
-                    grad[[i]][ ,j] <- -(u-g) * a[j] * (Pstar * (1 - Pstar)) * P[,i] +
-                        Q * (ak[i] * P[ ,i] - P[ ,i] * (Num %*% (ak)) / Den)
-                    hess[[i]][ ,j] <-
-                        -2 * (u - g) * a[j]^2 * (1 - Pstar)^2 * Pstar * P[,i] +
-                        (u - g) * a[j]^2 * Pstar * (1 - Pstar) * P[,i] -
-                        2 * (u - g) * a[j] * ak[i] * (1 - Pstar) * Pstar * P[,i] +
-                        2 * a[j] *  (Pstar * (1 - Pstar)) * P[,i] * (Num %*% (ak)) / Den +
-                        Q * ak[i]^2 * P[ ,i] -
-                        2 * Q * ak[i] * P[,i] * (Num %*% (ak)) / Den +
-                        2 * Q * P[,i] * ((Num %*% (ak)) / Den)^2 -
-                        Q * P[,i] * ((Num %*% (ak^2)) / Den)
-                }
-            }
-        }
-        return(list(grad=grad, hess=hess))
+        dd <- derivs.nestlogit(x, Theta)
+        DerivTheta_from_arrays(dd$dTheta, dd$d2Theta)
     }
 )
 
@@ -2017,8 +1898,7 @@ setMethod(
     f = "dP",
     signature = signature(x = 'nestlogit', Theta = 'matrix'),
     definition = function(x, Theta){
-        # message('nestlogit derivatives not optimized') ##TODO
-        numDeriv_dP(x, Theta)
+        dP_from_dp1(derivs.nestlogit(x, Theta, theta=FALSE)$dp1)
     }
 )
 
@@ -2234,20 +2114,29 @@ setMethod(
     }
 )
 
+# z-derivatives of the lca/spline nominal form, z_k = sum_j par_kj X_j Q_kj
+# (X = Theta for lca, the spline basis for spline items); linear in par
+lca_Z1 <- function(par, X, item.Q, ncat){
+    N <- nrow(X)
+    nX <- ncol(X)
+    Z1 <- array(0, c(N, ncat, length(par)))
+    ind <- 1L
+    for(k in 2L:ncat){
+        for(j in seq_len(nX)){
+            Z1[,k,ind] <- X[,j] * item.Q[k,j]
+            ind <- ind + 1L
+        }
+    }
+    Z1
+}
+
 setMethod(
     f = "Deriv",
     signature = signature(x = 'lca', Theta = 'matrix'),
     definition = function(x, Theta, estHess = FALSE, offterm = numeric(1L)){
-        # ret <- .Call('dparslca', x@par, Theta, x@item.Q,
-        #              estHess, x@dat, offterm) #TODO use estHess in Rcpp
-        ret <- list(grad=numeric(length(x@par)),
-                    hess=matrix(0, length(x@par), length(x@par)))
-        ret$grad[x@est] <- numerical_deriv(x@par[x@est], EML, obj=x, Theta=Theta)
-        if(estHess && any(x@est)){
-            ret$hess[x@est, x@est] <- numerical_deriv(x@par[x@est], EML, obj=x,
-                                                         Theta=Theta, gradient=FALSE)
-        }
-        # if(x@any.prior) ret <- DerivativePriors(x=x, grad=ret$grad, hess=ret$hess)
+        ret <- .Call('dparslca', x@par, Theta, x@item.Q, estHess, x@dat, offterm)
+        if(!estHess) ret$hess <- matrix(0, length(x@par), length(x@par))
+        if(x@any.prior) ret <- DerivativePriors(x=x, grad=ret$grad, hess=ret$hess)
         return(ret)
     }
 )
@@ -2265,16 +2154,7 @@ setMethod(
     signature = signature(x = 'lca', Theta = 'matrix'),
     definition = function(x, Theta){
         P <- ProbTrace(x, Theta)
-        dp <- matrix(0, nrow(Theta), length(x@par))
-        ind <- 1L
-        for(j in 2L:x@ncat){
-            for(i in seq_len(ncol(Theta))){
-                dp[,ind] <- Theta[,i] * (P[,j] -
-                        rowSums(P[,j,drop=FALSE] * P[,j,drop=FALSE]))
-                ind <- ind + 1L
-            }
-        }
-        dp
+        dP_from_dp1(dbt_derivs(P, lca_Z1(x@par, Theta, x@item.Q, x@ncat))$dp1)
     }
 )
 
@@ -2350,21 +2230,54 @@ setMethod(
     }
 )
 
+# first and second theta-derivatives of the spline basis used by loadSplineParsItem(),
+# using the knots implied by the same Theta
+spline_basis_derivs <- function(x, Theta){
+    th <- as.vector(Theta[,1L])
+    sargs <- x@sargs
+    if(x@stype == 'iSpline'){
+        B <- splines2::iSpline(th, df=sargs$df, knots=sargs$knots,
+                               degree=sargs$degree, intercept=FALSE)
+        d1 <- cbind(0, splines2::iSpline(th, knots=attr(B, 'knots'), degree=attr(B, 'degree'),
+                                         Boundary.knots=attr(B, 'Boundary.knots'),
+                                         intercept=FALSE, derivs=1L))
+        d2 <- cbind(0, splines2::iSpline(th, knots=attr(B, 'knots'), degree=attr(B, 'degree'),
+                                         Boundary.knots=attr(B, 'Boundary.knots'),
+                                         intercept=FALSE, derivs=2L))
+        return(list(d1=unclass(d1), d2=unclass(d2)))
+    }
+    B <- if(x@stype == 'bs'){
+        splines::bs(th, df=sargs$df, knots=sargs$knots, degree=sargs$degree,
+                    intercept=sargs$intercept)
+    } else {
+        splines::ns(th, df=sargs$df, knots=sargs$knots, intercept=sargs$intercept)
+    }
+    ord <- if(x@stype == 'bs') attr(B, 'degree') + 1L else 4L
+    bk <- attr(B, 'Boundary.knots')
+    Aknots <- sort(c(rep(bk, ord), attr(B, 'knots')))
+    design <- function(derivs){
+        ret <- splines::splineDesign(Aknots, th, ord, derivs=rep(derivs, length(th)),
+                                     outer.ok=TRUE)
+        if(!attr(B, 'intercept')) ret <- ret[ , -1L, drop=FALSE]
+        if(x@stype == 'ns'){
+            const <- splines::splineDesign(Aknots, bk, ord, c(2L, 2L))
+            if(!attr(B, 'intercept')) const <- const[ , -1L, drop=FALSE]
+            qr.const <- qr(t(const))
+            ret <- t(qr.qty(qr.const, t(ret)))[ , -(1L:2L), drop=FALSE]
+        }
+        ret
+    }
+    list(d1=design(1L), d2=design(2L))
+}
+
 setMethod(
     f = "Deriv",
     signature = signature(x = 'spline', Theta = 'matrix'),
     definition = function(x, Theta, estHess = FALSE, offterm = numeric(1L)){
         if(nrow(Theta) != nrow(x@Theta_prime))
             x <- loadSplineParsItem(x, Theta)
-        ret <- .Call('dparslca', x@par, x@Theta_prime, x@item.Q, FALSE, x@dat, offterm)
-        ret$hess <- matrix(0, length(x@par), length(x@par))
-        if(estHess && any(x@est)){
-            # likelihood-only Hessian; prior terms are added once by DerivativePriors()
-            x2 <- x
-            x2@prior.type[] <- 0L
-            ret$hess[x@est, x@est] <- numerical_deriv(x@par[x@est], EML, obj=x2,
-                                                        Theta=x@Theta_prime, gradient=FALSE)
-        }
+        ret <- .Call('dparslca', x@par, x@Theta_prime, x@item.Q, estHess, x@dat, offterm)
+        if(!estHess) ret$hess <- matrix(0, length(x@par), length(x@par))
         if(x@any.prior) ret <- DerivativePriors(x=x, grad=ret$grad, hess=ret$hess)
         return(ret)
     }
@@ -2374,7 +2287,18 @@ setMethod(
     f = "DerivTheta",
     signature = signature(x = 'spline', Theta = 'matrix'),
     definition = function(x, Theta){
-        numDeriv_DerivTheta(x, Theta)
+        if(nrow(Theta) != nrow(x@Theta_prime))
+            x <- loadSplineParsItem(x, Theta)
+        P <- ProbTrace(x, Theta)
+        bd <- spline_basis_derivs(x, Theta)
+        N <- nrow(Theta)
+        # z_k = sum_j par_kj B_j(theta) Q_kj, so z'_k uses the basis derivatives
+        W <- matrix(0, x@ncat, ncol(x@Theta_prime))
+        W[-1L, ] <- matrix(x@par, x@ncat - 1L, byrow=TRUE) * x@item.Q[-1L, , drop=FALSE]
+        Z1 <- array(bd$d1 %*% t(W), c(N, x@ncat, 1L))
+        Z2 <- array(bd$d2 %*% t(W), c(N, x@ncat, 1L, 1L))
+        dd <- dbt_derivs(P, Z1, Z2, hess=TRUE)
+        DerivTheta_from_arrays(dd$dp1, array(dd$dp2, c(N, x@ncat, 1L)))
     }
 )
 
@@ -2382,17 +2306,11 @@ setMethod(
     f = "dP",
     signature = signature(x = 'spline', Theta = 'matrix'),
     definition = function(x, Theta){
+        if(nrow(Theta) != nrow(x@Theta_prime))
+            x <- loadSplineParsItem(x, Theta)
         P <- ProbTrace(x, Theta)
-        dp <- matrix(0, nrow(Theta), length(x@par))
-        ind <- 1L
-        for(j in 2L:x@ncat){
-            for(i in seq_len(ncol(Theta))){
-                dp[,ind] <- Theta[,i] * (P[,j] -
-                                             rowSums(P[,j,drop=FALSE] * P[,j,drop=FALSE]))
-                ind <- ind + 1L
-            }
-        }
-        dp
+        Z1 <- lca_Z1(x@par, x@Theta_prime, x@item.Q, x@ncat)
+        dP_from_dp1(dbt_derivs(P, Z1)$dp1)
     }
 )
 
