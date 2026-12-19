@@ -2404,13 +2404,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.261  0.042  0.059  0.137  0.000  0.000 
+#>  0.240  0.043  0.057  0.117  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.194  0.029  0.071  0.070  0.000  0.001 
+#>  0.194  0.029  0.068  0.071  0.000  0.000 
 
 mod2 <- mirt(data, 2, optimizer = 'NR')
 # difficulty converging with reduced quadpts, reduce TOL
@@ -5088,9 +5088,9 @@ coef(mod, simplify=TRUE)
 #> Item_17  0  1 -0.286 0 1    NA     NA
 #> Item_18  0  1 -2.592 0 1    NA     NA
 #> Item_19  1  1     NA 0 1 2.869  0.013
-#> Item_20  1  1     NA 0 1 3.716  0.832
+#> Item_20  1  1     NA 0 1 3.715  0.832
 #> Item_21  1  1     NA 0 1 3.238  1.900
-#> Item_22  1  1     NA 0 1 4.408 -0.175
+#> Item_22  1  1     NA 0 1 4.412 -0.175
 #> Item_23  1  1     NA 0 1 3.538  0.866
 #> Item_24  1  1     NA 0 1 2.850  1.890
 #> Item_25  1  1     NA 0 1 1.197 -0.137
@@ -5111,36 +5111,36 @@ coef(mod, simplify=TRUE)
 #> 
 data.frame(est=coef(mod, simplify=TRUE)$items, pop=data.frame(a=as, d=ds))
 #>         est.a1 est.a2       est.d est.g est.u    est.d1      est.d2 pop.a.1
-#> Item_1       1      0  1.31304395     0     1        NA          NA       1
-#> Item_2       1      0 -0.56333715     0     1        NA          NA       1
-#> Item_3       1      0  0.30308752     0     1        NA          NA       1
-#> Item_4       1      0  0.66014568     0     1        NA          NA       1
-#> Item_5       1      0  0.39264718     0     1        NA          NA       1
-#> Item_6       1      0 -0.10531900     0     1        NA          NA       1
-#> Item_7       1      0  1.40425974     0     1        NA          NA       1
-#> Item_8       1      0 -0.14745240     0     1        NA          NA       1
-#> Item_9       1      0  2.01307364     0     1        NA          NA       1
-#> Item_10      0      1 -0.14050738     0     1        NA          NA       1
-#> Item_11      0      1  1.22727262     0     1        NA          NA       0
-#> Item_12      0      1  2.35002442     0     1        NA          NA       0
-#> Item_13      0      1 -1.42945569     0     1        NA          NA       0
-#> Item_14      0      1 -0.19283910     0     1        NA          NA       0
-#> Item_15      0      1 -0.09795237     0     1        NA          NA       0
-#> Item_16      0      1  0.62283006     0     1        NA          NA       0
-#> Item_17      0      1 -0.28629100     0     1        NA          NA       0
-#> Item_18      0      1 -2.59214890     0     1        NA          NA       0
-#> Item_19      1      1          NA     0     1 2.8694003  0.01319995       1
-#> Item_20      1      1          NA     0     1 3.7155577  0.83156644       1
-#> Item_21      1      1          NA     0     1 3.2381494  1.90023091       1
-#> Item_22      1      1          NA     0     1 4.4082257 -0.17452455       1
-#> Item_23      1      1          NA     0     1 3.5380717  0.86643956       1
-#> Item_24      1      1          NA     0     1 2.8503713  1.88963426       1
-#> Item_25      1      1          NA     0     1 1.1970480 -0.13668554       1
-#> Item_26      1      1          NA     0     1 1.0376929  0.97506915       1
-#> Item_27      1      1          NA     0     1 1.0632920  1.81841483       1
-#> Item_28      1      1          NA     0     1 0.9702814 -0.13760014       1
-#> Item_29      1      1          NA     0     1 0.9016406  1.00973122       1
-#> Item_30      1      1          NA     0     1 1.0148392  1.91401369       1
+#> Item_1       1      0  1.31301754     0     1        NA          NA       1
+#> Item_2       1      0 -0.56332861     0     1        NA          NA       1
+#> Item_3       1      0  0.30307767     0     1        NA          NA       1
+#> Item_4       1      0  0.66012444     0     1        NA          NA       1
+#> Item_5       1      0  0.39263514     0     1        NA          NA       1
+#> Item_6       1      0 -0.10531850     0     1        NA          NA       1
+#> Item_7       1      0  1.40423884     0     1        NA          NA       1
+#> Item_8       1      0 -0.14745094     0     1        NA          NA       1
+#> Item_9       1      0  2.01303516     0     1        NA          NA       1
+#> Item_10      0      1 -0.14050797     0     1        NA          NA       1
+#> Item_11      0      1  1.22727420     0     1        NA          NA       0
+#> Item_12      0      1  2.35003088     0     1        NA          NA       0
+#> Item_13      0      1 -1.42945754     0     1        NA          NA       0
+#> Item_14      0      1 -0.19283998     0     1        NA          NA       0
+#> Item_15      0      1 -0.09795272     0     1        NA          NA       0
+#> Item_16      0      1  0.62283343     0     1        NA          NA       0
+#> Item_17      0      1 -0.28629239     0     1        NA          NA       0
+#> Item_18      0      1 -2.59215643     0     1        NA          NA       0
+#> Item_19      1      1          NA     0     1 2.8694304  0.01318261       1
+#> Item_20      1      1          NA     0     1 3.7154315  0.83157685       1
+#> Item_21      1      1          NA     0     1 3.2380730  1.90024489       1
+#> Item_22      1      1          NA     0     1 4.4120984 -0.17467582       1
+#> Item_23      1      1          NA     0     1 3.5379762  0.86644679       1
+#> Item_24      1      1          NA     0     1 2.8503174  1.88964160       1
+#> Item_25      1      1          NA     0     1 1.1969847 -0.13666865       1
+#> Item_26      1      1          NA     0     1 1.0376240  0.97511128       1
+#> Item_27      1      1          NA     0     1 1.0632231  1.81848607       1
+#> Item_28      1      1          NA     0     1 0.9701819 -0.13755800       1
+#> Item_29      1      1          NA     0     1 0.9015424  1.00980961       1
+#> Item_30      1      1          NA     0     1 1.0147698  1.91409483       1
 #>         pop.a.2 pop.d.d1    pop.d.d2
 #> Item_1        0       NA  1.37095845
 #> Item_2        0       NA -0.56469817
