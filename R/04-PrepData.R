@@ -33,10 +33,11 @@ PrepData <- function(data, model, itemtype, guess, upper, gpcm_mats, opts,
     if(is.null(key) && any(itemtype %in% c('2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM')))
         stop('When using nested logit items a scoring key must be provided with key = c(...)',
              call.=FALSE)
-    if(is.null(key))  key <- rep(1L, J)
+    if(is.null(key))  key <- rep(NA, J)
     if(length(key) != J)
         stop("The number of elements in the key input is incorrect.", call.=FALSE)
-    key[is.na(key) | is.nan(key)] <- 1
+    nokey <- is.na(key) | is.nan(key)
+    key[nokey] <- 1
     key <- as.integer(key)
     uniques <- list()
     for(i in 1L:J){
@@ -68,6 +69,9 @@ PrepData <- function(data, model, itemtype, guess, upper, gpcm_mats, opts,
     }
     if(length(itemtype) == 1L) itemtype <- rep(itemtype, J)
     if(length(itemtype) != J) stop('itemtype specification is not the correct length', call.=FALSE)
+    # mcm items without a key are anchored at their most frequently selected option
+    for(i in which(itemtype == 'mcm' & nokey))
+        key[i] <- which.max(tabulate(match(data[,i], uniques[[i]]), nbins=K[i]))
     guess[guess == 0 & itemtype %in% c('3PL', '4PL', 'PC3PL', '3PLNRM', '4PLNRM')] <- .15
     upper[upper == 1 & itemtype %in% c('4PL', '3PLu', '3PLuNRM', '4PLNRM')] <- .85
     if(length(gpcm_mats)){

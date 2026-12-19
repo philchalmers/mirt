@@ -19,7 +19,7 @@ Valid_iteminputs <- function() c('Rasch', '1PL', '2PL', '3PL', '3PLu', '4PL', '5
                                  'graded', 'grsm', 'gpcm', 'gpcmIRT', 'PCgraded',
                                  'rsm', 'nominal','PC1PL', 'PC2PL','PC3PL', '2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM',
                                  'ideal', 'lca', 'spline', 'monospline',
-                                 'monopoly', 'ggum', 'sequential', 'Tutz', Experimental_itemtypes())
+                                 'monopoly', 'ggum', 'sequential', 'Tutz', 'mcm', Experimental_itemtypes())
 
 ordinal_itemtypes <- function() c('dich', 'fivePL', 'graded', 'gpcm', 'sequential', 'cll', 'ull',
                                   'ggum', 'rating', 'spline', 'monospline', 'monopoly',
@@ -27,11 +27,11 @@ ordinal_itemtypes <- function() c('dich', 'fivePL', 'graded', 'gpcm', 'sequentia
                                   'GUM', 'PCgraded')
 
 # Indicate which functions should use the R function instead of those written in C++
-Use_R_ProbTrace <- function() c('custom', 'spline', 'monospline', 'sequential', 'Tutz', 'Luo2001', 'PCgraded',
+Use_R_ProbTrace <- function() c('custom', 'spline', 'monospline', 'sequential', 'Tutz', 'Luo2001', 'PCgraded', 'mcm',
                                 Experimental_itemtypes())
 
 Use_R_Deriv <- function() c('custom', 'rating', 'partcomp', 'nestlogit', 'spline', 'monospline', 'sequential', 'Tutz',
-                            'Luo2001', 'PCgraded', Experimental_itemtypes())
+                            'Luo2001', 'PCgraded', 'mcm', Experimental_itemtypes())
 
 #--------------------------------------------------------------------
 # Item model definitions
@@ -981,6 +981,299 @@ setMethod(
             dp[,nfact + j] <- dp[,nfact + ncat + j] * aTheta
         }
         return(dp)
+    }
+)
+
+# ----------------------------------------------------------------
+# Thissen and Steinberg (1984) multiple-choice model. Observed options 1, ..., K are
+# augmented with a latent "don't know" (DK) category, h = 0, whose respondents guess
+# option k with probability pi_k. Using the nominal model's parameterization,
+#   z_h = ak_h * (a' theta) + d_h,  h = 0, ..., K
+#   P(x = k | theta) = [exp(z_k) + pi_k * exp(z_0)] / sum_{h=0}^{K} exp(z_h)
+#   pi_k = exp(t_k) / sum_j exp(t_j)
+# Parameter vector: a1-a<nfact>, ak0-ak<K>, d0-d<K>, t1-t<K>
+
+setClass("mcm", contains = 'AllItemsClass',
+         representation = representation())
+
+setMethod(
+    f = "print",
+    signature = signature(x = 'mcm'),
+    definition = function(x, ...){
+        cat('Item object of class:', class(x))
+    }
+)
+
+setMethod(
+    f = "show",
+    signature = signature(object = 'mcm'),
+    definition = function(object){
+        print(object)
+    }
+)
+
+setMethod(
+    f = "ExtractLambdas",
+    signature = signature(x = 'mcm'),
+    definition = function(x, include_fixed = TRUE){
+        pick <- if(include_fixed)
+            seq_len(x@nfact) else (x@nfixedeffects + 1):x@nfact
+        x@par[pick]
+    }
+)
+
+setMethod(
+    f = "ExtractZetas",
+    signature = signature(x = 'mcm'),
+    definition = function(x){
+        x@par[x@nfact + x@ncat + 1L + 1L:(x@ncat + 1L)]
+    }
+)
+
+setMethod(
+    f = "GenRandomPars",
+    signature = signature(x = 'mcm'),
+    definition = function(x){
+        K <- x@ncat
+        par <- c(rlnorm(x@nfact, meanlog=-.2, sdlog=.5),
+                 0, abs(rnorm(K, K/2, sd = 1)), 0, rnorm(K), 0, rnorm(K-1L, sd=.5))
+        x@par[x@est] <- par[x@est]
+        x
+    }
+)
+
+setMethod(
+    f = "set_null_model",
+    signature = signature(x = 'mcm'),
+    definition = function(x){
+        # with a = 0 the DK mixture is not identified; remove the DK class and
+        # keep d1-dK (one fixed) for the K - 1 independent proportions
+        nfact <- x@nfact
+        K <- x@ncat
+        x@par[seq_len(nfact)] <- 0
+        x@est[seq_len(nfact + K + 1L)] <- FALSE
+        x@par[nfact + K + 2L] <- -30
+        x@est[nfact + K + 2L] <- FALSE
+        x@est[nfact + K + 3L] <- FALSE
+        x@par[nfact + 2L*K + 2L + 1L:K] <- 0
+        x@est[nfact + 2L*K + 2L + 1L:K] <- FALSE
+        x
+    }
+)
+
+# split parameter vector into its components
+mcm_split <- function(par, nfact, K){
+    list(a=par[seq_len(nfact)],
+         ak=par[nfact + 1L:(K+1L)],
+         d=par[nfact + K + 1L + 1L:(K+1L)],
+         t=par[nfact + 2L*K + 2L + 1L:K])
+}
+
+# latent (K+1 category) probabilities Q, DK guessing probabilities pi, and observed P
+mcm_core <- function(par, nfact, K, Theta){
+    p <- mcm_split(par, nfact, K)
+    u <- as.vector(Theta %*% p$a)
+    z <- outer(u, p$ak) + matrix(p$d, length(u), K + 1L, byrow=TRUE)
+    z <- z - apply(z, 1L, max)
+    E <- exp(z)
+    Q <- E / rowSums(E)
+    et <- exp(p$t - max(p$t))
+    pi <- et / sum(et)
+    P <- Q[, -1L, drop=FALSE] + outer(Q[,1L], pi)
+    list(u=u, Q=Q, pi=pi, P=P, ak=p$ak)
+}
+
+P.mcm <- function(par, ncat, Theta){
+    P <- mcm_core(par, nfact=ncol(Theta), K=ncat, Theta=Theta)$P
+    P <- ifelse(P < 1e-20, 1e-20, P)
+    P
+}
+
+# derivatives of P_k (N x K each) with respect to the 'linear' predictors
+# eta = (z_0, ..., z_K, t_1, ..., t_K); returned as a list over eta elements
+mcm_dPdeta <- function(core){
+    Q <- core$Q; P <- core$P; pi <- core$pi
+    K <- ncol(P)
+    D <- vector('list', 2L*K + 1L)
+    for(j in 0L:K){
+        tmp <- -Q[, j+1L] * P
+        if(j == 0L) tmp <- tmp + outer(Q[,1L], pi)
+        else tmp[,j] <- tmp[,j] + Q[,j+1L]
+        D[[j+1L]] <- tmp
+    }
+    for(m in 1L:K){
+        dpi <- -pi[m] * pi
+        dpi[m] <- dpi[m] + pi[m]
+        D[[K + 1L + m]] <- outer(Q[,1L], dpi)
+    }
+    D
+}
+
+# Jacobian of eta wrt the item parameters: list over parameters of N x (2K+1) matrices
+mcm_Jeta <- function(core, Theta, nfact, K){
+    N <- nrow(Theta)
+    E <- 2L*K + 1L
+    J <- vector('list', nfact + 3L*K + 2L)
+    for(f in seq_len(nfact)){
+        tmp <- matrix(0, N, E)
+        tmp[,1L:(K+1L)] <- outer(Theta[,f], core$ak)
+        J[[f]] <- tmp
+    }
+    for(j in 0L:K){
+        tmp <- matrix(0, N, E)
+        tmp[,j+1L] <- core$u
+        J[[nfact + j + 1L]] <- tmp
+        tmp <- matrix(0, N, E)
+        tmp[,j+1L] <- 1
+        J[[nfact + K + j + 2L]] <- tmp
+    }
+    for(m in 1L:K){
+        tmp <- matrix(0, N, E)
+        tmp[,K + 1L + m] <- 1
+        J[[nfact + 2L*K + 2L + m]] <- tmp
+    }
+    J
+}
+
+mcm_Deriv <- function(par, Theta, dat, nfact, K, est, estHess = FALSE){
+    core <- mcm_core(par, nfact=nfact, K=K, Theta=Theta)
+    Q <- core$Q; P <- core$P; pi <- core$pi
+    N <- nrow(Theta)
+    E <- 2L*K + 1L
+    W <- dat / P
+    W[!is.finite(W)] <- 0
+    n <- rowSums(dat)
+    s <- as.vector(W %*% pi)
+    # gradient of the complete-data log-likelihood wrt eta, per quadrature node
+    g <- matrix(0, N, E)
+    g[,1L] <- Q[,1L] * s - Q[,1L] * n
+    g[,2L:(K+1L)] <- W * Q[,-1L, drop=FALSE] - Q[,-1L, drop=FALSE] * n
+    g[,K + 1L + 1L:K] <- Q[,1L] * (t(pi * t(W)) - outer(s, pi))
+    J <- mcm_Jeta(core, Theta, nfact=nfact, K=K)
+    npar <- length(J)
+    grad <- numeric(npar)
+    for(p in which(est))
+        grad[p] <- sum(g * J[[p]])
+    hess <- matrix(0, npar, npar)
+    if(estHess && any(est)){
+        h <- g[,1L:(K+1L), drop=FALSE]
+        tau <- g[,K + 1L + 1L:K, drop=FALSE]
+        # sum_k W_k d^2 P_k / (deta deta')
+        H <- array(0, c(N, E, E))
+        for(i in 1L:(K+1L)){
+            for(j in i:(K+1L)){
+                tmp <- -Q[,i] * h[,j] - Q[,j] * h[,i]
+                if(i == j) tmp <- tmp + h[,j]
+                H[,i,j] <- H[,j,i] <- tmp
+            }
+            for(m in 1L:K){
+                tmp <- ((i == 1L) - Q[,i]) * tau[,m]
+                H[,i,K+1L+m] <- H[,K+1L+m,i] <- tmp
+            }
+        }
+        for(l in 1L:K){
+            for(m in l:K){
+                tmp <- -pi[l] * pi[m] * (W[,l] + W[,m] - 2*s)
+                if(l == m) tmp <- tmp + pi[l] * (W[,l] - s)
+                H[,K+1L+l,K+1L+m] <- H[,K+1L+m,K+1L+l] <- Q[,1L] * tmp
+            }
+        }
+        # minus sum_k (r_k / P_k^2) dP_k dP_k'
+        V <- dat / P^2
+        V[!is.finite(V)] <- 0
+        D <- mcm_dPdeta(core)
+        for(i in 1L:E){
+            for(j in i:E){
+                tmp <- rowSums(V * D[[i]] * D[[j]])
+                H[,i,j] <- H[,i,j] - tmp
+                if(i != j) H[,j,i] <- H[,j,i] - tmp
+            }
+        }
+        HJ <- vector('list', npar)
+        for(p in which(est)){
+            tmp <- matrix(0, N, E)
+            for(j in 1L:E)
+                tmp <- tmp + H[,,j] * J[[p]][,j]
+            HJ[[p]] <- tmp
+        }
+        for(p in which(est))
+            for(q in which(est))
+                if(q >= p) hess[p,q] <- hess[q,p] <- sum(HJ[[p]] * J[[q]])
+        # second-order term from z_j = ak_j * (a' theta) + d_j
+        for(f in seq_len(nfact)){
+            for(j in 0L:K){
+                q <- nfact + j + 1L
+                tmp <- sum(Theta[,f] * h[,j+1L])
+                hess[f,q] <- hess[f,q] + tmp
+                hess[q,f] <- hess[q,f] + tmp
+            }
+        }
+        hess[!est, ] <- hess[, !est] <- 0
+    }
+    list(grad=grad, hess=hess)
+}
+
+setMethod(
+    f = "ProbTrace",
+    signature = signature(x = 'mcm', Theta = 'matrix'),
+    definition = function(x, Theta, useDesign = TRUE, ot=0){
+        if(nrow(x@fixed.design) > 1L && useDesign)
+            Theta <- cbind(x@fixed.design, Theta)
+        P.mcm(x@par, ncat=x@ncat, Theta=Theta)
+    }
+)
+
+setMethod(
+    f = "Deriv",
+    signature = signature(x = 'mcm', Theta = 'matrix'),
+    definition = function(x, Theta, estHess = FALSE, offterm = numeric(1L)){
+        if(nrow(x@fixed.design) > 1L && ncol(x@fixed.design) > 0L)
+            Theta <- cbind(x@fixed.design, Theta)
+        ret <- mcm_Deriv(x@par, Theta=Theta, dat=x@dat, nfact=x@nfact, K=x@ncat,
+                         est=x@est, estHess=estHess)
+        if(x@any.prior) ret <- DerivativePriors(x=x, grad=ret$grad, hess=ret$hess)
+        ret
+    }
+)
+
+setMethod(
+    f = "DerivTheta",
+    signature = signature(x = 'mcm', Theta = 'matrix'),
+    definition = function(x, Theta){
+        a <- ExtractLambdas(x)
+        core <- mcm_core(x@par, nfact=length(a), K=x@ncat, Theta=Theta)
+        Q <- core$Q; P <- core$P; pi <- core$pi; ak <- core$ak
+        m1 <- as.vector(Q %*% ak)
+        v <- as.vector(Q %*% ak^2) - m1^2
+        # dP_k/du and d^2P_k/du^2, where u = a' theta
+        A <- t(ak[-1L] * t(Q[,-1L, drop=FALSE])) + ak[1L] * outer(Q[,1L], pi) - P * m1
+        dev <- matrix(ak[-1L], nrow(Q), x@ncat, byrow=TRUE) - m1
+        dA <- t(ak[-1L] * t(Q[,-1L, drop=FALSE] * dev)) +
+            ak[1L] * outer(Q[,1L] * (ak[1L] - m1), pi) - A * m1 - P * v
+        grad <- hess <- vector('list', x@ncat)
+        for(k in seq_len(x@ncat)){
+            grad[[k]] <- outer(A[,k], a)
+            hess[[k]] <- outer(dA[,k], a^2)
+        }
+        list(grad=grad, hess=hess)
+    }
+)
+
+setMethod(
+    f = "dP",
+    signature = signature(x = 'mcm', Theta = 'matrix'),
+    definition = function(x, Theta){
+        nfact <- ncol(Theta)
+        K <- x@ncat
+        core <- mcm_core(x@par, nfact=nfact, K=K, Theta=Theta)
+        D <- mcm_dPdeta(core)
+        J <- mcm_Jeta(core, Theta, nfact=nfact, K=K)
+        # derivative of the expected score sum_k (k-1) P_k
+        dE <- sapply(D, \(d) as.vector(d %*% (0L:(K-1L))))
+        ret <- matrix(0, nrow(Theta), length(x@par))
+        for(p in seq_along(J))
+            ret[,p] <- rowSums(dE * J[[p]])
+        ret
     }
 )
 

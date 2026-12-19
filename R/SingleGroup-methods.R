@@ -1913,6 +1913,47 @@ mirt2traditional <- function(x, vcov, nfact){
         x@est <- rep(TRUE, ncat*2)
         x@SEpar <- rep(as.numeric(NA), ncat*2)
         index <- as.list(c(1:ncat, 1:ncat)) ## this differs as everything changes
+    } else if(cls == 'mcm'){
+        # Thissen and Steinberg (1984) parameterization: contrasts a_h and c_h (h = 0 is DK)
+        # that sum to zero, and DK guessing proportions d_k
+        K <- ncat
+        fns <- vector('list', 3L*K + 2L)
+        for(i in 1L:(K+1L)){
+            fns[[i]] <- function(par, index, opar){
+                as <- par[-1L] * par[1L]
+                as <- as - mean(as)
+                as[index]
+            }
+            fns[[i+K+1L]] <- function(par, index, opar){
+                cs <- par - mean(par)
+                cs[index]
+            }
+        }
+        for(i in 1L:K){
+            fns[[i + 2L*K + 2L]] <- function(par, index, opar){
+                ep <- exp(par - max(par))
+                ds <- ep / sum(ep)
+                ds[index]
+            }
+        }
+        delta_index <- vector('list', 3L*K + 2L)
+        for(i in 1L:(K+1L)){
+            delta_index[[i]] <- c(which.a, nfact + 1L:(K+1L))
+            delta_index[[i+K+1L]] <- nfact + K + 1L + 1L:(K+1L)
+        }
+        for(i in 1L:K) delta_index[[i + 2L*K + 2L]] <- nfact + 2L*K + 2L + 1L:K
+        as <- par[nfact + 1L:(K+1L)] * par[which.a]
+        as <- as - mean(as)
+        cs <- par[nfact + K + 1L + 1L:(K+1L)]
+        cs <- cs - mean(cs)
+        ts <- par[nfact + 2L*K + 2L + 1L:K]
+        ds <- exp(ts - max(ts))
+        ds <- ds / sum(ds)
+        par <- c(as, cs, ds)
+        names(par) <- c(paste0('a', 0L:K), paste0('c', 0L:K), paste0('d', 1L:K))
+        x@est <- rep(TRUE, length(par))
+        x@SEpar <- rep(as.numeric(NA), length(par))
+        index <- as.list(c(1L:(K+1L), 1L:(K+1L), 1L:K))
     } else if(cls == 'nestlogit'){
         if(nfact > 1L) return(x)
         fns <- vector('list', (ncat-1)*2 + 4)
@@ -1968,7 +2009,7 @@ mirt2traditional <- function(x, vcov, nfact){
     x@par <- par
     names(x@est) <- names(par)
     x@parnames <- names(x@par)
-    if(!valid_vcov(vcov) || !(cls %in% c('dich', 'graded', 'gpcm', 'nominal', 'nestlogit', 'Luo2001'))){
+    if(!valid_vcov(vcov) || !(cls %in% c('dich', 'graded', 'gpcm', 'nominal', 'nestlogit', 'Luo2001', 'mcm'))){
         x@SEpar <- numeric()
     } else {
         vpick <- subset_vcov(xorg, vcov)

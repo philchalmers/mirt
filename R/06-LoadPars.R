@@ -196,6 +196,16 @@ LoadPars <- function(itemtype, itemloc, lambdas, zetas, guess, upper, fulldata, 
             fp[c(nfact + K[i] + 1L)] <- FALSE
             names(val) <- c(paste('a', 1L:nfact, sep=''), paste('ak', 0L:(K[i]-1L), sep=''),
                             paste('d', 0L:(K[i]-1L), sep=''))
+        } else if(itemtype[i] == 'mcm'){
+            # DK category (h = 0) is the baseline; the keyed option's ak is fixed to K
+            # to set the scale of the slopes
+            val <- mcm_startvalues(fulldata=fulldata, itemloc=itemloc, i=i, K=K, key=key,
+                                   itemtype=itemtype, lambdas=lambdas[i,])
+            fp <- c(estLambdas[i, ], FALSE, rep(TRUE, K[i]), FALSE,
+                    rep(TRUE, K[i]), FALSE, rep(TRUE, K[i]-1L))
+            fp[nfact + 1L + key[i]] <- FALSE
+            names(val) <- c(paste('a', 1L:nfact, sep=''), paste('ak', 0L:K[i], sep=''),
+                            paste('d', 0L:K[i], sep=''), paste('t', 1L:K[i], sep=''))
         } else if(any(itemtype[i] == c('PC1PL', 'PC2PL','PC3PL'))){
             if(K[i] != 2L)
                 stop(paste0('Item ', i, ' requires exactly 2 unique categories'), call.=FALSE)
@@ -603,6 +613,28 @@ LoadPars <- function(itemtype, itemloc, lambdas, zetas, guess, upper, fulldata, 
                              nfact=nfact,
                              ncat=K[i],
                              itemclass=4L,
+                             nfixedeffects=nfixedeffects,
+                             any.prior=FALSE,
+                             prior.type=rep(0L, length(startvalues[[i]])),
+                             fixed.design=fixed.design.list[[i]],
+                             lbound=rep(-Inf, length(startvalues[[i]])),
+                             ubound=rep(Inf, length(startvalues[[i]])),
+                             prior_1=rep(NaN,length(startvalues[[i]])),
+                             prior_2=rep(NaN,length(startvalues[[i]])))
+            tmp2 <- parnumber:(parnumber + length(freepars[[i]]) - 1L)
+            pars[[i]]@parnum <- tmp2
+            parnumber <- parnumber + length(freepars[[i]])
+            next
+        }
+
+        if(itemtype[i] == 'mcm'){
+            pars[[i]] <- new('mcm',
+                             par=startvalues[[i]],
+                             parnames=names(freepars[[i]]),
+                             est=freepars[[i]],
+                             nfact=nfact,
+                             ncat=K[i],
+                             itemclass=9L,
                              nfixedeffects=nfixedeffects,
                              any.prior=FALSE,
                              prior.type=rep(0L, length(startvalues[[i]])),
@@ -1036,4 +1068,41 @@ Theta_discrete_den <- function(obj, Theta, mus = 0){
         ret <- d / sum(d)
     }
     ret
+}
+# Data-driven starting values for the Thissen-Steinberg multiple-choice model. Examinees
+# are grouped by a rest score (keyed responses on the remaining items); the log-proportion
+# of each option is regressed on the group means to obtain rough slopes and intercepts, and the
+# option proportions in the lowest group approximate the DK guessing probabilities
+mcm_startvalues <- function(fulldata, itemloc, i, K, key, itemtype, lambdas){
+    Ki <- K[i]
+    nfact <- length(lambdas)
+    cols <- itemloc[i]:(itemloc[i+1L] - 1L)
+    phat <- pmax(colMeans(fulldata[, cols, drop=FALSE]), 1e-3)
+    akey <- if(any(lambdas != 0)) lambdas / sqrt(sum(lambdas^2)) else lambdas
+    default <- c(lambdas / 2, 0, rep(Ki/2, Ki), 0, log(Ki * phat), rep(0, Ki))
+    default[nfact + 1L + key[i]] <- Ki
+    keyed <- itemtype %in% c('mcm', '2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM')
+    keycols <- c(itemloc[-length(itemloc)][keyed] + key[keyed] - 1L,
+                 itemloc[-length(itemloc)][!keyed & K == 2L] + 1L)
+    keycols <- setdiff(keycols, cols)
+    if(length(keycols) < 2L) return(default)
+    resp <- rowSums(fulldata[, cols, drop=FALSE]) > 0
+    score <- rowSums(fulldata[resp, keycols, drop=FALSE])
+    if(sd(score) == 0) return(default)
+    z <- (score - mean(score)) / sd(score)
+    grp <- findInterval(z, unique(quantile(z, c(.2, .4, .6, .8))), left.open=TRUE)
+    grp <- as.integer(factor(grp))
+    if(max(grp) < 3L) return(default)
+    X <- fulldata[resp, cols, drop=FALSE]
+    zbar <- as.vector(tapply(z, grp, mean))
+    lp <- log(apply(X, 2L, \(x) (tapply(x, grp, sum) + .5) / (tabulate(grp) + .5*Ki)))
+    b <- apply(lp, 2L, \(y) cov(zbar, y) / var(zbar))
+    cc <- colMeans(lp) - b * mean(zbar)
+    bDK <- min(b) - .5
+    skey <- b[key[i]] - bDK
+    if(!is.finite(skey) || skey < .5) return(default)
+    pi <- exp(lp[1L, ]) / sum(exp(lp[1L, ]))
+    ak <- pmin(pmax(Ki * (b - bDK) / skey, .1), 2 * Ki)
+    ak[key[i]] <- Ki
+    c(akey * skey / Ki, 0, ak, 0, cc - mean(cc), log(pi / pi[1L]))
 }

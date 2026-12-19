@@ -106,6 +106,8 @@ model will be fit unless otherwise specified}
     \item \code{'2PLNRM'}, \code{'3PLNRM'}, \code{'3PLuNRM'}, and \code{'4PLNRM'} - 2-4 parameter nested
       logistic model, where \code{3PLNRM} estimates the lower asymptote only while \code{3PLuNRM} estimates
       the upper asymptote only (Suh and Bolt, 2010)
+    \item \code{'mcm'} - multiple-choice model containing a latent "don't know" category
+      (Thissen and Steinberg, 1984)
     \item \code{'spline'} - spline response model with the \code{\link{bs}} (default)
       or the \code{\link{ns}} function
     \item \code{'monospline'} - monotonic spline response model with a constrained version of the
@@ -319,7 +321,9 @@ corresponds to \code{monopoly.k * 2 + 1} (e.g., \code{monopoly.k = 2} fits a
 5th degree polynomial). Default is \code{monopoly.k = 1}, which fits a 3rd degree polynomial}
 
 \item{key}{a numeric vector of the response scoring key. Required when using nested logit item
-types, and must be the same length as the number of items used. Items that are not nested logit
+types, and must be the same length as the number of items used. For \code{itemtype = 'mcm'}
+the key defines which option's slope is used to set the metric (see above).
+Items that are not nested logit or \code{'mcm'}
 will ignore this vector, so use \code{NA} in item locations that are not applicable}
 
 \item{large}{a \code{logical} indicating whether unique response patterns should be obtained prior
@@ -763,6 +767,27 @@ number of categories (using \eqn{k} for specific category instances).
     which is the product of the complement of the dichotomous trace line with the nominal
     response model. In the nominal model, the slope parameters defined above are constrained
     to be 1's, while the last value of the \eqn{ak} is freely estimated.
+  }
+  \item{mcm}{Multiple-choice model of Thissen and Steinberg (1984). The \eqn{K} observed
+    response options are augmented with a latent "don't know" (DK) category, \eqn{h = 0}, whose
+    members guess among the options with probabilities \eqn{\pi_k}. Using the multidimensional
+    nominal parameterization,
+    \deqn{P(x = k | \theta, \psi) = \frac{exp(ak_k (a' \theta) + d_k) +
+    \pi_k exp(ak_0 (a' \theta) + d_0)}{\sum_{h=0}^{K} exp(ak_h (a' \theta) + d_h)},
+    \quad \pi_k = \frac{exp(t_k)}{\sum_{j=1}^{K} exp(t_j)}}
+    For identification \eqn{ak_0 = d_0 = t_1 = 0}, and the \eqn{ak} value for the keyed
+    option is fixed to \eqn{K} to set the metric of the slopes. If \code{key} is not supplied
+    for an item then its most frequently selected option is used as the anchor. Note that this
+    choice only changes the parameterization, not the fitted model. Using \code{coef(mod, IRTpars = TRUE)}
+    returns the original Thissen and Steinberg (1984) parameterization for unidimensional
+    models, where the \eqn{a_h} and \eqn{c_h} contrasts sum to zero (with \eqn{h=0} being the
+    DK category) and \eqn{d_k = \pi_k}.
+    NOTE: the DK parameters are only weakly identified (they are informed mainly by the
+    region of the latent trait where the DK category dominates), so the likelihood is
+    often flat, can have multiple modes, and ML estimates may drift to the boundary
+    (e.g., \eqn{|t_k| \rightarrow \infty}). Weakly informative priors on the \eqn{t} and
+    \eqn{d} parameters, such as \code{PRIOR = (1-J, t2, norm, 0, 1), (1-J, d1, norm, 0, 2)}
+    (for each \eqn{t_k} and \eqn{d_k}) in \code{\link{mirt.model}}, are therefore recommended
   }
   \item{ggum}{The (multidimensional) generalized graded unfolding model is a
     class of ideal point models useful for ordinal response data. The form is
@@ -1646,6 +1671,9 @@ Proceedings of the 1977 Computerized Adaptive Testing Conference.
 
 Thissen, D. (1982). Marginal maximum likelihood estimation for the one-parameter logistic model.
 \emph{Psychometrika, 47}, 175-186.
+
+Thissen, D. & Steinberg, L. (1984). A response model for multiple choice items.
+\emph{Psychometrika, 49}, 501-519.
 
 Tutz, G. (1990). Sequential item response models with ordered response.
 \emph{British Journal of Mathematical and Statistical Psychology, 43}, 39-55.
