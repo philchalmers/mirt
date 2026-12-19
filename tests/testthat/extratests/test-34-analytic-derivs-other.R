@@ -57,8 +57,7 @@ test_that('analytic derivatives: nestlogit, partcomp, lca, spline', {
                  tolerance=1e-6)
     expect_equal(mirt:::dP(x, ThetaL), mirt:::numDeriv_dP(x, ThetaL), tolerance=1e-6)
 
-    # spline items: the basis knots depend on the Theta grid, so check the theta and
-    # dP derivatives with the basis knots held fixed
+    # spline items
     dat <- expand.table(LSAT7)
     for(type in c('spline', 'monospline')){
         x <- start_item(dat, c(type, rep('2PL', 4)))
@@ -81,23 +80,13 @@ test_that('analytic derivatives: nestlogit, partcomp, lca, spline', {
             mirt:::numerical_deriv(x@par, E, i=i, type='Richardson')))
         expect_equal(mirt:::dP(x, Theta), ndp, tolerance=1e-6)
 
-        sargs <- x@sargs
+        # the knots are stored with the item, so P can be evaluated at any theta
         th <- Theta[,1L]
-        B <- if(x@stype == 'bs'){
-            splines::bs(th, df=sargs$df, knots=sargs$knots, degree=sargs$degree,
-                        intercept=sargs$intercept)
-        } else splines2::iSpline(th, df=sargs$df, knots=sargs$knots,
-                                 degree=sargs$degree, intercept=FALSE)
-        Pfun <- function(t){
-            Bp <- predict(B, t)
-            if(x@stype == 'iSpline') Bp <- cbind(1, Bp)
-            class(Bp) <- 'matrix'
-            mirt:::P.lca(x@par, Theta=Bp, ncat=x@ncat, item.Q=x@item.Q)
-        }
+        Pfun <- function(t) mirt:::ProbTrace(x, matrix(t))
         h <- 1e-4
         dt <- mirt:::DerivTheta(x, Theta)
-        inner <- 2L:(length(th) - 1L) # stay inside the boundary knots
-        ti <- th[inner]
+        inner <- seq_along(th)
+        ti <- th
         expect_equal(do.call(cbind, dt$grad)[inner, ], (Pfun(ti + h) - Pfun(ti - h)) / (2*h),
                      tolerance=1e-6, ignore_attr=TRUE)
         expect_equal(do.call(cbind, dt$hess)[inner, ],
