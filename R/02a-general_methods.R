@@ -147,6 +147,58 @@ symbolicHessian_par <- function(x, Theta, dp1 = NULL, dp2 = NULL, P = NULL){
     H
 }
 
+# Analytic derivative helpers. Item types that supply the category-level
+# derivatives of P_k (dp1: N x ncat x npar, dp2: N x ncat x npar x npar)
+# can build their Deriv(), dP() and DerivTheta() methods from these.
+
+# log-likelihood gradient/Hessian (plus priors) from dP_k/dpar arrays
+Deriv_from_dp <- function(x, Theta, dp1, dp2 = NULL, estHess = FALSE, P = NULL){
+    if(is.null(P)) P <- ProbTrace(x, Theta)
+    grad <- symbolicGrad_par(x, Theta, dp1=dp1, P=P)
+    hess <- if(estHess){
+        symbolicHessian_par(x, Theta, dp1=dp1, dp2=dp2, P=P)
+    } else matrix(0, length(x@par), length(x@par))
+    ret <- list(grad=grad, hess=hess)
+    if(x@any.prior) ret <- DerivativePriors(x=x, grad=ret$grad, hess=ret$hess)
+    ret
+}
+
+# derivative of the expected item score, sum_k (k-1) P_k, with respect to
+# the item parameters (the quantity returned by dP())
+dP_from_dp1 <- function(dp1){
+    d <- dim(dp1)
+    ret <- matrix(0, d[1L], d[3L])
+    for(k in 2L:d[2L])
+        ret <- ret + (k - 1L) * matrix(dp1[,k,], d[1L], d[3L])
+    ret
+}
+
+# convert N x ncat x nfact arrays of dP_k/dTheta and d^2P_k/dTheta^2 (pure
+# second derivatives) into the list structure returned by DerivTheta()
+DerivTheta_from_arrays <- function(d1, d2){
+    d <- dim(d1)
+    grad <- hess <- vector('list', d[2L])
+    for(k in seq_len(d[2L])){
+        grad[[k]] <- matrix(d1[,k,], d[1L], d[3L])
+        hess[[k]] <- matrix(d2[,k,], d[1L], d[3L])
+    }
+    list(grad=grad, hess=hess)
+}
+
+# cumulative-boundary models: P_k = Pstar_{k-1} - Pstar_k, with Pstar_0 = 1 and
+# Pstar_ncat = 0. Converts derivative arrays of the ncat-1 boundary curves
+# (N x (ncat-1) x ...) into derivative arrays of the categories (N x ncat x ...)
+boundary2cat <- function(B){
+    d <- dim(B)
+    nb <- d[2L]
+    R <- prod(d[-(1L:2L)])
+    B <- array(B, c(d[1L], nb, R))
+    out <- array(0, c(d[1L], nb + 1L, R))
+    out[, 1L:nb, ] <- -B
+    out[, 2L:(nb + 1L), ] <- out[, 2L:(nb + 1L), , drop=FALSE] + B
+    array(out, c(d[1L], nb + 1L, d[-(1L:2L)]))
+}
+
 Deriv.mix <- function(x, estHess=FALSE){
     E <- exp(x$par - max(x$par))
     psi <- E / sum(E)

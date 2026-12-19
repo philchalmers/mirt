@@ -767,9 +767,9 @@ static void d_numerical(vector<double> &grad, NumericMatrix &hess, const vector<
 	const int &N, const int &nfact, const int &ncat, const int &k,
     const int &estHess, const int &itemclass)
 {
-	const int supported[] = {6, 9, 10, 11, 12}; // supported item class #
+	const int supported[] = {6, 10, 11, 12}; // supported item class #
 	bool run = false;
-	for(int i = 0; i < 5; ++i) // length of supported
+	for(int i = 0; i < 4; ++i) // length of supported
 		if(supported[i] == itemclass) run = true;
 	if(!run) return;
 
@@ -1645,6 +1645,41 @@ static void d_priors(vector<double> &grad, NumericMatrix &hess, const int &ind,
     hess(ind, ind) = hess(ind, ind) + h;
 }
 
+// ideal point model: P1 = exp(-z^2/2), z = a'theta + d (same bounds as P_ideal)
+static void d_ideal(vector<double> &grad, NumericMatrix &hess, const vector<double> &par,
+    const NumericMatrix &Theta, const NumericMatrix &dat, const int &N, const int &nfact,
+    const int &estHess)
+{
+    const int len = par.size();
+    vector<double> x(nfact + 1);
+    x[nfact] = 1.0;
+    for(int i = 0; i < N; ++i){
+        double z = par[len-1];
+        for(int j = 0; j < nfact; ++j)
+            z += par[j] * Theta(i,j);
+        double eta = -0.5 * (z*z);
+        if(eta < -20.0) eta = -20.0;
+        else if(eta > -1e-10) eta = -1e-10;
+        const double p = exp(eta);
+        const double odds = p / (1.0 - p);
+        const double r0 = dat(i,0);
+        const double r1 = dat(i,1);
+        // d logL / dz and d^2 logL / dz^2
+        const double g = -r1 * z + r0 * z * odds;
+        for(int j = 0; j < nfact; ++j){
+            x[j] = Theta(i,j);
+            grad[j] += g * x[j];
+        }
+        grad[nfact] += g;
+        if(estHess){
+            const double h = -r1 + r0 * (odds - z * z * p / ((1.0 - p) * (1.0 - p)));
+            for(int j = 0; j <= nfact; ++j)
+                for(int k = 0; k <= nfact; ++k)
+                    hess(j,k) += h * x[j] * x[k];
+        }
+    }
+}
+
 static void _computeDpars(vector<double> &grad, NumericMatrix &hess, const List &pars,
     const NumericMatrix &Theta, const NumericMatrix &offterm, const NumericMatrix &itemtrace,
     const vector<double> &prior, const int &nitems, const int &npars,
@@ -1722,6 +1757,9 @@ static void _computeDpars(vector<double> &grad, NumericMatrix &hess, const List 
                 break;
             case 6 :
                 d_gpcmIRT(tmpgrad, tmphess, par, theta, offterm(_,i), dat, N, nfact2, ncat - 1, estHess);
+                break;
+            case 9 : // ideal; other class 9 items are R-based (SLOW.IND) and overwritten later
+                d_ideal(tmpgrad, tmphess, par, theta, dat, N, nfact2, estHess);
                 break;
             case 10 :
                 d_lca(tmpgrad, tmphess, par, theta, item_Q, offterm(_,i), dat, N, nfact2, estHess);

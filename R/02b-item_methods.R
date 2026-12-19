@@ -2098,27 +2098,39 @@ setMethod(
     }
 )
 
+# analytic derivatives of the ideal point model, P1 = exp(-w^2/2) with
+# w = theta %*% beta + alpha and par = c(beta, alpha)
+derivs.ideal <- function(x, Theta, hess = FALSE){
+    N <- nrow(Theta)
+    npar <- length(x@par)
+    P1 <- ProbTrace(x, Theta)[,2L]
+    w <- as.vector(Theta %*% x@par[-npar] + x@par[npar])
+    X <- cbind(Theta, 1)
+    d1 <- -w * P1 * X
+    dp1 <- array(0, c(N, 2L, npar))
+    dp1[,2L,] <- d1
+    dp1[,1L,] <- -d1
+    ret <- list(dp1=dp1)
+    if(hess){
+        h <- (w^2 - 1) * P1
+        H <- array(0, c(N, npar, npar))
+        for(i in seq_len(npar))
+            for(j in i:npar)
+                H[,i,j] <- H[,j,i] <- h * X[,i] * X[,j]
+        dp2 <- array(0, c(N, 2L, npar, npar))
+        dp2[,2L,,] <- H
+        dp2[,1L,,] <- -H
+        ret$dp2 <- dp2
+    }
+    ret
+}
+
 setMethod(
     f = "Deriv",
     signature = signature(x = 'ideal', Theta = 'matrix'),
     definition = function(x, Theta, estHess = FALSE, offterm = numeric(1L)){
-        grad <- rep(0, length(x@par))
-        hess <- matrix(0, length(x@par), length(x@par))
-        d <- x@par[length(x@par)]
-        a <- x@par[-length(x@par)]
-        P <- ProbTrace(x, Theta=Theta)[,2L]
-        Q <- (1 - P)
-        Q <- ifelse(Q < 1e-7, 1e-7, Q)
-        int <- as.numeric(Theta %*% a + d)
-        for(i in seq_len(ncol(Theta)))
-            grad[i] <- -sum( x@dat[,1] * int * Theta[,i] * -P / Q +
-                               x@dat[,2] * int * Theta[,i])
-        grad[i+1L] <- -sum(2 * x@dat[,1] * int * -P / Q +
-                           2 * x@dat[,2] * int)/2
-        if(estHess && any(x@est))
-            hess[x@est, x@est] <- numerical_deriv(x@par[x@est], EML, obj=x,
-                                                  Theta=Theta, gradient=FALSE)
-        return(list(grad = grad, hess=hess))
+        dd <- derivs.ideal(x, Theta, hess=estHess)
+        Deriv_from_dp(x, Theta, dp1=dd$dp1, dp2=dd$dp2, estHess=estHess)
     }
 )
 
@@ -2126,22 +2138,13 @@ setMethod(
     f = "DerivTheta",
     signature = signature(x = 'ideal', Theta = 'matrix'),
     definition = function(x, Theta){
-        numDeriv_DerivTheta(x, Theta)
-#         N <- nrow(Theta)
-#         nfact <- ncol(Theta)
-#         P <- ProbTrace(x, Theta=Theta)[,2L]
-#         d <- x@par[length(x@par)]
-#         a <- x@par[-length(x@par)]
-#         int <- as.numeric(t(a %*% t(Theta)) + d)
-#         grad <- hess <- vector('list', 2L)
-#         grad[[1L]] <- grad[[2L]] <- hess[[1L]] <- hess[[2L]] <- matrix(0, N, nfact)
-#         for(i in 1L:nfact){
-#             grad[[2L]][ ,i] <- 2 * a[i] * int * P
-#             grad[[1L]][ ,i] <- -1 * grad[[2L]][ ,i]
-#             hess[[2L]][ ,i] <- 2 * a[i]^2 * int * P + 4 * int^2 * a[i]^2 * P
-#             hess[[1L]][ ,i] <- -1 * hess[[2L]][ ,i]
-#         }
-#         return(list(grad=grad, hess=hess))
+        npar <- length(x@par)
+        beta <- x@par[-npar]
+        P1 <- ProbTrace(x, Theta)[,2L]
+        w <- as.vector(Theta %*% beta + x@par[npar])
+        d1 <- outer(-w * P1, beta)
+        d2 <- outer((w^2 - 1) * P1, beta^2)
+        list(grad=list(-d1, d1), hess=list(-d2, d2))
     }
 )
 
@@ -2149,15 +2152,7 @@ setMethod(
     f = "dP",
     signature = signature(x = 'ideal', Theta = 'matrix'),
     definition = function(x, Theta){
-        P <- ProbTrace(x, Theta=Theta)[,2L]
-        dp <- matrix(0, nrow(Theta), length(x@par))
-        d <- x@par[length(x@par)]
-        a <- x@par[-length(x@par)]
-        int <- as.numeric(t(a %*% t(Theta)) + d)
-        for(i in seq_len(ncol(Theta)))
-            dp[,i] <- -2 * Theta[,i] * int * P
-        dp[,i+1L] <- -2 * int * P
-        dp
+        dP_from_dp1(derivs.ideal(x, Theta)$dp1)
     }
 )
 
@@ -3450,73 +3445,59 @@ P.5PL <- function(x, Theta, ncat = 2L){
     cbind(1-P, P)
 }
 
-dP.5PL <- function(x, Theta, ncat = 2L)
-{
-    .e1 <- x@par
-    .e3 <- exp(-(Theta * .e1[1L] + .e1[2L]))
-    .e4 <- exp(.e1[5L])
-    .e5 <- 1 + .e3
-    .e8 <- .e5^.e4
-    .e13 <- 1/(1 + exp(-.e1[4L])) - 1/(1 + exp(-.e1[3L]))
-    .e14 <- .e5^(1 + .e4)
-    .e15 <- 1/.e8
-    .e18 <- .e13 * .e3 * .e4/.e14
-    .e20 <- .e13 * log1p(.e3)/.e8
-    .e21 <- 1 - .e15
-    .e25 <- Theta * .e13 * .e3 * .e4/.e14
-    c(a = cbind(-.e25, .e25),
-      d = cbind(-.e18, .e18), g = cbind(-.e21, .e21),
-      u = cbind(-.e15, .e15), S = cbind(.e20, -.e20))
+# analytic derivatives of the 5PL. With L = plogis(a*theta + d), M = L^S,
+# P1 = g + (u - g) * M, where g = plogis(par[3]), u = plogis(par[4]), S = exp(par[5])
+derivs.5PL <- function(x, Theta, hess = FALSE){
+    par <- x@par
+    th <- as.vector(Theta[,1L])
+    N <- length(th)
+    a <- par[1L]
+    g <- plogis(par[3L])
+    u <- plogis(par[4L])
+    S <- exp(par[5L])
+    z <- a * th + par[2L]
+    L <- plogis(z)
+    logL <- plogis(z, log.p=TRUE)
+    M <- exp(S * logL)
+    del <- u - g
+    gg <- g * (1 - g)
+    uu <- u * (1 - u)
+    Mz <- S * M * (1 - L)
+    Ms <- S * M * logL
+    d1 <- cbind(del * Mz * th, del * Mz, gg * (1 - M), uu * M, del * Ms)
+    dp1 <- array(0, c(N, 2L, 5L))
+    dp1[,2L,] <- d1
+    dp1[,1L,] <- -d1
+    ret <- list(dp1=dp1)
+    if(hess){
+        Mzz <- Mz * (S * (1 - L) - L)
+        Mzs <- S * (1 - L) * M * (1 + S * logL)
+        Mss <- Ms * (S * logL + 1)
+        H <- array(0, c(N, 5L, 5L))
+        H[,1L,1L] <- del * Mzz * th^2
+        H[,1L,2L] <- H[,2L,1L] <- del * Mzz * th
+        H[,2L,2L] <- del * Mzz
+        H[,1L,3L] <- H[,3L,1L] <- -gg * Mz * th
+        H[,1L,4L] <- H[,4L,1L] <- uu * Mz * th
+        H[,1L,5L] <- H[,5L,1L] <- del * Mzs * th
+        H[,2L,3L] <- H[,3L,2L] <- -gg * Mz
+        H[,2L,4L] <- H[,4L,2L] <- uu * Mz
+        H[,2L,5L] <- H[,5L,2L] <- del * Mzs
+        H[,3L,3L] <- gg * (1 - 2*g) * (1 - M)
+        H[,4L,4L] <- uu * (1 - 2*u) * M
+        H[,3L,5L] <- H[,5L,3L] <- -gg * Ms
+        H[,4L,5L] <- H[,5L,4L] <- uu * Ms
+        H[,5L,5L] <- del * Mss
+        dp2 <- array(0, c(N, 2L, 5L, 5L))
+        dp2[,2L,,] <- H
+        dp2[,1L,,] <- -H
+        ret$dp2 <- dp2
+    }
+    ret$dTheta <- del * Mz * a
+    ret$d2Theta <- del * Mz * (S * (1 - L) - L) * a^2
+    ret
 }
 
-d2P.5PL <- function(x, Theta, ncat = 2L)
-{
-    .e1 <- x@par
-    .e3 <- exp(-(Theta * .e1[1L] + .e1[2L]))
-    .e4 <- exp(.e1[5L])
-    .e5 <- 1 + .e4
-    .e6 <- 1 + .e3
-    .e7 <- .e6^.e5
-    .e14 <- 1/(1 + exp(-.e1[4L])) - 1/(1 + exp(-.e1[3L]))
-    .e15 <- log1p(.e3)
-    .e16 <- 1/.e7
-    .e17 <- 2 * .e5
-    .e18 <- .e6^.e4
-    .e22 <- .e6^(.e4 - .e17) * .e5 * .e3 - .e16
-    .e24 <- .e3 * .e4/.e7
-    .e25 <- .e15/.e18
-    .e28 <- Theta * .e3 * .e4/.e7
-    .e29 <- -.e24
-    .e30 <- -.e25
-    .e31 <- -.e28
-    .e35 <- .e16 - .e6^(.e5 - .e17) * .e4 * .e15
-    .e38 <- .e4 * .e15/.e7 - .e16
-    .e42 <- Theta * .e22 * .e14 * .e3 * .e4
-    .e46 <- .e22 * .e14 * .e3 * .e4
-    .e48 <- .e35 * .e14 * .e3
-    .e50 <- .e14 * .e3 * .e38
-    .e52 <- .e14 * .e15^2/.e18
-    .e53 <- cbind(.e29, .e24)
-    .e54 <- cbind(.e30, .e25)
-    .e55 <- cbind(-.e42, .e42)
-    .e56 <- cbind(.e31, .e28)
-    .e57 <- cbind(.e24, .e29)
-    .e58 <- cbind(.e25, .e30)
-    .e59 <- cbind(.e28, .e31)
-    .e62 <- Theta * .e35 * .e14 * .e3
-    .e65 <- Theta * .e14 * .e3 * .e38
-    .e70 <- Theta^2 * .e22 * .e14 * .e3 * .e4
-    c(a = c(a = cbind(-.e70, .e70), d = .e55, g = .e59, u = .e56,
-            S = cbind(.e65, -.e65)),
-      d = c(a = .e55, d = cbind(-.e46, .e46), g = .e57, u = .e53,
-            S = cbind(.e50, -.e50)),
-      g = c(a = .e59, d = .e57, g = c(0, 0), u = c(0, 0), S = .e54),
-      u = c(a = .e56, d = .e53, g = c(0, 0), u = c(0, 0), S = .e58),
-      S = c(a = cbind(-.e62, .e62), d = cbind(-.e48, .e48), g = .e54, u = .e58,
-            S = cbind(-.e52, .e52)))
-}
-
-# probability trace line function. Must return a matrix with a trace line for each category
 setMethod(
     f = "ProbTrace",
     signature = signature(x = 'fivePL', Theta = 'matrix'),
@@ -3526,42 +3507,33 @@ setMethod(
     }
 )
 
-# complete-data derivative used in parameter estimation
 setMethod(
     f = "Deriv",
     signature = signature(x = 'fivePL', Theta = 'matrix'),
     definition = function(x, Theta, estHess = FALSE, offterm = numeric(1L)){
-        grad <- rep(0, length(x@par))
-        hess <- matrix(0, length(x@par), length(x@par))
-        if(any(x@est)){
-            dp1 <- array(dP.5PL(x, Theta), c(nrow(Theta),x@ncat,length(x@par)))
-            grad <- symbolicGrad_par(x, Theta, dp1=dp1)
-            if(estHess){
-                dp2 <- array(d2P.5PL(x, Theta), c(nrow(Theta),x@ncat,length(x@par), length(x@par)))
-                hess <- symbolicHessian_par(x, Theta, dp1=dp1, dp2=dp2)
-            }
-        }
-        ret <- list(grad=grad, hess=hess)
-        if(x@any.prior) ret <- DerivativePriors(x=x, grad=ret$grad, hess=ret$hess)
-        ret
+        if(!any(x@est))
+            return(list(grad=numeric(length(x@par)),
+                        hess=matrix(0, length(x@par), length(x@par))))
+        dd <- derivs.5PL(x, Theta, hess=estHess)
+        Deriv_from_dp(x, Theta, dp1=dd$dp1, dp2=dd$dp2, estHess=estHess)
     }
 )
 
-# derivative of the model wft to the Theta values (done numerically here)
 setMethod(
     f = "DerivTheta",
     signature = signature(x = 'fivePL', Theta = 'matrix'),
     definition = function(x, Theta){
-        numDeriv_DerivTheta(x, Theta) #replace with analytical derivatives
+        dd <- derivs.5PL(x, Theta)
+        list(grad=list(matrix(-dd$dTheta), matrix(dd$dTheta)),
+             hess=list(matrix(-dd$d2Theta), matrix(dd$d2Theta)))
     }
 )
 
-# derivative of the probability trace line function wrt Theta (done numerically here)
 setMethod(
     f = "dP",
     signature = signature(x = 'fivePL', Theta = 'matrix'),
     definition = function(x, Theta){
-        numDeriv_dP(x, Theta) #replace with analytical derivatives
+        dP_from_dp1(derivs.5PL(x, Theta)$dp1)
     }
 )
 
@@ -3683,16 +3655,21 @@ setMethod(
     f = "DerivTheta",
     signature = signature(x = 'cll', Theta = 'matrix'),
     definition = function(x, Theta){
-        numDeriv_DerivTheta(x, Theta) #replace with analytical derivatives
+        # P1 = 1 - exp(-e), e = exp(theta - b)
+        e <- exp(Theta[,1L] - x@par[1L])
+        d1 <- e * exp(-e)
+        d2 <- d1 * (1 - e)
+        list(grad=list(matrix(-d1), matrix(d1)),
+             hess=list(matrix(-d2), matrix(d2)))
     }
 )
 
-# derivative of the probability trace line function wrt Theta (done numerically here)
 setMethod(
     f = "dP",
     signature = signature(x = 'cll', Theta = 'matrix'),
     definition = function(x, Theta){
-        numDeriv_dP(x, Theta) #replace with analytical derivatives
+        dp1 <- array(dP.cll(x, Theta), c(nrow(Theta), x@ncat, length(x@par)))
+        dP_from_dp1(dp1)
     }
 )
 
@@ -3773,47 +3750,37 @@ P.ull <- function(x, Theta, ncat){
     ret
 }
 
-dP.ull <- function(x, Theta, ncat)
-{
+# analytic derivatives of the ULL. The boundary curves are
+# Pstar_k = plogis(log(lambda_k) + eta * log(theta)), with par = c(eta, log(lambda))
+derivs.ull <- function(x, Theta, hess = FALSE){
     N <- nrow(Theta)
+    nb <- x@ncat - 1L
+    npar <- length(x@par)
     eta <- x@par[1L]
-    lambdas <- exp(x@par[2L:length(x@par)])
-    TheEta <- Theta^eta
-    Theta2Eta <- Theta^(2 * eta)
-    dlambdas <- vector('list', ncat-1L)
-    for(j in 2L:ncat - 1L){
-        mat <- matrix(0, N, ncat)
-        tmp <- lambdas[j] * (TheEta - Theta2Eta * lambdas[j] /
-                    (1 + TheEta * lambdas[j])) / (1 + TheEta * lambdas[j])
-        mat[,j] <- -tmp
-        mat[,j+1L] <- tmp
-        dlambdas[[j]] <- mat
-    }
-    dlambdas <- do.call(cbind, dlambdas)
-    .e9 <- log(Theta)
-    .e10_e14 <- 1 + as.vector(TheEta) * matrix(lambdas, N, ncat-1L, byrow=TRUE)
-    mat <- matrix(0, N, ncat)
-    mat[,1L] <-  -(.e9 * lambdas[1L] *
-                       (TheEta - Theta2Eta * lambdas[1L] / .e10_e14[,1L])/.e10_e14[,1L])
-    .e25 <- TheEta - Theta2Eta * lambdas[1L] / .e10_e14[,1L]
-    .e26 <- TheEta - Theta2Eta * lambdas[ncat-1L] / .e10_e14[,ncat-1L]
-    mat[,ncat] <- lambdas[ncat-1L] * .e9 * .e26 / .e10_e14[,ncat-1L]
-    if(ncat > 2L){
-        for(j in 2:(ncat - 2L)){
-            tmp <- lambdas[j] * (TheEta - Theta2Eta * lambdas[j] /
-                                     .e10_e14[,j])/.e10_e14[,j]
-            if(j == 2L)
-                mat[,2L] <- (lambdas[1L] * .e25 / .e10_e14[,1L] - tmp) * .e9
-            if(ncat == 3L) break
-            tmp2 <- lambdas[j+1L] * (TheEta - Theta2Eta * lambdas[j+1L] /
-                                         .e10_e14[,j+1L])/.e10_e14[,j+1L]
-            mat[,j+1L] <- (tmp - tmp2) * .e9
+    lt <- as.vector(log(Theta[,1L]))
+    PS <- plogis(outer(eta * lt, x@par[-1L], '+'))
+    psi <- PS * (1 - PS)
+    psi2 <- psi * (1 - 2 * PS)
+    B1 <- array(0, c(N, nb, npar))
+    B1[,,1L] <- psi * lt
+    for(j in seq_len(nb)) B1[,j,j+1L] <- psi[,j]
+    ret <- list(dp1=boundary2cat(B1))
+    if(hess){
+        B2 <- array(0, c(N, nb, npar, npar))
+        B2[,,1L,1L] <- psi2 * lt^2
+        for(j in seq_len(nb)){
+            B2[,j,1L,j+1L] <- B2[,j,j+1L,1L] <- psi2[,j] * lt
+            B2[,j,j+1L,j+1L] <- psi2[,j]
         }
+        ret$dp2 <- boundary2cat(B2)
     }
-    c(cbind(mat, dlambdas))
+    th <- as.vector(Theta[,1L])
+    ret$dTheta <- boundary2cat(array(psi * eta / th, c(N, nb, 1L)))
+    ret$d2Theta <- boundary2cat(array(psi2 * (eta / th)^2 - psi * eta / th^2,
+                                      c(N, nb, 1L)))
+    ret
 }
 
-# probability trace line function. Must return a matrix with a trace line for each category
 setMethod(
     f = "ProbTrace",
     signature = signature(x = 'ull', Theta = 'matrix'),
@@ -3828,38 +3795,28 @@ setMethod(
     f = "Deriv",
     signature = signature(x = 'ull', Theta = 'matrix'),
     definition = function(x, Theta, estHess = FALSE, offterm = numeric(1L)){
-        grad <- rep(0, length(x@par))
-        hess <- matrix(0, length(x@par), length(x@par))
-        if(any(x@est)){
-            dp1 <- array(dP.ull(x, Theta, ncat=x@ncat), c(nrow(Theta),x@ncat,length(x@par)))
-            grad <- symbolicGrad_par(x, Theta, dp1=dp1)
-            if(estHess){
-                hess[x@est, x@est] <- numerical_deriv(x@par[x@est], EML, obj=x,Theta=Theta,
-                                                      gradient=FALSE)
-            }
-        }
-        ret <- list(grad=grad, hess=hess)
-        if(x@any.prior) ret <- DerivativePriors(x=x, grad=ret$grad, hess=ret$hess)
-        ret
-
+        if(!any(x@est))
+            return(list(grad=numeric(length(x@par)),
+                        hess=matrix(0, length(x@par), length(x@par))))
+        dd <- derivs.ull(x, Theta, hess=estHess)
+        Deriv_from_dp(x, Theta, dp1=dd$dp1, dp2=dd$dp2, estHess=estHess)
     }
 )
 
-# derivative of the model wft to the Theta values (done numerically here)
 setMethod(
     f = "DerivTheta",
     signature = signature(x = 'ull', Theta = 'matrix'),
     definition = function(x, Theta){
-        numDeriv_DerivTheta(x, Theta) #replace with analytical derivatives
+        dd <- derivs.ull(x, Theta)
+        DerivTheta_from_arrays(dd$dTheta, dd$d2Theta)
     }
 )
 
-# derivative of the probability trace line function wrt Theta (done numerically here)
 setMethod(
     f = "dP",
     signature = signature(x = 'ull', Theta = 'matrix'),
     definition = function(x, Theta){
-        numDeriv_dP(x, Theta) #replace with analytical derivatives
+        dP_from_dp1(derivs.ull(x, Theta)$dp1)
     }
 )
 
