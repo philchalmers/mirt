@@ -204,6 +204,7 @@ empirical_plot <- function(data, which.items = NULL, type = 'prop', group=NULL,
         stopifnot("Must specify which.items"=type %in%
                       c('prop', 'hist', 'alpha_rm', 'discrim', 'difficulty', 'discrim_diff', 'bar'))
     if(type == 'cor' || type == 'cordiff'){
+        if(is.matrix(data)) data <- unclass(data)
         if(!is.null(group)){
             if(!is.factor(group)) group <- factor(group)
             ugroups <- unique(group)
@@ -212,8 +213,8 @@ empirical_plot <- function(data, which.items = NULL, type = 'prop', group=NULL,
             names(ret) <- ugroups
             if(type == 'cordiff'){
                 stopifnot("cordiff only supported when there are two groups in group"=ngroups == 2)
-                R1 <- cor(subset(data, group == ugroups[1], select=which.items), use = 'pairwise.complete')
-                R2 <- cor(subset(data, group == ugroups[2], select=which.items), use = 'pairwise.complete')
+                R1 <- cor(data[group == ugroups[1], which.items, drop=FALSE], use = 'pairwise.complete')
+                R2 <- cor(data[group == ugroups[2], which.items, drop=FALSE], use = 'pairwise.complete')
                 ret <- plot_cors(R1 - R2,
                                  main = sprintf('Difference between %s and %s',
                                                 ugroups[1], ugroups[2]), ...)
@@ -222,15 +223,14 @@ empirical_plot <- function(data, which.items = NULL, type = 'prop', group=NULL,
                 on.exit(devAskNewPage(options("device.ask.default")[[1]]), add=TRUE)
                 devAskNewPage(devAskNewPage)
                 for(i in 1:ngroups){
-                    ret[[i]] <- plot_cors(subset(data, group == ugroups[i],
-                                                select=which.items),
+                    ret[[i]] <- plot_cors(data[group == ugroups[i], which.items, drop=FALSE],
                                           main = paste0('group: ', ugroups[i]), ...)
                     print(ret[[i]])
                 }
             }
             return(invisible(ret))
         }
-        return(plot_cors(subset(data, select=which.items), ...))
+        return(plot_cors(data[, which.items, drop=FALSE], ...))
     }
     if(type %in% c('boxplot', 'bubble')) smooth <- FALSE
     if(!(type %in% c('freq')))
@@ -695,6 +695,7 @@ plot_cors <- function(r, numbers = TRUE, colors = TRUE, n = 51,
     stopifnot(requireNamespace("lattice", quietly = TRUE))
     if (is.data.frame(r)) r <- as.matrix(r)
     if (!is.matrix(r)) stop("'r' must be a matrix or data.frame")
+    r <- unclass(r)                     # drop classes such as 'loadings'
     if (symmetric && nrow(r) != ncol(r))
         r <- stats::cor(r, use = "pairwise.complete.obs")
     if (!is.null(pval)) {
