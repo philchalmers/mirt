@@ -2754,20 +2754,51 @@ computeNullModel <- function(data, key, group=NULL){
     null.mod
 }
 
-loadSplineParsItem <- function(x, Theta){
+spline_basis <- function(x, Theta, derivs = 0L){
     sargs <- x@sargs
-    Theta_prime <- if(x@stype == 'bs'){
-        splines::bs(Theta, df=sargs$df, knots=sargs$knots,
-                    degree=sargs$degree, intercept=sargs$intercept)
-    } else if(x@stype == 'ns'){
-        splines::ns(Theta, df=sargs$df, knots=sargs$knots,
-                    intercept=sargs$intercept)
-    } else if(x@stype == 'iSpline'){
-        cbind(1, splines2::iSpline(Theta, df=sargs$df, knots=sargs$knots,
-                          degree=sargs$degree, intercept=FALSE))
+    th <- as.vector(Theta[,1L])
+    bk <- sargs$Boundary.knots
+    known <- !is.null(bk)
+    knots <- sargs$knots
+    df <- if(known) NULL else sargs$df
+    beyond <- function(w)
+        if(grepl('beyond boundary knots', conditionMessage(w))) invokeRestart('muffleWarning')
+    withCallingHandlers({
+        if(x@stype == 'bs'){
+            if(!known) bk <- range(th)
+            splines::bs(th, df=df, knots=knots, degree=sargs$degree,
+                        intercept=sargs$intercept, Boundary.knots=bk)
+        } else if(x@stype == 'ns'){
+            if(!known) bk <- range(th)
+            splines::ns(th, df=df, knots=knots, intercept=sargs$intercept,
+                        Boundary.knots=bk)
+        } else if(x@stype == 'iSpline'){
+            if(known){
+                splines2::iSpline(th, knots=knots, degree=sargs$degree, intercept=FALSE,
+                                  Boundary.knots=bk, derivs=derivs)
+            } else splines2::iSpline(th, df=df, knots=knots, degree=sargs$degree,
+                                     intercept=FALSE, derivs=derivs)
+        }
+    }, warning=beyond)
+}
+
+loadSplineParsItem <- function(x, Theta){
+    B <- spline_basis(x, Theta)
+    if(is.null(x@sargs$Boundary.knots)){
+        x@sargs$knots <- as.vector(attr(B, 'knots'))
+        x@sargs$Boundary.knots <- as.vector(attr(B, 'Boundary.knots'))
     }
-    class(Theta_prime) <- 'matrix'
+    Theta_prime <- if(x@stype == 'iSpline') cbind(1, unclass(B)) else unclass(B)
+    attributes(Theta_prime) <- list(dim=dim(Theta_prime), theta=as.vector(Theta[,1L]))
     x@Theta_prime <- Theta_prime
+    x
+}
+
+# reload the spline basis only when Theta differs from the one it was built on
+loadSplineParsItem_ifneeded <- function(x, Theta){
+    if(nrow(Theta) != nrow(x@Theta_prime) ||
+       !identical(attr(x@Theta_prime, 'theta'), as.vector(Theta[,1L])))
+        x <- loadSplineParsItem(x, Theta)
     x
 }
 

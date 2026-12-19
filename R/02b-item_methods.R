@@ -2222,36 +2222,20 @@ setMethod(
     f = "ProbTrace",
     signature = signature(x = 'spline', Theta = 'matrix'),
     definition = function(x, Theta, useDesign = TRUE, ot=0){
-        if(nrow(Theta) != nrow(x@Theta_prime))
-            x <- loadSplineParsItem(x, Theta)
+        x <- loadSplineParsItem_ifneeded(x, Theta)
         P <- P.lca(x@par, item.Q=x@item.Q,
                    Theta=x@Theta_prime, ncat=x@ncat)
         return(P)
     }
 )
 
-# first and second theta-derivatives of the spline basis used by loadSplineParsItem(),
-# using the knots implied by the same Theta
+# first and second theta-derivatives of the spline basis used by loadSplineParsItem()
 spline_basis_derivs <- function(x, Theta){
     th <- as.vector(Theta[,1L])
-    sargs <- x@sargs
-    if(x@stype == 'iSpline'){
-        B <- splines2::iSpline(th, df=sargs$df, knots=sargs$knots,
-                               degree=sargs$degree, intercept=FALSE)
-        d1 <- cbind(0, splines2::iSpline(th, knots=attr(B, 'knots'), degree=attr(B, 'degree'),
-                                         Boundary.knots=attr(B, 'Boundary.knots'),
-                                         intercept=FALSE, derivs=1L))
-        d2 <- cbind(0, splines2::iSpline(th, knots=attr(B, 'knots'), degree=attr(B, 'degree'),
-                                         Boundary.knots=attr(B, 'Boundary.knots'),
-                                         intercept=FALSE, derivs=2L))
-        return(list(d1=unclass(d1), d2=unclass(d2)))
-    }
-    B <- if(x@stype == 'bs'){
-        splines::bs(th, df=sargs$df, knots=sargs$knots, degree=sargs$degree,
-                    intercept=sargs$intercept)
-    } else {
-        splines::ns(th, df=sargs$df, knots=sargs$knots, intercept=sargs$intercept)
-    }
+    if(x@stype == 'iSpline')
+        return(list(d1=cbind(0, unclass(spline_basis(x, Theta, derivs=1L))),
+                    d2=cbind(0, unclass(spline_basis(x, Theta, derivs=2L)))))
+    B <- spline_basis(x, Theta)
     ord <- if(x@stype == 'bs') attr(B, 'degree') + 1L else 4L
     bk <- attr(B, 'Boundary.knots')
     Aknots <- sort(c(rep(bk, ord), attr(B, 'knots')))
@@ -2274,8 +2258,7 @@ setMethod(
     f = "Deriv",
     signature = signature(x = 'spline', Theta = 'matrix'),
     definition = function(x, Theta, estHess = FALSE, offterm = numeric(1L)){
-        if(nrow(Theta) != nrow(x@Theta_prime))
-            x <- loadSplineParsItem(x, Theta)
+        x <- loadSplineParsItem_ifneeded(x, Theta)
         ret <- .Call('dparslca', x@par, x@Theta_prime, x@item.Q, estHess, x@dat, offterm)
         if(!estHess) ret$hess <- matrix(0, length(x@par), length(x@par))
         if(x@any.prior) ret <- DerivativePriors(x=x, grad=ret$grad, hess=ret$hess)
@@ -2287,8 +2270,7 @@ setMethod(
     f = "DerivTheta",
     signature = signature(x = 'spline', Theta = 'matrix'),
     definition = function(x, Theta){
-        if(nrow(Theta) != nrow(x@Theta_prime))
-            x <- loadSplineParsItem(x, Theta)
+        x <- loadSplineParsItem_ifneeded(x, Theta)
         P <- ProbTrace(x, Theta)
         bd <- spline_basis_derivs(x, Theta)
         N <- nrow(Theta)
@@ -2306,8 +2288,7 @@ setMethod(
     f = "dP",
     signature = signature(x = 'spline', Theta = 'matrix'),
     definition = function(x, Theta){
-        if(nrow(Theta) != nrow(x@Theta_prime))
-            x <- loadSplineParsItem(x, Theta)
+        x <- loadSplineParsItem_ifneeded(x, Theta)
         P <- ProbTrace(x, Theta)
         Z1 <- lca_Z1(x@par, x@Theta_prime, x@item.Q, x@ncat)
         dP_from_dp1(dbt_derivs(P, Z1)$dp1)
