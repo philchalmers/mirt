@@ -1,5 +1,15 @@
 # Changelog
 
+## Changes in mirt 1.50
+
+- New `itemtype = 'mcm'` for the multiple-choice model of Thissen and
+  Steinberg (1984), which augments the nominal response model with a
+  latent “don’t know” category whose members guess among the options.
+  The keyed option (or the modal option when no `key` is supplied)
+  anchors the slope metric, and `coef(mod, IRTpars = TRUE)` returns the
+  original Thissen-Steinberg parameterization with delta-method standard
+  errors
+
 ## Changes in mirt 1.49
 
 CRAN release: 2026-12-13

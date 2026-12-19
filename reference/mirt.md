@@ -162,6 +162,9 @@ mirt(
     only while `3PLuNRM` estimates the upper asymptote only (Suh and
     Bolt, 2010)
 
+  - `'mcm'` - multiple-choice model containing a latent "don't know"
+    category (Thissen and Steinberg, 1984)
+
   - `'spline'` - spline response model with the `bs` (default) or the
     `ns` function
 
@@ -475,8 +478,10 @@ mirt(
 
   a numeric vector of the response scoring key. Required when using
   nested logit item types, and must be the same length as the number of
-  items used. Items that are not nested logit will ignore this vector,
-  so use `NA` in item locations that are not applicable
+  items used. For `itemtype = 'mcm'` the key defines which option's
+  slope is used to set the metric (see above). Items that are not nested
+  logit or `'mcm'` will ignore this vector, so use `NA` in item
+  locations that are not applicable
 
 - large:
 
@@ -1137,6 +1142,35 @@ category instances).
   constrained to be 1's, while the last value of the \\ak\\ is freely
   estimated.
 
+- mcm:
+
+  Multiple-choice model of Thissen and Steinberg (1984). The \\K\\
+  observed response options are augmented with a latent "don't know"
+  (DK) category, \\h = 0\\, whose members guess among the options with
+  probabilities \\\pi_k\\. Using the multidimensional nominal
+  parameterization, \$\$P(x = k \| \theta, \psi) = \frac{exp(ak_k (a'
+  \theta) + d_k) + \pi_k exp(ak_0 (a' \theta) + d_0)}{\sum\_{h=0}^{K}
+  exp(ak_h (a' \theta) + d_h)}, \quad \pi_k =
+  \frac{exp(t_k)}{\sum\_{j=1}^{K} exp(t_j)}\$\$ For identification
+  \\ak_0 = d_0 = t_1 = 0\\, and the \\ak\\ value for the keyed option is
+  fixed to \\K\\ to set the metric of the slopes. If `key` is not
+  supplied for an item then its most frequently selected option is used
+  as the anchor. Note that this choice only changes the
+  parameterization, not the fitted model. Using
+  `coef(mod, IRTpars = TRUE)` returns the original Thissen and
+  Steinberg (1984) parameterization for unidimensional models, where the
+  \\a_h\\ and \\c_h\\ contrasts sum to zero (with \\h=0\\ being the DK
+  category) and \\d_k = \pi_k\\. NOTE: the DK parameters are only weakly
+  identified (they are informed mainly by the region of the latent trait
+  where the DK category dominates), so the likelihood is often flat, can
+  have multiple modes, and ML estimates may drift to the boundary (e.g.,
+  \\\|t_k\| \rightarrow \infty\\). Weakly informative priors on the
+  \\t\\ and \\d\\ parameters, such as
+  `PRIOR = (1-J, t2, norm, 0, 1), (1-J, d1, norm, 0, 2)` (for each
+  \\t_k\\ and \\d_k\\) in
+  [`mirt.model`](https://philchalmers.github.io/mirt/reference/mirt.model.md),
+  are therefore recommended
+
 - ggum:
 
   The (multidimensional) generalized graded unfolding model is a class
@@ -1358,6 +1392,9 @@ Proceedings of the 1977 Computerized Adaptive Testing Conference.
 
 Thissen, D. (1982). Marginal maximum likelihood estimation for the
 one-parameter logistic model. *Psychometrika, 47*, 175-186.
+
+Thissen, D. & Steinberg, L. (1984). A response model for multiple choice
+items. *Psychometrika, 49*, 501-519.
 
 Tutz, G. (1990). Sequential item response models with ordered response.
 *British Journal of Mathematical and Statistical Psychology, 43*, 39-55.
@@ -2224,7 +2261,7 @@ plot(ggum, type = 'itemscore')
 #> mirt(data = Science, model = 1, itemtype = "monopoly")
 #> 
 #> Full-information item factor analysis with 1 factor(s).
-#> Converged within 1e-04 tolerance after 74 EM iterations.
+#> Converged within 1e-04 tolerance after 69 EM iterations.
 #> mirt version: 1.49.1 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
@@ -2239,11 +2276,11 @@ plot(ggum, type = 'itemscore')
 #> RMSEA = 0, CFI = NaN, TLI = NaN
 coef(monopoly, simplify=TRUE)
 #> $items
-#>          omega   xi1   xi2    xi3 alpha1    tau2
-#> Comfort -1.285 2.837 2.217 -1.470 -0.808   0.536
-#> Work    -0.453 1.376 0.694 -2.155 -0.529  -1.000
-#> Future   0.867 5.273 2.342 -1.929  0.038 -65.198
-#> Benefit -1.553 1.866 0.618 -1.387 -1.210   0.569
+#>          omega   xi1   xi2    xi3 alpha1     tau2
+#> Comfort -1.285 2.837 2.217 -1.470 -0.809    0.536
+#> Work    -0.453 1.376 0.694 -2.155 -0.529   -1.000
+#> Future   0.867 5.272 2.342 -1.929  0.038 -746.378
+#> Benefit -1.553 1.866 0.618 -1.387 -1.211    0.569
 #> 
 #> $means
 #> F1 
@@ -2367,13 +2404,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.205  0.057  0.048  0.080  0.000  0.001 
+#>  0.241  0.042  0.071  0.109  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.122  0.022  0.042  0.040  0.000  0.000 
+#>  0.146  0.026  0.049  0.055  0.000  0.001 
 
 mod2 <- mirt(data, 2, optimizer = 'NR')
 # difficulty converging with reduced quadpts, reduce TOL
@@ -3856,16 +3893,16 @@ itemfit(dav, use_dentype_estimate=TRUE) # use Davidian estimated prior shape
 mod <- mirt(Science, model=1, itemtype = 'hcm')
 coef(mod, simplify=TRUE)$items
 #>         a1        d log_rho1 log_rho2 log_rho3
-#> Comfort  1 6.346368 2.244179 2.190676 1.601074
-#> Work     1 6.312222 2.105077 1.977293 1.493920
-#> Future   1 6.404150 2.202830 2.057340 1.661988
-#> Benefit  1 5.789862 2.108764 1.900545 1.489030
+#> Comfort  1 8.048967 2.410104 2.364970 1.896246
+#> Work     1 8.106987 2.302823 2.199202 1.832463
+#> Future   1 8.171649 2.381208 2.260982 1.951205
+#> Benefit  1 7.643334 2.311684 2.145100 1.838353
 coef(mod, simplify=TRUE, IRTpars=TRUE)$items
-#>         a         b     rho1     rho2     rho3
-#> Comfort 1 -6.346368 9.432669 8.941251 4.958352
-#> Work    1 -6.312222 8.207736 7.223162 4.454523
-#> Future  1 -6.404150 9.050591 7.825130 5.269777
-#> Benefit 1 -5.789862 8.238055 6.689539 4.432795
+#>         a         b     rho1      rho2     rho3
+#> Comfort 1 -8.048967 11.13512 10.643715 6.660844
+#> Work    1 -8.106987 10.00238  9.017816 6.249259
+#> Future  1 -8.171649 10.81796  9.592509 7.037163
+#> Benefit 1 -7.643334 10.09140  8.542895 6.286179
 
 plot(mod)
 
@@ -3878,19 +3915,19 @@ plot(mod, type = 'itemscore')
 fs <- fscores(mod)
 head(fs)
 #>               F1
-#> [1,] -0.50132680
-#> [2,] -0.09899027
-#> [3,]  0.65833210
-#> [4,]  0.65833210
-#> [5,] -0.09901881
-#> [6,] -0.92019574
+#> [1,] -0.50134207
+#> [2,] -0.09905817
+#> [3,]  0.65825193
+#> [4,]  0.65825193
+#> [5,] -0.09905882
+#> [6,] -0.92019798
 
 itemfit(mod)
 #>      item   S_X2 df.S_X2 RMSEA.S_X2 p.S_X2
 #> 1 Comfort  4.034       6      0.000  0.672
 #> 2    Work 10.246       8      0.027  0.248
-#> 3  Future 15.580      10      0.038  0.112
-#> 4 Benefit 11.038      10      0.016  0.355
+#> 3  Future 15.579      10      0.038  0.112
+#> 4 Benefit 11.039      10      0.016  0.355
 M2(mod, type = 'C2')
 #>           M2 df p RMSEA RMSEA_5 RMSEA_95   TLI   CFI
 #> stats 18.141  2 0 0.144   0.088    0.207 0.746 0.915
@@ -3935,27 +3972,27 @@ mod2PL_asym
 #> mirt(data = dat, model = model, itemtype = "5PL")
 #> 
 #> Full-information item factor analysis with 1 factor(s).
-#> Converged within 1e-04 tolerance after 215 EM iterations.
+#> Converged within 1e-04 tolerance after 71 EM iterations.
 #> mirt version: 1.49.1 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
 #> Latent density type: Gaussian 
 #> 
-#> Log-likelihood = -2657.572
+#> Log-likelihood = -2657.537
 #> Estimated parameters: 15 
-#> AIC = 5345.144
-#> BIC = 5418.76; SABIC = 5371.119
-#> G2 (16) = 29.23, p = 0.0224
+#> AIC = 5345.073
+#> BIC = 5418.689; SABIC = 5371.049
+#> G2 (16) = 29.16, p = 0.0229
 #> RMSEA = 0.029, CFI = NaN, TLI = NaN
 coef(mod2PL_asym, simplify=TRUE)
 #> $items
 #>           a1      d g u   logS
-#> Item.1 0.896  5.498 0 1  3.539
-#> Item.2 3.655 -3.620 0 1 -2.132
-#> Item.3 1.850  1.234 0 1 -0.477
-#> Item.4 0.577  4.488 0 1  3.731
-#> Item.5 0.688  4.122 0 1  2.182
+#> Item.1 0.896  7.009 0 1  5.046
+#> Item.2 4.718 -4.926 0 1 -2.417
+#> Item.3 1.894  1.133 0 1 -0.561
+#> Item.4 0.573  6.039 0 1  5.278
+#> Item.5 0.683  5.517 0 1  3.569
 #> 
 #> $means
 #> Theta 
@@ -3967,12 +4004,12 @@ coef(mod2PL_asym, simplify=TRUE)
 #> 
 coef(mod2PL_asym, simplify=TRUE, IRTpars=TRUE)
 #> $items
-#>            a      b g u      S
-#> Item.1 0.896 -6.135 0 1 34.444
-#> Item.2 3.655  0.991 0 1  0.119
-#> Item.3 1.850 -0.667 0 1  0.621
-#> Item.4 0.577 -7.772 0 1 41.720
-#> Item.5 0.688 -5.988 0 1  8.866
+#>            a       b g u       S
+#> Item.1 0.896  -7.822 0 1 155.432
+#> Item.2 4.718   1.044 0 1   0.089
+#> Item.3 1.894  -0.598 0 1   0.571
+#> Item.4 0.573 -10.533 0 1 195.882
+#> Item.5 0.683  -8.078 0 1  35.476
 #> 
 #> $means
 #> Theta 
@@ -3987,7 +4024,7 @@ coef(mod2PL_asym, simplify=TRUE, IRTpars=TRUE)
 anova(mod2PL, mod2PL_asym)
 #>                  AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> mod2PL      5337.610 5354.927 5356.263 5386.688 -2658.805               
-#> mod2PL_asym 5345.144 5371.119 5373.123 5418.760 -2657.572 2.466  5 0.782
+#> mod2PL_asym 5345.073 5371.049 5373.052 5418.689 -2657.537 2.537  5 0.771
 plot(mod2PL, type = 'trace')
 
 plot(mod2PL_asym, type = 'trace')

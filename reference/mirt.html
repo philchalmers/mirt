@@ -208,6 +208,8 @@ model will be fit unless otherwise specified</p></dd>
 <li><p><code>'2PLNRM'</code>, <code>'3PLNRM'</code>, <code>'3PLuNRM'</code>, and <code>'4PLNRM'</code> - 2-4 parameter nested
       logistic model, where <code>3PLNRM</code> estimates the lower asymptote only while <code>3PLuNRM</code> estimates
       the upper asymptote only (Suh and Bolt, 2010)</p></li>
+<li><p><code>'mcm'</code> - multiple-choice model containing a latent "don't know" category
+      (Thissen and Steinberg, 1984)</p></li>
 <li><p><code>'spline'</code> - spline response model with the <code>bs</code> (default)
       or the <code>ns</code> function</p></li>
 <li><p><code>'monospline'</code> - monotonic spline response model with a constrained version of the
@@ -452,7 +454,9 @@ corresponds to <code>monopoly.k * 2 + 1</code> (e.g., <code>monopoly.k = 2</code
 
 <dt id="arg-key">key<a class="anchor" aria-label="anchor" href="#arg-key"></a></dt>
 <dd><p>a numeric vector of the response scoring key. Required when using nested logit item
-types, and must be the same length as the number of items used. Items that are not nested logit
+types, and must be the same length as the number of items used. For <code>itemtype = 'mcm'</code>
+the key defines which option's slope is used to set the metric (see above).
+Items that are not nested logit or <code>'mcm'</code>
 will ignore this vector, so use <code>NA</code> in item locations that are not applicable</p></dd>
 
 
@@ -979,6 +983,28 @@ number of categories (using \(k\) for specific category instances).</p>
     response model. In the nominal model, the slope parameters defined above are constrained
     to be 1's, while the last value of the \(ak\) is freely estimated.</p></dd>
 
+  <dt>mcm</dt>
+<dd><p>Multiple-choice model of Thissen and Steinberg (1984). The \(K\) observed
+    response options are augmented with a latent "don't know" (DK) category, \(h = 0\), whose
+    members guess among the options with probabilities \(\pi_k\). Using the multidimensional
+    nominal parameterization,
+    $$P(x = k | \theta, \psi) = \frac{exp(ak_k (a' \theta) + d_k) +
+    \pi_k exp(ak_0 (a' \theta) + d_0)}{\sum_{h=0}^{K} exp(ak_h (a' \theta) + d_h)},
+    \quad \pi_k = \frac{exp(t_k)}{\sum_{j=1}^{K} exp(t_j)}$$
+    For identification \(ak_0 = d_0 = t_1 = 0\), and the \(ak\) value for the keyed
+    option is fixed to \(K\) to set the metric of the slopes. If <code>key</code> is not supplied
+    for an item then its most frequently selected option is used as the anchor. Note that this
+    choice only changes the parameterization, not the fitted model. Using <code>coef(mod, IRTpars = TRUE)</code>
+    returns the original Thissen and Steinberg (1984) parameterization for unidimensional
+    models, where the \(a_h\) and \(c_h\) contrasts sum to zero (with \(h=0\) being the
+    DK category) and \(d_k = \pi_k\).
+    NOTE: the DK parameters are only weakly identified (they are informed mainly by the
+    region of the latent trait where the DK category dominates), so the likelihood is
+    often flat, can have multiple modes, and ML estimates may drift to the boundary
+    (e.g., \(|t_k| \rightarrow \infty\)). Weakly informative priors on the \(t\) and
+    \(d\) parameters, such as <code>PRIOR = (1-J, t2, norm, 0, 1), (1-J, d1, norm, 0, 2)</code>
+    (for each \(t_k\) and \(d_k\)) in <code><a href="mirt.model.html">mirt.model</a></code>, are therefore recommended</p></dd>
+
   <dt>ggum</dt>
 <dd><p>The (multidimensional) generalized graded unfolding model is a
     class of ideal point models useful for ordinal response data. The form is
@@ -1145,6 +1171,8 @@ theory modeling with the complementary log-log link. <em>Behavior Research Metho
 Proceedings of the 1977 Computerized Adaptive Testing Conference.</p>
 <p>Thissen, D. (1982). Marginal maximum likelihood estimation for the one-parameter logistic model.
 <em>Psychometrika, 47</em>, 175-186.</p>
+<p>Thissen, D. &amp; Steinberg, L. (1984). A response model for multiple choice items.
+<em>Psychometrika, 49</em>, 501-519.</p>
 <p>Tutz, G. (1990). Sequential item response models with ordered response.
 <em>British Journal of Mathematical and Statistical Psychology, 43</em>, 39-55.</p>
 <p>Varadhan, R. &amp; Roland, C. (2008). Simple and Globally Convergent Methods for Accelerating
@@ -1994,7 +2022,7 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mirt(data = Science, model = 1, itemtype = "monopoly")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 1 factor(s).</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 74 EM iterations.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 69 EM iterations.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.1 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: BFGS </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: Ramsay </span>
@@ -2009,11 +2037,11 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> RMSEA = 0, CFI = NaN, TLI = NaN</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">monopoly</span>, simplify<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          omega   xi1   xi2    xi3 alpha1    tau2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Comfort -1.285 2.837 2.217 -1.470 -0.808   0.536</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Work    -0.453 1.376 0.694 -2.155 -0.529  -1.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Future   0.867 5.273 2.342 -1.929  0.038 -65.198</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Benefit -1.553 1.866 0.618 -1.387 -1.210   0.569</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          omega   xi1   xi2    xi3 alpha1     tau2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Comfort -1.285 2.837 2.217 -1.470 -0.809    0.536</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Work    -0.453 1.376 0.694 -2.155 -0.529   -1.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Future   0.867 5.272 2.342 -1.929  0.038 -746.378</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Benefit -1.553 1.866 0.618 -1.387 -1.211    0.569</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $means</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> F1 </span>
@@ -2137,13 +2165,13 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod1</span>, <span class="st">'time'</span><span class="op">)</span> <span class="co">#time elapsed for each estimation component</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.205  0.057  0.048  0.080  0.000  0.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.241  0.042  0.071  0.109  0.000  0.000 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># optionally use Newton-Raphson for (generally) faster convergence in the M-step's</span></span></span>
 <span class="r-in"><span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, optimizer <span class="op">=</span> <span class="st">'NR'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod1</span>, <span class="st">'time'</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.122  0.022  0.042  0.040  0.000  0.000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.146  0.026  0.049  0.055  0.000  0.001 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">mod2</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">2</span>, optimizer <span class="op">=</span> <span class="st">'NR'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># difficulty converging with reduced quadpts, reduce TOL</span></span></span>
@@ -3626,16 +3654,16 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">Science</span>, model<span class="op">=</span><span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">'hcm'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod</span>, simplify<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         a1        d log_rho1 log_rho2 log_rho3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Comfort  1 6.346368 2.244179 2.190676 1.601074</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Work     1 6.312222 2.105077 1.977293 1.493920</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Future   1 6.404150 2.202830 2.057340 1.661988</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Benefit  1 5.789862 2.108764 1.900545 1.489030</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Comfort  1 8.048967 2.410104 2.364970 1.896246</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Work     1 8.106987 2.302823 2.199202 1.832463</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Future   1 8.171649 2.381208 2.260982 1.951205</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Benefit  1 7.643334 2.311684 2.145100 1.838353</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod</span>, simplify<span class="op">=</span><span class="cn">TRUE</span>, IRTpars<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         a         b     rho1     rho2     rho3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Comfort 1 -6.346368 9.432669 8.941251 4.958352</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Work    1 -6.312222 8.207736 7.223162 4.454523</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Future  1 -6.404150 9.050591 7.825130 5.269777</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Benefit 1 -5.789862 8.238055 6.689539 4.432795</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         a         b     rho1      rho2     rho3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Comfort 1 -8.048967 11.13512 10.643715 6.660844</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Work    1 -8.106987 10.00238  9.017816 6.249259</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Future  1 -8.171649 10.81796  9.592509 7.037163</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Benefit 1 -7.643334 10.09140  8.542895 6.286179</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="mirt-47.png" alt="" width="700" height="433"></span>
@@ -3648,19 +3676,19 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span><span class="va">fs</span> <span class="op">&lt;-</span> <span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fs</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               F1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -0.50132680</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.09899027</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]  0.65833210</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]  0.65833210</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -0.09901881</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [6,] -0.92019574</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -0.50134207</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.09905817</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]  0.65825193</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]  0.65825193</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -0.09905882</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,] -0.92019798</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="itemfit.html">itemfit</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      item   S_X2 df.S_X2 RMSEA.S_X2 p.S_X2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 Comfort  4.034       6      0.000  0.672</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2    Work 10.246       8      0.027  0.248</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  Future 15.580      10      0.038  0.112</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 Benefit 11.038      10      0.016  0.355</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  Future 15.579      10      0.038  0.112</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 Benefit 11.039      10      0.016  0.355</span>
 <span class="r-in"><span><span class="fu"><a href="M2.html">M2</a></span><span class="op">(</span><span class="va">mod</span>, type <span class="op">=</span> <span class="st">'C2'</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           M2 df p RMSEA RMSEA_5 RMSEA_95   TLI   CFI</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> stats 18.141  2 0 0.144   0.088    0.207 0.746 0.915</span>
@@ -3705,27 +3733,27 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mirt(data = dat, model = model, itemtype = "5PL")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 1 factor(s).</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 215 EM iterations.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 71 EM iterations.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.1 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: BFGS </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: Ramsay </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 61</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Latent density type: Gaussian </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood = -2657.572</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood = -2657.537</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Estimated parameters: 15 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> AIC = 5345.144</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> BIC = 5418.76; SABIC = 5371.119</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> G2 (16) = 29.23, p = 0.0224</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> AIC = 5345.073</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> BIC = 5418.689; SABIC = 5371.049</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> G2 (16) = 29.16, p = 0.0229</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> RMSEA = 0.029, CFI = NaN, TLI = NaN</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod2PL_asym</span>, simplify<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           a1      d g u   logS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item.1 0.896  5.498 0 1  3.539</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item.2 3.655 -3.620 0 1 -2.132</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item.3 1.850  1.234 0 1 -0.477</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item.4 0.577  4.488 0 1  3.731</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item.5 0.688  4.122 0 1  2.182</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.1 0.896  7.009 0 1  5.046</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.2 4.718 -4.926 0 1 -2.417</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.3 1.894  1.133 0 1 -0.561</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.4 0.573  6.039 0 1  5.278</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.5 0.683  5.517 0 1  3.569</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $means</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Theta </span>
@@ -3737,12 +3765,12 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod2PL_asym</span>, simplify<span class="op">=</span><span class="cn">TRUE</span>, IRTpars<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            a      b g u      S</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item.1 0.896 -6.135 0 1 34.444</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item.2 3.655  0.991 0 1  0.119</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item.3 1.850 -0.667 0 1  0.621</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item.4 0.577 -7.772 0 1 41.720</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item.5 0.688 -5.988 0 1  8.866</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            a       b g u       S</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.1 0.896  -7.822 0 1 155.432</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.2 4.718   1.044 0 1   0.089</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.3 1.894  -0.598 0 1   0.571</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.4 0.573 -10.533 0 1 195.882</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.5 0.683  -8.078 0 1  35.476</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $means</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Theta </span>
@@ -3757,7 +3785,7 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">mod2PL</span>, <span class="va">mod2PL_asym</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                  AIC    SABIC       HQ      BIC    logLik    X2 df     p</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mod2PL      5337.610 5354.927 5356.263 5386.688 -2658.805               </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mod2PL_asym 5345.144 5371.119 5373.123 5418.760 -2657.572 2.466  5 0.782</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mod2PL_asym 5345.073 5371.049 5373.052 5418.689 -2657.537 2.537  5 0.771</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod2PL</span>, type <span class="op">=</span> <span class="st">'trace'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="mirt-50.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod2PL_asym</span>, type <span class="op">=</span> <span class="st">'trace'</span><span class="op">)</span></span></span>
