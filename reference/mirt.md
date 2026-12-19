@@ -2218,7 +2218,7 @@ itemplot(nomod, 3)
 #> mirt(data = Science, model = 1, itemtype = "ggum")
 #> 
 #> Full-information item factor analysis with 1 factor(s).
-#> Converged within 1e-04 tolerance after 110 EM iterations.
+#> Converged within 1e-04 tolerance after 118 EM iterations.
 #> mirt version: 1.49.1 
 #> M-step optimizer: nlminb 
 #> EM acceleration: Ramsay 
@@ -2234,10 +2234,10 @@ itemplot(nomod, 3)
 coef(ggum, simplify=TRUE)
 #> $items
 #>            a1    b1    t1    t2    t3
-#> Comfort 0.824 3.478 6.826 6.475 1.780
+#> Comfort 0.824 3.478 6.826 6.474 1.779
 #> Work    0.818 3.217 5.280 4.274 0.969
-#> Future  2.240 2.798 4.885 3.772 1.959
-#> Benefit 0.696 3.584 6.556 4.725 1.744
+#> Future  2.240 2.798 4.886 3.772 1.959
+#> Benefit 0.696 3.583 6.555 4.725 1.744
 #> 
 #> $means
 #> F1 
@@ -2404,13 +2404,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.241  0.042  0.071  0.109  0.000  0.000 
+#>  0.261  0.042  0.059  0.137  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.146  0.026  0.049  0.055  0.000  0.001 
+#>  0.194  0.029  0.071  0.070  0.000  0.001 
 
 mod2 <- mirt(data, 2, optimizer = 'NR')
 # difficulty converging with reduced quadpts, reduce TOL
@@ -3167,7 +3167,7 @@ print(mod)
 #>     pars = sv, solnp_args = list(eqfun = eqfun, eqB = 0, LB = LB))
 #> 
 #> Full-information item factor analysis with 1 factor(s).
-#> Converged within 1e-04 tolerance after 35 EM iterations.
+#> Converged within 1e-04 tolerance after 34 EM iterations.
 #> mirt version: 1.49.1 
 #> M-step optimizer: solnp 
 #> EM acceleration: Ramsay 
@@ -3176,9 +3176,9 @@ print(mod)
 #> 
 #> Log-likelihood = -2466.943
 #> Estimated parameters: 7 
-#> AIC = 4947.886
-#> BIC = 4982.24; SABIC = 4960.008
-#> G2 (25) = 21.81, p = 0.6468
+#> AIC = 4947.887
+#> BIC = 4982.241; SABIC = 4960.009
+#> G2 (25) = 21.81, p = 0.6467
 #> RMSEA = 0, CFI = NaN, TLI = NaN
 coef(mod)
 #> $Item_1
@@ -3207,9 +3207,9 @@ coef(mod)
 #> 
 (ds <- sapply(coef(mod)[1:5], function(x) x[,'d']))
 #>     Item_1     Item_2     Item_3     Item_4     Item_5 
-#>  1.2529512 -0.4754451 -1.2327746 -0.1681555  0.6234240 
+#>  1.2529573 -0.4754475 -1.2327338 -0.1681700  0.6233940 
 sum(ds)
-#> [1] 4.912737e-15
+#> [1] 4.718448e-15
 
 # same likelihood location as: mirt(dat, 1, itemtype = 'Rasch')
 
@@ -3614,9 +3614,9 @@ cfs <- coef(mod1, printSE=TRUE)
 (z <- cfs$lr.betas[[1]] / cfs$lr.betas[[2]])
 #>                     F1
 #> (Intercept)         NA
-#> X1           5.4728847
-#> X2          -7.9449119
-#> X3          -0.2748306
+#> X1           5.4728845
+#> X2          -7.9449116
+#> X3          -0.2748305
 ps <- round(pnorm(abs(z[,1]), lower.tail=FALSE)*2, 3)
 names(ps) <- paste0('p.', names(ps))
 ps
@@ -3834,7 +3834,7 @@ coef(dav, simplify=TRUE)
 #> Item.10 0.983 -0.323 0 1
 #> Item.11 2.220  5.538 0 1
 #> Item.12 0.168 -0.331 0 1
-#> Item.13 1.203  0.900 0 1
+#> Item.13 1.204  0.900 0 1
 #> Item.14 1.181  1.246 0 1
 #> Item.15 1.425  1.978 0 1
 #> Item.16 0.745 -0.366 0 1
@@ -3848,11 +3848,11 @@ coef(dav, simplify=TRUE)
 #> Item.24 1.359  1.342 0 1
 #> Item.25 0.778 -0.537 0 1
 #> Item.26 1.662 -0.072 0 1
-#> Item.27 2.432  3.068 0 1
+#> Item.27 2.433  3.069 0 1
 #> Item.28 1.064  0.215 0 1
 #> Item.29 0.839 -0.719 0 1
 #> Item.30 0.363 -0.228 0 1
-#> Item.31 3.098  3.231 0 1
+#> Item.31 3.098  3.232 0 1
 #> Item.32 0.159 -1.642 0 1
 #> 
 #> $means
@@ -3864,19 +3864,19 @@ coef(dav, simplify=TRUE)
 #> F1  1
 #> 
 #> $Davidian_phis
-#> [1] 1.287 0.568 0.009 0.735
+#> [1] 1.287 0.569 0.009 0.735
 #> 
 
 fs <- fscores(dav) # assume normal prior
 fs2 <- fscores(dav, use_dentype_estimate=TRUE) # use Davidian estimated prior shape
 head(cbind(fs, fs2))
-#>               F1          F1
-#> [1,]  2.63853635  2.91377395
-#> [2,]  0.11831283  0.00945258
-#> [3,]  0.04633934 -0.04960057
-#> [4,] -0.44580288 -0.46908395
-#> [5,]  0.64588007  0.55448589
-#> [6,]  0.41592327  0.29714849
+#>               F1           F1
+#> [1,]  2.63850196  2.913507306
+#> [2,]  0.11828058  0.009398115
+#> [3,]  0.04631273 -0.049648632
+#> [4,] -0.44582776 -0.469115940
+#> [5,]  0.64584834  0.554466197
+#> [6,]  0.41587557  0.297086765
 
 itemfit(dav) # assume normal prior
 #> Error: Only X2, G2, PV_Q1, PV_Q1*, infit, X2*, and X2*_df can be computed with missing data.
@@ -5087,7 +5087,7 @@ coef(mod, simplify=TRUE)
 #> Item_16  0  1  0.623 0 1    NA     NA
 #> Item_17  0  1 -0.286 0 1    NA     NA
 #> Item_18  0  1 -2.592 0 1    NA     NA
-#> Item_19  1  1     NA 0 1 2.870  0.013
+#> Item_19  1  1     NA 0 1 2.869  0.013
 #> Item_20  1  1     NA 0 1 3.716  0.832
 #> Item_21  1  1     NA 0 1 3.238  1.900
 #> Item_22  1  1     NA 0 1 4.408 -0.175
@@ -5111,36 +5111,36 @@ coef(mod, simplify=TRUE)
 #> 
 data.frame(est=coef(mod, simplify=TRUE)$items, pop=data.frame(a=as, d=ds))
 #>         est.a1 est.a2       est.d est.g est.u    est.d1      est.d2 pop.a.1
-#> Item_1       1      0  1.31305857     0     1        NA          NA       1
-#> Item_2       1      0 -0.56332864     0     1        NA          NA       1
-#> Item_3       1      0  0.30309494     0     1        NA          NA       1
-#> Item_4       1      0  0.66015389     0     1        NA          NA       1
-#> Item_5       1      0  0.39265474     0     1        NA          NA       1
-#> Item_6       1      0 -0.10531148     0     1        NA          NA       1
-#> Item_7       1      0  1.40427432     0     1        NA          NA       1
-#> Item_8       1      0 -0.14744485     0     1        NA          NA       1
-#> Item_9       1      0  2.01308521     0     1        NA          NA       1
-#> Item_10      0      1 -0.14050617     0     1        NA          NA       1
-#> Item_11      0      1  1.22726999     0     1        NA          NA       0
-#> Item_12      0      1  2.35001983     0     1        NA          NA       0
-#> Item_13      0      1 -1.42945141     0     1        NA          NA       0
-#> Item_14      0      1 -0.19283784     0     1        NA          NA       0
-#> Item_15      0      1 -0.09795121     0     1        NA          NA       0
-#> Item_16      0      1  0.62283024     0     1        NA          NA       0
-#> Item_17      0      1 -0.28628963     0     1        NA          NA       0
-#> Item_18      0      1 -2.59214201     0     1        NA          NA       0
-#> Item_19      1      1          NA     0     1 2.8695725  0.01317453       1
-#> Item_20      1      1          NA     0     1 3.7157964  0.83153895       1
-#> Item_21      1      1          NA     0     1 3.2382513  1.90019827       1
-#> Item_22      1      1          NA     0     1 4.4080982 -0.17451838       1
-#> Item_23      1      1          NA     0     1 3.5382474  0.86641588       1
-#> Item_24      1      1          NA     0     1 2.8504491  1.88960157       1
-#> Item_25      1      1          NA     0     1 1.1971435 -0.13672670       1
-#> Item_26      1      1          NA     0     1 1.0377620  0.97501232       1
-#> Item_27      1      1          NA     0     1 1.0633479  1.81833891       1
-#> Item_28      1      1          NA     0     1 0.9703907 -0.13765600       1
-#> Item_29      1      1          NA     0     1 0.9017247  1.00965278       1
-#> Item_30      1      1          NA     0     1 1.0148957  1.91392986       1
+#> Item_1       1      0  1.31304395     0     1        NA          NA       1
+#> Item_2       1      0 -0.56333715     0     1        NA          NA       1
+#> Item_3       1      0  0.30308752     0     1        NA          NA       1
+#> Item_4       1      0  0.66014568     0     1        NA          NA       1
+#> Item_5       1      0  0.39264718     0     1        NA          NA       1
+#> Item_6       1      0 -0.10531900     0     1        NA          NA       1
+#> Item_7       1      0  1.40425974     0     1        NA          NA       1
+#> Item_8       1      0 -0.14745240     0     1        NA          NA       1
+#> Item_9       1      0  2.01307364     0     1        NA          NA       1
+#> Item_10      0      1 -0.14050738     0     1        NA          NA       1
+#> Item_11      0      1  1.22727262     0     1        NA          NA       0
+#> Item_12      0      1  2.35002442     0     1        NA          NA       0
+#> Item_13      0      1 -1.42945569     0     1        NA          NA       0
+#> Item_14      0      1 -0.19283910     0     1        NA          NA       0
+#> Item_15      0      1 -0.09795237     0     1        NA          NA       0
+#> Item_16      0      1  0.62283006     0     1        NA          NA       0
+#> Item_17      0      1 -0.28629100     0     1        NA          NA       0
+#> Item_18      0      1 -2.59214890     0     1        NA          NA       0
+#> Item_19      1      1          NA     0     1 2.8694003  0.01319995       1
+#> Item_20      1      1          NA     0     1 3.7155577  0.83156644       1
+#> Item_21      1      1          NA     0     1 3.2381494  1.90023091       1
+#> Item_22      1      1          NA     0     1 4.4082257 -0.17452455       1
+#> Item_23      1      1          NA     0     1 3.5380717  0.86643956       1
+#> Item_24      1      1          NA     0     1 2.8503713  1.88963426       1
+#> Item_25      1      1          NA     0     1 1.1970480 -0.13668554       1
+#> Item_26      1      1          NA     0     1 1.0376929  0.97506915       1
+#> Item_27      1      1          NA     0     1 1.0632920  1.81841483       1
+#> Item_28      1      1          NA     0     1 0.9702814 -0.13760014       1
+#> Item_29      1      1          NA     0     1 0.9016406  1.00973122       1
+#> Item_30      1      1          NA     0     1 1.0148392  1.91401369       1
 #>         pop.a.2 pop.d.d1    pop.d.d2
 #> Item_1        0       NA  1.37095845
 #> Item_2        0       NA -0.56469817
