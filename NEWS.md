@@ -5,16 +5,8 @@
   members guess among the options. The keyed option (or the modal option when no `key` is
   supplied) anchors the slope metric, and `coef(mod, IRTpars = TRUE)` returns the
   original Thissen-Steinberg parameterization with delta-method standard errors
-  
-  
 
 # Changes in mirt 1.49
-
-- Analytic derivatives replace numerical ones for the `'5PL'`, `'CLL'`, `'ULL'`, and
-  `'ideal'` item types (parameter gradients/Hessians, `DerivTheta()` and `dP()`).
-  This fixes incorrect `'5PL'` gradients/Hessians for the `g`, `u`, and `logS`
-  parameters, the `'ideal'` `dP()` values (used by `M2()`), which were twice too
-  large, and lets `'ideal'` models compute an invertible information matrix
 
 - `fscores()` now supports plausible values for mixture models (`dentype = 'mixture-k'`) via
   `method = 'plausible'` or `plausible.draws`. Each draw samples the latent class from its

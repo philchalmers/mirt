@@ -466,7 +466,19 @@ setMethod(
     f = "dP",
     signature = signature(x = 'rating', Theta = 'matrix'),
     definition = function(x, Theta){
-        numDeriv_dP(x, Theta)
+        # boundaries Pstar_k = plogis(a'theta + d_k + c)
+        nfact <- x@nfact
+        a <- x@par[seq_len(nfact)]
+        d <- ExtractZetas(x)
+        nb <- length(d)
+        npar <- length(x@par)
+        PS <- plogis(outer(as.vector(Theta %*% a), d + x@par[npar], '+'))
+        psi <- PS * (1 - PS)
+        B1 <- array(0, c(nrow(Theta), nb, npar))
+        for(j in seq_len(nfact)) B1[,,j] <- psi * Theta[,j]
+        for(k in seq_len(nb)) B1[,k,nfact+k] <- psi[,k]
+        B1[,,npar] <- psi
+        dP_from_dp1(boundary2cat(B1))
     }
 )
 
@@ -1723,84 +1735,76 @@ setMethod(
     }
 )
 
+# analytic derivatives of the PCgraded item. The boundaries are
+# Pstar_k = prod_t pi_kt^cpow_t, pi_kt = plogis(a_t theta_t + d_kt), with
+# d_kt = phi_1t - sum_{m=2}^k exp(phi_mt), so log(Pstar_k) is a sum over factors
+derivs.PCgraded <- function(x, Theta, hess = FALSE, theta = TRUE){
+    nfact <- x@nfact
+    ncat <- x@ncat
+    nb <- ncat - 1L
+    npar <- length(x@par)
+    N <- nrow(Theta)
+    cpow <- x@cpow
+    a <- x@par[seq_len(nfact)]
+    phi <- matrix(x@par[(nfact + 1L):npar], nb, nfact)
+    dmat <- phi2d_gen(phi)
+    ephi <- exp(phi)
+    pidx <- function(m, tt) nfact + (tt - 1L) * nb + m
+    logPS <- matrix(0, N, nb)
+    L1 <- array(0, c(N, nb, npar))
+    L2 <- if(hess) array(0, c(N, nb, npar, npar)) else NULL
+    T1 <- T2 <- array(0, c(N, nb, nfact))
+    for(tt in seq_len(nfact)){
+        if(cpow[tt] == 0) next
+        PI <- plogis(outer(a[tt] * Theta[,tt], dmat[,tt], '+'))
+        logPS <- logPS + cpow[tt] * log(PI)
+        f1 <- cpow[tt] * (1 - PI)
+        f2 <- -cpow[tt] * PI * (1 - PI)
+        T1[,,tt] <- f1 * a[tt]
+        T2[,,tt] <- f2 * a[tt]^2
+        # du_kt/dpar for this factor's parameters (columns: a_t, phi_1t, ..., phi_nb,t)
+        idx <- c(tt, pidx(seq_len(nb), tt))
+        U1 <- array(0, c(N, nb, nb + 1L))
+        U1[,,1L] <- Theta[,tt]
+        U1[,,2L] <- 1
+        for(m in seq_len(nb)[-1L])
+            for(k in m:nb) U1[,k,m+1L] <- -ephi[m,tt]
+        for(p in seq_len(nb + 1L))
+            L1[,,idx[p]] <- f1 * U1[,,p]
+        if(hess){
+            for(p in seq_len(nb + 1L)){
+                for(q in p:(nb + 1L)){
+                    tmp <- f2 * U1[,,p] * U1[,,q]
+                    if(p == q && p > 2L){
+                        m <- p - 1L
+                        u2 <- matrix(0, N, nb)
+                        u2[,m:nb] <- -ephi[m,tt]
+                        tmp <- tmp + f1 * u2
+                    }
+                    L2[,,idx[p],idx[q]] <- L2[,,idx[q],idx[p]] <- tmp
+                }
+            }
+        }
+    }
+    PS <- exp(logPS)
+    B <- logP2P(PS, L1, L2)
+    ret <- list(dp1=boundary2cat(B$dp1), P=ProbTrace(x, Theta))
+    if(hess) ret$dp2 <- boundary2cat(B$dp2)
+    if(!theta) return(ret)
+    ret$dTheta <- boundary2cat(array(as.vector(PS) * T1, dim(T1)))
+    ret$d2Theta <- boundary2cat(array(as.vector(PS) * (T1^2 + T2), dim(T1)))
+    ret
+}
+
 setMethod(
     f = "Deriv",
     signature = signature(x = 'PCgraded', Theta = 'matrix'),
     definition = function(x, Theta, estHess = FALSE, offterm = numeric(1L)){
-        nfact  <- x@nfact
-        ncat   <- x@ncat
-        nbound <- ncat - 1L
-        N      <- nrow(Theta)
-        cpow   <- x@cpow
-        a      <- x@par[seq_len(nfact)]
-        phi_mat <- matrix(x@par[(nfact + 1L):length(x@par)],
-                          nrow = nbound, ncol = nfact)
-        d_mat   <- phi2d_gen(phi_mat)
-        dat     <- x@dat                                # N x ncat indicator matrix
-
-        # pi_arr[,,t]: N x nbound matrix of dimension-t boundary curves
-        pi_arr <- array(0, dim = c(N, nbound, nfact))
-        for(tt in seq_len(nfact))
-            pi_arr[, , tt] <- plogis(outer(Theta[, tt] * a[tt], d_mat[, tt], '+'))
-
-        # cumulative boundary probabilities: col k+1 holds P*_k (k = 0,...,ncat)
-        Pstar <- matrix(0, N, ncat + 1L)
-        Pstar[, 1L] <- 1
-        for(k in seq_len(nbound)){
-            prd <- rep(1, N)
-            for(tt in seq_len(nfact))
-                if(cpow[tt] == 1L) prd <- prd * pi_arr[, k, tt]
-            Pstar[, k + 1L] <- prd
-        }
-
-        P <- Pstar[, 1:ncat, drop=FALSE] - Pstar[, 2:(ncat + 1L), drop=FALSE]
-        P[P < 1e-20] <- 1e-20
-
-        const <- dat / P                                             # N x ncat
-        S <- const[, 2:ncat, drop=FALSE] - const[, 1:(ncat - 1L), drop=FALSE]  # N x nbound, S[,k] = dlogL/dP*_k
-
-        grad <- numeric(length(x@par))
-        for(tt in seq_len(nfact)){
-            if(cpow[tt] == 0L) next
-
-            Tmat <- S * (1 - pi_arr[, , tt]) * Pstar[, 2:ncat, drop=FALSE]  # N x nbound, col k = t_k
-
-            # CumT[,m] = sum_{k=m}^{nbound} Tmat[,k], via backward recursion (robust for nbound == 1)
-            CumT <- matrix(0, N, nbound)
-            CumT[, nbound] <- Tmat[, nbound]
-            if(nbound > 1L)
-                for(m in (nbound - 1L):1L)
-                    CumT[, m] <- CumT[, m + 1L] + Tmat[, m]
-
-            grad[tt] <- sum(Theta[, tt] * rowSums(Tmat))
-
-            phi_idx <- nfact + (tt - 1L) * nbound + seq_len(nbound)
-            grad[phi_idx[1L]] <- sum(CumT[, 1L])
-            if(nbound > 1L)
-                for(m in 2:nbound)
-                    grad[phi_idx[m]] <- -exp(phi_mat[m, tt]) * sum(CumT[, m])
-        }
-
-        hess <- matrix(0, length(x@par), length(x@par))
-        if(estHess && any(x@est)){
-            hess[x@est, x@est] <- numerical_deriv(x@par[x@est], EML, obj = x,
-                                                  Theta = Theta, gradient = FALSE)
-        }
-        ret <- list(grad = grad, hess = hess)
-        # if(x@any.prior) ret <- DerivativePriors(x=x, grad=ret$grad, hess=ret$hess)
-        return(ret)
-
-
-        # ret <- list(grad=numeric(length(x@par)),
-        #             hess=matrix(0, length(x@par), length(x@par)))
-        # ret$grad[x@est] <- numerical_deriv(x@par[x@est], EML, obj=x, Theta=Theta)
-        # if(estHess && any(x@est)){
-        #     ret$hess[x@est, x@est] <- numerical_deriv(x@par[x@est], EML, obj=x,
-        #                                               Theta=Theta, gradient=FALSE)
-        # }
-        # # if(x@any.prior) ret <- DerivativePriors(x=x, grad=ret$grad, hess=ret$hess)
-        # return(ret)
-
+        if(!any(x@est))
+            return(list(grad=numeric(length(x@par)),
+                        hess=matrix(0, length(x@par), length(x@par))))
+        dd <- derivs.PCgraded(x, Theta, hess=estHess, theta=FALSE)
+        Deriv_from_dp(x, Theta, dp1=dd$dp1, dp2=dd$dp2, estHess=estHess, P=dd$P)
     }
 )
 
@@ -1808,7 +1812,8 @@ setMethod(
     f = "DerivTheta",
     signature = signature(x = 'PCgraded', Theta = 'matrix'),
     definition = function(x, Theta){
-        numDeriv_DerivTheta(x, Theta)
+        dd <- derivs.PCgraded(x, Theta)
+        DerivTheta_from_arrays(dd$dTheta, dd$d2Theta)
     }
 )
 
@@ -1816,7 +1821,7 @@ setMethod(
     f = "dP",
     signature = signature(x = 'PCgraded', Theta = 'matrix'),
     definition = function(x, Theta){
-        numDeriv_dP(x, Theta)
+        dP_from_dp1(derivs.PCgraded(x, Theta, theta=FALSE)$dp1)
     }
 )
 
@@ -2527,21 +2532,68 @@ P.ggum <- function(par, Theta, ncat)
 }
 
 # complete-data derivative used in parameter estimation (here it is done numerically)
+# GGUM written as a divide-by-total model over 2*ncat terms,
+# z1_w = w*rho + A*T_w and z2_w = (M - w)*rho + A*T_w (w = 0, ..., C; M = 2C + 1),
+# with rho = sqrt(sum_d a_d^2 (theta_d - b_d)^2), A = sum_d a_d, T_w = sum_{v<=w} tau_v;
+# P_w = exp(z1_w)/S + exp(z2_w)/S. Returns dP/dpar (dp1) and theta derivatives
+derivs.ggum <- function(x, Theta){
+    D <- ncol(Theta)
+    ncat <- x@ncat
+    C <- ncat - 1L
+    M <- 2*C + 1
+    npar <- length(x@par)
+    N <- nrow(Theta)
+    a <- x@par[seq_len(D)]
+    b <- x@par[D + seq_len(D)]
+    tau <- x@par[-seq_len(2L*D)]
+    ws <- 0L:C
+    U <- Theta - matrix(b, N, D, byrow=TRUE)
+    rho <- sqrt(colSums(a^2 * t(U)^2))
+    AT <- sum(a) * c(0, cumsum(tau))
+    Z <- cbind(outer(rho, ws) + matrix(AT, N, ncat, byrow=TRUE),
+               outer(rho, M - ws) + matrix(AT, N, ncat, byrow=TRUE))
+    Z <- Z - Z[cbind(seq_len(N), max.col(Z, ties.method='first'))]
+    Pf <- exp(Z) / rowSums(exp(Z))
+    wfull <- c(ws, M - ws)
+    collapse <- function(arr){
+        d <- dim(arr)
+        R <- prod(d[-(1L:2L)])
+        arr <- array(arr, c(N, 2L*ncat, R))
+        out <- arr[, seq_len(ncat), , drop=FALSE] + arr[, ncat + seq_len(ncat), , drop=FALSE]
+        array(out, c(N, ncat, d[-(1L:2L)]))
+    }
+    Z1 <- array(0, c(N, 2L*ncat, npar))
+    for(d in seq_len(D)){
+        drho_a <- a[d] * U[,d]^2 / rho
+        drho_b <- -a[d]^2 * U[,d] / rho
+        Z1[,,d] <- outer(drho_a, wfull) + matrix(c(AT, AT) / sum(a), N, 2L*ncat, byrow=TRUE)
+        Z1[,,D+d] <- outer(drho_b, wfull)
+    }
+    Tind <- c(ws, ws)
+    for(v in seq_along(tau))
+        Z1[,,2L*D+v] <- matrix(sum(a) * (Tind >= v), N, 2L*ncat, byrow=TRUE)
+    ret <- list(dp1=collapse(dbt_derivs(Pf, Z1)$dp1))
+    dT <- d2T <- array(0, c(N, ncat, D))
+    for(d in seq_len(D)){
+        r1 <- a[d]^2 * U[,d] / rho
+        r2 <- a[d]^2 / rho - r1^2 / rho
+        tt <- dbt_derivs(Pf, array(outer(r1, wfull), c(N, 2L*ncat, 1L)),
+                         array(outer(r2, wfull), c(N, 2L*ncat, 1L, 1L)), hess=TRUE)
+        dT[,,d] <- collapse(tt$dp1)
+        d2T[,,d] <- collapse(tt$dp2)
+    }
+    ret$dTheta <- dT
+    ret$d2Theta <- d2T
+    ret
+}
+
 setMethod(
     f = "Deriv",
     signature = signature(x = 'ggum', Theta = 'matrix'),
     definition = function(x, Theta, estHess = FALSE, offterm = numeric(1L)){
-        # NOT USED, but useful for numerical checking
-        grad <- rep(0, length(x@par))
-        hess <- matrix(0, length(x@par), length(x@par))
-        grad[x@est] <- numerical_deriv(x@par[x@est], EML, obj=x, Theta=Theta,
-                                       type='Richardson')
-        if(estHess){
-            hess[x@est, x@est] <- numerical_deriv(x@par[x@est], EML, obj=x, Theta=Theta,
-                                                  gradient=FALSE, type='Richardson')
-        }
-        return(list(grad=grad, hess=hess))
-
+        ret <- .Call('dparsGGUM', x@par, Theta, x@dat, x@ncat, estHess)
+        if(x@any.prior) ret <- DerivativePriors(x=x, grad=ret$grad, hess=ret$hess)
+        ret
     }
 )
 
@@ -2550,7 +2602,8 @@ setMethod(
     f = "DerivTheta",
     signature = signature(x = 'ggum', Theta = 'matrix'),
     definition = function(x, Theta){
-        numDeriv_DerivTheta(x, Theta) #replace with analytical derivatives
+        dd <- derivs.ggum(x, Theta)
+        DerivTheta_from_arrays(dd$dTheta, dd$d2Theta)
     }
 )
 
@@ -2559,7 +2612,7 @@ setMethod(
     f = "dP",
     signature = signature(x = 'ggum', Theta = 'matrix'),
     definition = function(x, Theta){
-        numDeriv_dP(x, Theta) #replace with analytical derivatives
+        dP_from_dp1(derivs.ggum(x, Theta)$dp1)
     }
 )
 
@@ -2826,124 +2879,80 @@ setMethod(
 # Analytic Derivation is provided...
 # and it fails, numerical derivation is used.
 
-setMethod(
-  f = "Deriv",
-  signature = signature(x = 'grsmIRT', Theta = 'matrix'),
-  definition = function(x, Theta, estHess = FALSE, offterm = numeric(1L)){
-    grad <- rep(0, length(x@par))
-    hess <- matrix(0, length(x@par), length(x@par))
-
-    dat <- x@dat;
-    th1 <- Theta[,1];
-
+# analytic derivatives of the grsmIRT item: boundaries
+# Pstar_k = plogis(a * (theta + c + b_k)), par = c(a, b_1, ..., b_{ncat-1}, c)
+derivs.grsmIRT <- function(x, Theta, hess = FALSE, theta = TRUE){
     ncat <- x@ncat
-    a1 <- x@par[1]
-    d <- x@par[2:ncat]
-
-    c <- x@par[ncat+1]
-    nr <- length(th1);
-    nc <- ncat - 1
-
-    beta.mean <- mean(d)
-    beta.mat <- matrix(d, nrow=nr, ncol=nc, byrow=TRUE)
-
-    Sigma.mat <- (beta.mat - beta.mean)
-    th1.mat <- matrix(th1, nr, nc)
-    B.mat <- th1.mat + c + beta.mat
-
-    lam.star.mat <- exp(-a1*B.mat)
-    lam.mat <- cbind(lam.star.mat, 1)-cbind(0, lam.star.mat)
-
-    P.star <- 1/(1+lam.star.mat)
-    Q.star <- 1- P.star
-    P <- P.star[,-nc] - P.star[,-1]
-    inv.P <- 1/P
-
-    #when a1*B.mat >30, inv.P would be overflow...
-
-    PQ.star <- P.star*Q.star
-
-    P.star.a1 <- PQ.star*B.mat
-    P.star.beta <- list()
-
-    for (i in seq_len(ncat-1))
-      P.star.beta[[i]] <- matrix(0, nr, nc)
-
-    for (i in seq_len(ncat-1))
-      P.star.beta[[i]][,i] <- (PQ.star*a1)[,i]
-
-    P.star.c <- PQ.star*a1
-
-    P.a1 <- matrix(NA, nr, ncat);
-    P.c <- matrix(NA, nr, ncat);
-    P.beta <- list(); for (i in 1:(ncat-1)) P.beta[[i]] <- matrix(NA, nr, ncat);
-
-    P.a1[, 2:nc] <- inv.P*(P.star.a1[,-nc] - P.star.a1[, -1])
-
-    for (i in seq_len(ncat-1))
-      P.beta[[i]][, 2:nc] <- inv.P*(P.star.beta[[i]][, -nc] - P.star.beta[[i]][, -1])
-
-    P.c[, 2:nc] <- inv.P * (P.star.c[, -nc] - P.star.c[, -1])
-
-    # the first response category
-    P.a1[,1] <- -P.star[,1]*B.mat[,1]
-    for (i in 2:(ncat-1))
-      P.beta[[i]][,1] <- 0
-
-    P.beta[[1]][,1] <- -P.star[,1]*a1
-    P.c[,1] <- -P.star[,1]*a1
-
-    # the last response category
-    P.a1[,ncat]=Q.star[,ncat-1]*B.mat[,ncat-1]
-
-    for (i in seq_len(ncat-2))
-      P.beta[[i]][,ncat] <- 0
-
-    P.beta[[ncat-1]][,ncat] <- Q.star[,ncat-1]*a1
-    P.c[,ncat] <- Q.star[,ncat-1]*a1
-
-
-    grad[1] <- sum(P.a1 * dat)
-    for (i in seq_len(ncat-1))
-      grad[i+1] <- sum(P.beta[[i]] *dat)
-    grad[ncat+1] <- sum(P.c * dat)
-
-    grad[!x@est] <- 0
-
-    Nest <- is.nan(grad) | is.infinite(grad)
-
-    if (sum(Nest)>0) {
-      grad <- rep(0, length(x@par))
-      grad[x@est & Nest] <- numerical_deriv(x@par[x@est & Nest], EML, obj=x,
-                                            Theta=Theta)
+    npar <- length(x@par)
+    nb <- ncat - 1L
+    N <- nrow(Theta)
+    a <- x@par[1L]
+    b <- x@par[2L:ncat]
+    cc <- x@par[npar]
+    th <- Theta[,1L]
+    ret <- list(dp1=array(0, c(N, ncat, npar)), dTheta=array(0, c(N, ncat, 1L)),
+                d2Theta=array(0, c(N, ncat, 1L)))
+    if(hess) ret$dp2 <- array(0, c(N, ncat, npar, npar))
+    # ProbTrace() returns a constant when the b's are not decreasing
+    if(!all(b == sort(b, decreasing=TRUE))) return(ret)
+    U <- outer(th + cc, b, '+')
+    PS <- plogis(a * U)
+    psi <- PS * (1 - PS)
+    psi2 <- psi * (1 - 2 * PS)
+    B1 <- array(0, c(N, nb, npar))
+    B1[,,1L] <- psi * U
+    for(k in seq_len(nb)) B1[,k,k+1L] <- psi[,k] * a
+    B1[,,npar] <- psi * a
+    ret$dp1 <- boundary2cat(B1)
+    if(hess){
+        # w = a*U: w_a = U, w_b = w_c = a, w_ab = w_ac = 1
+        W1 <- B1 / array(psi, dim(B1))
+        B2 <- array(0, c(N, nb, npar, npar))
+        for(p in seq_len(npar))
+            for(q in p:npar)
+                B2[,,p,q] <- B2[,,q,p] <- psi2 * W1[,,p] * W1[,,q]
+        B2[,,1L,npar] <- B2[,,npar,1L] <- B2[,,1L,npar] + psi
+        for(k in seq_len(nb))
+            B2[,k,1L,k+1L] <- B2[,k,k+1L,1L] <- B2[,k,1L,k+1L] + psi[,k]
+        ret$dp2 <- boundary2cat(B2)
     }
+    if(theta){
+        ret$dTheta <- boundary2cat(array(psi * a, c(N, nb, 1L)))
+        ret$d2Theta <- boundary2cat(array(psi2 * a^2, c(N, nb, 1L)))
+    }
+    ret
+}
 
-    if(estHess && any(x@est))
-      hess[x@est, x@est] <- numerical_deriv(x@par[x@est], EML, obj=x,
-                                              Theta=Theta, gradient=FALSE)
-    ret <- list(grad=grad, hess=hess)
-    if(x@any.prior) ret <- DerivativePriors(x=x, grad=ret$grad, hess=ret$hess)
-    return(ret)
-  }
+setMethod(
+    f = "Deriv",
+    signature = signature(x = 'grsmIRT', Theta = 'matrix'),
+    definition = function(x, Theta, estHess = FALSE, offterm = numeric(1L)){
+        if(!any(x@est))
+            return(list(grad=numeric(length(x@par)),
+                        hess=matrix(0, length(x@par), length(x@par))))
+        dd <- derivs.grsmIRT(x, Theta, hess=estHess, theta=FALSE)
+        Deriv_from_dp(x, Theta, dp1=dd$dp1, dp2=dd$dp2, estHess=estHess)
+    }
 )
 
 
 # derivative of the model wft to the Theta values (done numerically here)
 setMethod(
-  f = "DerivTheta",
-  signature = signature(x = 'grsmIRT', Theta = 'matrix'),
-  definition = function(x, Theta){
-    numDeriv_DerivTheta(x, Theta) #replace with analytical derivatives
-  }
+    f = "DerivTheta",
+    signature = signature(x = 'grsmIRT', Theta = 'matrix'),
+    definition = function(x, Theta){
+        dd <- derivs.grsmIRT(x, Theta)
+        DerivTheta_from_arrays(dd$dTheta, dd$d2Theta)
+    }
 )
 
 # derivative of the probability trace line function wrt Theta (done numerically here)
 setMethod(
-  f = "dP",
-  signature = signature(x = 'grsmIRT', Theta = 'matrix'),
-  definition = function(x, Theta){
-    numDeriv_dP(x, Theta) #replace with analytical derivatives
-  }
+    f = "dP",
+    signature = signature(x = 'grsmIRT', Theta = 'matrix'),
+    definition = function(x, Theta){
+        dP_from_dp1(derivs.grsmIRT(x, Theta, theta=FALSE)$dp1)
+    }
 )
 
 # defines how the item should be initiallized with the S4 function new()
@@ -3049,12 +3058,8 @@ setMethod(
         if(nrow(x@fixed.design) > 1L && ncol(x@fixed.design) > 0L)
             Theta <- cbind(x@fixed.design, Theta)
         ret <- .Call("dparsgpcmIRT", x@par, Theta, offterm, x@dat,
-                     length(x@par) - ncol(Theta), FALSE)
-        hess <- matrix(0, length(x@par), length(x@par))
-        if(estHess && any(x@est))
-            hess[x@est, x@est] <- numerical_deriv(x@par[x@est], EML, obj=x,
-                                                    Theta=Theta, gradient=FALSE)
-        ret <- list(grad=ret$grad, hess=hess)
+                     length(x@par) - ncol(Theta), estHess)
+        if(!estHess) ret$hess <- matrix(0, length(x@par), length(x@par))
         if(x@any.prior) ret <- DerivativePriors(x=x, grad=ret$grad, hess=ret$hess)
         return(ret)
     }
@@ -3086,7 +3091,22 @@ setMethod(
     f = "dP",
     signature = signature(x = 'gpcmIRT', Theta = 'matrix'),
     definition = function(x, Theta){
-        numDeriv_dP(x, Theta) #replace with analytical derivatives
+        # z_k = sum_{l<=k} [a(theta - b_l) + c], k = 0, ..., ncat-1
+        ncat <- x@ncat
+        npar <- length(x@par)
+        a <- x@par[1L]
+        b <- x@par[2L:ncat]
+        th <- Theta[,1L]
+        N <- length(th)
+        ks <- 0L:(ncat - 1L)
+        bsum <- c(0, cumsum(b))
+        Z1 <- array(0, c(N, ncat, npar))
+        Z1[,,1L] <- outer(th, ks) - matrix(bsum, N, ncat, byrow=TRUE)
+        for(l in seq_along(b))
+            Z1[,,l+1L] <- matrix(-a * (ks >= l), N, ncat, byrow=TRUE)
+        Z1[,,npar] <- matrix(ks, N, ncat, byrow=TRUE)
+        P <- ProbTrace(x, Theta)
+        dP_from_dp1(dbt_derivs(P, Z1)$dp1)
     }
 )
 
@@ -3164,19 +3184,48 @@ setMethod(
     }
 )
 
+# divide-by-total derivative structure of the monopoly item:
+# z_j = xi_j + j * m(theta), with m() the monotone polynomial (see src/dpars.cpp)
+derivs.monopoly <- function(x, Theta, hess = FALSE, theta = TRUE){
+    ncat <- x@ncat
+    npar <- length(x@par)
+    N <- nrow(Theta)
+    k <- x@k
+    np <- 2L*k + 1L
+    md <- .Call('monopolyDerivs', x@par, Theta, ncat, k)
+    loc <- c(1L, ncat + seq_len(np - 1L))
+    js <- 0L:(ncat - 1L)
+    Z1 <- array(0, c(N, ncat, npar))
+    for(l in seq_len(ncat - 1L))
+        Z1[,,l+1L] <- matrix(as.numeric(js >= l), N, ncat, byrow=TRUE)
+    for(r in seq_len(np))
+        Z1[,,loc[r]] <- outer(md$M1[,r], js)
+    Z2 <- NULL
+    if(hess){
+        Z2 <- array(0, c(N, ncat, npar, npar))
+        for(r in seq_len(np))
+            for(t in seq_len(np))
+                Z2[,,loc[r],loc[t]] <- outer(md$M2[,(r-1L)*np + t], js)
+    }
+    P <- ProbTrace(x, Theta)
+    ret <- dbt_derivs(P, Z1, Z2, hess=hess)
+    if(!theta) return(ret)
+    # theta derivatives: dz_j/dtheta = j m'(theta), d2z_j/dtheta2 = j m''(theta)
+    T1 <- array(outer(md$dm, js), c(N, ncat, 1L))
+    T2 <- array(outer(md$d2m, js), c(N, ncat, 1L, 1L))
+    tt <- dbt_derivs(P, T1, T2, hess=TRUE)
+    ret$dTheta <- tt$dp1
+    ret$d2Theta <- array(tt$dp2, c(N, ncat, 1L))
+    ret
+}
+
 setMethod(
     f = "Deriv",
     signature = signature(x = 'monopoly', Theta = 'matrix'),
     definition = function(x, Theta, estHess = FALSE, offterm = numeric(1L)){
         if(nrow(x@fixed.design) > 1L && ncol(x@fixed.design) > 0L)
             Theta <- cbind(x@fixed.design, Theta)
-        grad <- numeric(length(x@par))
-        grad[x@est] <- numerical_deriv(x@par[x@est], EML, obj=x, Theta=Theta)
-        hess <- matrix(0, length(x@par), length(x@par))
-        if(estHess && any(x@est))
-            hess[x@est, x@est] <- numerical_deriv(x@par[x@est], EML, obj=x,
-                                                  Theta=Theta, gradient=FALSE)
-        ret <- list(grad=grad, hess=hess)
+        ret <- .Call('dparsMonopoly', x@par, Theta, x@dat, x@ncat, x@k, estHess)
         if(x@any.prior) ret <- DerivativePriors(x=x, grad=ret$grad, hess=ret$hess)
         return(ret)
     }
@@ -3187,7 +3236,8 @@ setMethod(
     f = "DerivTheta",
     signature = signature(x = 'monopoly', Theta = 'matrix'),
     definition = function(x, Theta){
-        numDeriv_DerivTheta(x, Theta) #replace with analytical derivatives
+        dd <- derivs.monopoly(x, Theta)
+        DerivTheta_from_arrays(dd$dTheta, dd$d2Theta)
     }
 )
 
@@ -3196,7 +3246,7 @@ setMethod(
     f = "dP",
     signature = signature(x = 'monopoly', Theta = 'matrix'),
     definition = function(x, Theta){
-        numDeriv_dP(x, Theta) #replace with analytical derivatives
+        dP_from_dp1(derivs.monopoly(x, Theta, theta=FALSE)$dp1)
     }
 )
 
@@ -3290,63 +3340,68 @@ setMethod(
 )
 
 # complete-data derivative used in parameter estimation (here it is done numerically)
+# analytic derivatives of the sequential item: with Psi_k = plogis(a'theta + d_k),
+# log P_k = sum_{j<k} log(Psi_j) + log(1 - Psi_k) (the last term absent for k = ncat)
+derivs.sequential <- function(x, Theta, hess = FALSE, theta = TRUE){
+    nfact <- ncol(Theta)
+    ncat <- x@ncat
+    nb <- ncat - 1L
+    npar <- length(x@par)
+    N <- nrow(Theta)
+    a <- x@par[seq_len(nfact)]
+    Psi <- plogis(outer(as.vector(Theta %*% a), x@par[-seq_len(nfact)], '+'))
+    # F1[,k,j], F2[,k,j]: first/second derivative of the log P_k term in z_j
+    F1 <- F2 <- array(0, c(N, ncat, nb))
+    for(k in seq_len(ncat)){
+        for(j in seq_len(nb)){
+            if(j < k){
+                F1[,k,j] <- 1 - Psi[,j]
+                F2[,k,j] <- -Psi[,j] * (1 - Psi[,j])
+            } else if(j == k){
+                F1[,k,j] <- -Psi[,j]
+                F2[,k,j] <- -Psi[,j] * (1 - Psi[,j])
+            }
+        }
+    }
+    # dz_j/dpar: theta for the slopes, 1 for d_j
+    X <- function(j, p) if(p <= nfact) Theta[,p] else as.numeric(p - nfact == j)
+    L1 <- array(0, c(N, ncat, npar))
+    for(p in seq_len(npar))
+        for(j in seq_len(nb))
+            L1[,,p] <- L1[,,p] + F1[,,j] * X(j, p)
+    L2 <- NULL
+    if(hess){
+        L2 <- array(0, c(N, ncat, npar, npar))
+        for(p in seq_len(npar))
+            for(q in p:npar)
+                for(j in seq_len(nb))
+                    L2[,,p,q] <- L2[,,q,p] <- L2[,,p,q] + F2[,,j] * (X(j, p) * X(j, q))
+    }
+    P <- ProbTrace(x, Theta)
+    ret <- logP2P(P, L1, L2)
+    ret$P <- P
+    if(!theta) return(ret)
+    T1 <- T2 <- array(0, c(N, ncat, nfact))
+    for(f in seq_len(nfact)){
+        for(j in seq_len(nb)){
+            T1[,,f] <- T1[,,f] + F1[,,j] * a[f]
+            T2[,,f] <- T2[,,f] + F2[,,j] * a[f]^2
+        }
+    }
+    ret$dTheta <- array(as.vector(P) * T1, dim(T1))
+    ret$d2Theta <- array(as.vector(P) * (T1^2 + T2), dim(T1))
+    ret
+}
+
 setMethod(
     f = "Deriv",
     signature = signature(x = 'sequential', Theta = 'matrix'),
     definition = function(x, Theta, estHess = FALSE, offterm = numeric(1L)){
-        dplist <- ProbTrace(x, Theta, itemexp=TRUE)
-        P <- dplist$P
-        Psi <- dplist$Psi
-        Psi2 <- Psi^2
-        ncat <- x@ncat
-        nfact <- ncol(Theta)
-        Pgrad <- vector("list", length(x@par))
-        storage <- matrix(0, nrow(Theta), ncat)
-        # as
-        ind <- 1L
-        for(fact in seq_len(nfact)){
-            for(cat in seq_len(ncat)){
-                collecta <- (cat - 1) * Theta[,fact] * P[,cat]
-                tmp <- Psi[,1L:cat, drop=FALSE]
-                prodtmp <- apply(tmp, 1L, prod)
-                if(cat > 1L){
-                    for(tcat in seq_len(cat-1L)){
-                        collecta <- collecta -
-                            Theta[,fact] * (Psi[,tcat+1L] * P[,cat])
-                    }
-                }
-                collecta <- collecta + prodtmp *
-                    (Theta[,fact] * (Psi2[,cat + 1L] - Psi[,cat + 1L]))
-                storage[,cat] <- collecta
-            }
-            Pgrad[[ind]] <- storage
-            ind <- ind + 1L
-        }
-        #ds
-        for(cat in seq_len(ncat-1L)){
-            tmp <- Psi[,1L:cat, drop=FALSE]
-            prodtmp <- apply(tmp, 1L, prod)
-            for(tcat in 1L:ncat){
-                if(tcat < cat){
-                    storage[,tcat] <- 0
-                } else if(tcat == cat){
-                    storage[,tcat] <- prodtmp * (Psi2[,cat + 1L] - Psi[,cat + 1L])
-                } else {
-                    storage[,tcat] <- P[,tcat] - Psi[,cat + 1L] * P[,tcat]
-                }
-            }
-            Pgrad[[ind]] <- storage
-            ind <- ind + 1L
-        }
-        Pgrad <- array(do.call(c, Pgrad), c(nrow(Theta), x@ncat, length(x@par)))
-        grad <- symbolicGrad_par(x, Theta, dp1=Pgrad, P=P)
-        hess <- matrix(0, length(x@par), length(x@par))
-        if(estHess && any(x@est)){
-            # grad[x@est] <- numerical_deriv(x@par[x@est], EML, obj=x, Theta=Theta)
-            hess[x@est, x@est] <- numerical_deriv(x@par[x@est], EML, obj=x,
-                                                  Theta=Theta, gradient=FALSE)
-        }
-        return(list(grad=grad, hess=hess)) #TODO replace with analytic derivatives
+        if(!any(x@est))
+            return(list(grad=numeric(length(x@par)),
+                        hess=matrix(0, length(x@par), length(x@par))))
+        dd <- derivs.sequential(x, Theta, hess=estHess, theta=FALSE)
+        Deriv_from_dp(x, Theta, dp1=dd$dp1, dp2=dd$dp2, estHess=estHess, P=dd$P)
     }
 )
 
@@ -3355,7 +3410,8 @@ setMethod(
     f = "DerivTheta",
     signature = signature(x = 'sequential', Theta = 'matrix'),
     definition = function(x, Theta){
-        numDeriv_DerivTheta(x, Theta) #replace with analytical derivatives
+        dd <- derivs.sequential(x, Theta)
+        DerivTheta_from_arrays(dd$dTheta, dd$d2Theta)
     }
 )
 
@@ -3364,7 +3420,7 @@ setMethod(
     f = "dP",
     signature = signature(x = 'sequential', Theta = 'matrix'),
     definition = function(x, Theta){
-        numDeriv_dP(x, Theta) #replace with analytical derivatives
+        dP_from_dp1(derivs.sequential(x, Theta, theta=FALSE)$dp1)
     }
 )
 
@@ -4023,22 +4079,81 @@ setMethod(
 )
 
 # complete-data derivative used in parameter estimation
+# first and second derivatives of g(x) = log(fn(x)) for the Luo (2001) folding functions
+Lui2001.dlogfn <- function(fn){
+    same <- function(f) identical(fn, f, ignore.environment=TRUE, ignore.bytecode=TRUE,
+                                  ignore.srcref=TRUE)
+    if(same(P.Lui2001.alm)) return(list(d1=function(x) sign(x), d2=function(x) 0 * x))
+    if(same(P.Lui2001.sslm)) return(list(d1=function(x) 2 * x, d2=function(x) 0 * x + 2))
+    if(same(P.Lui2001.paralla)) return(list(d1=function(x) 2 / x, d2=function(x) -2 / x^2))
+    if(same(P.Lui2001.hcm)) return(list(d1=function(x) tanh(x), d2=function(x) 1 - tanh(x)^2))
+    stop('Unknown Luo (2001) folding function', call.=FALSE)
+}
+
+# The Luo (2001) item is divide-by-total: the common denominator prod_i
+# (fn(rho_i) + fn(dT)) cancels, leaving P_k proportional to exp(z_k) with
+# z_k = sum_{i<k} log fn(rho_i) + (C + 1 - k) log fn(dT), dT = a'theta + d, rho = exp(par)
+derivs.Luo2001 <- function(x, Theta, hess = FALSE, theta = TRUE){
+    nfact <- ncol(Theta)
+    ncat <- x@ncat
+    C <- ncat - 1L
+    npar <- length(x@par)
+    N <- nrow(Theta)
+    g <- Lui2001.dlogfn(x@fn)
+    a <- x@par[seq_len(nfact)]
+    dT <- as.vector(Theta %*% a + x@par[nfact + 1L])
+    rho <- exp(x@par[nfact + 1L + seq_len(C)])
+    wk <- C + 1L - seq_len(ncat)
+    g1 <- g$d1(dT)
+    g2 <- g$d2(dT)
+    X <- cbind(Theta, 1)
+    Z1 <- array(0, c(N, ncat, npar))
+    for(p in seq_len(nfact + 1L))
+        Z1[,,p] <- outer(g1 * X[,p], wk)
+    rg1 <- g$d1(rho) * rho
+    for(i in seq_len(C))
+        Z1[,,nfact + 1L + i] <- matrix(rg1[i] * (i < seq_len(ncat)), N, ncat, byrow=TRUE)
+    Z2 <- NULL
+    if(hess){
+        Z2 <- array(0, c(N, ncat, npar, npar))
+        for(p in seq_len(nfact + 1L))
+            for(q in p:(nfact + 1L))
+                Z2[,,p,q] <- Z2[,,q,p] <- outer(g2 * X[,p] * X[,q], wk)
+        rg2 <- g$d2(rho) * rho^2 + rg1
+        for(i in seq_len(C)){
+            ii <- nfact + 1L + i
+            Z2[,,ii,ii] <- matrix(rg2[i] * (i < seq_len(ncat)), N, ncat, byrow=TRUE)
+        }
+    }
+    # P_k = exp(z_k) / sum_j exp(z_j); same values as P.Lui2001(), computed directly
+    lrho <- log(x@fn(rho))
+    z <- matrix(c(0, cumsum(lrho)), N, ncat, byrow=TRUE) + outer(log(x@fn(dT)), wk)
+    z <- z - z[cbind(seq_len(N), max.col(z, ties.method='first'))]
+    P <- exp(z) / rowSums(exp(z))
+    ret <- dbt_derivs(P, Z1, Z2, hess=hess)
+    ret$P <- P
+    if(!theta) return(ret)
+    dT1 <- d2T <- array(0, c(N, ncat, nfact))
+    for(f in seq_len(nfact)){
+        tt <- dbt_derivs(P, array(outer(g1 * a[f], wk), c(N, ncat, 1L)),
+                         array(outer(g2 * a[f]^2, wk), c(N, ncat, 1L, 1L)), hess=TRUE)
+        dT1[,,f] <- tt$dp1
+        d2T[,,f] <- tt$dp2
+    }
+    ret$dTheta <- dT1
+    ret$d2Theta <- d2T
+    ret
+}
+
 setMethod(
     f = "Deriv",
     signature = signature(x = 'Luo2001', Theta = 'matrix'),
     definition = function(x, Theta, estHess = FALSE, offterm = numeric(1L)){
-        grad <- rep(0, length(x@par))
-        hess <- matrix(0, length(x@par), length(x@par))
-        if(any(x@est)){
-            # grad[x@est] <- numerical_deriv(x@par[x@est], EML, obj=x, Theta=Theta)
-            grad <- dLL.Lui2001(x@par, Theta=Theta, dat=x@dat,
-                        ncat=x@ncat, fn=x@fn, d.fn=x@dfn)
-            if(estHess){
-                hess[x@est, x@est] <- numerical_deriv(x@par[x@est], EML, obj=x,
-                                                      Theta=Theta, gradient=FALSE)
-            }
-        }
-        return(list(grad=grad, hess=hess)) #TODO replace with analytic derivatives
+        if(!any(x@est))
+            return(list(grad=numeric(length(x@par)),
+                        hess=matrix(0, length(x@par), length(x@par))))
+        dd <- derivs.Luo2001(x, Theta, hess=estHess, theta=FALSE)
+        Deriv_from_dp(x, Theta, dp1=dd$dp1, dp2=dd$dp2, estHess=estHess, P=dd$P)
     }
 )
 
@@ -4047,7 +4162,8 @@ setMethod(
     f = "DerivTheta",
     signature = signature(x = 'Luo2001', Theta = 'matrix'),
     definition = function(x, Theta){
-        numDeriv_DerivTheta(x, Theta) #replace with analytical derivatives
+        dd <- derivs.Luo2001(x, Theta)
+        DerivTheta_from_arrays(dd$dTheta, dd$d2Theta)
     }
 )
 
@@ -4056,7 +4172,7 @@ setMethod(
     f = "dP",
     signature = signature(x = 'Luo2001', Theta = 'matrix'),
     definition = function(x, Theta){
-        numDeriv_dP(x, Theta) #replace with analytical derivatives
+        dP_from_dp1(derivs.Luo2001(x, Theta, theta=FALSE)$dp1)
     }
 )
 

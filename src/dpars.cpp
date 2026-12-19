@@ -1315,14 +1315,46 @@ RcppExport SEXP dparsPoly(SEXP Rpar, SEXP RTheta, SEXP Rot, SEXP Rdat, SEXP Rnze
 	END_RCPP
 }
 
+static void dbt_accumulate(vector<double> &grad, NumericMatrix &hess,
+    const vector<double> &P, const vector<double> &r, const vector<double> &z1,
+    const vector<double> &z2, const int &ncat, const int &npar, const int &estHess)
+{
+    double n = 0.0;
+    for(int j = 0; j < ncat; ++j) n += r[j];
+    vector<double> zbar(npar, 0.0);
+    for(int j = 0; j < ncat; ++j)
+        for(int p = 0; p < npar; ++p)
+            zbar[p] += P[j] * z1[j*npar + p];
+    for(int p = 0; p < npar; ++p){
+        double tmp = 0.0;
+        for(int j = 0; j < ncat; ++j) tmp += r[j] * z1[j*npar + p];
+        grad[p] += tmp - n * zbar[p];
+    }
+    if(!estHess) return;
+    const bool has2 = z2.size() > 0;
+    for(int p = 0; p < npar; ++p){
+        for(int q = p; q < npar; ++q){
+            double cov = 0.0, rz2 = 0.0, z2bar = 0.0;
+            for(int j = 0; j < ncat; ++j){
+                cov += P[j] * z1[j*npar + p] * z1[j*npar + q];
+                if(has2){
+                    const double v = z2[(j*npar + p)*npar + q];
+                    rz2 += r[j] * v;
+                    z2bar += P[j] * v;
+                }
+            }
+            cov -= zbar[p] * zbar[q];
+            const double h = rz2 - n * (z2bar + cov);
+            hess(p,q) += h;
+            if(p != q) hess(q,p) += h;
+        }
+    }
+}
+
 void d_gpcmIRT(vector<double> &grad, NumericMatrix &hess, const vector<double> &par,
     const NumericMatrix &Theta, const NumericVector &ot, const NumericMatrix &dat,
     const int &N, const int &nfact, const int &nzeta, const int &estHess)
 {
-    if(estHess){
-         d_numerical(grad, hess, par, Theta, ot,
-            dat, N, nfact, nzeta + 1, 0, estHess, 6);
-    }
     vector<double> Pprob(N * (nzeta + 1));
     P_gpcmIRT(Pprob, par, Theta, ot, N, 1, nzeta);
     const NumericMatrix P = vec2mat(Pprob, N, nzeta + 1);
@@ -1359,6 +1391,31 @@ void d_gpcmIRT(vector<double> &grad, NumericMatrix &hess, const vector<double> &
                 grad[j+1] += dat(i,k) * psib;
             for (int k = j+1; k < ncat; ++k)
                 grad[j+1] += r1_P[k] * (-a * P(i,k) + P(i,k) * psib );
+        }
+    }
+    if(estHess){
+        // z_j = sum_{l<=j} [a(theta - b_l) + c]; dz_j/da = j*theta - bsum_j,
+        // dz_j/db_l = -a 1(l <= j), dz_j/dc = j, d2z_j/(da db_l) = -1(l <= j)
+        vector<double> z1(ncat * parsize), z2(ncat * parsize * parsize, 0.0);
+        for(int j = 0; j < ncat; ++j){
+            for(int l = 1; l < ncat; ++l){
+                if(l <= j){
+                    z2[(j*parsize + 0)*parsize + l] = -1.0;
+                    z2[(j*parsize + l)*parsize + 0] = -1.0;
+                }
+            }
+        }
+        vector<double> gtmp(parsize), Pi(ncat), ri(ncat);
+        for(int i = 0; i < N; ++i){
+            for(int j = 0; j < ncat; ++j){
+                Pi[j] = P(i,j);
+                ri[j] = dat(i,j);
+                z1[j*parsize] = j * Theta(i,0) - bsum[j];
+                for(int l = 1; l < ncat; ++l)
+                    z1[j*parsize + l] = (l <= j) ? -a : 0.0;
+                z1[j*parsize + parsize - 1] = j;
+            }
+            dbt_accumulate(gtmp, hess, Pi, ri, z1, z2, ncat, parsize, estHess);
         }
     }
 }
@@ -1611,6 +1668,27 @@ void d_ggum(vector<double> &grad, NumericMatrix &hess, const vector<double> &par
 //     END_RCPP
 // }
 
+RcppExport SEXP dparsGGUM(SEXP Rpar, SEXP RTheta, SEXP Rdat, SEXP Rncat, SEXP RestHess)
+{
+    BEGIN_RCPP
+
+    const vector<double> par = as< vector<double> >(Rpar);
+    const NumericMatrix Theta(RTheta);
+    const NumericMatrix dat(Rdat);
+    const int ncat = as<int>(Rncat);
+    const int estHess = as<int>(RestHess);
+    const int npar = par.size();
+    NumericMatrix hess(npar, npar);
+    vector<double> grad(npar, 0.0);
+    d_ggum(grad, hess, par, Theta, dat, Theta.nrow(), Theta.ncol(), ncat, estHess);
+    List ret;
+    ret["grad"] = wrap(grad);
+    ret["hess"] = hess;
+    return(ret);
+
+    END_RCPP
+}
+
 static void d_priors(vector<double> &grad, NumericMatrix &hess, const int &ind,
     const int &prior_type, const double &prior_1, const double &prior_2, const double &par)
 {
@@ -1678,6 +1756,225 @@ static void d_ideal(vector<double> &grad, NumericMatrix &hess, const vector<doub
                     hess(j,k) += h * x[j] * x[k];
         }
     }
+}
+
+// ---- monopoly: analytic derivatives ----
+// m(theta) = int_0^theta p(s) ds with p(s) = exp(omega) prod_i q_i(s),
+// q_i(s) = 1 - 2 alpha_i s + (alpha_i^2 + exp(tau_i)) s^2. The polynomial
+// parameters are ordered r = (omega, alpha_1, tau_1, ..., alpha_k, tau_k).
+
+static vector<double> polymul(const vector<double> &a, const vector<double> &b)
+{
+    vector<double> out(a.size() + b.size() - 1, 0.0);
+    for(size_t i = 0; i < a.size(); ++i)
+        for(size_t j = 0; j < b.size(); ++j)
+            out[i+j] += a[i] * b[j];
+    return out;
+}
+
+// int_0^x sum_n c_n s^n ds
+static double polyint_eval(const vector<double> &c, const double &x)
+{
+    double out = 0.0;
+    for(int n = c.size() - 1; n >= 0; --n)
+        out = out * x + c[n] / (n + 1.0);
+    return out * x;
+}
+
+static double poly_eval(const vector<double> &c, const double &x)
+{
+    double out = 0.0;
+    for(int n = c.size() - 1; n >= 0; --n)
+        out = out * x + c[n];
+    return out;
+}
+
+static double polyderiv_eval(const vector<double> &c, const double &x)
+{
+    double out = 0.0;
+    for(int n = c.size() - 1; n >= 1; --n)
+        out = out * x + n * c[n];
+    return out;
+}
+
+// polynomial factor i under derivative type: 0 = q_i, 1 = d/dalpha, 2 = d/dtau,
+// 3 = d2/dalpha2, 4 = d2/dtau2, 5 = d2/(dalpha dtau)
+static vector<double> monopoly_factor(const double &alpha, const double &tau, const int &type)
+{
+    vector<double> f(3, 0.0);
+    const double et = exp(tau);
+    switch(type){
+        case 0: f[0] = 1.0; f[1] = -2.0 * alpha; f[2] = alpha*alpha + et; break;
+        case 1: f[1] = -2.0; f[2] = 2.0 * alpha; break;
+        case 2: f[2] = et; break;
+        case 3: f[2] = 2.0; break;
+        case 4: f[2] = et; break;
+        default: break;
+    }
+    return f;
+}
+
+static vector<double> monopoly_build(const double &omega, const vector<double> &alpha,
+    const vector<double> &tau, const vector<int> &types)
+{
+    vector<double> out(1, exp(omega));
+    for(size_t i = 0; i < alpha.size(); ++i)
+        out = polymul(out, monopoly_factor(alpha[i], tau[i], types[i]));
+    return out;
+}
+
+// coefficient vectors of p, dp/dr, and d2p/(dr ds) for r, s over the 2k+1 polynomial parameters
+static void monopoly_polys(const double &omega, const vector<double> &alpha,
+    const vector<double> &tau, vector<double> &p0, vector< vector<double> > &p1,
+    vector< vector<double> > &p2)
+{
+    const int k = alpha.size();
+    const int np = 2*k + 1;
+    vector<int> types(k, 0);
+    p0 = monopoly_build(omega, alpha, tau, types);
+    p1.assign(np, p0);
+    for(int r = 1; r < np; ++r){
+        std::fill(types.begin(), types.end(), 0);
+        types[(r-1)/2] = ((r-1) % 2) ? 2 : 1;
+        p1[r] = monopoly_build(omega, alpha, tau, types);
+    }
+    p2.assign(np*np, p0);
+    for(int r = 0; r < np; ++r){
+        for(int t = r; t < np; ++t){
+            vector<double> val;
+            if(r == 0){
+                val = p1[t];
+            } else {
+                const int f1 = (r-1)/2, f2 = (t-1)/2;
+                const int ty1 = ((r-1) % 2) ? 2 : 1, ty2 = ((t-1) % 2) ? 2 : 1;
+                std::fill(types.begin(), types.end(), 0);
+                if(f1 != f2){
+                    types[f1] = ty1;
+                    types[f2] = ty2;
+                } else {
+                    if(ty1 == 1 && ty2 == 1) types[f1] = 3;
+                    else if(ty1 == 2 && ty2 == 2) types[f1] = 4;
+                    else types[f1] = 5;
+                }
+                val = monopoly_build(omega, alpha, tau, types);
+            }
+            p2[r*np + t] = val;
+            p2[t*np + r] = val;
+        }
+    }
+}
+
+static void monopoly_unpack(const vector<double> &par, const int &ncat, const int &k,
+    double &omega, vector<double> &alpha, vector<double> &tau)
+{
+    omega = par[0];
+    alpha.resize(k);
+    tau.resize(k);
+    for(int i = 0; i < k; ++i){
+        alpha[i] = par[i*2 + ncat];
+        tau[i] = par[i*2 + ncat + 1];
+    }
+}
+
+static void d_monopoly(vector<double> &grad, NumericMatrix &hess, const vector<double> &par,
+    const NumericMatrix &Theta, const NumericMatrix &dat, const int &N, const int &nfact,
+    const int &ncat, const int &k, const int &estHess)
+{
+    const int npar = par.size();
+    const int np = 2*k + 1;
+    double omega;
+    vector<double> alpha, tau, p0;
+    vector< vector<double> > p1, p2;
+    monopoly_unpack(par, ncat, k, omega, alpha, tau);
+    monopoly_polys(omega, alpha, tau, p0, p1, p2);
+    vector<double> Pvec(N*ncat);
+    P_monopoly(Pvec, par, Theta, N, nfact, ncat, k);
+    // map polynomial parameter r to its location in par
+    vector<int> loc(np);
+    loc[0] = 0;
+    for(int r = 1; r < np; ++r) loc[r] = ncat + r - 1;
+    vector<double> z1(ncat*npar, 0.0), z2;
+    if(estHess) z2.assign(ncat*npar*npar, 0.0);
+    for(int j = 0; j < ncat; ++j)
+        for(int l = 1; l < ncat; ++l)
+            z1[j*npar + l] = (l <= j) ? 1.0 : 0.0;
+    vector<double> Pi(ncat), ri(ncat), M1(np), M2(np*np);
+    for(int i = 0; i < N; ++i){
+        const double th = Theta(i,0);
+        for(int r = 0; r < np; ++r) M1[r] = polyint_eval(p1[r], th);
+        if(estHess)
+            for(int r = 0; r < np*np; ++r) M2[r] = polyint_eval(p2[r], th);
+        for(int j = 0; j < ncat; ++j){
+            Pi[j] = Pvec[j*N + i];
+            ri[j] = dat(i,j);
+            for(int r = 0; r < np; ++r){
+                z1[j*npar + loc[r]] = j * M1[r];
+                if(estHess)
+                    for(int t = 0; t < np; ++t)
+                        z2[(j*npar + loc[r])*npar + loc[t]] = j * M2[r*np + t];
+            }
+        }
+        dbt_accumulate(grad, hess, Pi, ri, z1, z2, ncat, npar, estHess);
+    }
+}
+
+RcppExport SEXP dparsMonopoly(SEXP Rpar, SEXP RTheta, SEXP Rdat, SEXP Rncat, SEXP Rk,
+    SEXP RestHess)
+{
+    BEGIN_RCPP
+
+    const vector<double> par = as< vector<double> >(Rpar);
+    const NumericMatrix Theta(RTheta);
+    const NumericMatrix dat(Rdat);
+    const int ncat = as<int>(Rncat);
+    const int k = as<int>(Rk);
+    const int estHess = as<int>(RestHess);
+    const int npar = par.size();
+    NumericMatrix hess(npar, npar);
+    vector<double> grad(npar, 0.0);
+    d_monopoly(grad, hess, par, Theta, dat, Theta.nrow(), Theta.ncol(), ncat, k, estHess);
+    List ret;
+    ret["grad"] = wrap(grad);
+    ret["hess"] = hess;
+    return(ret);
+
+    END_RCPP
+}
+
+// derivatives of m(theta) for the polynomial parameters (M1: N x np, M2: N x np^2),
+// plus m'(theta) = p(theta) and m''(theta) = p'(theta)
+RcppExport SEXP monopolyDerivs(SEXP Rpar, SEXP RTheta, SEXP Rncat, SEXP Rk)
+{
+    BEGIN_RCPP
+
+    const vector<double> par = as< vector<double> >(Rpar);
+    const NumericMatrix Theta(RTheta);
+    const int ncat = as<int>(Rncat);
+    const int k = as<int>(Rk);
+    const int N = Theta.nrow();
+    const int np = 2*k + 1;
+    double omega;
+    vector<double> alpha, tau, p0;
+    vector< vector<double> > p1, p2;
+    monopoly_unpack(par, ncat, k, omega, alpha, tau);
+    monopoly_polys(omega, alpha, tau, p0, p1, p2);
+    NumericMatrix M1(N, np), M2(N, np*np);
+    NumericVector dm(N), d2m(N);
+    for(int i = 0; i < N; ++i){
+        const double th = Theta(i,0);
+        for(int r = 0; r < np; ++r) M1(i,r) = polyint_eval(p1[r], th);
+        for(int r = 0; r < np*np; ++r) M2(i,r) = polyint_eval(p2[r], th);
+        dm[i] = poly_eval(p0, th);
+        d2m[i] = polyderiv_eval(p0, th);
+    }
+    List ret;
+    ret["M1"] = M1;
+    ret["M2"] = M2;
+    ret["dm"] = dm;
+    ret["d2m"] = d2m;
+    return(ret);
+
+    END_RCPP
 }
 
 static void _computeDpars(vector<double> &grad, NumericMatrix &hess, const List &pars,
@@ -1766,6 +2063,9 @@ static void _computeDpars(vector<double> &grad, NumericMatrix &hess, const List 
                 break;
             case 11 :
                 d_ggum(tmpgrad, tmphess, par, theta, dat, N, nfact2, ncat, estHess);
+                break;
+            case 12 :
+                d_monopoly(tmpgrad, tmphess, par, theta, dat, N, nfact2, ncat, k, estHess);
                 break;
             default :
             	d_numerical(tmpgrad, tmphess, par, theta, offterm(_,i), dat, N, nfact2, ncat, k, estHess, itemclass);

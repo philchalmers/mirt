@@ -199,6 +199,56 @@ boundary2cat <- function(B){
     array(out, c(d[1L], nb + 1L, d[-(1L:2L)]))
 }
 
+# P = exp(l): derivatives of P (N x ncat) from the derivatives of l = log(P),
+# L1: N x ncat x p and (optionally) L2: N x ncat x p x p
+logP2P <- function(P, L1, L2 = NULL){
+    d <- dim(L1)
+    ret <- list(dp1=array(as.vector(P) * L1, d))
+    if(!is.null(L2)){
+        dp2 <- array(0, c(d, d[3L]))
+        for(p in seq_len(d[3L])){
+            for(q in p:d[3L]){
+                tmp <- P * (L1[,,p] * L1[,,q] + L2[,,p,q])
+                dp2[,,p,q] <- tmp
+                dp2[,,q,p] <- tmp
+            }
+        }
+        ret$dp2 <- dp2
+    }
+    ret
+}
+
+# divide-by-total models, P_k = exp(z_k) / sum_j exp(z_j). Z1 (N x ncat x p) holds
+# dz_k/dpar and Z2 (N x ncat x p x p, NULL when all zero) the second derivatives.
+# Returns the derivatives of P_k, using
+#   dlog(P_k)/dp = z'_k - zbar', d2log(P_k)/dp dq = z''_k - zbar'' - Cov_P(z'_p, z'_q)
+dbt_derivs <- function(P, Z1, Z2 = NULL, hess = FALSE){
+    d <- dim(Z1)
+    N <- d[1L]; ncat <- d[2L]; np <- d[3L]
+    P <- matrix(P, N, ncat)
+    zbar <- matrix(0, N, np)
+    for(p in seq_len(np))
+        zbar[,p] <- rowSums(P * matrix(Z1[,,p], N, ncat))
+    L1 <- Z1 - array(zbar[, rep(seq_len(np), each=ncat)], d)
+    if(!hess) return(logP2P(P, L1))
+    L2 <- array(0, c(d, np))
+    for(p in seq_len(np)){
+        for(q in p:np){
+            z1p <- matrix(Z1[,,p], N, ncat)
+            z1q <- matrix(Z1[,,q], N, ncat)
+            covpq <- rowSums(P * z1p * z1q) - zbar[,p] * zbar[,q]
+            tmp <- -covpq
+            if(!is.null(Z2)){
+                z2 <- matrix(Z2[,,p,q], N, ncat)
+                tmp <- z2 - (rowSums(P * z2) + covpq)
+            }
+            L2[,,p,q] <- tmp
+            L2[,,q,p] <- tmp
+        }
+    }
+    logP2P(P, L1, L2)
+}
+
 Deriv.mix <- function(x, estHess=FALSE){
     E <- exp(x$par - max(x$par))
     psi <- E / sum(E)
