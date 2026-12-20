@@ -48,6 +48,7 @@ mirt(
   solnp_args = list(),
   nloptr_args = list(),
   spline_args = list(),
+  item_args = list(),
   control = list(),
   technical = list(),
   ...
@@ -149,6 +150,12 @@ mirt(
   - `'Tutz'` - same as the `'sequential'` itemtype, except the slopes
     are fixed to 1 and the latent variance terms are freely estimated
     (similar to the `'Rasch'` itemtype input)
+
+  - `'gsequential'` - generalized sequential (continuation ratio) model
+    with step-specific slopes. The `'sequential'`, `'Tutz'`, and
+    `'gsequential'` itemtypes contain the continuation ratio models,
+    where the link function and direction of the steps can be modified
+    via `item_args`
 
   - `'PC1PL'`, `'PC2PL'`, and `'PC3PL'` - 1-3 parameter partially
     compensatory model. Note that constraining the slopes to be equal
@@ -563,6 +570,28 @@ mirt(
   This code input changes the `bs()` splines function to have a
   `degree = 4` input, while the second element changes to the `ns()`
   function with knots set a `c(-2, 2)`
+
+- item_args:
+
+  a named list of lists containing additional options for specific
+  items, where the names refer to the item names and the internal lists
+  contain the options for that item. Currently supported for the
+  `'sequential'`, `'Tutz'`, and `'gsequential'` itemtypes, which accept
+
+  link
+
+  :   the step function: `'logit'` (default), `'probit'`, or `'cloglog'`
+
+  direction
+
+  :   `'forward'` (default) or `'backward'` continuation ratios
+
+  For example, `item_args = list(item1 = list(link = 'cloglog'))`, or to
+  apply the same options to all items use
+  `setNames(rep(list(list(link = 'probit')), ncol(data)), colnames(data))`.
+  These options are stored in the item objects but not in the starting
+  values `data.frame`, so the same `item_args` must be supplied when
+  passing a modified `pars` input
 
 - control:
 
@@ -1094,15 +1123,41 @@ category instances).
   (with an additional constraint regarding the fixed discrimination
   parameters).
 
-- sequential/Tutz:
+- sequential/Tutz/gsequential:
 
   The multidimensional sequential response model has the form \$\$P(x =
   k \| \theta, \psi) = \prod (1 - F(a_1 \theta_1 + a_2 \theta_2 +
   d\_{sk})) F(a_1 \theta_1 + a_2 \theta_2 + d\_{jk})\$\$ where
-  \\F(\cdot)\\ is the cumulative logistic function. The Tutz variant of
-  this model (Tutz, 1990) (via `itemtype = 'Tutz'`) assumes that the
-  slope terms are all equal to 1 and the latent variance terms are
-  estimated (i.e., is a Rasch variant).
+  \\F(\cdot)\\ is the cumulative logistic function. More formally, with
+  \\z_j = a_1 \theta_1 + a_2 \theta_2 + d_j\\ for the \\j = 1, \dots,
+  K-1\\ steps, \$\$F(z_j) = P(x \ge j \| x \ge j - 1, \theta, \psi)\$\$
+  is the probability of continuing past step \\j\\ given that it was
+  reached, so that \\P(x = k \| \theta, \psi) = \[1 - F(z\_{k+1})\]
+  \prod\_{j \le k} F(z_j)\\ (the bracketed term is omitted for the
+  highest category). The Tutz variant of this model (Tutz, 1990) (via
+  `itemtype = 'Tutz'`) assumes that the slope terms are all equal to 1
+  and the latent variance terms are estimated (i.e., is a Rasch
+  variant).
+
+  The continuation ratio (CR) model is a special case of this model: the
+  default `'sequential'` item is the (forward, logit) CR model, and
+  `'Tutz'` is the one-parameter CR model. Other members of the CR family
+  are available through `item_args`. The `link` element changes
+  \\F(\cdot)\\ to the cumulative normal (`'probit'`) or complementary
+  log-log (`F(z) = 1 - exp(-exp(z))`; `'cloglog'`) function, where the
+  forward cloglog CR model is equivalent to a graded model with a
+  cloglog link (Laara and Matthews, 1985). Setting
+  `direction = 'backward'` instead defines the steps from the top of the
+  scale, \\F(z_j) = P(x = j \| x \le j, \theta, \psi)\\, so that \\P(x =
+  k \| \theta, \psi) = F(z_k) \prod\_{j \> k} \[1 - F(z_j)\]\\, where
+  \\F(z_0) = 1\\.
+
+  Finally, `itemtype = 'gsequential'` is the generalized CR model, where
+  each step has its own slopes, \\z_j = a\_{1j} \theta_1 + a\_{2j}
+  \theta_2 + d_j\\. The slope for factor \\f\\ at step \\j\\ is labeled
+  `af_j` (e.g., `a1_2`). The traditional IRT parameterization
+  (`coef(mod, IRTpars = TRUE)`) for unidimensional sequential items uses
+  the step difficulties \\b_j = -d_j / a_j\\
 
 - ideal:
 
@@ -1352,8 +1407,14 @@ Applications to Multiple Group Analysis. *Psychometrika, 81*, 434-460.
 Fischer, G. H. (1983). Logistic latent trait models with linear
 constraints. *Psychometrika, 48*, 3-26.
 
+Hemker, B. T., van der Ark, L. A., & Sijtsma, K. (2001). On measurement
+properties of continuation ratio models. *Psychometrika, 66*, 487-506.
+
 Hoijtink H. (1990). PARELLA: Measurement of latent traits by proximity
 items. The Netherlands: University of Groningen.
+
+Laara, E. & Matthews, J. N. S. (1985). The equivalence of two models for
+ordinal data. *Biometrika, 72*, 206-207.
 
 Lord, F. M. & Novick, M. R. (1968). Statistical theory of mental test
 scores. Addison-Wesley.
@@ -1492,7 +1553,7 @@ itemstats(data)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 16 EM iterations.
-#> mirt version: 1.49.1 
+#> mirt version: 1.49.2 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -1557,7 +1618,7 @@ plot(mod1, type = 'trace')
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 16 EM iterations.
-#> mirt version: 1.49.1 
+#> mirt version: 1.49.2 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -1580,7 +1641,7 @@ plot(mod1, type = 'trace')
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-05 tolerance after 69 EM iterations.
-#> mirt version: 1.49.1 
+#> mirt version: 1.49.2 
 #> M-step optimizer: BFGS 
 #> EM acceleration: none 
 #> Number of rectangular quadrature: 61
@@ -1640,7 +1701,7 @@ coef(mod2)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 16 EM iterations.
-#> mirt version: 1.49.1 
+#> mirt version: 1.49.2 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -1687,7 +1748,7 @@ plot(mod2, MI=200) #expected total score with 95% confidence intervals
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 20 EM iterations.
-#> mirt version: 1.49.1 
+#> mirt version: 1.49.2 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -1913,7 +1974,7 @@ anova(cmod, mod2)
 #> 
 #> Full-information item factor analysis with 2 factor(s).
 #> Converged within 1e-04 tolerance after 55 EM iterations.
-#> mirt version: 1.49.1 
+#> mirt version: 1.49.2 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 31
@@ -2015,7 +2076,7 @@ values #note that slopes are numbered 1,5,9,13, or index with values$parnum[valu
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 13 EM iterations.
-#> mirt version: 1.49.1 
+#> mirt version: 1.49.2 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2059,7 +2120,7 @@ model <- 'F = 1-4
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 13 EM iterations.
-#> mirt version: 1.49.1 
+#> mirt version: 1.49.2 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2156,7 +2217,7 @@ anova(pmod1, pmod2)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 33 EM iterations.
-#> mirt version: 1.49.1 
+#> mirt version: 1.49.2 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2199,7 +2260,7 @@ coef(gpcmod)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 57 EM iterations.
-#> mirt version: 1.49.1 
+#> mirt version: 1.49.2 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2247,7 +2308,7 @@ itemplot(nomod, 3)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 110 EM iterations.
-#> mirt version: 1.49.1 
+#> mirt version: 1.49.2 
 #> M-step optimizer: nlminb 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2290,7 +2351,7 @@ plot(ggum, type = 'itemscore')
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 69 EM iterations.
-#> mirt version: 1.49.1 
+#> mirt version: 1.49.2 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2432,13 +2493,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.152  0.025  0.038  0.072  0.000  0.000 
+#>  0.175  0.030  0.044  0.084  0.000  0.001 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.100  0.018  0.034  0.033  0.000  0.000 
+#>  0.148  0.044  0.037  0.052  0.000  0.000 
 
 mod2 <- mirt(data, 2, optimizer = 'NR')
 # difficulty converging with reduced quadpts, reduce TOL
@@ -2988,6 +3049,64 @@ itemplot(splmod, 1, type = 'score')
 
 
 ###########
+# Continuation ratio (CR) models via the sequential itemtypes
+crmod <- mirt(Science, 1, 'sequential') # forward logit CR model
+coef(crmod, simplify = TRUE, IRTpars = TRUE) # step difficulties b = -d/a
+#> $items
+#>             a     b1     b2    b3
+#> Comfort 0.997 -4.847 -2.760 1.370
+#> Work    1.068 -2.637 -1.035 1.756
+#> Future  2.138 -2.353 -1.042 0.836
+#> Benefit 0.993 -3.308 -1.136 1.316
+#> 
+#> $means
+#> F1 
+#>  0 
+#> 
+#> $cov
+#>    F1
+#> F1  1
+#> 
+
+# same link and direction options for all items
+cr_args <- function(...) setNames(rep(list(list(...)), ncol(Science)), colnames(Science))
+crcll <- mirt(Science, 1, 'sequential', item_args = cr_args(link = 'cloglog'))
+crback <- mirt(Science, 1, 'sequential', item_args = cr_args(direction = 'backward'))
+anova(crmod, crcll)
+#>            AIC    SABIC       HQ      BIC    logLik      X2 df   p
+#> crmod 3251.536 3264.309 3276.719 3315.077 -1609.768               
+#> crcll 3270.679 3283.452 3295.862 3334.219 -1619.340 -19.143  0 NaN
+anova(crmod, crback)
+#>             AIC    SABIC       HQ      BIC    logLik     X2 df   p
+#> crmod  3251.536 3264.309 3276.719 3315.077 -1609.768              
+#> crback 3255.134 3267.906 3280.316 3318.674 -1611.567 -3.597  0 NaN
+
+# generalized CR model with step-specific slopes
+gcrmod <- mirt(Science, 1, 'gsequential')
+coef(gcrmod, simplify = TRUE)
+#> $items
+#>          a1_1  a1_2  a1_3    d1    d2     d3
+#> Comfort 1.900 0.652 1.076 6.017 2.553 -1.394
+#> Work    0.955 0.909 1.319 2.738 1.068 -2.041
+#> Future  1.769 2.366 2.306 4.566 2.381 -1.893
+#> Benefit 1.201 0.877 1.086 3.464 1.093 -1.352
+#> 
+#> $means
+#> F1 
+#>  0 
+#> 
+#> $cov
+#>    F1
+#> F1  1
+#> 
+anova(crmod, gcrmod)
+#>             AIC    SABIC       HQ      BIC    logLik    X2 df     p
+#> crmod  3251.536 3264.309 3276.719 3315.077 -1609.768               
+#> gcrmod 3260.550 3279.709 3298.324 3355.860 -1606.275 6.987  8 0.538
+itemplot(gcrmod, 1)
+
+
+###########
 # using the MH-RM algorithm
 data(LSAT7)
 fulldata <- expand.table(LSAT7)
@@ -2998,7 +3117,7 @@ fulldata <- expand.table(LSAT7)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 0.001 tolerance after 73 MHRM iterations.
-#> mirt version: 1.49.1 
+#> mirt version: 1.49.2 
 #> M-step optimizer: NR1 
 #> Latent density type: Gaussian 
 #> Average MH acceptance ratio(s): 0.4 
@@ -3231,7 +3350,7 @@ model.combo <- '
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> FAILED TO CONVERGE within 1e-04 tolerance after 500 EM iterations.
-#> mirt version: 1.49.1 
+#> mirt version: 1.49.2 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -3291,7 +3410,7 @@ summary(mod.quad)
 #> 
 #> Full-information item factor analysis with 2 factor(s).
 #> Converged within 1e-04 tolerance after 19 EM iterations.
-#> mirt version: 1.49.1 
+#> mirt version: 1.49.2 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 31
@@ -3416,7 +3535,7 @@ print(mod)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 35 EM iterations.
-#> mirt version: 1.49.1 
+#> mirt version: 1.49.2 
 #> M-step optimizer: solnp 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -4192,7 +4311,7 @@ mod2PL
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 16 EM iterations.
-#> mirt version: 1.49.1 
+#> mirt version: 1.49.2 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -4221,7 +4340,7 @@ mod2PL_asym
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 71 EM iterations.
-#> mirt version: 1.49.1 
+#> mirt version: 1.49.2 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61

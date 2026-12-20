@@ -17,7 +17,7 @@ a user input matrix of \(\theta\)'s."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -106,7 +106,8 @@ a user input matrix of \(\theta\)'s.</p>
 <span>  par.list <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  spline_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  monopoly.k <span class="op">=</span> <span class="fl">1L</span>,</span>
-<span>  customItems <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  customItems <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  item_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -157,7 +158,13 @@ be used</p></dd>
 
     <dt><code>'graded', 'sequential', 'Tutz'</code></dt>
 <dd><p><code>a</code> and the \(K-1\) intercepts in
-      <code>d</code>. For <code>'Tutz'</code> the slopes should be set to 1</p></dd>
+      <code>d</code>. For <code>'Tutz'</code> the slopes should be set to 1. For sequential items the link
+      and direction are set with <code>item_args</code></p></dd>
+
+    <dt><code>'gsequential'</code></dt>
+<dd><p>requires <code>par.list</code>, with the step-specific slopes
+      followed by the \(K-1\) intercepts (<code>c(a1_1, ..., a1_K-1, d1, ..., dK-1)</code> for
+      unidimensional items); see also <code>item_args</code></p></dd>
 
     <dt><code>'grsm', 'grsmIRT'</code></dt>
 <dd><p><code>a</code> and the \(K-1\) decreasing <code>b</code> values in
@@ -350,6 +357,13 @@ polynomial for <code>'monopoly'</code> items. Default is 1</p></dd>
 <dd><p>a named list of user-defined item objects created with
 <code><a href="createItem.html">createItem</a></code>, where the names correspond to the <code>itemtype</code> inputs. The
 parameters stored in the objects are used unless an element in <code>par.list</code> is supplied</p></dd>
+
+
+<dt id="arg-item-args">item_args<a class="anchor" aria-label="anchor" href="#arg-item-args"></a></dt>
+<dd><p>a named list (names matching the simulated item names) or an unnamed list
+with one element per item, containing the <code>item_args</code> options used by
+<code><a href="mirt.html">mirt</a></code> (e.g., <code>list(link = 'cloglog', direction = 'backward')</code> for
+<code>'sequential'</code>, <code>'Tutz'</code>, and <code>'gsequential'</code> items)</p></dd>
 
 </dl></div>
     <div class="section level2">

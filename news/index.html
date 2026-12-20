@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,6 +72,8 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.50" id="changes-in-mirt-150">Changes in mirt 1.50<a class="anchor" aria-label="anchor" href="#changes-in-mirt-150"></a></h2>
 <ul><li><p>New <code>itemtype = 'btm'</code> and <code>'btmspline'</code> for the binomial trials model of Spray (1990), where responses are the number of successes in <code>n</code> independent attempts (e.g., repeated psychomotor trials). The success probability is logistic (<code>'btm'</code>, with <code>coef(mod, IRTpars = TRUE)</code> returning <code>b = -d/a</code>) or a spline function of theta (<code>'btmspline'</code>, set up via <code>spline_args</code>). The counts of successes are kept as the response categories, and the number of attempts can be declared with <code>technical = list(customK = ...)</code> when the largest count is not observed</p></li>
+<li><p>The previous <code>'sequential'</code> and <code>'Tutz'</code> itemtypes now cover the continuation ratio (CR) model family. A new <code>item_args</code> input (a named list of per-item option lists) sets the step <code>link</code> (<code>'logit'</code>, the default, <code>'probit'</code>, or <code>'cloglog'</code>) and <code>direction</code> (<code>'forward'</code>, the default, or <code>'backward'</code> continuation ratios). Default results are unchanged. Relatedly, <code>itemtype = 'gsequential'</code> added for the generalized continuation ratio model with step-specific slopes (labelled <code>a1_1</code>, <code>a1_2</code>, …)</p></li>
+<li><p><code><a href="../reference/simdata.html">simdata()</a></code> now supports every <code>itemtype</code> available in <code><a href="../reference/mirt.html">mirt()</a></code>, and gains a <code>par.list</code> input to define items from full parameter vectors (ordered and scaled as in <code>coef(mod)</code>), along with <code>spline_args</code>, <code>monopoly.k</code>, and <code>customItems</code> inputs that behave as in <code><a href="../reference/mirt.html">mirt()</a></code>. Also now draws log-normal latent traits for <code>'ULL'</code> items (including <code>simdata(model = )</code> for fitted <code>'ULL'</code> models)</p></li>
 <li><p>New <code>itemtype = 'mcm'</code> for the multiple-choice model of Thissen and Steinberg (1984), which augments the nominal response model with a latent “don’t know” category whose members guess among the options. The keyed option (or the modal option when no <code>key</code> is supplied) anchors the slope metric, and <code>coef(mod, IRTpars = TRUE)</code> returns the original Thissen-Steinberg parameterization with delta-method standard errors</p></li>
 </ul></div>
     <div class="section level2">

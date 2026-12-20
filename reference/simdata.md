@@ -31,7 +31,8 @@ simdata(
   par.list = NULL,
   spline_args = list(),
   monopoly.k = 1L,
-  customItems = list()
+  customItems = list(),
+  item_args = list()
 )
 ```
 
@@ -90,7 +91,14 @@ simdata(
   `'graded', 'sequential', 'Tutz'`
 
   :   `a` and the \\K-1\\ intercepts in `d`. For `'Tutz'` the slopes
-      should be set to 1
+      should be set to 1. For sequential items the link and direction
+      are set with `item_args`
+
+  `'gsequential'`
+
+  :   requires `par.list`, with the step-specific slopes followed by the
+      \\K-1\\ intercepts (`c(a1_1, ..., a1_K-1, d1, ..., dK-1)` for
+      unidimensional items); see also `item_args`
 
   `'grsm', 'grsmIRT'`
 
@@ -312,6 +320,15 @@ simdata(
   where the names correspond to the `itemtype` inputs. The parameters
   stored in the objects are used unless an element in `par.list` is
   supplied
+
+- item_args:
+
+  a named list (names matching the simulated item names) or an unnamed
+  list with one element per item, containing the `item_args` options
+  used by
+  [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) (e.g.,
+  `list(link = 'cloglog', direction = 'backward')` for `'sequential'`,
+  `'Tutz'`, and `'gsequential'` items)
 
 ## Details
 

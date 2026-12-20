@@ -12,6 +12,25 @@
   `technical = list(customK = ...)` when the largest count is not
   observed
 
+- The previous `'sequential'` and `'Tutz'` itemtypes now cover the
+  continuation ratio (CR) model family. A new `item_args` input (a named
+  list of per-item option lists) sets the step `link` (`'logit'`, the
+  default, `'probit'`, or `'cloglog'`) and `direction` (`'forward'`, the
+  default, or `'backward'` continuation ratios). Default results are
+  unchanged. Relatedly, `itemtype = 'gsequential'` added for the
+  generalized continuation ratio model with step-specific slopes
+  (labelled `a1_1`, `a1_2`, …)
+
+- [`simdata()`](https://philchalmers.github.io/mirt/reference/simdata.md)
+  now supports every `itemtype` available in
+  [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.md), and
+  gains a `par.list` input to define items from full parameter vectors
+  (ordered and scaled as in `coef(mod)`), along with `spline_args`,
+  `monopoly.k`, and `customItems` inputs that behave as in
+  [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.md).
+  Also now draws log-normal latent traits for `'ULL'` items (including
+  `simdata(model = )` for fitted `'ULL'` models)
+
 - New `itemtype = 'mcm'` for the multiple-choice model of Thissen and
   Steinberg (1984), which augments the nominal response model with a
   latent “don’t know” category whose members guess among the options.
