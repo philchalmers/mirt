@@ -35,7 +35,7 @@ for latent regression predictor effects."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -142,6 +142,7 @@ for latent regression predictor effects.</p>
 <span>  min_expected <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  max_theta <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>  start <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  AQ <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -361,6 +362,18 @@ estimates (unidimensional models only). Must be in the form that matches
 <code>full.scores = FALSE</code> (mostly used in the <code>mirtCAT</code> package)</p></dd>
 
 
+<dt id="arg-aq">AQ<a class="anchor" aria-label="anchor" href="#arg-aq"></a></dt>
+<dd><p>logical; compute <code>method = 'EAP'</code> estimates with adaptive Gauss-Hermite
+quadrature? Each response pattern then gets its own grid, first centred at the
+posterior mode and scaled by the curvature there, and then moved to the posterior mean
+and scaled by the posterior covariance until both settle (Naylor and Smith, 1982;
+Schilling and Bock, 2005). This gives accurate EAP estimates and standard errors with
+few nodes, so it is well suited to multidimensional models. <code>quadpts</code> is then
+the number of nodes per dimension, with default
+<code>switch(as.character(nfact), '1'=21, '2'=11, '3'=7, '4'=5, '5'=4, 3)</code>.
+Only available for Gaussian latent traits without latent regression effects</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>additional arguments to be passed to <code>nlm</code></p></dd>
 
@@ -395,6 +408,10 @@ Multidimensional Item Response Theory Applications. <em>Journal of Statistical S
 <p>Embretson, S. E. &amp; Reise, S. P. (2000). Item Response Theory for Psychologists. Erlbaum.</p>
 <p>Gibbons. R. D., Bock, R. D., Hedeker, D., et al. (2007). Full-Information item bifactor
 analysis of graded response data. <em>Applied Psychological Measurement, 31</em>(1), 4-19.</p>
+<p>Naylor, J. C. &amp; Smith, A. F. M. (1982). Applications of a method for the efficient
+computation of posterior distributions. <em>Applied Statistics, 31</em>(3), 214-225.</p>
+<p>Schilling, S. &amp; Bock, R. D. (2005). High-dimensional maximum marginal likelihood item factor
+analysis by adaptive quadrature. <em>Psychometrika, 70</em>(3), 533-555.</p>
 <p>Thissen, D., Pommerich, M., Billeaud, K., &amp; Williams, V. S. L. (1995).
 Item Response Theory for Scores on Tests Including Polytomous Items with Ordered Responses.
 <em>Applied Psychological Measurement, 19</em>, 39-49.</p>

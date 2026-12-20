@@ -98,8 +98,8 @@ multipleGroup(
 
 - method:
 
-  a character object that is either `'EM'`, `'QMCEM'`, or `'MHRM'`
-  (default is `'EM'`). See
+  a character object that is either `'EM'`, `'AQEM'`, `'QMCEM'`, or
+  `'MHRM'` (default is `'EM'`). See
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) for
   details
 
@@ -317,7 +317,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group,
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.236  0.046  0.073  0.095  0.000  0.001 
+#>  0.260  0.067  0.070  0.097  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the
 #  M-step's, though occasionally less stable
@@ -325,7 +325,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group, optimizer = 'NR',
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.212  0.045  0.094  0.052  0.000  0.000 
+#>  0.189  0.045  0.065  0.058  0.000  0.000 
 
 summary(mod_scalar2)
 #> 
@@ -984,7 +984,7 @@ mod_anchor
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within NaN tolerance after 1 EM iterations.
-#> mirt version: 1.49.2 
+#> mirt version: 1.49.3 
 #> M-step optimizer: nlminb 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2428,7 +2428,7 @@ mod_mix
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 32 EM iterations.
-#> mirt version: 1.49.2 
+#> mirt version: 1.49.3 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61

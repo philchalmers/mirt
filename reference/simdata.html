@@ -17,7 +17,7 @@ a user input matrix of \(\theta\)'s."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -161,6 +161,11 @@ be used</p></dd>
       <code>d</code>. For <code>'Tutz'</code> the slopes should be set to 1. For sequential items the link
       and direction are set with <code>item_args</code></p></dd>
 
+    <dt><code>'ibm'</code></dt>
+<dd><p><code>a</code> and a single intercept in <code>d</code> for the logit of the
+      success probability, with the number of required successes given by the <code>size</code>
+      element of <code>item_args</code>. Responses are the (unbounded) number of failures</p></dd>
+
     <dt><code>'gsequential'</code></dt>
 <dd><p>requires <code>par.list</code>, with the step-specific slopes
       followed by the \(K-1\) intercepts (<code>c(a1_1, ..., a1_K-1, d1, ..., dK-1)</code> for
@@ -225,6 +230,15 @@ be used</p></dd>
     <dt><code>'alm', 'galm', 'hcm', 'ghcm', 'paralla', 'gparalla', 'sslm', 'gsslm'</code></dt>
 <dd><p><code>a</code>,
       a single intercept in <code>d</code>, and the positive values in <code>rho</code></p></dd>
+
+    <dt><code>'poisson', 'rpcm'</code></dt>
+<dd><p><code>a</code> and a single intercept in <code>d</code>, where
+      \(log(\mu) = a'\theta + d\) (set the slopes to 1 for <code>'rpcm'</code>). Counts are drawn
+      directly from the model, so they have no upper limit</p></dd>
+
+    <dt><code>'negbin', 'cmp'</code></dt>
+<dd><p>require <code>par.list</code>, with elements <code>c(a1, d, alpha)</code>
+      and <code>c(a1, d, log_nu)</code>, respectively</p></dd>
 
 
 </dl><p>It may be helpful to use <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></code> or <code><a href="mod2values.html">mod2values</a></code> on models that
@@ -300,8 +314,9 @@ estimated model can be generated and evaluated</p></dd>
 <dt id="arg-equal-k">equal.K<a class="anchor" aria-label="anchor" href="#arg-equal-k"></a></dt>
 <dd><p>logical; when a <code>model</code> input is supplied, should the generated data contain the same
 number of categories as the original data indicated by <code>extract.mirt(model, 'K')</code>? Default is TRUE,
-which will redrawn data until this condition is satisfied (not applied to <code>'btm'</code> and
-<code>'btmspline'</code> items, where unobserved counts of successes are expected)</p></dd>
+which will redrawn data until this condition is satisfied (not applied to <code>'btm'</code>,
+<code>'btmspline'</code>, and <code>'ibm'</code> items, where unobserved counts are expected, or to count
+items such as <code>'poisson'</code>, which are drawn directly from the model)</p></dd>
 
 
 <dt id="arg-which-items">which.items<a class="anchor" aria-label="anchor" href="#arg-which-items"></a></dt>
@@ -363,7 +378,8 @@ parameters stored in the objects are used unless an element in <code>par.list</c
 <dd><p>a named list (names matching the simulated item names) or an unnamed list
 with one element per item, containing the <code>item_args</code> options used by
 <code><a href="mirt.html">mirt</a></code> (e.g., <code>list(link = 'cloglog', direction = 'backward')</code> for
-<code>'sequential'</code>, <code>'Tutz'</code>, and <code>'gsequential'</code> items)</p></dd>
+<code>'sequential'</code>, <code>'Tutz'</code>, and <code>'gsequential'</code> items, or <code>list(size = 5)</code>
+for <code>'ibm'</code> items)</p></dd>
 
 </dl></div>
     <div class="section level2">

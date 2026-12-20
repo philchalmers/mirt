@@ -222,7 +222,7 @@ itemplot(mod1, 18, drop.zeros = TRUE) #drop the zero slopes to allow plotting
 
 # complete factor score predictions (general + specific factors)
 eaps <- fscores(mod1)
-#> Warning: High-dimensional models factor scores should use quasi-Monte Carlo integration. Pass QMC=TRUE
+#> Warning: High-dimensional models factor scores should use quasi-Monte Carlo or adaptive integration. Pass QMC=TRUE or AQ=TRUE
 
 # factor score predictions for general factors only (more accurate due
 # to lower dimensional integration)

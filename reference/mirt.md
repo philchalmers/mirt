@@ -172,9 +172,19 @@ mirt(
   - `'mcm'` - multiple-choice model containing a latent "don't know"
     category (Thissen and Steinberg, 1984)
 
+  - `'ibm'` - inverse binomial model (Spray, 1990) for the number of
+    failures before a fixed number of successes, where the number of
+    successes is set via `item_args`
+
   - `'btm'` and `'btmspline'` - binomial trials model (Spray, 1990) for
     the number of successes in repeated, independent attempts, with a
     logistic or spline success probability function
+
+  - `'poisson'`, `'rpcm'`, `'negbin'`, and `'cmp'` - count data models
+    with a log-linear mean: two-parameter Poisson, Rasch Poisson counts
+    (Rasch, 1960), negative binomial (Hung, 2012), and
+    Conway-Maxwell-Poisson (Forthmann, Guhne, and Doebler, 2020;
+    Beisemann, 2022) counts models
 
   - `'spline'` - spline response model with the `bs` (default) or the
     `ns` function
@@ -304,18 +314,45 @@ mirt(
 
   a character object specifying the estimation algorithm to be used. The
   default is `'EM'`, for the standard EM algorithm with fixed
-  quadrature, `'QMCEM'` for quasi-Monte Carlo EM estimation, or `'MCEM'`
-  for Monte Carlo EM estimation. The option `'MHRM'` may also be passed
-  to use the MH-RM algorithm, `'SEM'` for the Stochastic EM algorithm
-  (first two stages of the MH-RM stage using an optimizer other than a
-  single Newton-Raphson iteration), and `'BL'` for the Bock and
-  Lieberman approach (generally not recommended for longer tests).
+  quadrature, `'AQEM'` for the EM algorithm with adaptive Gauss-Hermite
+  quadrature (Schilling and Bock, 2005), `'QMCEM'` for quasi-Monte Carlo
+  EM estimation, or `'MCEM'` for Monte Carlo EM estimation. The option
+  `'MHRM'` may also be passed to use the MH-RM algorithm, `'SEM'` for
+  the Stochastic EM algorithm (first two stages of the MH-RM stage using
+  an optimizer other than a single Newton-Raphson iteration), and `'BL'`
+  for the Bock and Lieberman approach (generally not recommended for
+  longer tests).
 
   The `'EM'` is generally effective with 1-3 factors, but methods such
   as the `'QMCEM'`, `'MCEM'`, `'SEM'`, or `'MHRM'` should be used when
   the dimensions are 3 or more. Note that when the optimizer is
   stochastic the associated `SE.type` is automatically changed to
-  `SE.type = 'MHRM'` by default to avoid the use of quadrature
+  `SE.type = 'MHRM'` by default to avoid the use of quadrature.
+
+  With `'AQEM'` every unique response pattern receives its own grid of
+  Gauss-Hermite nodes, centred on that pattern's posterior and scaled by
+  its posterior dispersion, and the grids follow the posteriors as the
+  parameters change. Because the nodes sit where each posterior has its
+  mass, far fewer nodes per dimension are needed than with fixed
+  quadrature (see `quadpts`), which makes `'AQEM'` useful for models
+  with 3 or more factors and for long tests, where the posteriors are
+  too concentrated for a fixed grid. Each EM cycle is more expensive
+  than with `'EM'`, however, because the number of nodes in the M-step
+  is the number of unique response patterns times `quadpts^nfact`. Two
+  adaptation rules are available through `technical = list(AQ_type)`:
+  `'mean'` (default when `quadpts >= 3`) centres each grid at the
+  posterior mean and scales it by the posterior covariance, refined by
+  fixed-point iteration (Naylor and Smith, 1982; Rabe-Hesketh, Skrondal,
+  and Pickles, 2005), while `'mode'` (default when `quadpts < 3`) uses
+  the posterior mode and the curvature of the log-posterior at the mode
+  (Liu and Pierce, 1994; Pinheiro and Bates, 1995), and is the only rule
+  that works with 2 nodes per dimension (generally only adequate for
+  long tests). `'AQEM'` currently supports Gaussian latent trait
+  distributions in single and multiple-group models (not
+  [`bfactor()`](https://philchalmers.github.io/mirt/reference/bfactor.md),
+  latent regression, latent product terms, non-Gaussian `dentype`s, or
+  spline items), and the `'Oakes'`, `'complete'`, and numerical
+  `SE.type`s
 
 - optimizer:
 
@@ -440,7 +477,10 @@ mirt(
   `switch(as.character(nfact), '1'=61, '2'=31, '3'=15, '4'=9, '5'=7, 3)`.
   However, if the method input is set to `'QMCEM'` and this argument is
   left blank then the default number of quasi-Monte Carlo integration
-  nodes will be set to 5000 in total
+  nodes will be set to 5000 in total. For `method = 'AQEM'` this is the
+  number of adaptive nodes per dimension for each response pattern, with
+  default
+  `switch(as.character(nfact), '1'=11, '2'=7, '3'=5, '4'=4, '5'=3, '6'=3, 2)`
 
 - TOL:
 
@@ -585,6 +625,19 @@ mirt(
   direction
 
   :   `'forward'` (default) or `'backward'` continuation ratios
+
+  and for the `'ibm'` itemtype, which accepts
+
+  size
+
+  :   the number of successes required before the attempts stop
+      (required)
+
+  cap
+
+  :   the largest number of failures modelled individually; larger
+      counts are treated as right-censored at the cap (default 100; use
+      `Inf` for no cap)
 
   For example, `item_args = list(item1 = list(link = 'cloglog'))`, or to
   apply the same options to all items use
@@ -791,6 +844,42 @@ mirt(
       rotation, or `'scramble'` to create a randomized-digit Halton set.
       The ladder two approaches are random and therefore depend on the
       `.Random.seed` state
+
+  AQ_type
+
+  :   adaptation rule for `method = 'AQEM'`: `'mean'` (posterior mean
+      and covariance) or `'mode'` (posterior mode and curvature).
+      Default is `'mean'` when `quadpts >= 3` and `'mode'` otherwise
+
+  AQ_tol
+
+  :   for `method = 'AQEM'`, the adaptive grids are rebuilt in an EM
+      cycle only when a location or scale value changes by more than
+      this amount. Default is `1e-3`
+
+  AQ_maxit
+
+  :   for `method = 'AQEM'`, the maximum number of adaptation steps per
+      EM cycle (E-steps for `AQ_type = 'mean'`, Newton-Raphson steps for
+      `'mode'`). Defaults are 2 and 10
+
+  AQ_prune
+
+  :   for `method = 'AQEM'`, drop the nodes of the product Gauss-Hermite
+      rule whose weight is less than `AQ_prune` times the largest
+      weight, which removes the outermost corner nodes in higher
+      dimensions. Default is 0 (no pruning)
+
+  AQ_freeze
+
+  :   for `method = 'AQEM'`, the number of EM cycles after which the
+      adaptive grids are no longer moved every cycle, so that the EM
+      algorithm can settle on a fixed set of nodes. Once it has
+      converged the grids are adapted to the solution again, and if they
+      had drifted (by more than .05) the EM cycles continue on the new
+      grids, at most `AQ_refresh` times (default 3). A warning is raised
+      if the grids still do not match the solution after that. Default
+      is 300
 
   info_if_converged
 
@@ -1249,6 +1338,62 @@ category instances).
   `technical = list(customK = ...)` (where `customK` is \\n + 1\\ for
   binomial trials items)
 
+- poisson, rpcm, negbin, and cmp:
+
+  Count data models for unbounded counts \\x = 0, 1, 2, \ldots\\ (e.g.,
+  the number of words read or ideas generated in a fixed time), with the
+  log-linear mean function \$\$\log(\mu(\theta)) = a'\theta + d\$\$ For
+  `'poisson'` (two-parameter Poisson counts model) \\x\\ is Poisson with
+  mean \\\mu(\theta)\\, while `'rpcm'` is the Rasch Poisson counts model
+  (Rasch, 1960), where the slopes are fixed to 1 and the latent variance
+  is freely estimated (as with `'Rasch'`). `'negbin'` is the negative
+  binomial counts model (Hung, 2012), with \\Var(x \| \theta) =
+  \mu(\theta) + \alpha \mu(\theta)^2\\ for overdispersed counts, where
+  \\\alpha \ge 0\\ is estimated and \\\alpha = 0\\ is the Poisson model.
+  `'cmp'` is the mean-parameterized Conway-Maxwell-Poisson counts model
+  (Huang, 2017; Forthmann, Guhne, and Doebler, 2020; Beisemann, 2022)
+  \$\$P(x = k \| \theta, \psi) = \frac{\lambda(\theta)^k}{(k!)^\nu
+  Z(\lambda(\theta), \nu)}\$\$ where \\\lambda(\theta)\\ is chosen so
+  that \\E(x \| \theta) = \mu(\theta)\\, and the dispersion \\\nu\\
+  (estimated as `log_nu`) gives overdispersion when \\\nu \< 1\\ and
+  underdispersion when \\\nu \> 1\\. `coef(mod, IRTpars = TRUE)` returns
+  \\b = -d/a\\ (for unidimensional items), \\\alpha\\, and \\\nu\\. The
+  data must contain the raw counts. Internally the categories are the
+  counts \\0, \ldots, n\\ (\\n\\ = largest observed count) plus a final
+  category for \\P(x \> n)\\, so the likelihood is exact while the
+  post-estimation functions (e.g.,
+  [`expected.item`](https://philchalmers.github.io/mirt/reference/expected.item.md),
+  [`iteminfo`](https://philchalmers.github.io/mirt/reference/iteminfo.md),
+  and
+  [`itemplot`](https://philchalmers.github.io/mirt/reference/itemplot.md))
+  treat counts above \\n\\ as \\n + 1\\. Use
+  `technical = list(customK = ...)` to include more categories in these
+  functions. These itemtypes use a default `TOL` of `1e-5`, as count
+  data log-likelihoods are steep
+
+- ibm:
+
+  Inverse binomial model (Spray, 1990) for repeated, independent
+  attempts that continue until a fixed number of successes, \\r\\, is
+  reached. The response is the number of failures, \\x = 0, 1, 2,
+  \ldots\\, before the \\r\\-th success: \$\$P(x = k \| \theta, \psi) =
+  {k + r - 1 \choose k} p(\theta)^r (1 - p(\theta))^k\$\$ where
+  \\logit(p(\theta)) = a'\theta + d\\ is the success probability, so
+  that larger values of \\a'\theta\\ imply fewer failures (if the number
+  of attempts was recorded instead, subtract \\r\\). The number of
+  required successes must be given for each item via `item_args` (e.g.,
+  `item_args = list(item1 = list(size = 5))`). As the counts are
+  unbounded, the item categories are the counts \\0, \ldots, m - 1\\
+  along with a final category for the tail probability \\P(x \ge m)\\,
+  where \\m\\ is one more than the largest observed count; hence, the
+  likelihood of the observed counts is exact. Because the number of
+  failures can be very large for low \\\theta\\ values, counts larger
+  than a cap (the `cap` element of `item_args`, default 100) are treated
+  as right-censored, \\x \ge cap\\, in which case \\m = cap\\. This also
+  matches designs where the attempts stop after a fixed number of
+  failures. Use `cap = Inf` to model every count exactly. As with
+  `'btm'`, `coef(mod, IRTpars = TRUE)` returns \\b = -d/a\\
+
 - ggum:
 
   The (multidimensional) generalized graded unfolding model is a class
@@ -1359,6 +1504,11 @@ Andrich, D. (1988). The application of an unfolding model of the PIRT
 type to the measurement of attitude. *Applied Psychological Measurement,
 12*, 33-51.
 
+Beisemann, M. (2022). A flexible approach to modelling over-, under- and
+equidispersed count data in IRT: The two-parameter
+Conway-Maxwell-Poisson model. *British Journal of Mathematical and
+Statistical Psychology, 75*(3), 411-443.
+
 Bock, R. D., & Aitkin, M. (1981). Marginal maximum likelihood estimation
 of item parameters: Application of an EM algorithm. *Psychometrika,
 46*(4), 443-459.
@@ -1407,14 +1557,28 @@ Applications to Multiple Group Analysis. *Psychometrika, 81*, 434-460.
 Fischer, G. H. (1983). Logistic latent trait models with linear
 constraints. *Psychometrika, 48*, 3-26.
 
+Forthmann, B., Guhne, D., & Doebler, P. (2020). Revisiting dispersion in
+count data item response theory models: The Conway-Maxwell-Poisson
+counts model. *British Journal of Mathematical and Statistical
+Psychology, 73*(S1), 32-50.
+
 Hemker, B. T., van der Ark, L. A., & Sijtsma, K. (2001). On measurement
 properties of continuation ratio models. *Psychometrika, 66*, 487-506.
 
 Hoijtink H. (1990). PARELLA: Measurement of latent traits by proximity
 items. The Netherlands: University of Groningen.
 
+Huang, A. (2017). Mean-parametrized Conway-Maxwell-Poisson regression
+models for dispersed counts. *Statistical Modelling, 17*(6), 359-380.
+
+Hung, L.-F. (2012). A negative binomial regression model for accuracy
+tests. *Applied Psychological Measurement, 36*(2), 88-103.
+
 Laara, E. & Matthews, J. N. S. (1985). The equivalence of two models for
 ordinal data. *Biometrika, 72*, 206-207.
+
+Liu, Q. & Pierce, D. A. (1994). A note on Gauss-Hermite quadrature.
+*Biometrika, 81*(3), 624-629.
 
 Lord, F. M. & Novick, M. R. (1968). Statistical theory of mental test
 scores. Addison-Wesley.
@@ -1447,6 +1611,18 @@ Muraki, E. & Carlson, E. B. (1995). Full-information factor analysis for
 polytomous item responses. *Applied Psychological Measurement, 19*,
 73-90.
 
+Naylor, J. C. & Smith, A. F. M. (1982). Applications of a method for the
+efficient computation of posterior distributions. *Applied Statistics,
+31*(3), 214-225.
+
+Pinheiro, J. C. & Bates, D. M. (1995). Approximations to the
+log-likelihood function in the nonlinear mixed-effects model. *Journal
+of Computational and Graphical Statistics, 4*(1), 12-35.
+
+Rabe-Hesketh, S., Skrondal, A., & Pickles, A. (2005). Maximum likelihood
+estimation of limited and discrete dependent variable models with nested
+random effects. *Journal of Econometrics, 128*(2), 301-323.
+
 Ramsay, J. O. (1975). Solving implicit equations in psychometric data
 analysis. *Psychometrika, 40*, 337-360.
 
@@ -1463,6 +1639,10 @@ Responses. *Applied Psychological Measurement, 24*, 3-32.
 
 Samejima, F. (1969). Estimation of latent ability using a response
 pattern of graded scores. *Psychometrika Monographs*, 34.
+
+Schilling, S. & Bock, R. D. (2005). High-dimensional maximum marginal
+likelihood item factor analysis by adaptive quadrature. *Psychometrika,
+70*(3), 533-555.
 
 Shim, H., Bonifay, W., & Wiedermann, W. (2022). Parsimonious asymmetric
 item response theory modeling with the complementary log-log link.
@@ -1553,7 +1733,7 @@ itemstats(data)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 16 EM iterations.
-#> mirt version: 1.49.2 
+#> mirt version: 1.49.3 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -1618,7 +1798,7 @@ plot(mod1, type = 'trace')
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 16 EM iterations.
-#> mirt version: 1.49.2 
+#> mirt version: 1.49.3 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -1641,7 +1821,7 @@ plot(mod1, type = 'trace')
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-05 tolerance after 69 EM iterations.
-#> mirt version: 1.49.2 
+#> mirt version: 1.49.3 
 #> M-step optimizer: BFGS 
 #> EM acceleration: none 
 #> Number of rectangular quadrature: 61
@@ -1701,7 +1881,7 @@ coef(mod2)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 16 EM iterations.
-#> mirt version: 1.49.2 
+#> mirt version: 1.49.3 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -1748,7 +1928,7 @@ plot(mod2, MI=200) #expected total score with 95% confidence intervals
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 20 EM iterations.
-#> mirt version: 1.49.2 
+#> mirt version: 1.49.3 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -1974,7 +2154,7 @@ anova(cmod, mod2)
 #> 
 #> Full-information item factor analysis with 2 factor(s).
 #> Converged within 1e-04 tolerance after 55 EM iterations.
-#> mirt version: 1.49.2 
+#> mirt version: 1.49.3 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 31
@@ -2076,7 +2256,7 @@ values #note that slopes are numbered 1,5,9,13, or index with values$parnum[valu
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 13 EM iterations.
-#> mirt version: 1.49.2 
+#> mirt version: 1.49.3 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2120,7 +2300,7 @@ model <- 'F = 1-4
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 13 EM iterations.
-#> mirt version: 1.49.2 
+#> mirt version: 1.49.3 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2217,7 +2397,7 @@ anova(pmod1, pmod2)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 33 EM iterations.
-#> mirt version: 1.49.2 
+#> mirt version: 1.49.3 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2260,7 +2440,7 @@ coef(gpcmod)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 57 EM iterations.
-#> mirt version: 1.49.2 
+#> mirt version: 1.49.3 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2308,7 +2488,7 @@ itemplot(nomod, 3)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 118 EM iterations.
-#> mirt version: 1.49.2 
+#> mirt version: 1.49.3 
 #> M-step optimizer: nlminb 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2351,7 +2531,7 @@ plot(ggum, type = 'itemscore')
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 69 EM iterations.
-#> mirt version: 1.49.2 
+#> mirt version: 1.49.3 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2493,13 +2673,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.262  0.041  0.057  0.140  0.000  0.000 
+#>  0.262  0.042  0.058  0.139  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.195  0.029  0.070  0.072  0.000  0.001 
+#>  0.193  0.029  0.072  0.069  0.000  0.000 
 
 mod2 <- mirt(data, 2, optimizer = 'NR')
 # difficulty converging with reduced quadpts, reduce TOL
@@ -3048,6 +3228,33 @@ anova(btmmod, splmod)
 itemplot(splmod, 1, type = 'score')
 
 
+# inverse binomial model: attempts continue until 'size' successes (failures recorded)
+size <- c(3, 5, 5, 8, 10)
+a <- matrix(c(1, 1.3, .8, 1.1, 1.5))
+d <- matrix(c(.5, 0, 1, .2, -.3))
+ibm_args <- setNames(lapply(size, function(r) list(size = r)), paste0('Item_', 1:5))
+dat <- simdata(a, d, N = 1000, itemtype = 'ibm', item_args = ibm_args)
+ibmmod <- mirt(dat, 1, 'ibm', item_args = ibm_args)
+coef(ibmmod, simplify = TRUE, IRTpars = TRUE)
+#> $items
+#>            a      b
+#> Item_1 0.947 -0.603
+#> Item_2 1.281 -0.013
+#> Item_3 0.794 -1.319
+#> Item_4 1.114 -0.231
+#> Item_5 1.483  0.147
+#> 
+#> $means
+#> F1 
+#>  0 
+#> 
+#> $cov
+#>    F1
+#> F1  1
+#> 
+itemplot(ibmmod, 1, type = 'score')
+
+
 ###########
 # Continuation ratio (CR) models via the sequential itemtypes
 crmod <- mirt(Science, 1, 'sequential') # forward logit CR model
@@ -3107,6 +3314,72 @@ itemplot(gcrmod, 1)
 
 
 ###########
+# Count data models for the number of responses in a fixed time
+set.seed(1)
+N <- 1000
+theta <- rnorm(N)
+d <- c(1, 1.5, 2, 2.5, 3)
+dat <- sapply(d, function(d) rnbinom(N, size = 5, mu = exp(.3 * theta + d)))
+colnames(dat) <- paste0('Count', 1:5)
+
+rpcm <- mirt(dat, 1, 'rpcm') # Rasch Poisson counts model
+pois <- mirt(dat, 1, 'poisson')
+nb <- mirt(dat, 1, 'negbin')
+coef(nb, simplify = TRUE, IRTpars = TRUE) # alpha = 1/size = .2
+#> $items
+#>            a      b alpha
+#> Count1 0.287 -3.641 0.173
+#> Count2 0.342 -4.265 0.184
+#> Count3 0.277 -7.350 0.232
+#> Count4 0.333 -7.396 0.160
+#> Count5 0.330 -9.127 0.194
+#> 
+#> $means
+#> F1 
+#>  0 
+#> 
+#> $cov
+#>    F1
+#> F1  1
+#> 
+anova(rpcm, pois)
+#>          AIC    SABIC       HQ      BIC   logLik    X2 df p
+#> rpcm 32013.8 32024.19 32024.99 32043.24 -16000.9           
+#> pois 31656.6 31673.91 31675.25 31705.67 -15818.3 365.2  4 0
+anova(pois, nb)
+#>           AIC    SABIC       HQ      BIC    logLik       X2 df p
+#> pois 31656.60 31673.91 31675.25 31705.67 -15818.30              
+#> nb   29059.56 29085.54 29087.54 29133.18 -14514.78 2607.036  5 0
+itemplot(nb, 1, type = 'score')
+
+
+# \donttest{
+# Conway-Maxwell-Poisson counts model (log_nu < 0 indicates overdispersion)
+cmp <- mirt(dat, 1, 'cmp')
+coef(cmp, simplify = TRUE)
+#> $items
+#>           a1     d log_nu
+#> Count1 0.285 1.046 -0.564
+#> Count2 0.338 1.460 -0.758
+#> Count3 0.275 2.038 -1.194
+#> Count4 0.316 2.466 -1.206
+#> Count5 0.363 2.999 -1.631
+#> 
+#> $means
+#> F1 
+#>  0 
+#> 
+#> $cov
+#>    F1
+#> F1  1
+#> 
+anova(cmp, nb)
+#>          AIC    SABIC       HQ      BIC    logLik     X2 df   p
+#> cmp 29151.04 29177.01 29179.02 29224.65 -14560.52              
+#> nb  29059.56 29085.54 29087.54 29133.18 -14514.78 91.476  0 NaN
+# }
+
+###########
 # using the MH-RM algorithm
 data(LSAT7)
 fulldata <- expand.table(LSAT7)
@@ -3117,7 +3390,7 @@ fulldata <- expand.table(LSAT7)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 0.001 tolerance after 73 MHRM iterations.
-#> mirt version: 1.49.2 
+#> mirt version: 1.49.3 
 #> M-step optimizer: NR1 
 #> Latent density type: Gaussian 
 #> Average MH acceptance ratio(s): 0.4 
@@ -3171,75 +3444,75 @@ mod1 <- mirt(dataset, model.1, method = 'MHRM')
 coef(mod1)
 #> $Item_1
 #>        a1 a2      d g u
-#> par 1.392  0 -0.876 0 1
+#> par 1.627  0 -0.963 0 1
 #> 
 #> $Item_2
 #>        a1 a2      d g u
-#> par 0.591  0 -1.492 0 1
+#> par 0.582  0 -1.494 0 1
 #> 
 #> $Item_3
-#>        a1 a2    d g u
-#> par 0.752  0 1.45 0 1
+#>        a1 a2     d g u
+#> par 0.899  0 1.482 0 1
 #> 
 #> $Item_4
-#>        a1   a2     d g u
-#> par 1.073 0.41 0.057 0 1
+#>       a1    a2      d g u
+#> par 1.27 0.422 -0.131 0 1
 #> 
 #> $Item_5
 #>     a1    a2    d1    d2     d3
-#> par  0 1.451 2.913 1.886 -0.526
+#> par  0 1.526 2.987 2.041 -0.499
 #> 
 #> $Item_6
-#>     a1    a2   d1    d2     d3
-#> par  0 0.648 2.61 1.008 -1.064
+#>     a1    a2    d1    d2     d3
+#> par  0 0.449 2.417 1.051 -0.915
 #> 
 #> $Item_7
 #>     a1    a2    d1     d2
-#> par  0 0.846 1.907 -0.035
+#> par  0 1.045 1.961 -0.055
 #> 
 #> $Item_8
 #>     a1    a2     d g u
-#> par  0 0.927 0.954 0 1
+#> par  0 1.007 0.943 0 1
 #> 
 #> $GroupPars
 #>     MEAN_1 MEAN_2 COV_11 COV_21 COV_22
-#> par      0      0      1  0.467      1
+#> par      0      0      1   0.41      1
 #> 
 summary(mod1)
 #>           F1    F2    h2
-#> Item_1 0.633       0.401
-#> Item_2 0.328       0.108
-#> Item_3 0.404       0.163
-#> Item_4 0.523 0.199 0.313
-#> Item_5       0.649 0.421
-#> Item_6       0.356 0.127
-#> Item_7       0.445 0.198
-#> Item_8       0.478 0.229
+#> Item_1 0.691       0.477
+#> Item_2 0.324       0.105
+#> Item_3 0.467       0.218
+#> Item_4 0.587 0.195 0.382
+#> Item_5       0.668 0.446
+#> Item_6       0.255 0.065
+#> Item_7       0.523 0.274
+#> Item_8       0.509 0.259
 #> 
-#> SS loadings:  0.945 1.014 
-#> Proportion Var:  0.118 0.127 
+#> SS loadings:  1.144 1.082 
+#> Proportion Var:  0.143 0.135 
 #> 
 #> Factor correlations: 
 #> 
-#>       F1 F2
-#> F1 1.000   
-#> F2 0.467  1
+#>      F1 F2
+#> F1 1.00   
+#> F2 0.41  1
 residuals(mod1)
 #> LD matrix (lower triangle) and standardized residual correlations (upper triangle)
 #> 
 #> Upper triangle summary:
 #>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-#>  -0.058  -0.020  -0.010  -0.006   0.015   0.053 
+#>  -0.054  -0.021   0.000   0.002   0.029   0.054 
 #> 
 #>        Item_1 Item_2 Item_3 Item_4 Item_5 Item_6 Item_7 Item_8
-#> Item_1         0.010 -0.013 -0.005 -0.039  0.016 -0.021 -0.012
-#> Item_2  0.204         0.003 -0.011  0.030  0.032 -0.030  0.021
-#> Item_3  0.317  0.019         0.007 -0.058  0.022 -0.013 -0.016
-#> Item_4  0.044  0.253  0.087        -0.034  0.053 -0.015 -0.005
-#> Item_5  3.059  1.795  6.769  2.353        -0.047  0.021  0.015
-#> Item_6  0.490  2.051  0.932  5.622 13.031        -0.043 -0.019
-#> Item_7  0.917  1.783  0.339  0.466  1.779  7.557        -0.008
-#> Item_8  0.310  0.913  0.514  0.044  0.459  0.741  0.121       
+#> Item_1        -0.006  0.014 -0.009  0.029  0.054 -0.023 -0.034
+#> Item_2  0.079        -0.029  0.007 -0.038 -0.054  0.033  0.007
+#> Item_3  0.386  1.695        -0.008  0.030  0.041  0.025 -0.014
+#> Item_4  0.160  0.107  0.129        -0.016  0.035  0.020 -0.026
+#> Item_5  1.662  2.928  1.753  0.520        -0.029  0.036 -0.021
+#> Item_6  5.878  5.929  3.342  2.461  5.059        -0.017  0.030
+#> Item_7  1.064  2.242  1.266  0.816  5.320  1.114         0.007
+#> Item_8  2.246  0.101  0.412  1.376  0.853  1.768  0.086       
 
 #####
 # bifactor
@@ -3252,35 +3525,35 @@ mod3 <- mirt(dataset,model.3, method = 'MHRM')
 coef(mod3)
 #> $Item_1
 #>        a1    a2 a3      d g u
-#> par 0.843 0.833  0 -0.824 0 1
+#> par 1.047 1.469  0 -1.021 0 1
 #> 
 #> $Item_2
 #>        a1    a2 a3      d g u
-#> par 0.447 0.436  0 -1.503 0 1
+#> par 0.409 0.335  0 -1.479 0 1
 #> 
 #> $Item_3
 #>        a1    a2 a3     d g u
-#> par 0.509 0.655  0 1.482 0 1
+#> par 0.615 0.635  0 1.477 0 1
 #> 
 #> $Item_4
-#>        a1    a2 a3    d g u
-#> par 1.326 0.673  0 0.06 0 1
+#>        a1   a2 a3      d g u
+#> par 1.647 0.63  0 -0.144 0 1
 #> 
 #> $Item_5
 #>        a1 a2    a3    d1    d2     d3
-#> par 1.008  0 1.098 2.952 1.916 -0.529
+#> par 0.927  0 1.058 2.891 1.971 -0.483
 #> 
 #> $Item_6
 #>        a1 a2    a3    d1    d2     d3
-#> par 0.597  0 0.271 2.617 1.013 -1.065
+#> par 0.355  0 0.306 2.424 1.056 -0.918
 #> 
 #> $Item_7
 #>        a1 a2    a3    d1     d2
-#> par 0.551  0 0.675 1.922 -0.035
+#> par 0.699  0 0.791 1.969 -0.055
 #> 
 #> $Item_8
 #>        a1 a2    a3     d g u
-#> par 0.635  0 0.628 0.946 0 1
+#> par 0.522  0 1.002 0.978 0 1
 #> 
 #> $GroupPars
 #>     MEAN_1 MEAN_2 MEAN_3 COV_11 COV_21 COV_31 COV_22 COV_32 COV_33
@@ -3288,17 +3561,17 @@ coef(mod3)
 #> 
 summary(mod3)
 #>            G    F1    F2    h2
-#> Item_1 0.406 0.402       0.327
-#> Item_2 0.246 0.241       0.119
-#> Item_3 0.269 0.346       0.192
-#> Item_4 0.587 0.298       0.433
-#> Item_5 0.446       0.485 0.434
-#> Item_6 0.327       0.148 0.129
-#> Item_7 0.288       0.353 0.208
-#> Item_8 0.331       0.327 0.216
+#> Item_1 0.422 0.592       0.529
+#> Item_2 0.229 0.188       0.088
+#> Item_3 0.321 0.331       0.212
+#> Item_4 0.672 0.257       0.518
+#> Item_5 0.420       0.479 0.406
+#> Item_6 0.201       0.173 0.070
+#> Item_7 0.349       0.395 0.278
+#> Item_8 0.256       0.490 0.306
 #> 
-#> SS loadings:  1.14 0.428 0.489 
-#> Proportion Var:  0.142 0.053 0.061 
+#> SS loadings:  1.189 0.562 0.656 
+#> Proportion Var:  0.149 0.07 0.082 
 #> 
 #> Factor correlations: 
 #> 
@@ -3311,21 +3584,21 @@ residuals(mod3)
 #> 
 #> Upper triangle summary:
 #>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-#>  -0.058  -0.026  -0.008  -0.008   0.011   0.040 
+#>  -0.056  -0.022   0.000  -0.001   0.014   0.049 
 #> 
 #>        Item_1 Item_2 Item_3 Item_4 Item_5 Item_6 Item_7 Item_8
-#> Item_1         0.015 -0.009  0.010 -0.037 -0.024 -0.016 -0.009
-#> Item_2  0.450        -0.006 -0.024  0.026 -0.032 -0.031  0.017
-#> Item_3  0.167  0.070        -0.008 -0.058  0.010 -0.012 -0.015
-#> Item_4  0.194  1.109  0.135        -0.032  0.040  0.005  0.005
-#> Item_5  2.799  1.361  6.782  2.024        -0.046  0.020  0.016
-#> Item_6  1.165  2.079  0.183  3.264 12.522        -0.043  0.017
-#> Item_7  0.499  1.894  0.272  0.043  1.610  7.335        -0.007
-#> Item_8  0.151  0.597  0.478  0.048  0.508  0.586  0.086       
+#> Item_1         0.008  0.010  0.006  0.030  0.049 -0.022 -0.012
+#> Item_2  0.125        -0.022  0.009 -0.040 -0.056  0.028  0.011
+#> Item_3  0.190  0.957        -0.009 -0.030  0.035  0.021 -0.006
+#> Item_4  0.077  0.166  0.149        -0.017 -0.037  0.011  0.005
+#> Item_5  1.778  3.140  1.765  0.577        -0.029  0.037 -0.022
+#> Item_6  4.772  6.256  2.387  2.692  4.891        -0.019  0.026
+#> Item_7  0.982  1.624  0.895  0.227  5.533  1.387        -0.008
+#> Item_8  0.289  0.262  0.081  0.057  0.952  1.378  0.123       
 anova(mod1,mod3)
 #>           AIC    SABIC       HQ      BIC    logLik    X2 df     p
-#> mod1 25039.89 25095.63 25087.19 25168.71 -12496.94               
-#> mod3 25043.01 25113.30 25102.65 25205.44 -12492.50 8.878  6 0.181
+#> mod1 24903.12 24958.87 24950.42 25031.94 -12428.56               
+#> mod3 24910.67 24980.97 24970.31 25073.10 -12426.34 4.445  6 0.617
 
 #####
 # polynomial/combinations
@@ -3350,7 +3623,7 @@ model.combo <- '
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> FAILED TO CONVERGE within 1e-04 tolerance after 500 EM iterations.
-#> mirt version: 1.49.2 
+#> mirt version: 1.49.3 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -3410,7 +3683,7 @@ summary(mod.quad)
 #> 
 #> Full-information item factor analysis with 2 factor(s).
 #> Converged within 1e-04 tolerance after 19 EM iterations.
-#> mirt version: 1.49.2 
+#> mirt version: 1.49.3 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 31
@@ -3535,7 +3808,7 @@ print(mod)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 34 EM iterations.
-#> mirt version: 1.49.2 
+#> mirt version: 1.49.3 
 #> M-step optimizer: solnp 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -4311,7 +4584,7 @@ mod2PL
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 16 EM iterations.
-#> mirt version: 1.49.2 
+#> mirt version: 1.49.3 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -4340,7 +4613,7 @@ mod2PL_asym
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 71 EM iterations.
-#> mirt version: 1.49.2 
+#> mirt version: 1.49.3 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61

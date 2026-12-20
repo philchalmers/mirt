@@ -2,6 +2,27 @@
 
 ## Changes in mirt 1.50
 
+- New `method = 'AQEM'` in
+  [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.md) and
+  [`multipleGroup()`](https://philchalmers.github.io/mirt/reference/multipleGroup.md):
+  the EM algorithm with adaptive Gauss-Hermite quadrature (Schilling and
+  Bock, 2005). Grids are adapted to the posterior mean and covariance
+  (Naylor and Smith, 1982; Rabe-Hesketh, Skrondal, and Pickles, 2005) or
+  to the posterior mode and curvature (Liu and Pierce, 1994; Pinheiro
+  and Bates, 1995), see `technical = list(AQ_type)`. Relatedly,
+  [`fscores()`](https://philchalmers.github.io/mirt/reference/fscores.md)
+  gains `AQ = TRUE` to compute EAP estimates, standard errors, and
+  posterior covariances with adaptive quadrature, which stays accurate
+  with few nodes in multidimensional models
+
+- New count data itemtypes with a log-linear mean,
+  `log(mu) = a'theta + d`: `'poisson'` (two-parameter Poisson counts
+  model), `'rpcm'` (Rasch Poisson counts model; Rasch, 1960), `'negbin'`
+  (negative binomial counts model with dispersion `alpha >= 0`; Hung,
+  2012), and `'cmp'` (mean-parameterized Conway-Maxwell-Poisson counts
+  model for over- and underdispersion; Forthmann, Guhne, and Doebler,
+  2020; Beisemann, 2022)
+
 - New `itemtype = 'btm'` and `'btmspline'` for the binomial trials model
   of Spray (1990), where responses are the number of successes in `n`
   independent attempts (e.g., repeated psychomotor trials). The success
@@ -38,6 +59,14 @@
   anchors the slope metric, and `coef(mod, IRTpars = TRUE)` returns the
   original Thissen-Steinberg parameterization with delta-method standard
   errors
+
+- New `itemtype = 'ibm'` for Spray’s (1990) inverse binomial model: the
+  number of failures before a fixed number of successes, with logit
+  success probability `a'theta + d`. The number of required successes is
+  set per item with `item_args = list(item = list(size = r))`, and
+  counts above `cap` (default 100) are treated as right-censored.
+  Supported by `coef(IRTpars = TRUE)` (`b = -d/a`) and
+  [`simdata()`](https://philchalmers.github.io/mirt/reference/simdata.md)
 
 ## Changes in mirt 1.49
 

@@ -52,6 +52,7 @@ fscores(
   min_expected = 1,
   max_theta = 20,
   start = NULL,
+  AQ = FALSE,
   ...
 )
 ```
@@ -308,6 +309,21 @@ fscores(
   in the form that matches `full.scores = FALSE` (mostly used in the
   `mirtCAT` package)
 
+- AQ:
+
+  logical; compute `method = 'EAP'` estimates with adaptive
+  Gauss-Hermite quadrature? Each response pattern then gets its own
+  grid, first centred at the posterior mode and scaled by the curvature
+  there, and then moved to the posterior mean and scaled by the
+  posterior covariance until both settle (Naylor and Smith, 1982;
+  Schilling and Bock, 2005). This gives accurate EAP estimates and
+  standard errors with few nodes, so it is well suited to
+  multidimensional models. `quadpts` is then the number of nodes per
+  dimension, with default
+  `switch(as.character(nfact), '1'=21, '2'=11, '3'=7, '4'=5, '5'=4, 3)`.
+  Only available for Gaussian latent traits without latent regression
+  effects
+
 - ...:
 
   additional arguments to be passed to `nlm`
@@ -356,6 +372,14 @@ Psychologists. Erlbaum.
 Gibbons. R. D., Bock, R. D., Hedeker, D., et al. (2007).
 Full-Information item bifactor analysis of graded response data.
 *Applied Psychological Measurement, 31*(1), 4-19.
+
+Naylor, J. C. & Smith, A. F. M. (1982). Applications of a method for the
+efficient computation of posterior distributions. *Applied Statistics,
+31*(3), 214-225.
+
+Schilling, S. & Bock, R. D. (2005). High-dimensional maximum marginal
+likelihood item factor analysis by adaptive quadrature. *Psychometrika,
+70*(3), 533-555.
 
 Thissen, D., Pommerich, M., Billeaud, K., & Williams, V. S. L. (1995).
 Item Response Theory for Scores on Tests Including Polytomous Items with

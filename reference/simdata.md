@@ -94,6 +94,13 @@ simdata(
       should be set to 1. For sequential items the link and direction
       are set with `item_args`
 
+  `'ibm'`
+
+  :   `a` and a single intercept in `d` for the logit of the success
+      probability, with the number of required successes given by the
+      `size` element of `item_args`. Responses are the (unbounded)
+      number of failures
+
   `'gsequential'`
 
   :   requires `par.list`, with the step-specific slopes followed by the
@@ -169,6 +176,17 @@ simdata(
   `'alm', 'galm', 'hcm', 'ghcm', 'paralla', 'gparalla', 'sslm', 'gsslm'`
 
   :   `a`, a single intercept in `d`, and the positive values in `rho`
+
+  `'poisson', 'rpcm'`
+
+  :   `a` and a single intercept in `d`, where \\log(\mu) = a'\theta +
+      d\\ (set the slopes to 1 for `'rpcm'`). Counts are drawn directly
+      from the model, so they have no upper limit
+
+  `'negbin', 'cmp'`
+
+  :   require `par.list`, with elements `c(a1, d, alpha)` and
+      `c(a1, d, log_nu)`, respectively
 
   It may be helpful to use [`coef`](https://rdrr.io/r/stats/coef.html)
   or
@@ -256,9 +274,10 @@ simdata(
   logical; when a `model` input is supplied, should the generated data
   contain the same number of categories as the original data indicated
   by `extract.mirt(model, 'K')`? Default is TRUE, which will redrawn
-  data until this condition is satisfied (not applied to `'btm'` and
-  `'btmspline'` items, where unobserved counts of successes are
-  expected)
+  data until this condition is satisfied (not applied to `'btm'`,
+  `'btmspline'`, and `'ibm'` items, where unobserved counts are
+  expected, or to count items such as `'poisson'`, which are drawn
+  directly from the model)
 
 - which.items:
 
@@ -328,7 +347,8 @@ simdata(
   used by
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) (e.g.,
   `list(link = 'cloglog', direction = 'backward')` for `'sequential'`,
-  `'Tutz'`, and `'gsequential'` items)
+  `'Tutz'`, and `'gsequential'` items, or `list(size = 5)` for `'ibm'`
+  items)
 
 ## Details
 
