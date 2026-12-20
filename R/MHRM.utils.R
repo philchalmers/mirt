@@ -426,6 +426,11 @@ MHRM.Mstep <- function(pars, gtheta, OffTerm, longpars, USE.FIXED, list, ngroups
             ave.h.inv <- MPinv(hess)
             correction <- as.vector(grad %*% ave.h.inv)
         }
+        gpick <- which(estindex_unique %in%
+                           unlist(lapply(pars, function(x) x[[J + 1L]]@parnum)))
+        if(length(gpick) && length(hess) == length(grad)^2 &&
+           is(try(chol(hess[gpick, gpick, drop=FALSE]), silent=TRUE), 'try-error'))
+            correction <- MHRM.pd_step(hess, grad)
     } else if(Moptim == 'BFGS'){
         opt <- optim(shortpars, MHRM.LL_reload, gr=MHRM.deriv_reload, pars=pars,
                      gtheta=gtheta, lrPars=lrPars, OffTerm=OffTerm, longpars=longpars,
@@ -462,4 +467,12 @@ MHRM.Mstep <- function(pars, gtheta, OffTerm, longpars, USE.FIXED, list, ngroups
         stop('Optimizer currently not supported for stochastic optimization method', call.=FALSE)
     }
     list(correction=correction, grad=grad, hess=hess)
+}
+
+# Newton step using the absolute eigenvalues of a symmetric, possibly indefinite, information matrix
+MHRM.pd_step <- function(hess, grad){
+    eig <- eigen((hess + t(hess)) / 2, symmetric=TRUE)
+    vals <- abs(eig$values)
+    vals <- pmax(vals, max(vals) * 1e-8)
+    as.vector(eig$vectors %*% (crossprod(eig$vectors, grad) / vals))
 }
