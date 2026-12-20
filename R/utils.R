@@ -586,6 +586,8 @@ updatePrior <- function(pars, gTheta, list, ngroups, nfact, J,
                         dentype, sitems, cycles, rlist, lrPars = list(), full=FALSE,
                         MC = FALSE, qmc_logden = NULL){
     prior <- Prior <- Priorbetween <- vector('list', ngroups)
+    if(!is.null(attr(gTheta[[1L]], 'AQ'))) # adaptive weights are computed in Estep.AQ()
+        return(list(prior=prior, Prior=Prior, Priorbetween=Priorbetween))
     if(dentype == 'mixture')
         pis <- ExtractMixtures(pars)
     if(MC && is.null(qmc_logden) && is.null(list$customPriorFun) &&
@@ -1803,7 +1805,8 @@ makeopts <- function(method = 'MHRM', draws = 2000L, calcLL = TRUE, quadpts = NU
                 'PLCI', 'plausible.draws', 'storeEtable', 'keep_vcov_PD', 'Norder', 'MCEM_draws',
                 "zeroExtreme", 'mins', 'info_if_converged', 'logLik_if_converged', 'omp', 'nconstrain',
                 'standardize_ref', "storeEMhistory", 'fixedEtable', 'fixedTheta', "IGNOREWARNINGS",
-                "QMC.type", 'PIRT')
+                "QMC.type", 'PIRT', 'AQ_type', 'AQ_tol', 'AQ_maxit', 'AQ_prune',
+                'AQ_freeze', 'AQ_refresh')
     if(!all(tnames %in% gnames))
         stop('The following inputs to technical are invalid: ',
              paste0(tnames[!(tnames %in% gnames)], ' '), call.=FALSE)
@@ -1817,12 +1820,16 @@ makeopts <- function(method = 'MHRM', draws = 2000L, calcLL = TRUE, quadpts = NU
         stop('Fisher SE.type not supported for QMCEM method', call.=FALSE)
     if((method %in% c('MHRM', 'MIXED', 'SEM')) && !(SE.type %in% c('MHRM', 'FMHRM', 'none')))
         stop('SE.type not supported for stochastic method', call.=FALSE)
-    if(!(method %in% c('MHRM', 'MIXED', 'BL', 'EM', 'QMCEM', 'SEM', 'MCEM')))
+    if(!(method %in% c('MHRM', 'MIXED', 'BL', 'EM', 'QMCEM', 'SEM', 'MCEM', 'AQEM')))
         stop('method argument not supported', call.=FALSE)
+    if(method == 'AQEM' && SE && !(SE.type %in% c('Oakes', 'complete', 'Richardson',
+                                                 'forward', 'central', 'numerical')))
+        stop('SE.type not supported for AQEM method; use \'Oakes\', \'complete\', or ',
+             'a numerical type (e.g., \'Richardson\')', call.=FALSE)
     if(!(SE.type %in% c('Richardson', 'forward', 'central', 'crossprod', 'Louis', 'sandwich',
                         'sandwich.Louis', 'Oakes', 'complete', 'SEM', 'Fisher', 'MHRM', 'FMHRM', 'numerical')))
         stop('SE.type argument not supported', call.=FALSE)
-    if(!(method %in% c('EM', 'QMCEM', 'MCEM'))) accelerate <- 'none'
+    if(!(method %in% c('EM', 'QMCEM', 'MCEM', 'AQEM'))) accelerate <- 'none'
     if(grepl('Davidian', dentype)){
         tmp <- strsplit(dentype, '-')[[1]]
         dentype <- tmp[1L]
@@ -1875,7 +1882,7 @@ makeopts <- function(method = 'MHRM', draws = 2000L, calcLL = TRUE, quadpts = NU
     if(!is.null(TOL))
         if(is.nan(TOL) || is.na(TOL)) opts$calcNull <- opts$verbose <- FALSE
     opts$TOL <- ifelse(is.null(TOL),
-                       if(method %in% c('EM', 'QMCEM', 'MCEM')) 1e-4 else
+                       if(method %in% c('EM', 'QMCEM', 'MCEM', 'AQEM')) 1e-4 else
                            if(method == 'BL') 1e-8 else 1e-3, TOL)
     if(SE.type == 'SEM' && SE){
         opts$accelerate <- 'none'
@@ -1894,8 +1901,16 @@ makeopts <- function(method = 'MHRM', draws = 2000L, calcLL = TRUE, quadpts = NU
     opts$technical$omp <- ifelse(is.null(technical$omp), TRUE, technical$omp)
     opts$MAXQUAD <- ifelse(is.null(technical$MAXQUAD), 20000L, technical$MAXQUAD)
     opts$NCYCLES <- ifelse(is.null(technical$NCYCLES), 2000L, technical$NCYCLES)
-    if(opts$method %in% c('EM', 'QMCEM', 'MCEM'))
+    if(opts$method %in% c('EM', 'QMCEM', 'MCEM', 'AQEM'))
         opts$NCYCLES <- ifelse(is.null(technical$NCYCLES), 500L, technical$NCYCLES)
+    opts$AQ_type <- if(!is.null(technical$AQ_type)) technical$AQ_type
+        else if(!is.null(quadpts) && quadpts < 3) 'mode' else 'mean'
+    opts$AQ_tol <- ifelse(is.null(technical$AQ_tol), 1e-3, technical$AQ_tol)
+    opts$AQ_maxit <- if(!is.null(technical$AQ_maxit)) as.integer(technical$AQ_maxit)
+        else if(opts$AQ_type == 'mode') 10L else 2L
+    opts$AQ_prune <- ifelse(is.null(technical$AQ_prune), 0, technical$AQ_prune)
+    opts$AQ_freeze <- ifelse(is.null(technical$AQ_freeze), 300L, technical$AQ_freeze)
+    opts$AQ_refresh <- ifelse(is.null(technical$AQ_refresh), 3L, technical$AQ_refresh)
     opts$BURNIN <- ifelse(is.null(technical$BURNIN), 150L, technical$BURNIN)
     opts$SEMCYCLES <- ifelse(is.null(technical$SEMCYCLES), 100L, technical$SEMCYCLES)
     opts$SEM_from <- ifelse(is.null(technical$SEM_window), 0, technical$SEM_window[1L])
@@ -1952,7 +1967,7 @@ makeopts <- function(method = 'MHRM', draws = 2000L, calcLL = TRUE, quadpts = NU
         opts$calcLL <- FALSE
     }
     if(is.null(optimizer)){
-        opts$Moptim <- if(method %in% c('EM','BL','QMCEM', 'MCEM')) 'BFGS' else 'NR1'
+        opts$Moptim <- if(method %in% c('EM','BL','QMCEM', 'MCEM', 'AQEM')) 'BFGS' else 'NR1'
     } else {
         opts$Moptim <- optimizer
     }
@@ -1961,12 +1976,12 @@ makeopts <- function(method = 'MHRM', draws = 2000L, calcLL = TRUE, quadpts = NU
     if(opts$Moptim == 'solnp'){
         if(is.null(solnp_args$control)) solnp_args$control <- list()
         if(is.null(solnp_args$control$trace)) solnp_args$control$trace <- 0
-        if(!method %in% c('EM', 'QMCEM', 'MCEM'))
+        if(!method %in% c('EM', 'QMCEM', 'MCEM', 'AQEM'))
             stop('solnp only supported for optimization with EM estimation engine',
                                 call.=FALSE)
         opts$solnp_args <- solnp_args
     } else if(opts$Moptim == 'nloptr'){
-        if(!method %in% c('EM', 'QMCEM', 'MCEM'))
+        if(!method %in% c('EM', 'QMCEM', 'MCEM', 'AQEM'))
             stop('nloptr only supported for optimization with EM estimation engine',
                                 call.=FALSE)
         opts$solnp_args <- nloptr_args
@@ -2440,7 +2455,10 @@ BL.LL <- function(p, est, longpars, pars, ngroups, J, Theta, PrepList, specific,
         tabdata_g <- if(full) Data$fulldata[[g]] else Data$tabdatalong
         freq_g <- if(full) (if(!is.null(Data$sw)) Data$sw[[g]] else rep(1, nrow(tabdata_g)))
             else Data$Freq[[g]]
-        logexpected <- logExpected(Estep.mirt(pars=pars2[[g]],
+        logexpected <- if(!is.null(attr(th_g, 'AQ')))
+            Estep.AQ(pars=pars2[[g]], tabdata=tabdata_g, freq=freq_g, Theta=th_g,
+                     itemloc=itemloc, CUSTOM.IND=CUSTOM.IND, omp_threads=omp_threads)$logexpected
+        else logExpected(Estep.mirt(pars=pars2[[g]],
                                tabdata=tabdata_g, wmiss=Data$wmiss,
                                freq=freq_g,
                                Theta=th_g, prior=Prior[[g]], itemloc=itemloc,
@@ -2479,7 +2497,7 @@ refit_settings <- function(mod){
     ret <- list(itemtype=extract.mirt(mod, 'itemtype'),
                 dentype=dentype,
                 quadpts=opts$quadpts,
-                method=if(opts$method %in% c('EM', 'QMCEM')) opts$method else NULL,
+                method=if(opts$method %in% c('EM', 'QMCEM', 'AQEM')) opts$method else NULL,
                 key=extract.mirt(mod, 'key'),
                 gpcm_mats=extract.mirt(mod, 'gpcm_mats'),
                 monopoly.k=extract.mirt(mod, 'monopoly.k'),

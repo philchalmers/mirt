@@ -27,7 +27,11 @@ EML2 <- function(x, Theta, pars, tabdata, freq, itemloc, CUSTOM.IND, bfactor_inf
         prior <- mirt_dmvnorm(th_sub, mean=mu, sigma=sigma)
         prior <- prior/sum(prior)
     }
-    if(obj@dentype == 'bfactor'){
+    if(!is.null(attr(Theta, 'AQ'))){
+        pars[[length(pars)]] <- obj
+        rlist <- Estep.AQ(pars=pars, tabdata=tabdata, freq=freq, Theta=Theta, itemloc=itemloc,
+                          CUSTOM.IND=CUSTOM.IND, omp_threads=1L)
+    } else if(obj@dentype == 'bfactor'){
         J <- length(itemloc) - 1L
         sitems <- bfactor_info$sitems
         nfact <- bfactor_info$nfact

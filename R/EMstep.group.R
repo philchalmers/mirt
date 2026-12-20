@@ -36,6 +36,7 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
     QMC.type <- list$QMC.type
     QMC <- method == 'QMCEM'
     MC <- method == 'MCEM'
+    AQ <- method == 'AQEM'
     qmc_reweight <- QMC && (full || dentype %in% c('mixture', 'custom', 'Davidian') ||
                             !is.null(list$customPriorFun))
     for(g in seq_len(ngroups)){
@@ -130,7 +131,7 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
     EMhistory <- matrix(NA, NCYCLES+1L, length(longpars))
     EMhistory[1L,] <- longpars
     ANY.PRIOR <- rep(FALSE, ngroups)
-    if(length(prodlist))
+    if(length(prodlist) && !is.null(Theta))
         Theta <- prodterms(Theta, prodlist)
     if(dentype == 'bfactor'){
         Thetabetween <- thetaComb(theta=theta, nfact=nfact-ncol(sitems))
@@ -172,6 +173,25 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
             ANY.PRIOR[g] <- any(sapply(pars[[g]], function(x) x@any.prior))
             gTheta0[[g]] <- gTheta[[g]] <- Theta
         }
+    }
+    if(AQ){
+        # pattern-specific adaptive grids, starting from the latent density
+        AQbase <- AQ_basegrid(npts=list$quadpts, nfact=nfact, prune=list$AQ_prune)
+        AQrebuilt <- logical(NCYCLES)
+        AQrefresh <- 0L
+        AQstate <- vector('list', ngroups)
+        for(g in seq_len(ngroups)){
+            gp <- ExtractGroupPars(pars[[g]][[J+1L]])
+            AQstate[[g]] <- AQ_initstate(gp, pat=which(Data$Freq[[g]] > 0))
+            # start from the posterior modes and curvatures at the starting values
+            AQstate[[g]] <- AQ_mode(AQstate[[g]], pars=pars[[g]], tabdata=Data$tabdatalong,
+                                    gp=gp, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
+                                    prodlist=prodlist, omp_threads=list$omp_threads,
+                                    maxit=50L)
+            gTheta[[g]] <- AQ_build(AQstate[[g]], base=AQbase, prodlist=prodlist,
+                                    tabdata=Data$tabdatalong)
+        }
+        gTheta0 <- gTheta
     }
     gTheta <- updateTheta(npts=if(!MC) list$quadpts else list$MCEM_draws(1),
                           Theta0=gTheta0, draw=MC, method=method, nfact=nfact, pars=pars,
@@ -270,11 +290,24 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                 }
                 break
             }
-            Elist <- Estep(pars=pars, Data=Data, gTheta=gTheta, prior=prior, Prior=Prior,
-                           Priorbetween=Priorbetween, specific=specific, sitems=sitems,
-                           ngroups=ngroups, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
-                           dentype=dentype, rlist=rlist, full=full, Etable=list$Etable,
-                           omp_threads=list$omp_threads)
+            if(AQ){
+                tmp <- AQ_Estep_adapt(pars=pars, Data=Data, gTheta=gTheta, state=AQstate,
+                                      base=AQbase, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
+                                      omp_threads=list$omp_threads, prodlist=prodlist,
+                                      tol=list$AQ_tol, type=list$AQ_type,
+                                      maxit=if(cycles == 1L) 50L else list$AQ_maxit,
+                                      adapt=cycles <= list$AQ_freeze)
+                gTheta <- gTheta0 <- tmp$gTheta
+                AQstate <- tmp$state
+                AQrebuilt[cycles] <- tmp$rebuilt
+                Elist <- tmp$Elist
+            } else {
+                Elist <- Estep(pars=pars, Data=Data, gTheta=gTheta, prior=prior, Prior=Prior,
+                               Priorbetween=Priorbetween, specific=specific, sitems=sitems,
+                               ngroups=ngroups, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
+                               dentype=dentype, rlist=rlist, full=full, Etable=list$Etable,
+                               omp_threads=list$omp_threads)
+            }
             if(!is.null(fixedEtable)){
                 if(!(Moptim %in% c('BFGS', 'L-BFGS-B', 'nlminb')))
                     stop('Optimizer not supported when using fixedEtable input', call.=FALSE)
@@ -367,6 +400,21 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                 if(length(lrPars)){
                     lrPars@par <- longpars[lrPars@parnum]
                     lrPars@beta[] <- matrix(lrPars@par, lrPars@nfixed, lrPars@nfact)
+                }
+                # converged on frozen adaptive grids: re-adapt them to the solution and keep
+                # iterating if they had drifted (at most AQ_refresh times)
+                if(AQ && cycles > list$AQ_freeze && AQrefresh < list$AQ_refresh){
+                    tmp <- AQ_Estep_adapt(pars=pars, Data=Data, gTheta=gTheta, state=AQstate,
+                                          base=AQbase, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
+                                          omp_threads=list$omp_threads, prodlist=prodlist,
+                                          tol=list$AQ_tol, type=list$AQ_type, maxit=50L)
+                    if(tmp$change > .05){
+                        gTheta <- gTheta0 <- tmp$gTheta
+                        AQstate <- tmp$state
+                        AQrefresh <- AQrefresh + 1L
+                        AQrebuilt[cycles] <- TRUE
+                        next
+                    }
                 }
                 break
             }
@@ -478,11 +526,34 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                                rlist=rlist, full=full, lrPars=lrPars,
                                MC=(MC || QMC) && !qmc_reweight, qmc_logden=qmc_logden)
             prior <- tmp$prior; Prior <- tmp$Prior; Priorbetween <- tmp$Priorbetween
-            Elist <- Estep(pars=pars, Data=Data, gTheta=gTheta, prior=prior, Prior=Prior,
-                           Priorbetween=Priorbetween, specific=specific, sitems=sitems,
-                           ngroups=ngroups, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
-                           dentype=dentype, rlist=rlist, full=full, Etable=list$Etable,
-                           omp_threads=list$omp_threads)
+            if(AQ){
+                # final grids adapted to the converged posteriors; the expected counts
+                # are reloaded so that the information matrix uses the same nodes
+                tmp <- AQ_Estep_adapt(pars=pars, Data=Data, gTheta=gTheta, state=AQstate,
+                                      base=AQbase, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
+                                      omp_threads=list$omp_threads, prodlist=prodlist,
+                                      tol=list$AQ_tol, type=list$AQ_type, maxit=50L,
+                                      adapt=cycles <= list$AQ_freeze)
+                gTheta <- tmp$gTheta
+                Elist <- tmp$Elist
+                if(list$warn && cycles > list$AQ_freeze && tmp$change > .05)
+                    warning(paste0('Adaptive quadrature grids were frozen after ', list$AQ_freeze,
+                                   ' EM cycles and still do not match the posteriors at the',
+                                   ' solution (largest change = ', round(tmp$change, 3), '). ',
+                                   'Consider increasing quadpts'), call.=FALSE)
+                for(g in seq_len(ngroups)){
+                    for(i in seq_len(J))
+                        pars[[g]][[i]]@dat <- Elist$rlist[[g]]$r1[, c(itemloc[i]:(itemloc[i+1L] - 1L)),
+                                                                  drop=FALSE]
+                    pars[[g]][[J+1L]]@rr <- Elist$rlist[[g]]$r1g
+                }
+            } else {
+                Elist <- Estep(pars=pars, Data=Data, gTheta=gTheta, prior=prior, Prior=Prior,
+                               Priorbetween=Priorbetween, specific=specific, sitems=sitems,
+                               ngroups=ngroups, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
+                               dentype=dentype, rlist=rlist, full=full, Etable=list$Etable,
+                               omp_threads=list$omp_threads)
+            }
             rlist <- Elist$rlist; LL <- Elist$LL
         }
         if(cycles == NCYCLES){
@@ -511,6 +582,8 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
         if(cycles > 1L && list$warn && !any(ANY.PRIOR) &&
            list$method != 'MCEM' && dentype != 'EHW'){
             diff <- c(-Inf, na.omit(collectLL)) - c(na.omit(collectLL), Inf)
+            # moving the adaptive grids changes the approximation, not the EM path
+            if(AQ) diff[which(AQrebuilt[seq_len(length(diff) - 1L)])] <- -Inf
             if(any(diff[length(diff):ceiling(length(diff)*.9)] > .001))
                 warning(c('Log-likelihood was decreasing near the ML solution. EM method may be unstable.\n',
                           'If the number of quadrature are too low (quadpts) then increasing may help'),

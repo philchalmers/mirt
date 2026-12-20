@@ -377,7 +377,9 @@ setMethod(
             cmod@Data <- object@Data
             cmod@Data$data <- object@Data$data[object@Data$group == object@Data$groupNames[g], ]
             cmod@Data$Freq[[1L]] <- cmod@Data$Freq[[g]]
-            cmod@Options$quadpts <- object@Options$quadpts
+            # adaptive (AQEM) node counts are too small for a fixed grid
+            cmod@Options$quadpts <- if(object@Options$method == 'AQEM') NaN
+                else object@Options$quadpts
             cmod@Internals$bfactor <- object@Internals$bfactor
             ret[[g]] <- residuals(cmod, verbose = verbose, ...)
         }

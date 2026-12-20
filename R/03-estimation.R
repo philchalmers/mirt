@@ -128,7 +128,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
                                        gen=function(object) rnorm(length(object@par), 0, 1/2))
         }
         if(!is.null(survey.weights)){
-            stopifnot(opts$method %in% c('EM', 'QMCEM', 'MCEM'))
+            stopifnot(opts$method %in% c('EM', 'QMCEM', 'MCEM', 'AQEM'))
             stopifnot(length(survey.weights) == nrow(data))
         }
         if(any(is.na(group))){
@@ -708,8 +708,11 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
     logLik <- G2 <- SElogLik <- NaN
     logPrior <- 0
     Pl <- vector('list', Data$ngroups)
-    if(opts$method %in% c('EM', 'BL', 'QMCEM', 'MCEM')){
+    if(opts$method %in% c('EM', 'BL', 'QMCEM', 'MCEM', 'AQEM')){
         logLik <- G2 <- SElogLik <- 0
+        if(opts$method == 'AQEM')
+            AQEM_check(opts=opts, lrPars=lrPars, itemtype=PrepList[[1L]]$itemtype,
+                       prodlist=PrepList[[1L]]$prodlist)
         if(length(lrPars)){
             # if(opts$SE && !(opts$SE.type %in% c('complete', 'forward', 'central', 'Richardson')))
             #     stop('Information matrix method for latent regression estimates not supported',
@@ -730,11 +733,13 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
             if(is.null(opts$quadpts)){
                 tmp <- if(opts$dentype == 'bfactor') PrepList[[1L]]$nfact - attr(model, 'nspec') + 1L
                     else nfact
-                opts$quadpts <- select_quadpts(tmp)
+                opts$quadpts <- if(opts$method == 'AQEM') select_AQ_quadpts(tmp)
+                    else select_quadpts(tmp)
             }
-            if(opts$quadpts < 3 && opts$warn) warning('Should use more than 2 quadpts', call.=FALSE)
+            if(opts$quadpts < 3 && opts$warn && opts$method != 'AQEM')
+                warning('Should use more than 2 quadpts', call.=FALSE)
             theta <- 1
-            if(!(opts$method %in% c('QMCEM', 'MCEM')))
+            if(!(opts$method %in% c('QMCEM', 'MCEM', 'AQEM')))
                 theta <- as.matrix(seq(opts$theta_lim[1L], opts$theta_lim[2L],
                                        length.out = opts$quadpts))
             if(opts$dentype == 'bfactor'){
@@ -753,7 +758,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
                 Theta <- cbind(Theta[,1L:(nfact2-1L),drop=FALSE],
                                matrix(Theta[,nfact2], nrow=nrow(Theta), ncol=ncol(sitems)))
             } else {
-                if(opts$method %in% c('QMCEM', 'MCEM')){
+                if(opts$method %in% c('QMCEM', 'MCEM', 'AQEM')){
                     Theta <- NULL
                 } else {
                     if(opts$quadpts^nfact <= opts$MAXQUAD){
@@ -787,7 +792,10 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
                                          NULL.MODEL=opts$NULL.MODEL, PLCI=opts$PLCI, Norder=opts$Norder,
                                          keep_vcov_PD=opts$keep_vcov_PD, symmetric=opts$technical$symmetric,
                                          MCEM_draws=opts$MCEM_draws, omp_threads=opts$omp_threads,
-                                         QMC.type=opts$QMC.type),
+                                         QMC.type=opts$QMC.type, AQ_tol=opts$AQ_tol,
+                                         AQ_maxit=opts$AQ_maxit, AQ_type=opts$AQ_type,
+                                         AQ_prune=opts$AQ_prune, AQ_freeze=opts$AQ_freeze,
+                                         AQ_refresh=opts$AQ_refresh),
                              Theta=Theta, DERIV=DERIV, solnp_args=opts$solnp_args, control=control,
                              nconstrain=opts$technical$nconstrain, fixedEtable=opts$technical$fixedEtable)
         if(opts$method == 'MCEM')
@@ -944,7 +952,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
         if(opts$verbose && !(opts$method %in% c('MHRM', 'MIXED', 'SEM')) &&
            !(opts$SE.type %in% c('complete', 'Oakes')))
             catf('\n\nCalculating information matrix...\n')
-        if(opts$SE.type %in% c('complete', 'Oakes') && opts$method %in% c('EM', 'QMCEM')){
+        if(opts$SE.type %in% c('complete', 'Oakes') && opts$method %in% c('EM', 'QMCEM', 'AQEM')){
             opts$times$start.time.SE <- ESTIMATE$start.time.SE
             ESTIMATE <- loadESTIMATEinfo(info=-ESTIMATE$hess, ESTIMATE=ESTIMATE, constrain=constrain,
                                          warn=opts$warn)
@@ -1220,7 +1228,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
     if(opts$storeEtable){
         Internals$Etable <- ESTIMATE$Etable
         Internals$Theta <- Theta
-        if(opts$method == 'QMCEM')
+        if(opts$method %in% c('QMCEM', 'AQEM'))
             Internals$Theta <- ESTIMATE$Theta
     }
     if(opts$storeEMhistory)

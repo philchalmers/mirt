@@ -19,7 +19,12 @@ Estep <- function(pars, Data, gTheta, prior, Prior, Priorbetween, specific, site
         for(g in seq_len(ngroups)){
             freq <- if(full) (if(!is.null(Data$sw)) Data$sw[[g]] else rep(1, nrow(tabdata)))
                 else Data$Freq[[g]]
-            if(dentype == 'bfactor'){
+            if(!is.null(attr(gTheta[[g]], 'AQ'))){
+                rlist[[g]] <- Estep.AQ(pars=pars[[g]], tabdata=tabdata, freq=freq,
+                                       Theta=gTheta[[g]], itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
+                                       omp_threads=omp_threads)
+                rlist[[g]]$post <- NULL
+            } else if(dentype == 'bfactor'){
                 rlist[[g]] <- Estep.bfactor(pars=pars[[g]], tabdata=tabdata, freq=Data$Freq[[g]],
                                             Theta=gTheta[[g]], prior=prior[[g]], wmiss=Data$wmiss,
                                             Priorbetween=Priorbetween[[g]], specific=specific,
@@ -387,9 +392,13 @@ Mstep.mixture <- function(pars, Prior, gTheta, J, constrain){
 }
 
 LogLikMstep <- function(x, Theta, itemloc, rs, any.prior, CUSTOM.IND){
-    suppressWarnings(log_itemtrace <- log(computeItemtrace(pars=x, Theta=Theta,
-                                          itemloc=itemloc, CUSTOM.IND=CUSTOM.IND)))
-    LL <- sum(rs$r1 * log_itemtrace)
+    if(!is.null(attr(Theta, 'AQ'))){
+        LL <- LogLikMstep.AQ(x=x, Theta=Theta, itemloc=itemloc, rs=rs, CUSTOM.IND=CUSTOM.IND)
+    } else {
+        suppressWarnings(log_itemtrace <- log(computeItemtrace(pars=x, Theta=Theta,
+                                              itemloc=itemloc, CUSTOM.IND=CUSTOM.IND)))
+        LL <- sum(rs$r1 * log_itemtrace)
+    }
     if(any.prior){
         for(i in seq_len(length(x)-1L))
             if(x[[i]]@any.prior)

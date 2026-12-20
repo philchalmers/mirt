@@ -60,8 +60,8 @@ mixtures}
   useful for selecting 'anchor' items for vertical and horizontal scaling, and for detecting
   differential item functioning (DIF) across groups}
 
-\item{method}{a character object that is either \code{'EM'}, \code{'QMCEM'}, or \code{'MHRM'}
-(default is \code{'EM'}). See \code{\link{mirt}} for details}
+\item{method}{a character object that is either \code{'EM'}, \code{'AQEM'}, \code{'QMCEM'},
+or \code{'MHRM'} (default is \code{'EM'}). See \code{\link{mirt}} for details}
 
 \item{dentype}{type of density form to use for the latent trait parameters. Current options include
   all of the methods described in \code{\link{mirt}}, as well as

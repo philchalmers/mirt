@@ -134,6 +134,15 @@
 #' @param QMC logical; use quasi-Monte Carlo integration? If \code{quadpts} is omitted the
 #'   default number of nodes is 5000
 #' @param QMC.type see \code{\link{mirt}} for details
+#' @param AQ logical; compute \code{method = 'EAP'} estimates with adaptive Gauss-Hermite
+#'   quadrature? Each response pattern then gets its own grid, first centred at the
+#'   posterior mode and scaled by the curvature there, and then moved to the posterior mean
+#'   and scaled by the posterior covariance until both settle (Naylor and Smith, 1982;
+#'   Schilling and Bock, 2005). This gives accurate EAP estimates and standard errors with
+#'   few nodes, so it is well suited to multidimensional models. \code{quadpts} is then
+#'   the number of nodes per dimension, with default
+#'   \code{switch(as.character(nfact), '1'=21, '2'=11, '3'=7, '4'=5, '5'=4, 3)}.
+#'   Only available for Gaussian latent traits without latent regression effects
 #' @param custom_den a function used to define the integration density (if required). The NULL default
 #'   assumes that the multivariate normal distribution with the 'GroupPars' hyper-parameters are
 #'   used. At the minimum must be of the form:
@@ -173,6 +182,12 @@
 #'
 #' Gibbons. R. D., Bock, R. D., Hedeker, D., et al. (2007). Full-Information item bifactor
 #' analysis of graded response data. \emph{Applied Psychological Measurement, 31}(1), 4-19.
+#'
+#' Naylor, J. C. & Smith, A. F. M. (1982). Applications of a method for the efficient
+#' computation of posterior distributions. \emph{Applied Statistics, 31}(3), 214-225.
+#'
+#' Schilling, S. & Bock, R. D. (2005). High-dimensional maximum marginal likelihood item factor
+#' analysis by adaptive quadrature. \emph{Psychometrika, 70}(3), 533-555.
 #'
 #' Thissen, D., Pommerich, M., Billeaud, K., & Williams, V. S. L. (1995).
 #' Item Response Theory for Scores on Tests Including Polytomous Items with Ordered Responses.
@@ -312,7 +327,7 @@ fscores <- function(object, method = "EAP", full.scores = TRUE, rotate = 'oblimi
                     verbose = interactive(), full.scores.SE = FALSE, theta_lim = c(-6,6), MI = 0,
                     use_dentype_estimate=FALSE, QMC = FALSE, QMC.type = 'Halton', custom_den = NULL,
                     custom_theta = NULL, expected.info=FALSE,
-                    min_expected = 1, max_theta = 20, start = NULL, ...)
+                    min_expected = 1, max_theta = 20, start = NULL, AQ = FALSE, ...)
 {
     if(is(object, 'MixedClass'))
         stop('fscores() not supported for mixedmirt() models; use randef() to predict the',
@@ -327,6 +342,8 @@ fscores <- function(object, method = "EAP", full.scores = TRUE, rotate = 'oblimi
         if(method == 'EAPsum_2.0') nfact <- 2
         if(method == 'EAP_general')
             nfact <- nfact - attr(object@Model$model,"nspec") + 1
+        if(is.null(quadpts) && AQ)
+            quadpts <- select_AQ_fscores_quadpts(nfact)
         if(is.null(quadpts))
             quadpts <- switch(as.character(nfact),
                               '1'=121, '2'=61, '3'=31, '4'=19, '5'=11, '6'=7, 5)
@@ -374,6 +391,6 @@ fscores <- function(object, method = "EAP", full.scores = TRUE, rotate = 'oblimi
                             custom_theta=custom_theta, Target=Target, min_expected=min_expected,
                             plausible.type=plausible.type, max_theta=max_theta, start=start,
                             use_dentype_estimate=use_dentype_estimate, expected.info=expected.info,
-                            append_response.pattern=append_response.pattern, ...)
+                            append_response.pattern=append_response.pattern, AQ=AQ, ...)
     ret
 }

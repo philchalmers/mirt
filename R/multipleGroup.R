@@ -54,8 +54,8 @@
 #'   constrain all freely estimated parameters in each item to be equal across groups. This is
 #'   useful for selecting 'anchor' items for vertical and horizontal scaling, and for detecting
 #'   differential item functioning (DIF) across groups
-#' @param method a character object that is either \code{'EM'}, \code{'QMCEM'}, or \code{'MHRM'}
-#'   (default is \code{'EM'}). See \code{\link{mirt}} for details
+#' @param method a character object that is either \code{'EM'}, \code{'AQEM'}, \code{'QMCEM'},
+#'   or \code{'MHRM'} (default is \code{'EM'}). See \code{\link{mirt}} for details
 #' @param itemdesign see \code{\link{mirt}} for details
 #' @param item.formula see \code{\link{mirt}} for details
 #' @param dentype type of density form to use for the latent trait parameters. Current options include

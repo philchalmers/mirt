@@ -547,7 +547,9 @@
 #'
 #'  Additionally, user defined item classes can also be defined using the \code{\link{createItem}} function
 #' @param method a character object specifying the estimation algorithm to be used. The default is
-#'   \code{'EM'}, for the standard EM algorithm with fixed quadrature, \code{'QMCEM'} for
+#'   \code{'EM'}, for the standard EM algorithm with fixed quadrature, \code{'AQEM'} for
+#'   the EM algorithm with adaptive Gauss-Hermite quadrature (Schilling and Bock, 2005),
+#'   \code{'QMCEM'} for
 #'   quasi-Monte Carlo EM estimation, or \code{'MCEM'} for Monte Carlo EM estimation.
 #'   The option \code{'MHRM'} may also be passed to use the MH-RM algorithm,
 #'   \code{'SEM'} for the Stochastic EM algorithm (first
@@ -558,7 +560,27 @@
 #'   The \code{'EM'} is generally effective with 1-3 factors, but methods such as the \code{'QMCEM'},
 #'   \code{'MCEM'}, \code{'SEM'}, or \code{'MHRM'} should be used when the dimensions are 3 or more. Note that
 #'   when the optimizer is stochastic the associated \code{SE.type} is automatically changed to
-#'   \code{SE.type = 'MHRM'} by default to avoid the use of quadrature
+#'   \code{SE.type = 'MHRM'} by default to avoid the use of quadrature.
+#'
+#'   With \code{'AQEM'} every unique response pattern receives its own grid of
+#'   Gauss-Hermite nodes, centred on that pattern's posterior and scaled by its posterior
+#'   dispersion, and the grids follow the posteriors as the parameters change. Because the
+#'   nodes sit where each posterior has its mass, far fewer nodes per dimension are needed
+#'   than with fixed quadrature (see \code{quadpts}), which makes \code{'AQEM'} useful for
+#'   models with 3 or more factors and for long tests, where the posteriors are too
+#'   concentrated for a fixed grid. Each EM cycle is more expensive than with \code{'EM'},
+#'   however, because the number of nodes in the M-step is the number of unique response
+#'   patterns times \code{quadpts^nfact}. Two adaptation rules are available through
+#'   \code{technical = list(AQ_type)}: \code{'mean'} (default when \code{quadpts >= 3})
+#'   centres each grid at the posterior mean and scales it by the posterior covariance,
+#'   refined by fixed-point iteration (Naylor and Smith, 1982; Rabe-Hesketh, Skrondal, and
+#'   Pickles, 2005), while \code{'mode'} (default when \code{quadpts < 3}) uses the
+#'   posterior mode and the curvature of the log-posterior at the mode (Liu and Pierce, 1994;
+#'   Pinheiro and Bates, 1995), and is the only rule that works with 2 nodes per dimension
+#'   (generally only adequate for long tests). \code{'AQEM'} currently supports Gaussian
+#'   latent trait distributions in single and multiple-group models (not \code{bfactor()}, latent regression, latent product
+#'   terms, non-Gaussian \code{dentype}s, or spline items), and the \code{'Oakes'},
+#'   \code{'complete'}, and numerical \code{SE.type}s
 #' @param optimizer a character indicating which numerical optimizer to use. By default, the EM
 #'   algorithm will use the \code{'BFGS'} when there are no upper and lower bounds box-constraints and
 #'   \code{'nlminb'} when there are.
@@ -680,7 +702,11 @@
 #'   By default the number of quadrature uses the following scheme:
 #'   \code{switch(as.character(nfact), '1'=61, '2'=31, '3'=15, '4'=9, '5'=7, 3)}.
 #'   However, if the method input is set to \code{'QMCEM'} and this argument is left blank then
-#'   the default number of quasi-Monte Carlo integration nodes will be set to 5000 in total
+#'   the default number of quasi-Monte Carlo integration nodes will be set to 5000 in total.
+#'   For \code{method = 'AQEM'} this is the number of adaptive nodes per dimension for each
+#'   response pattern, with default
+#'   \code{switch(as.character(nfact), '1'=11, '2'=7, '3'=5, '4'=4, '5'=3, '6'=3, 2)}
+
 #' @param TOL convergence threshold for EM or MH-RM; defaults are .0001 and .001. If
 #'   \code{SE.type = 'SEM'} and this value is not specified, the default is set to \code{1e-5}.
 #'   To evaluate the model using only the starting values pass \code{TOL = NaN}, and
@@ -886,6 +912,24 @@
 #'       though can be \code{'shift'} for the Cranley-Patterson rotation, or \code{'scramble'}
 #'       to create a randomized-digit Halton set. The ladder two approaches are random and therefore
 #'       depend on the \code{.Random.seed} state}
+#'     \item{AQ_type}{adaptation rule for \code{method = 'AQEM'}: \code{'mean'} (posterior
+#'       mean and covariance) or \code{'mode'} (posterior mode and curvature). Default is
+#'       \code{'mean'} when \code{quadpts >= 3} and \code{'mode'} otherwise}
+#'     \item{AQ_tol}{for \code{method = 'AQEM'}, the adaptive grids are rebuilt in an EM cycle
+#'       only when a location or scale value changes by more than this amount. Default is
+#'       \code{1e-3}}
+#'     \item{AQ_maxit}{for \code{method = 'AQEM'}, the maximum number of adaptation steps per EM
+#'       cycle (E-steps for \code{AQ_type = 'mean'}, Newton-Raphson steps for \code{'mode'}).
+#'       Defaults are 2 and 10}
+#'     \item{AQ_prune}{for \code{method = 'AQEM'}, drop the nodes of the product Gauss-Hermite
+#'       rule whose weight is less than \code{AQ_prune} times the largest weight, which removes
+#'       the outermost corner nodes in higher dimensions. Default is 0 (no pruning)}
+#'     \item{AQ_freeze}{for \code{method = 'AQEM'}, the number of EM cycles after which the
+#'       adaptive grids are no longer moved every cycle, so that the EM algorithm can settle on
+#'       a fixed set of nodes. Once it has converged the grids are adapted to the solution
+#'       again, and if they had drifted (by more than .05) the EM cycles continue on the new
+#'       grids, at most \code{AQ_refresh} times (default 3). A warning is raised if the grids
+#'       still do not match the solution after that. Default is 300}
 #'     \item{info_if_converged}{logical; compute the information matrix when using the MH-RM algorithm
 #'       only if the model converged within a suitable number of iterations? Default is \code{TRUE}}
 #'     \item{logLik_if_converged}{logical; compute the observed log-likelihood when using the MH-RM algorithm
@@ -993,6 +1037,9 @@
 #' Laara, E. & Matthews, J. N. S. (1985). The equivalence of two models for ordinal data.
 #' \emph{Biometrika, 72}, 206-207.
 #'
+#' Liu, Q. & Pierce, D. A. (1994). A note on Gauss-Hermite quadrature.
+#' \emph{Biometrika, 81}(3), 624-629.
+#'
 #' Lord, F. M. & Novick, M. R. (1968). Statistical theory of mental test scores. Addison-Wesley.
 #'
 #' Lucke, J. F. (2015). Unipolar item response models. In S. P. Reise & D. A. Revicki
@@ -1019,6 +1066,17 @@
 #' Muraki, E. & Carlson, E. B. (1995). Full-information factor analysis for polytomous
 #' item responses. \emph{Applied Psychological Measurement, 19}, 73-90.
 #'
+#' Naylor, J. C. & Smith, A. F. M. (1982). Applications of a method for the efficient
+#' computation of posterior distributions. \emph{Applied Statistics, 31}(3), 214-225.
+#'
+#' Pinheiro, J. C. & Bates, D. M. (1995). Approximations to the log-likelihood function in the
+#' nonlinear mixed-effects model. \emph{Journal of Computational and Graphical Statistics, 4}(1),
+#' 12-35.
+#'
+#' Rabe-Hesketh, S., Skrondal, A., & Pickles, A. (2005). Maximum likelihood estimation of limited
+#' and discrete dependent variable models with nested random effects.
+#' \emph{Journal of Econometrics, 128}(2), 301-323.
+#'
 #' Ramsay, J. O. (1975). Solving implicit equations in psychometric data analysis.
 #' \emph{Psychometrika, 40}, 337-360.
 #'
@@ -1034,6 +1092,9 @@
 #'
 #' Samejima, F. (1969). Estimation of latent ability using a response pattern of
 #' graded scores. \emph{Psychometrika Monographs}, 34.
+#'
+#' Schilling, S. & Bock, R. D. (2005). High-dimensional maximum marginal likelihood item factor
+#' analysis by adaptive quadrature. \emph{Psychometrika, 70}(3), 533-555.
 #'
 #' Shim, H., Bonifay, W., & Wiedermann, W. (2022). Parsimonious asymmetric item response
 #' theory modeling with the complementary log-log link. \emph{Behavior Research Methods, 55},

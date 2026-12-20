@@ -45,11 +45,13 @@ setMethod(
         }
         cat('mirt version:', as.character(utils::packageVersion('mirt')), '\n')
         cat('M-step optimizer:', x@Options$Moptim, '\n')
-        if(method %in% c('EM', 'QMCEM', 'BL', 'MCEM')){
-            if(method == 'EM' || method == 'QMCEM')
+        if(method %in% c('EM', 'QMCEM', 'BL', 'MCEM', 'AQEM')){
+            if(method == 'EM' || method == 'QMCEM' || method == 'AQEM')
                 cat('EM acceleration:', x@Options$accelerate, '\n')
             if(method == 'EM' || method == 'BL')
                 cat('Number of rectangular quadrature:', x@Options$quadpts)
+            else if(method == 'AQEM')
+                cat('Number of adaptive Gauss-Hermite quadrature per dimension:', x@Options$quadpts)
             else if(method == 'QMCEM')
                 cat('Number of quasi-Monte Carlo points:', x@Options$quadpts)
             else if(method == 'MCEM')
@@ -795,7 +797,8 @@ setMethod(
         if(!discrete){
             if(is.null(quadpts)){
                 if(QMC) quadpts <- 5000L
-                else quadpts <- object@Options$quadpts
+                else if(object@Options$method != 'AQEM') quadpts <- object@Options$quadpts
+                else quadpts <- NaN
             }
             if(is.nan(quadpts))
                 quadpts <- select_quadpts(nfact)

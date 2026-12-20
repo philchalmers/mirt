@@ -544,7 +544,9 @@ DRF <- function(mod, draws = NULL, focal_items = 1L:extract.mirt(mod, 'nitems'),
     }
     shortpars <- mod@Internals$shortpars
     names <- names(shortpars)
-    if(is.null(quadpts)) quadpts <- mod@Options$quadpts
+    if(is.null(quadpts))
+        quadpts <- if(mod@Options$method == 'AQEM') select_quadpts(mod@Model$nfact)
+            else mod@Options$quadpts
     if(is.null(Theta_nodes)){
         theta <- matrix(seq(theta_lim[1L], theta_lim[2L], length.out=quadpts))
         Theta <- thetaComb(theta, mod@Model$nfact)

@@ -11,7 +11,7 @@ setMethod(
                           QMC, QMC.type, custom_den = NULL, custom_theta = NULL,
 	                      min_expected, plausible.type, start, EAPsum.scores,
 	                      use_dentype_estimate, leave_missing = FALSE, expected.info,
-	                      project = NULL, ...)
+	                      project = NULL, AQ = FALSE, ...)
 	{
         den_fun <- mirt_dmvnorm
         item_weights_long <- rep(item_weights, extract.mirt(object, "K"))
@@ -198,8 +198,10 @@ setMethod(
         }
         dots <- list(...)
         discrete <- FALSE
-        if(object@Model$nfact > 3L && !QMC && method %in% c('EAP', 'EAPsum') && is.null(project))
-            warning('High-dimensional models factor scores should use quasi-Monte Carlo integration. Pass QMC=TRUE',
+        if(object@Model$nfact > 3L && !QMC && !(AQ && method == 'EAP') &&
+           method %in% c('EAP', 'EAPsum') && is.null(project))
+            warning(paste0('High-dimensional models factor scores should use quasi-Monte Carlo ',
+                           'or adaptive integration. Pass QMC=TRUE or AQ=TRUE'),
                     call.=FALSE)
         if(method == 'Discrete' || method == 'DiscreteSum'){
             discrete <- TRUE
@@ -305,7 +307,18 @@ setMethod(
                 sprior <- sprior/sum(sprior)
                 nfact <- ngen
             }
-            if(nfact < 3 || method %in% c('EAP', 'EAP_general', 'classify') && !mirtCAT){
+            if(AQ){
+                if(method != 'EAP' || discrete || LR || QMC || !is.null(custom_den) ||
+                   !is.null(custom_theta) || use_dentype_estimate || !is.null(project) ||
+                   !(pars[[J+1L]]@dentype %in% c('Gaussian', 'bfactor')))
+                    stop(paste0('AQ = TRUE only supported for method = \'EAP\' with Gaussian ',
+                                'latent traits (no latent regression, QMC, custom_den, ',
+                                'custom_theta, or use_dentype_estimate)'), call.=FALSE)
+                tmp <- EAP_AQ(pars=pars, tabdata=tabdata, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
+                              gp=gp, prodlist=prodlist, quadpts=quadpts,
+                              item_weights_long=item_weights_long, return.acov=return.acov)
+                tmp[drop, ] <- NA
+            } else if(nfact < 3 || method %in% c('EAP', 'EAP_general', 'classify') && !mirtCAT){
                 if(discrete){
                     ThetaShort <- Theta <- object@Model$Theta
                     W <- if(mixture) do.call(c, object@Internals$Prior) else object@Internals$Prior[[1L]]
