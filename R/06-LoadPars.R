@@ -9,7 +9,7 @@ LoadPars <- function(itemtype, itemloc, lambdas, zetas, guess, upper, fulldata, 
     invalid.items <- is.na(match(itemtype, valid.items))
     if(any(invalid.items & !(itemtype %in% customItemNames)))
         stop(paste("Unknown itemtype:", paste(itemtype[invalid.items], collapse=" ")), call.=FALSE)
-    if(any(itemtype %in% c('gpcmIRT', 'monopoly', 'grsmIRT')) && nfact > 1L)
+    if(any(itemtype %in% c('gpcmIRT', 'monopoly', 'grsmIRT', 'btmspline')) && nfact > 1L)
         stop('Multidimensional model not supported for select itemtype(s)', call.=FALSE)
     if(any(itemtype %in% c('spline', 'monospline') & K > 2L))
         stop('spline and monospline itemtype only supported for dichotomous items', call.=FALSE)
@@ -245,8 +245,12 @@ LoadPars <- function(itemtype, itemloc, lambdas, zetas, guess, upper, fulldata, 
             names(fp) <- names(val)
             startvalues[[i]] <- val
             freepars[[i]] <- fp
-        } else if (itemtype[i] %in% c('spline', 'monospline')){
+        } else if (itemtype[i] %in% c('spline', 'monospline', 'btmspline')){
             next
+        } else if(itemtype[i] == 'btm'){
+            val <- c(lambdas[i,], btm_start_intercept(fulldata, itemloc, i))
+            fp <- c(estLambdas[i, ], TRUE)
+            names(val) <- c(paste('a', 1L:nfact, sep=''), 'd')
         } else if (itemtype[i] %in% Luo2001Set()){
             val <- c(rep(1, nfact), 1/2, seq(-1, 1, length.out=K[i]-1))
             val[!estLambdas[i,]] <- 0
@@ -754,6 +758,27 @@ LoadPars <- function(itemtype, itemloc, lambdas, zetas, guess, upper, fulldata, 
             tmp2 <- parnumber:(parnumber + length(freepars[[i]]) - 1L)
             pars[[i]]@parnum <- tmp2
             parnumber <- parnumber + length(freepars[[i]])
+            next
+        }
+
+        if(itemtype[i] %in% c('btm', 'btmspline')){
+            pars[[i]] <- if(itemtype[i] == 'btm'){
+                new('btm', par=startvalues[[i]], est=freepars[[i]],
+                    parnames=names(freepars[[i]]), nfact=nfact, ncat=K[i],
+                    nfixedeffects=nfixedeffects, any.prior=FALSE, itemclass=9L,
+                    prior.type=rep(0L, length(startvalues[[i]])),
+                    fixed.design=fixed.design.list[[i]],
+                    lbound=rep(-Inf, length(startvalues[[i]])),
+                    ubound=rep(Inf, length(startvalues[[i]])),
+                    prior_1=rep(NaN,length(startvalues[[i]])),
+                    prior_2=rep(NaN,length(startvalues[[i]])))
+            } else btmspline_item(spline_args=spline_args, itemname=itemnames[i], K=K[i],
+                                  nfact=nfact, nfixedeffects=nfixedeffects,
+                                  fixed.design=fixed.design.list[[i]],
+                                  d=btm_start_intercept(fulldata, itemloc, i))
+            tmp2 <- parnumber:(parnumber + length(pars[[i]]@par) - 1L)
+            pars[[i]]@parnum <- tmp2
+            parnumber <- parnumber + length(pars[[i]]@par)
             next
         }
 

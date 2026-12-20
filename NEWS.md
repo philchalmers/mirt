@@ -1,5 +1,12 @@
 # Changes in mirt 1.50
 
+- New `itemtype = 'btm'` and `'btmspline'` for the binomial trials model of Spray (1990), where
+  responses are the number of successes in `n` independent attempts (e.g., repeated psychomotor
+  trials). The success probability is logistic (`'btm'`, with `coef(mod, IRTpars = TRUE)`
+  returning `b = -d/a`) or a spline function of theta (`'btmspline'`, set up via `spline_args`).
+  The counts of successes are kept as the response categories, and the number of attempts can be
+  declared with `technical = list(customK = ...)` when the largest count is not observed
+
 - New `itemtype = 'mcm'` for the multiple-choice model of Thissen and Steinberg (1984),
   which augments the nominal response model with a latent "don't know" category whose
   members guess among the options. The keyed option (or the modal option when no `key` is

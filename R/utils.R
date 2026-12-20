@@ -2805,7 +2805,7 @@ loadSplineParsItem_ifneeded <- function(x, Theta){
 loadSplinePars <- function(pars, Theta, MG = TRUE){
     fn <- function(pars, Theta){
         cls <- sapply(pars, class)
-        pick <- which(cls == 'spline')
+        pick <- which(cls %in% c('spline', 'btmspline'))
         if(length(pick)){
             for(i in pick)
                 pars[[i]] <- loadSplineParsItem(pars[[i]], Theta)

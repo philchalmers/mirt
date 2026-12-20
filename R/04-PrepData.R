@@ -72,6 +72,15 @@ PrepData <- function(data, model, itemtype, guess, upper, gpcm_mats, opts,
     # mcm items without a key are anchored at their most frequently selected option
     for(i in which(itemtype == 'mcm' & nokey))
         key[i] <- which.max(tabulate(match(data[,i], uniques[[i]]), nbins=K[i]))
+    # binomial trials items: categories are the success counts 0, ..., n (n = largest count)
+    for(i in which(itemtype %in% c('btm', 'btmspline'))){
+        if(any(data[,i] < 0, na.rm=TRUE))
+            stop('btm and btmspline items require non-negative counts of successes', call.=FALSE)
+        if(is.null(technical$customK)){
+            uniques[[i]] <- 0L:max(data[,i], na.rm=TRUE)
+            K[i] <- length(uniques[[i]])
+        }
+    }
     guess[guess == 0 & itemtype %in% c('3PL', '4PL', 'PC3PL', '3PLNRM', '4PLNRM')] <- .15
     upper[upper == 1 & itemtype %in% c('4PL', '3PLu', '3PLuNRM', '4PLNRM')] <- .85
     if(length(gpcm_mats)){

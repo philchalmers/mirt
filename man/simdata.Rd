@@ -145,7 +145,8 @@ estimated model can be generated and evaluated}
 
 \item{equal.K}{logical; when a \code{model} input is supplied, should the generated data contain the same
 number of categories as the original data indicated by \code{extract.mirt(model, 'K')}? Default is TRUE,
-which will redrawn data until this condition is satisfied}
+which will redrawn data until this condition is satisfied (not applied to \code{'btm'} and
+\code{'btmspline'} items, where unobserved counts of successes are expected)}
 
 \item{which.items}{an integer vector used to indicate which items to simulate when a
 \code{model} input is included. Default simulates all items}

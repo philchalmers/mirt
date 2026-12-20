@@ -1827,6 +1827,13 @@ mirt2traditional <- function(x, vcov, nfact){
         par[nfact + 3L] <- plogis(par[nfact + 3L])
         names(par) <- c(a.nms, 'b', 'g', 'u')
         index <- delta_index
+    } else if(cls == 'btm'){
+        fns <- vector('list', nfact + 1L)
+        fns[[nfact+1L]] <- function(par, index, opar) -par[2]/par[1]
+        delta_index <- c(as.list(rep(NA, nfact)), list(c(which.a, nfact + 1L)))
+        par[nfact + 1L] <- -par[nfact + 1L]/par[which.a]
+        names(par) <- c(a.nms, 'b')
+        index <- delta_index
     } else if(cls == 'fivePL'){
         fns <- vector('list', nfact + 4L)
         fns[[nfact+1L]] <- function(par, index, opar) -opar[2]/par[1]
@@ -2009,7 +2016,8 @@ mirt2traditional <- function(x, vcov, nfact){
     x@par <- par
     names(x@est) <- names(par)
     x@parnames <- names(x@par)
-    if(!valid_vcov(vcov) || !(cls %in% c('dich', 'graded', 'gpcm', 'nominal', 'nestlogit', 'Luo2001', 'mcm'))){
+    if(!valid_vcov(vcov) || !(cls %in% c('dich', 'graded', 'gpcm', 'nominal', 'nestlogit', 'Luo2001', 'mcm',
+                                      'btm'))){
         x@SEpar <- numeric()
     } else {
         vpick <- subset_vcov(xorg, vcov)

@@ -19,7 +19,8 @@ Valid_iteminputs <- function() c('Rasch', '1PL', '2PL', '3PL', '3PLu', '4PL', '5
                                  'graded', 'grsm', 'gpcm', 'gpcmIRT', 'PCgraded',
                                  'rsm', 'nominal','PC1PL', 'PC2PL','PC3PL', '2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM',
                                  'ideal', 'lca', 'spline', 'monospline',
-                                 'monopoly', 'ggum', 'sequential', 'Tutz', 'mcm', Experimental_itemtypes())
+                                 'monopoly', 'ggum', 'sequential', 'Tutz', 'mcm',
+                                 'btm', 'btmspline', Experimental_itemtypes())
 
 ordinal_itemtypes <- function() c('dich', 'fivePL', 'graded', 'gpcm', 'sequential', 'cll', 'ull',
                                   'ggum', 'rating', 'spline', 'monospline', 'monopoly',
@@ -28,10 +29,12 @@ ordinal_itemtypes <- function() c('dich', 'fivePL', 'graded', 'gpcm', 'sequentia
 
 # Indicate which functions should use the R function instead of those written in C++
 Use_R_ProbTrace <- function() c('custom', 'spline', 'monospline', 'sequential', 'Tutz', 'Luo2001', 'PCgraded', 'mcm',
+                                'btm', 'btmspline',
                                 Experimental_itemtypes())
 
 Use_R_Deriv <- function() c('custom', 'rating', 'partcomp', 'nestlogit', 'spline', 'monospline', 'sequential', 'Tutz',
-                            'Luo2001', 'PCgraded', 'mcm', Experimental_itemtypes())
+                            'Luo2001', 'PCgraded', 'mcm',
+                            'btm', 'btmspline', Experimental_itemtypes())
 
 #--------------------------------------------------------------------
 # Item model definitions
@@ -4074,6 +4077,301 @@ setMethod(
         dP_from_dp1(derivs.Luo2001(x, Theta, theta=FALSE)$dp1)
     }
 )
+
+# ----------------------------------------------------------------
+# Binomial trials models (Spray, 1990). Item responses are the number of successes,
+# x = 0, ..., n, in n independent attempts, each with success probability p(theta):
+#   P(x = k | theta) = choose(n, k) * p^k * (1 - p)^(n - k)
+# For 'btm' the success probability is logistic, logit(p) = a' theta + d, while for
+# 'btmspline' logit(p) is a spline function of (unidimensional) theta, as for 'spline' items.
+# Both are exponential-family items with natural parameter eta = logit(p), so with
+# design row X (dz/dpar) the complete-data derivatives are
+#   dLL/dpar = sum_q X_q (s_q - N_q n p_q),  d2LL/dpar2 = -sum_q N_q n p_q (1 - p_q) X_q X_q'
+# where s_q and N_q are the expected sum of successes and number of examinees at node q
+
+# trace lines given eta (logit of the success probability) and n = ncat - 1
+P.btm_eta <- function(eta, ncat){
+    n <- ncat - 1L
+    k <- 0L:n
+    lP <- outer(-n * log1p(exp(-abs(eta))) - n * pmax(eta, 0), rep(1, ncat)) +
+        outer(eta, k) + matrix(lchoose(n, k), length(eta), ncat, byrow=TRUE)
+    # k * eta - n * log(1 + exp(eta)), written to avoid overflow
+    P <- exp(lP)
+    P[P < 1e-50] <- 1e-50
+    P
+}
+
+# derivative of the complete-data log-likelihood given eta and its design matrix X
+btm_Deriv_eta <- function(eta, X, dat, est, estHess){
+    ncat <- ncol(dat)
+    n <- ncat - 1L
+    p <- plogis(eta)
+    Nq <- rowSums(dat)
+    sq <- as.vector(dat %*% (0L:n))
+    grad <- as.vector(crossprod(X, sq - Nq * n * p))
+    grad[!est] <- 0
+    hess <- matrix(0, ncol(X), ncol(X))
+    if(estHess && any(est))
+        hess[est, est] <- -crossprod(X[, est, drop=FALSE] * (Nq * n * p * (1 - p)),
+                                     X[, est, drop=FALSE])
+    list(grad=grad, hess=hess)
+}
+
+# list(grad, hess) of P_k wrt theta given eta, deta/dtheta (N x nfact), and the diagonal
+# second derivatives d2eta/dtheta2 (N x nfact)
+btm_DerivTheta_eta <- function(eta, deta, d2eta, ncat){
+    n <- ncat - 1L
+    P <- P.btm_eta(eta, ncat)
+    p <- plogis(eta)
+    dev <- outer(-n * p, rep(1, ncat)) + matrix(0L:n, length(eta), ncat, byrow=TRUE)
+    grad <- hess <- vector('list', ncat)
+    for(k in seq_len(ncat)){
+        g1 <- P[,k] * dev[,k]
+        g2 <- P[,k] * (dev[,k]^2 - n * p * (1 - p))
+        grad[[k]] <- g1 * deta
+        hess[[k]] <- g2 * deta^2 + g1 * d2eta
+    }
+    list(grad=grad, hess=hess)
+}
+
+# ----------------------------------------------------------------
+
+setClass("btm", contains = 'AllItemsClass')
+
+setMethod(
+    f = "print",
+    signature = signature(x = 'btm'),
+    definition = function(x, ...){
+        cat('Item object of class:', class(x))
+    }
+)
+
+setMethod(
+    f = "show",
+    signature = signature(object = 'btm'),
+    definition = function(object){
+        print(object)
+    }
+)
+
+setMethod(
+    f = "ExtractLambdas",
+    signature = signature(x = 'btm'),
+    definition = function(x, include_fixed = TRUE){
+        pick <- if(include_fixed)
+            seq_len(x@nfact) else (x@nfixedeffects + 1):x@nfact
+        x@par[pick]
+    }
+)
+
+setMethod(
+    f = "ExtractZetas",
+    signature = signature(x = 'btm'),
+    definition = function(x){
+        x@par[length(x@par)]
+    }
+)
+
+setMethod(
+    f = "GenRandomPars",
+    signature = signature(x = 'btm'),
+    definition = function(x){
+        par <- c(rlnorm(x@nfact, meanlog=-.2, sdlog=.5), rnorm(1L))
+        x@par[x@est] <- par[x@est]
+        x
+    }
+)
+
+setMethod(
+    f = "set_null_model",
+    signature = signature(x = 'btm'),
+    definition = function(x){
+        x@par[seq_len(x@nfact)] <- 0
+        x@est[seq_len(x@nfact)] <- FALSE
+        x
+    }
+)
+
+btm_eta <- function(x, Theta){
+    as.vector(Theta %*% x@par[seq_len(ncol(Theta))]) + x@par[ncol(Theta) + 1L]
+}
+
+setMethod(
+    f = "ProbTrace",
+    signature = signature(x = 'btm', Theta = 'matrix'),
+    definition = function(x, Theta, useDesign = TRUE, ot=0){
+        if(nrow(x@fixed.design) > 1L && useDesign)
+            Theta <- cbind(x@fixed.design, Theta)
+        P.btm_eta(btm_eta(x, Theta) + ot, x@ncat)
+    }
+)
+
+setMethod(
+    f = "Deriv",
+    signature = signature(x = 'btm', Theta = 'matrix'),
+    definition = function(x, Theta, estHess = FALSE, offterm = numeric(1L)){
+        if(nrow(x@fixed.design) > 1L && ncol(x@fixed.design) > 0L)
+            Theta <- cbind(x@fixed.design, Theta)
+        ret <- btm_Deriv_eta(btm_eta(x, Theta) + offterm, X=cbind(Theta, 1),
+                             dat=x@dat, est=x@est, estHess=estHess)
+        if(x@any.prior) ret <- DerivativePriors(x=x, grad=ret$grad, hess=ret$hess)
+        ret
+    }
+)
+
+setMethod(
+    f = "DerivTheta",
+    signature = signature(x = 'btm', Theta = 'matrix'),
+    definition = function(x, Theta){
+        a <- ExtractLambdas(x)
+        N <- nrow(Theta)
+        btm_DerivTheta_eta(btm_eta(x, Theta), deta=matrix(a, N, length(a), byrow=TRUE),
+                           d2eta=matrix(0, N, length(a)), ncat=x@ncat)
+    }
+)
+
+setMethod(
+    f = "dP",
+    signature = signature(x = 'btm', Theta = 'matrix'),
+    definition = function(x, Theta){
+        # expected score is n * p
+        p <- plogis(btm_eta(x, Theta))
+        unname((x@ncat - 1L) * p * (1 - p) * cbind(Theta, 1))
+    }
+)
+
+# ----------------------------------------------------------------
+# spline version; inherits the basis machinery (stype, sargs, Theta_prime) of 'spline'
+
+setClass("btmspline", contains = 'spline')
+
+setMethod(
+    f = "ExtractZetas",
+    signature = signature(x = 'btmspline'),
+    definition = function(x){
+        x@par
+    }
+)
+
+setMethod(
+    f = "GenRandomPars",
+    signature = signature(x = 'btmspline'),
+    definition = function(x){
+        par <- rnorm(length(x@par))
+        if(x@stype == 'iSpline') par[-1L] <- abs(par[-1L])
+        x@par[x@est] <- par[x@est]
+        x
+    }
+)
+
+setMethod(
+    f = "set_null_model",
+    signature = signature(x = 'btmspline'),
+    definition = function(x){
+        stop('btmspline null should not be run', call.=FALSE)
+    }
+)
+
+setMethod(
+    f = "ProbTrace",
+    signature = signature(x = 'btmspline', Theta = 'matrix'),
+    definition = function(x, Theta, useDesign = TRUE, ot=0){
+        x <- loadSplineParsItem_ifneeded(x, Theta)
+        P.btm_eta(as.vector(x@Theta_prime %*% x@par), x@ncat)
+    }
+)
+
+setMethod(
+    f = "Deriv",
+    signature = signature(x = 'btmspline', Theta = 'matrix'),
+    definition = function(x, Theta, estHess = FALSE, offterm = numeric(1L)){
+        x <- loadSplineParsItem_ifneeded(x, Theta)
+        ret <- btm_Deriv_eta(as.vector(x@Theta_prime %*% x@par), X=x@Theta_prime,
+                             dat=x@dat, est=x@est, estHess=estHess)
+        if(x@any.prior) ret <- DerivativePriors(x=x, grad=ret$grad, hess=ret$hess)
+        ret
+    }
+)
+
+setMethod(
+    f = "DerivTheta",
+    signature = signature(x = 'btmspline', Theta = 'matrix'),
+    definition = function(x, Theta){
+        x <- loadSplineParsItem_ifneeded(x, Theta)
+        bd <- spline_basis_derivs(x, Theta)
+        btm_DerivTheta_eta(as.vector(x@Theta_prime %*% x@par),
+                           deta=bd$d1 %*% x@par, d2eta=bd$d2 %*% x@par, ncat=x@ncat)
+    }
+)
+
+setMethod(
+    f = "dP",
+    signature = signature(x = 'btmspline', Theta = 'matrix'),
+    definition = function(x, Theta){
+        x <- loadSplineParsItem_ifneeded(x, Theta)
+        p <- plogis(as.vector(x@Theta_prime %*% x@par))
+        (x@ncat - 1L) * p * (1 - p) * matrix(x@Theta_prime, nrow(x@Theta_prime))
+    }
+)
+
+# starting intercept on the logit scale from the mean proportion of successes
+btm_start_intercept <- function(fulldata, itemloc, i){
+    cols <- itemloc[i]:(itemloc[i+1L] - 1L)
+    n <- length(cols) - 1L
+    X <- fulldata[, cols, drop=FALSE]
+    resp <- rowSums(X) > 0
+    phat <- sum(colSums(X[resp, , drop=FALSE]) * (0L:n)) / (sum(resp) * n)
+    qlogis(min(max(phat, .01), .99))
+}
+
+# construct a 'btmspline' item (basis set-up follows the 'spline' itemtype)
+btmspline_item <- function(spline_args, itemname, K, nfact, nfixedeffects, fixed.design, d){
+    stype <- 'bs'
+    intercept <- TRUE
+    df <- knots <- NULL
+    degree <- 3
+    if(any(names(spline_args) == itemname)){
+        sargs <- spline_args[[which(names(spline_args) == itemname)]]
+        if(!is.null(sargs$fun)) stype <- sargs$fun
+        if(!is.null(sargs$intercept)) intercept <- sargs$intercept
+        if(!is.null(sargs$df)) df <- sargs$df
+        if(!is.null(sargs$knots)) knots <- sargs$knots
+        if(!is.null(sargs$degree)) degree <- sargs$degree
+    }
+    sargs <- list(stype=stype, intercept=intercept, df=df, knots=knots, degree=degree)
+    B <- if(stype == 'bs'){
+        splines::bs(c(-2,2), df=df, knots=knots, degree=degree, intercept=intercept)
+    } else if(stype == 'ns'){
+        splines::ns(c(-2,2), df=df, knots=knots, intercept=intercept)
+    } else if(stype == 'iSpline'){
+        cbind(1, splines2::iSpline(c(-2,2), df=df, knots=knots, degree=degree, intercept=FALSE))
+    } else stop('splines function not supported', call.=FALSE)
+    m <- ncol(B)
+    # increasing logit around the observed proportion of successes
+    p <- if(stype == 'iSpline') c(d - .5, rep(1 / (m - 1L), m - 1L))
+    else if(intercept) d + seq(-1, 1, length.out=m) else seq(-1, 1, length.out=m)
+    est <- rep(TRUE, m)
+    names(est) <- paste0('s', 1L:m)
+    new('btmspline', par=p,
+        parnames=names(est),
+        est=est,
+        nfact=nfact,
+        ncat=K,
+        stype=stype,
+        item.Q=matrix(1, 1L, m),
+        Theta_prime=matrix(0),
+        sargs=sargs,
+        nfixedeffects=nfixedeffects,
+        any.prior=FALSE,
+        itemclass=9L,
+        prior.type=rep(0L, m),
+        fixed.design=fixed.design,
+        lbound=if(stype == 'iSpline') c(-Inf, rep(0.0001, m-1L)) else rep(-Inf, m),
+        ubound=rep(Inf, m),
+        prior_1=rep(NaN, m),
+        prior_2=rep(NaN, m))
+}
+
 
 
 # ----------------------------------------------------------------

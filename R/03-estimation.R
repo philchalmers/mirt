@@ -168,8 +168,8 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
             }
         }
         if(!is.null(itemtype)){
-            if(any(itemtype %in% c('spline', 'monospline')) && !(opts$method %in% c('EM', 'QMCEM', 'MCEM')))
-                stop('spline and monospline itemtype only supported for EM algorithm', call.=FALSE)
+            if(any(itemtype %in% c('spline', 'monospline', 'btmspline')) && !(opts$method %in% c('EM', 'QMCEM', 'MCEM')))
+                stop('spline, monospline, and btmspline itemtypes only supported for EM algorithm', call.=FALSE)
         }
         if(length(group) != nrow(data))
             stop('length of group not equal to number of rows in data.', call.=FALSE)
@@ -203,7 +203,11 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
                     ret
                 }, data=data, key=key)
             }
-            data <- remap.distance(data, message = opts$verbose)
+            # binomial trials items keep their raw success counts
+            isbtm <- rep_len(if(is.null(itemtype)) '' else itemtype, ncol(data)) %in%
+                c('btm', 'btmspline')
+            if(any(!isbtm))
+                data[ , !isbtm] <- remap.distance(data[ , !isbtm, drop=FALSE], message = opts$verbose)
         }
         Data$rowID <- 1L:nrow(data)
         Data$completely_missing <- which(rowSums(is.na(data)) == ncol(data))
@@ -240,6 +244,9 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
         Data$N <- nrow(Data$data)
         Data$mins <- suppressWarnings(apply(data, 2L, min, na.rm=TRUE))
         Data$mins[!is.finite(Data$mins)] <- 0L
+        # binomial trials items always start at 0 successes
+        Data$mins[rep_len(if(is.null(itemtype)) '' else itemtype, ncol(data)) %in%
+                      c('btm', 'btmspline')] <- 0L
         if(!is.null(opts$technical$mins)) Data$mins <- opts$technical$mins
         if(opts$zeroExtreme && !is.list(large)){
             n_is_na <- rowSums(is.na(Data$data))
@@ -618,7 +625,9 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
         for(j in seq_len(Data$ngroups)){
             if(opts$dentype != 'mixture')
                 tmp <- apply(subset(Data$data, Data$group == Data$groupNames[j]), 2L,
-                             function(x) length(unique(na.omit(x)))) == Data$K
+                             function(x) length(unique(na.omit(x)))) == Data$K |
+                    sapply(PrepList[[j]]$pars[seq_len(Data$nitems)], is, 'btm') |
+                    sapply(PrepList[[j]]$pars[seq_len(Data$nitems)], is, 'btmspline')
             for(i in which(!tmp)){
                 if(any(PrepList[[j]]$pars[[i]]@est) && !isTRUE(opts$technical$IGNOREWARNINGS))
                     stop(paste0('Multiple Group model will not be identified without ',

@@ -304,6 +304,21 @@
 #'     \eqn{d} parameters, such as \code{PRIOR = (1-J, t2, norm, 0, 1), (1-J, d1, norm, 0, 2)}
 #'     (for each \eqn{t_k} and \eqn{d_k}) in \code{\link{mirt.model}}, are therefore recommended
 #'   }
+#'   \item{btm and btmspline}{Binomial trials model (Spray, 1990) for the number of successes,
+#'     \eqn{x = 0, \ldots, n}, in \eqn{n} independent attempts (e.g., repeated trials of a
+#'     psychomotor task), where each attempt succeeds with probability \eqn{p(\theta)}:
+#'     \deqn{P(x = k | \theta, \psi) = {n \choose k} p(\theta)^k (1 - p(\theta))^{n-k}}
+#'     For \code{'btm'}, \eqn{logit(p(\theta)) = a'\theta + d} (Spray's one-parameter model
+#'     is obtained by fixing the slopes, e.g., to 1 while freeing the latent variance), and
+#'     \code{coef(mod, IRTpars = TRUE)} returns \eqn{b = -d/a}. For \code{'btmspline'},
+#'     \eqn{logit(p(\theta))} is a spline function of a unidimensional \eqn{\theta},
+#'     defined via \code{spline_args} as for the \code{'spline'} itemtype (e.g., use
+#'     \code{fun = 'iSpline'} for a monotonic function). The data must contain the
+#'     counts of successes, and \eqn{n} is taken to be the largest observed count for the item.
+#'     If the number of attempts is larger than any observed count then
+#'     declare all the item categories using \code{technical = list(customK = ...)} (where
+#'     \code{customK} is \eqn{n + 1} for binomial trials items)
+#'   }
 #'   \item{ggum}{The (multidimensional) generalized graded unfolding model is a
 #'     class of ideal point models useful for ordinal response data. The form is
 #'     \deqn{P(z=k|\theta,\psi)=\frac{exp\left[\left(z\sqrt{\sum_{d=1}^{D}
@@ -443,6 +458,9 @@
 #'       the upper asymptote only (Suh and Bolt, 2010)
 #'     \item \code{'mcm'} - multiple-choice model containing a latent "don't know" category
 #'       (Thissen and Steinberg, 1984)
+#'     \item \code{'btm'} and \code{'btmspline'} - binomial trials model (Spray, 1990) for the
+#'       number of successes in repeated, independent attempts, with a logistic or spline
+#'       success probability function
 #'     \item \code{'spline'} - spline response model with the \code{\link{bs}} (default)
 #'       or the \code{\link{ns}} function
 #'     \item \code{'monospline'} - monotonic spline response model with a constrained version of the
@@ -904,6 +922,10 @@
 #' Shim, H., Bonifay, W., & Wiedermann, W. (2022). Parsimonious asymmetric item response
 #' theory modeling with the complementary log-log link. \emph{Behavior Research Methods, 55},
 #' 200-219.
+#'
+#' Spray, J. A. (1990). One-parameter item response theory models for psychomotor tests
+#' involving repeated, independent attempts. \emph{Research Quarterly for Exercise and Sport,
+#' 61}(2), 162-168. \doi{10.1080/02701367.1990.10608670}
 #'
 #' Suh, Y. & Bolt, D. (2010). Nested logit models for multiple-choice item response data.
 #' \emph{Psychometrika, 75}, 454-473.
