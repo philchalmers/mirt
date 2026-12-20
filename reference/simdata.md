@@ -248,7 +248,9 @@ simdata(
   logical; when a `model` input is supplied, should the generated data
   contain the same number of categories as the original data indicated
   by `extract.mirt(model, 'K')`? Default is TRUE, which will redrawn
-  data until this condition is satisfied
+  data until this condition is satisfied (not applied to `'btm'` and
+  `'btmspline'` items, where unobserved counts of successes are
+  expected)
 
 - which.items:
 

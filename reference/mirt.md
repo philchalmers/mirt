@@ -165,6 +165,10 @@ mirt(
   - `'mcm'` - multiple-choice model containing a latent "don't know"
     category (Thissen and Steinberg, 1984)
 
+  - `'btm'` and `'btmspline'` - binomial trials model (Spray, 1990) for
+    the number of successes in repeated, independent attempts, with a
+    logistic or spline success probability function
+
   - `'spline'` - spline response model with the `bs` (default) or the
     `ns` function
 
@@ -1171,6 +1175,25 @@ category instances).
   [`mirt.model`](https://philchalmers.github.io/mirt/reference/mirt.model.md),
   are therefore recommended
 
+- btm and btmspline:
+
+  Binomial trials model (Spray, 1990) for the number of successes, \\x =
+  0, \ldots, n\\, in \\n\\ independent attempts (e.g., repeated trials
+  of a psychomotor task), where each attempt succeeds with probability
+  \\p(\theta)\\: \$\$P(x = k \| \theta, \psi) = {n \choose k}
+  p(\theta)^k (1 - p(\theta))^{n-k}\$\$ For `'btm'`, \\logit(p(\theta))
+  = a'\theta + d\\ (Spray's one-parameter model is obtained by fixing
+  the slopes, e.g., to 1 while freeing the latent variance), and
+  `coef(mod, IRTpars = TRUE)` returns \\b = -d/a\\. For `'btmspline'`,
+  \\logit(p(\theta))\\ is a spline function of a unidimensional
+  \\\theta\\, defined via `spline_args` as for the `'spline'` itemtype
+  (e.g., use `fun = 'iSpline'` for a monotonic function). The data must
+  contain the counts of successes, and \\n\\ is taken to be the largest
+  observed count for the item. If the number of attempts is larger than
+  any observed count then declare all the item categories using
+  `technical = list(customK = ...)` (where `customK` is \\n + 1\\ for
+  binomial trials items)
+
 - ggum:
 
   The (multidimensional) generalized graded unfolding model is a class
@@ -1383,6 +1406,11 @@ pattern of graded scores. *Psychometrika Monographs*, 34.
 Shim, H., Bonifay, W., & Wiedermann, W. (2022). Parsimonious asymmetric
 item response theory modeling with the complementary log-log link.
 *Behavior Research Methods, 55*, 200-219.
+
+Spray, J. A. (1990). One-parameter item response theory models for
+psychomotor tests involving repeated, independent attempts. *Research
+Quarterly for Exercise and Sport, 61*(2), 162-168.
+[doi:10.1080/02701367.1990.10608670](https://doi.org/10.1080/02701367.1990.10608670)
 
 Suh, Y. & Bolt, D. (2010). Nested logit models for multiple-choice item
 response data. *Psychometrika, 75*, 454-473.
@@ -2404,13 +2432,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.179  0.055  0.037  0.072  0.000  0.000 
+#>  0.152  0.025  0.038  0.072  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.106  0.020  0.038  0.036  0.000  0.000 
+#>  0.100  0.018  0.034  0.033  0.000  0.000 
 
 mod2 <- mirt(data, 2, optimizer = 'NR')
 # difficulty converging with reduced quadpts, reduce TOL
@@ -2740,6 +2768,226 @@ lines(Theta, testinfo(mod0, Theta), col = 'red')
 
 
 ###########
+# Thissen and Steinberg (1984) multiple-choice model for the first 5 items,
+# using weakly informative priors for the "don't know" (DK) parameters
+
+itemtype <- c(rep('mcm', 5), rep('2PL', 27))
+sv <- mirt(scoredSAT12, 1, itemtype, key=key, pars='values')
+subset(sv, item == 'Item.1') # item.1 parameters
+#>    group   item class name parnum  value lbound ubound   est const nconst
+#> 1    all Item.1   mcm   a1      1  0.365   -Inf    Inf  TRUE  none   none
+#> 2    all Item.1   mcm  ak0      2  0.000   -Inf    Inf FALSE  none   none
+#> 3    all Item.1   mcm  ak1      3  5.000   -Inf    Inf FALSE  none   none
+#> 4    all Item.1   mcm  ak2      4  4.161   -Inf    Inf  TRUE  none   none
+#> 5    all Item.1   mcm  ak3      5  3.007   -Inf    Inf  TRUE  none   none
+#> 6    all Item.1   mcm  ak4      6  2.930   -Inf    Inf  TRUE  none   none
+#> 7    all Item.1   mcm  ak5      7  1.370   -Inf    Inf  TRUE  none   none
+#> 8    all Item.1   mcm   d0      8  0.000   -Inf    Inf FALSE  none   none
+#> 9    all Item.1   mcm   d1      9  0.726   -Inf    Inf  TRUE  none   none
+#> 10   all Item.1   mcm   d2     10  0.474   -Inf    Inf  TRUE  none   none
+#> 11   all Item.1   mcm   d3     11  0.709   -Inf    Inf  TRUE  none   none
+#> 12   all Item.1   mcm   d4     12  0.574   -Inf    Inf  TRUE  none   none
+#> 13   all Item.1   mcm   d5     13 -2.482   -Inf    Inf  TRUE  none   none
+#> 14   all Item.1   mcm   t1     14  0.000   -Inf    Inf FALSE  none   none
+#> 15   all Item.1   mcm   t2     15  0.040   -Inf    Inf  TRUE  none   none
+#> 16   all Item.1   mcm   t3     16  0.818   -Inf    Inf  TRUE  none   none
+#> 17   all Item.1   mcm   t4     17  0.723   -Inf    Inf  TRUE  none   none
+#> 18   all Item.1   mcm   t5     18 -1.327   -Inf    Inf  TRUE  none   none
+#>    prior.type prior_1 prior_2
+#> 1        none     NaN     NaN
+#> 2        none     NaN     NaN
+#> 3        none     NaN     NaN
+#> 4        none     NaN     NaN
+#> 5        none     NaN     NaN
+#> 6        none     NaN     NaN
+#> 7        none     NaN     NaN
+#> 8        none     NaN     NaN
+#> 9        none     NaN     NaN
+#> 10       none     NaN     NaN
+#> 11       none     NaN     NaN
+#> 12       none     NaN     NaN
+#> 13       none     NaN     NaN
+#> 14       none     NaN     NaN
+#> 15       none     NaN     NaN
+#> 16       none     NaN     NaN
+#> 17       none     NaN     NaN
+#> 18       none     NaN     NaN
+
+# put weak priors on t and d parameters in whole test
+pick <- sv$class == 'mcm' & sv$est & grepl('^[td][0-9]', sv$name)
+sv$prior.type[pick] <- 'norm'
+sv$prior_1[pick] <- 0
+sv$prior_2[pick] <- ifelse(substr(sv$name[pick], 1, 1) == 't', 1, 2)
+
+mcmmod <- mirt(scoredSAT12, 1, itemtype, key=key, pars=sv)
+coef(mcmmod, simplify=TRUE)
+#> $items
+#>             a1 ak0   ak1   ak2   ak3   ak4    ak5 d0     d1     d2     d3
+#> Item.1   0.415   0 5.000 3.689 2.375 2.291 -2.735  0  1.534  1.408  1.660
+#> Item.2   0.958   0 2.984 3.232 2.576 5.000  3.821  0  1.400 -1.962 -0.183
+#> Item.3  10.700   0 4.658 4.915 4.811 4.842  5.000  0  1.054 -0.351  0.442
+#> Item.4   0.758   0 3.422 5.000 3.802 2.905  3.282  0  0.176  0.493 -0.094
+#> Item.5   1.137   0 4.280 4.741 5.000 4.597  2.254  0 -0.221  0.367  2.258
+#> Item.6   1.137  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.7   0.968  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.8   0.692  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.9   0.490  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.10  1.004  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.11  1.790  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.12  0.167  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.13  1.084  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.14  1.016  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.15  1.291  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.16  0.732  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.17  1.512  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.18  1.711  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.19  0.818  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.20  1.507  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.21  0.635  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.22  1.497  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.23  0.651  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.24  1.169  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.25  0.799  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.26  1.542  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.27  1.833  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.28  1.049  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.29  0.814  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.30  0.351  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.31  2.492  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#> Item.32  0.098  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
+#>             d4     d5 t1     t2     t3     t4     t5      d  g  u
+#> Item.1   1.512 -3.324  0 -0.068  0.185  0.041 -1.161     NA NA NA
+#> Item.2   2.295  0.342  0 -1.020 -0.423  0.195  0.364     NA NA NA
+#> Item.3  -0.887 -0.329  0  0.300  0.807 -0.062  0.021     NA NA NA
+#> Item.4   0.403  0.082  0  0.702  0.092 -0.446 -0.607     NA NA NA
+#> Item.5  -0.256 -0.741  0  0.219  0.566 -0.022 -0.984     NA NA NA
+#> Item.6      NA     NA NA     NA     NA     NA     NA -2.052  0  1
+#> Item.7      NA     NA NA     NA     NA     NA     NA  1.365  0  1
+#> Item.8      NA     NA NA     NA     NA     NA     NA -1.511  0  1
+#> Item.9      NA     NA NA     NA     NA     NA     NA  2.124  0  1
+#> Item.10     NA     NA NA     NA     NA     NA     NA -0.369  0  1
+#> Item.11     NA     NA NA     NA     NA     NA     NA  5.344  0  1
+#> Item.12     NA     NA NA     NA     NA     NA     NA -0.333  0  1
+#> Item.13     NA     NA NA     NA     NA     NA     NA  0.832  0  1
+#> Item.14     NA     NA NA     NA     NA     NA     NA  1.167  0  1
+#> Item.15     NA     NA NA     NA     NA     NA     NA  1.919  0  1
+#> Item.16     NA     NA NA     NA     NA     NA     NA -0.389  0  1
+#> Item.17     NA     NA NA     NA     NA     NA     NA  4.134  0  1
+#> Item.18     NA     NA NA     NA     NA     NA     NA -0.876  0  1
+#> Item.19     NA     NA NA     NA     NA     NA     NA  0.225  0  1
+#> Item.20     NA     NA NA     NA     NA     NA     NA  2.598  0  1
+#> Item.21     NA     NA NA     NA     NA     NA     NA  2.548  0  1
+#> Item.22     NA     NA NA     NA     NA     NA     NA  3.442  0  1
+#> Item.23     NA     NA NA     NA     NA     NA     NA -0.853  0  1
+#> Item.24     NA     NA NA     NA     NA     NA     NA  1.245  0  1
+#> Item.25     NA     NA NA     NA     NA     NA     NA -0.566  0  1
+#> Item.26     NA     NA NA     NA     NA     NA     NA -0.195  0  1
+#> Item.27     NA     NA NA     NA     NA     NA     NA  2.720  0  1
+#> Item.28     NA     NA NA     NA     NA     NA     NA  0.168  0  1
+#> Item.29     NA     NA NA     NA     NA     NA     NA -0.745  0  1
+#> Item.30     NA     NA NA     NA     NA     NA     NA -0.233  0  1
+#> Item.31     NA     NA NA     NA     NA     NA     NA  2.889  0  1
+#> Item.32     NA     NA NA     NA     NA     NA     NA -1.637  0  1
+#> 
+#> $means
+#> F1 
+#>  0 
+#> 
+#> $cov
+#>    F1
+#> F1  1
+#> 
+coef(mcmmod)$Item.1
+#>           a1 ak0 ak1      ak2      ak3      ak4       ak5 d0       d1       d2
+#> par 0.414822   0   5 3.688692 2.375132 2.291442 -2.734945  0 1.533551 1.408033
+#>           d3       d4        d5 t1          t2        t3         t4        t5
+#> par 1.660332 1.512211 -3.323699  0 -0.06778762 0.1850828 0.04133907 -1.160814
+coef(mcmmod, IRTpars=TRUE)$Item.1 # original parameterization (a0, c0 for DK category)
+#>             a0       a1        a2        a3        a4        a5         c0
+#> par -0.7342571 1.339853 0.7958935 0.2509998 0.2162835 -1.868772 -0.4650714
+#>          c1        c2      c3      c4       c5        d1        d2        d3
+#> par 1.06848 0.9429617 1.19526 1.04714 -3.78877 0.2225579 0.2079712 0.2678079
+#>           d4         d5
+#> par 0.231951 0.06971203
+itemplot(mcmmod, 1)
+
+
+###########
+# Binomial trials model (Spray, 1990) for the number of successes in 10 attempts
+set.seed(1234)
+N <- 2000
+theta <- rnorm(N, sd = 1.2)
+d <- c(-1.5, -.5, 0, .5, 1.5)
+dat <- sapply(d, function(d) rbinom(N, size = 10, prob = plogis(theta + d)))
+colnames(dat) <- paste0('Task', 1:5)
+head(dat)
+#>      Task1 Task2 Task3 Task4 Task5
+#> [1,]     0     1     1     2     5
+#> [2,]     3     4     6     7     9
+#> [3,]     4     6     9     8    10
+#> [4,]     0     0     1     3     4
+#> [5,]     2     5     7     9    10
+#> [6,]     5     5     5     8     8
+
+# customK declares the 11 possible counts (0-10), including any that were not observed
+btmmod <- mirt(dat, 1, 'btm', technical = list(customK = rep(11, 5)))
+coef(btmmod, simplify = TRUE)
+#> $items
+#>          a1      d
+#> Task1 1.170 -1.501
+#> Task2 1.169 -0.496
+#> Task3 1.221  0.007
+#> Task4 1.137  0.505
+#> Task5 1.181  1.487
+#> 
+#> $means
+#> F1 
+#>  0 
+#> 
+#> $cov
+#>    F1
+#> F1  1
+#> 
+
+# Spray's one-parameter model: slopes fixed to 1 and the latent variance freed
+model <- 'F = 1-5
+          START = (1-5, a1, 1)
+          FIXED = (1-5, a1)
+          FREE = (GROUP, COV_11)'
+spray <- mirt(dat, model, 'btm', technical = list(customK = rep(11, 5)))
+coef(spray, simplify = TRUE, IRTpars = TRUE)
+#> $items
+#>       a      b
+#> Task1 1  1.504
+#> Task2 1  0.497
+#> Task3 1 -0.007
+#> Task4 1 -0.511
+#> Task5 1 -1.484
+#> 
+#> $means
+#> F 
+#> 0 
+#> 
+#> $cov
+#>       F
+#> F 1.382
+#> 
+anova(spray, btmmod)
+#>             AIC    SABIC       HQ      BIC    logLik    X2 df     p
+#> spray  36935.22 36949.76 36947.56 36968.83 -18461.61               
+#> btmmod 36935.50 36959.74 36956.06 36991.50 -18457.75 7.724  4 0.102
+
+# spline success probability functions (monotonic I-spline for the first task)
+splmod <- mirt(dat, 1, 'btmspline', technical = list(customK = rep(11, 5)),
+               spline_args = list(Task1 = list(fun = 'iSpline', df = 4)))
+anova(btmmod, splmod)
+#>             AIC    SABIC       HQ      BIC    logLik    X2 df     p
+#> btmmod 36935.50 36959.74 36956.06 36991.50 -18457.75               
+#> splmod 36950.57 37001.47 36993.75 37068.18 -18454.28 6.932 11 0.805
+itemplot(splmod, 1, type = 'score')
+
+
+###########
 # using the MH-RM algorithm
 data(LSAT7)
 fulldata <- expand.table(LSAT7)
@@ -2804,75 +3052,75 @@ mod1 <- mirt(dataset, model.1, method = 'MHRM')
 coef(mod1)
 #> $Item_1
 #>        a1 a2      d g u
-#> par 1.369  0 -0.887 0 1
+#> par 1.392  0 -0.876 0 1
 #> 
 #> $Item_2
 #>        a1 a2      d g u
-#> par 0.437  0 -1.496 0 1
+#> par 0.591  0 -1.492 0 1
 #> 
 #> $Item_3
-#>        a1 a2     d g u
-#> par 1.177  0 1.613 0 1
+#>        a1 a2    d g u
+#> par 0.752  0 1.45 0 1
 #> 
 #> $Item_4
-#>        a1    a2     d g u
-#> par 1.482 0.567 0.019 0 1
+#>        a1   a2     d g u
+#> par 1.073 0.41 0.057 0 1
 #> 
 #> $Item_5
 #>     a1    a2    d1    d2     d3
-#> par  0 1.451 3.039 1.987 -0.433
+#> par  0 1.451 2.913 1.886 -0.526
 #> 
 #> $Item_6
-#>     a1    a2  d1    d2     d3
-#> par  0 0.409 2.5 1.038 -0.962
+#>     a1    a2   d1    d2     d3
+#> par  0 0.648 2.61 1.008 -1.064
 #> 
 #> $Item_7
-#>     a1    a2   d1    d2
-#> par  0 0.976 1.94 0.008
+#>     a1    a2    d1     d2
+#> par  0 0.846 1.907 -0.035
 #> 
 #> $Item_8
 #>     a1    a2     d g u
-#> par  0 0.984 1.017 0 1
+#> par  0 0.927 0.954 0 1
 #> 
 #> $GroupPars
 #>     MEAN_1 MEAN_2 COV_11 COV_21 COV_22
-#> par      0      0      1   0.43      1
+#> par      0      0      1  0.467      1
 #> 
 summary(mod1)
 #>           F1    F2    h2
-#> Item_1 0.627       0.393
-#> Item_2 0.249       0.062
-#> Item_3 0.569       0.324
-#> Item_4 0.637 0.244 0.465
+#> Item_1 0.633       0.401
+#> Item_2 0.328       0.108
+#> Item_3 0.404       0.163
+#> Item_4 0.523 0.199 0.313
 #> Item_5       0.649 0.421
-#> Item_6       0.234 0.055
-#> Item_7       0.497 0.247
-#> Item_8       0.500 0.250
+#> Item_6       0.356 0.127
+#> Item_7       0.445 0.198
+#> Item_8       0.478 0.229
 #> 
-#> SS loadings:  1.184 1.033 
-#> Proportion Var:  0.148 0.129 
+#> SS loadings:  0.945 1.014 
+#> Proportion Var:  0.118 0.127 
 #> 
 #> Factor correlations: 
 #> 
-#>      F1 F2
-#> F1 1.00   
-#> F2 0.43  1
+#>       F1 F2
+#> F1 1.000   
+#> F2 0.467  1
 residuals(mod1)
 #> LD matrix (lower triangle) and standardized residual correlations (upper triangle)
 #> 
 #> Upper triangle summary:
 #>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-#>  -0.059  -0.022   0.003   0.003   0.024   0.073 
+#>  -0.058  -0.020  -0.010  -0.006   0.015   0.053 
 #> 
 #>        Item_1 Item_2 Item_3 Item_4 Item_5 Item_6 Item_7 Item_8
-#> Item_1         0.004  0.005  0.003 -0.059 -0.023  0.010  0.037
-#> Item_2  0.031        -0.024 -0.001  0.042  0.073  0.021  0.003
-#> Item_3  0.050  1.143        -0.007  0.038 -0.029  0.017  0.017
-#> Item_4  0.014  0.001  0.094        -0.049  0.032 -0.022  0.012
-#> Item_5  6.894  3.612  2.942  4.806         0.036  0.046 -0.022
-#> Item_6  1.092 10.556  1.702  2.020  7.658        -0.021 -0.025
-#> Item_7  0.215  0.868  0.563  0.974  8.297  1.798        -0.023
-#> Item_8  2.777  0.013  0.610  0.310  0.978  1.280  1.081       
+#> Item_1         0.010 -0.013 -0.005 -0.039  0.016 -0.021 -0.012
+#> Item_2  0.204         0.003 -0.011  0.030  0.032 -0.030  0.021
+#> Item_3  0.317  0.019         0.007 -0.058  0.022 -0.013 -0.016
+#> Item_4  0.044  0.253  0.087        -0.034  0.053 -0.015 -0.005
+#> Item_5  3.059  1.795  6.769  2.353        -0.047  0.021  0.015
+#> Item_6  0.490  2.051  0.932  5.622 13.031        -0.043 -0.019
+#> Item_7  0.917  1.783  0.339  0.466  1.779  7.557        -0.008
+#> Item_8  0.310  0.913  0.514  0.044  0.459  0.741  0.121       
 
 #####
 # bifactor
@@ -2885,35 +3133,35 @@ mod3 <- mirt(dataset,model.3, method = 'MHRM')
 coef(mod3)
 #> $Item_1
 #>        a1    a2 a3      d g u
-#> par 0.734 1.231  0 -0.903 0 1
+#> par 0.843 0.833  0 -0.824 0 1
 #> 
 #> $Item_2
 #>        a1    a2 a3      d g u
-#> par 0.347 0.203  0 -1.486 0 1
+#> par 0.447 0.436  0 -1.503 0 1
 #> 
 #> $Item_3
 #>        a1    a2 a3     d g u
-#> par 0.731 0.882  0 1.606 0 1
+#> par 0.509 0.655  0 1.482 0 1
 #> 
 #> $Item_4
-#>        a1    a2 a3     d g u
-#> par 1.572 1.048  0 0.029 0 1
+#>        a1    a2 a3    d g u
+#> par 1.326 0.673  0 0.06 0 1
 #> 
 #> $Item_5
-#>       a1 a2    a3    d1    d2     d3
-#> par 1.08  0 1.034 3.098 2.029 -0.428
+#>        a1 a2    a3    d1    d2     d3
+#> par 1.008  0 1.098 2.952 1.916 -0.529
 #> 
 #> $Item_6
-#>       a1 a2    a3    d1    d2     d3
-#> par 0.36  0 0.189 2.504 1.041 -0.958
+#>        a1 a2    a3    d1    d2     d3
+#> par 0.597  0 0.271 2.617 1.013 -1.065
 #> 
 #> $Item_7
-#>        a1 a2    a3   d1   d2
-#> par 0.695  0 0.726 1.97 0.02
+#>        a1 a2    a3    d1     d2
+#> par 0.551  0 0.675 1.922 -0.035
 #> 
 #> $Item_8
-#>        a1 a2    a3    d g u
-#> par 0.862  0 0.421 1.02 0 1
+#>        a1 a2    a3     d g u
+#> par 0.635  0 0.628 0.946 0 1
 #> 
 #> $GroupPars
 #>     MEAN_1 MEAN_2 MEAN_3 COV_11 COV_21 COV_31 COV_22 COV_32 COV_33
@@ -2921,17 +3169,17 @@ coef(mod3)
 #> 
 summary(mod3)
 #>            G    F1    F2    h2
-#> Item_1 0.330 0.553       0.415
-#> Item_2 0.198 0.116       0.053
-#> Item_3 0.356 0.430       0.312
-#> Item_4 0.618 0.412       0.552
-#> Item_5 0.477       0.456 0.436
-#> Item_6 0.206       0.108 0.054
-#> Item_7 0.352       0.367 0.258
-#> Item_8 0.441       0.216 0.241
+#> Item_1 0.406 0.402       0.327
+#> Item_2 0.246 0.241       0.119
+#> Item_3 0.269 0.346       0.192
+#> Item_4 0.587 0.298       0.433
+#> Item_5 0.446       0.485 0.434
+#> Item_6 0.327       0.148 0.129
+#> Item_7 0.288       0.353 0.208
+#> Item_8 0.331       0.327 0.216
 #> 
-#> SS loadings:  1.245 0.674 0.401 
-#> Proportion Var:  0.156 0.084 0.05 
+#> SS loadings:  1.14 0.428 0.489 
+#> Proportion Var:  0.142 0.053 0.061 
 #> 
 #> Factor correlations: 
 #> 
@@ -2944,21 +3192,21 @@ residuals(mod3)
 #> 
 #> Upper triangle summary:
 #>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-#>  -0.048  -0.021   0.005   0.002   0.019   0.066 
+#>  -0.058  -0.026  -0.008  -0.008   0.011   0.040 
 #> 
 #>        Item_1 Item_2 Item_3 Item_4 Item_5 Item_6 Item_7 Item_8
-#> Item_1         0.018  0.007  0.007 -0.048 -0.025  0.018  0.031
-#> Item_2  0.633        -0.015  0.003  0.040  0.066  0.014 -0.015
-#> Item_3  0.085  0.425        -0.008 -0.039 -0.033  0.015 -0.005
-#> Item_4  0.092  0.024  0.136         0.050  0.028  0.014 -0.008
-#> Item_5  4.599  3.202  3.081  4.987         0.036 -0.045  0.023
-#> Item_6  1.226  8.734  2.138  1.595  7.867        -0.021 -0.024
-#> Item_7  0.666  0.400  0.462  0.390  8.174  1.743        -0.021
-#> Item_8  1.956  0.466  0.043  0.114  1.033  1.166  0.905       
+#> Item_1         0.015 -0.009  0.010 -0.037 -0.024 -0.016 -0.009
+#> Item_2  0.450        -0.006 -0.024  0.026 -0.032 -0.031  0.017
+#> Item_3  0.167  0.070        -0.008 -0.058  0.010 -0.012 -0.015
+#> Item_4  0.194  1.109  0.135        -0.032  0.040  0.005  0.005
+#> Item_5  2.799  1.361  6.782  2.024        -0.046  0.020  0.016
+#> Item_6  1.165  2.079  0.183  3.264 12.522        -0.043  0.017
+#> Item_7  0.499  1.894  0.272  0.043  1.610  7.335        -0.007
+#> Item_8  0.151  0.597  0.478  0.048  0.508  0.586  0.086       
 anova(mod1,mod3)
 #>           AIC    SABIC       HQ      BIC    logLik    X2 df     p
-#> mod1 24744.68 24800.43 24791.98 24873.50 -12349.34               
-#> mod3 24748.16 24818.45 24807.80 24910.59 -12345.08 8.523  6 0.202
+#> mod1 25039.89 25095.63 25087.19 25168.71 -12496.94               
+#> mod3 25043.01 25113.30 25102.65 25205.44 -12492.50 8.878  6 0.181
 
 #####
 # polynomial/combinations

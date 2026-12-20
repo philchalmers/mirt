@@ -293,7 +293,8 @@ estimated model can be generated and evaluated</p></dd>
 <dt id="arg-equal-k">equal.K<a class="anchor" aria-label="anchor" href="#arg-equal-k"></a></dt>
 <dd><p>logical; when a <code>model</code> input is supplied, should the generated data contain the same
 number of categories as the original data indicated by <code>extract.mirt(model, 'K')</code>? Default is TRUE,
-which will redrawn data until this condition is satisfied</p></dd>
+which will redrawn data until this condition is satisfied (not applied to <code>'btm'</code> and
+<code>'btmspline'</code> items, where unobserved counts of successes are expected)</p></dd>
 
 
 <dt id="arg-which-items">which.items<a class="anchor" aria-label="anchor" href="#arg-which-items"></a></dt>

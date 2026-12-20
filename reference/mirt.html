@@ -210,6 +210,9 @@ model will be fit unless otherwise specified</p></dd>
       the upper asymptote only (Suh and Bolt, 2010)</p></li>
 <li><p><code>'mcm'</code> - multiple-choice model containing a latent "don't know" category
       (Thissen and Steinberg, 1984)</p></li>
+<li><p><code>'btm'</code> and <code>'btmspline'</code> - binomial trials model (Spray, 1990) for the
+      number of successes in repeated, independent attempts, with a logistic or spline
+      success probability function</p></li>
 <li><p><code>'spline'</code> - spline response model with the <code>bs</code> (default)
       or the <code>ns</code> function</p></li>
 <li><p><code>'monospline'</code> - monotonic spline response model with a constrained version of the
@@ -1005,6 +1008,22 @@ number of categories (using \(k\) for specific category instances).</p>
     \(d\) parameters, such as <code>PRIOR = (1-J, t2, norm, 0, 1), (1-J, d1, norm, 0, 2)</code>
     (for each \(t_k\) and \(d_k\)) in <code><a href="mirt.model.html">mirt.model</a></code>, are therefore recommended</p></dd>
 
+  <dt>btm and btmspline</dt>
+<dd><p>Binomial trials model (Spray, 1990) for the number of successes,
+    \(x = 0, \ldots, n\), in \(n\) independent attempts (e.g., repeated trials of a
+    psychomotor task), where each attempt succeeds with probability \(p(\theta)\):
+    $$P(x = k | \theta, \psi) = {n \choose k} p(\theta)^k (1 - p(\theta))^{n-k}$$
+    For <code>'btm'</code>, \(logit(p(\theta)) = a'\theta + d\) (Spray's one-parameter model
+    is obtained by fixing the slopes, e.g., to 1 while freeing the latent variance), and
+    <code>coef(mod, IRTpars = TRUE)</code> returns \(b = -d/a\). For <code>'btmspline'</code>,
+    \(logit(p(\theta))\) is a spline function of a unidimensional \(\theta\),
+    defined via <code>spline_args</code> as for the <code>'spline'</code> itemtype (e.g., use
+    <code>fun = 'iSpline'</code> for a monotonic function). The data must contain the
+    counts of successes, and \(n\) is taken to be the largest observed count for the item.
+    If the number of attempts is larger than any observed count then
+    declare all the item categories using <code>technical = list(customK = ...)</code> (where
+    <code>customK</code> is \(n + 1\) for binomial trials items)</p></dd>
+
   <dt>ggum</dt>
 <dd><p>The (multidimensional) generalized graded unfolding model is a
     class of ideal point models useful for ordinal response data. The form is
@@ -1165,6 +1184,9 @@ graded scores. <em>Psychometrika Monographs</em>, 34.</p>
 <p>Shim, H., Bonifay, W., &amp; Wiedermann, W. (2022). Parsimonious asymmetric item response
 theory modeling with the complementary log-log link. <em>Behavior Research Methods, 55</em>,
 200-219.</p>
+<p>Spray, J. A. (1990). One-parameter item response theory models for psychomotor tests
+involving repeated, independent attempts. <em>Research Quarterly for Exercise and Sport,
+61</em>(2), 162-168. <a href="https://doi.org/10.1080/02701367.1990.10608670" class="external-link">doi:10.1080/02701367.1990.10608670</a></p>
 <p>Suh, Y. &amp; Bolt, D. (2010). Nested logit models for multiple-choice item response data.
 <em>Psychometrika, 75</em>, 454-473.</p>
 <p>Sympson, J. B. (1977). A model for testing with multidimensional items.
@@ -2165,13 +2187,13 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod1</span>, <span class="st">'time'</span><span class="op">)</span> <span class="co">#time elapsed for each estimation component</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.179  0.055  0.037  0.072  0.000  0.000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.152  0.025  0.038  0.072  0.000  0.000 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># optionally use Newton-Raphson for (generally) faster convergence in the M-step's</span></span></span>
 <span class="r-in"><span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, optimizer <span class="op">=</span> <span class="st">'NR'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod1</span>, <span class="st">'time'</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.106  0.020  0.038  0.036  0.000  0.000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.100  0.018  0.034  0.033  0.000  0.000 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">mod2</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">2</span>, optimizer <span class="op">=</span> <span class="st">'NR'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># difficulty converging with reduced quadpts, reduce TOL</span></span></span>
@@ -2501,6 +2523,226 @@ IL: Scientific Software International.</p>
 <span class="r-plt img"><img src="mirt-34.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">###########</span></span></span>
+<span class="r-in"><span><span class="co"># Thissen and Steinberg (1984) multiple-choice model for the first 5 items,</span></span></span>
+<span class="r-in"><span><span class="co"># using weakly informative priors for the "don't know" (DK) parameters</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">itemtype</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">'mcm'</span>, <span class="fl">5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">'2PL'</span>, <span class="fl">27</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sv</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">scoredSAT12</span>, <span class="fl">1</span>, <span class="va">itemtype</span>, key<span class="op">=</span><span class="va">key</span>, pars<span class="op">=</span><span class="st">'values'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">sv</span>, <span class="va">item</span> <span class="op">==</span> <span class="st">'Item.1'</span><span class="op">)</span> <span class="co"># item.1 parameters</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    group   item class name parnum  value lbound ubound   est const nconst</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    all Item.1   mcm   a1      1  0.365   -Inf    Inf  TRUE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    all Item.1   mcm  ak0      2  0.000   -Inf    Inf FALSE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    all Item.1   mcm  ak1      3  5.000   -Inf    Inf FALSE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4    all Item.1   mcm  ak2      4  4.161   -Inf    Inf  TRUE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5    all Item.1   mcm  ak3      5  3.007   -Inf    Inf  TRUE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6    all Item.1   mcm  ak4      6  2.930   -Inf    Inf  TRUE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7    all Item.1   mcm  ak5      7  1.370   -Inf    Inf  TRUE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8    all Item.1   mcm   d0      8  0.000   -Inf    Inf FALSE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9    all Item.1   mcm   d1      9  0.726   -Inf    Inf  TRUE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10   all Item.1   mcm   d2     10  0.474   -Inf    Inf  TRUE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11   all Item.1   mcm   d3     11  0.709   -Inf    Inf  TRUE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12   all Item.1   mcm   d4     12  0.574   -Inf    Inf  TRUE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13   all Item.1   mcm   d5     13 -2.482   -Inf    Inf  TRUE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14   all Item.1   mcm   t1     14  0.000   -Inf    Inf FALSE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15   all Item.1   mcm   t2     15  0.040   -Inf    Inf  TRUE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16   all Item.1   mcm   t3     16  0.818   -Inf    Inf  TRUE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17   all Item.1   mcm   t4     17  0.723   -Inf    Inf  TRUE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18   all Item.1   mcm   t5     18 -1.327   -Inf    Inf  TRUE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    prior.type prior_1 prior_2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1        none     NaN     NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2        none     NaN     NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3        none     NaN     NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4        none     NaN     NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5        none     NaN     NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6        none     NaN     NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7        none     NaN     NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8        none     NaN     NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9        none     NaN     NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10       none     NaN     NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11       none     NaN     NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12       none     NaN     NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13       none     NaN     NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14       none     NaN     NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15       none     NaN     NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16       none     NaN     NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17       none     NaN     NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18       none     NaN     NaN</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># put weak priors on t and d parameters in whole test</span></span></span>
+<span class="r-in"><span><span class="va">pick</span> <span class="op">&lt;-</span> <span class="va">sv</span><span class="op">$</span><span class="va">class</span> <span class="op">==</span> <span class="st">'mcm'</span> <span class="op">&amp;</span> <span class="va">sv</span><span class="op">$</span><span class="va">est</span> <span class="op">&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">'^[td][0-9]'</span>, <span class="va">sv</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sv</span><span class="op">$</span><span class="va">prior.type</span><span class="op">[</span><span class="va">pick</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">'norm'</span></span></span>
+<span class="r-in"><span><span class="va">sv</span><span class="op">$</span><span class="va">prior_1</span><span class="op">[</span><span class="va">pick</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span></span>
+<span class="r-in"><span><span class="va">sv</span><span class="op">$</span><span class="va">prior_2</span><span class="op">[</span><span class="va">pick</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">sv</span><span class="op">$</span><span class="va">name</span><span class="op">[</span><span class="va">pick</span><span class="op">]</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">==</span> <span class="st">'t'</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">mcmmod</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">scoredSAT12</span>, <span class="fl">1</span>, <span class="va">itemtype</span>, key<span class="op">=</span><span class="va">key</span>, pars<span class="op">=</span><span class="va">sv</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mcmmod</span>, simplify<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             a1 ak0   ak1   ak2   ak3   ak4    ak5 d0     d1     d2     d3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.1   0.415   0 5.000 3.689 2.375 2.291 -2.735  0  1.534  1.408  1.660</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.2   0.958   0 2.984 3.232 2.576 5.000  3.821  0  1.400 -1.962 -0.183</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.3  10.700   0 4.658 4.915 4.811 4.842  5.000  0  1.054 -0.351  0.442</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.4   0.758   0 3.422 5.000 3.802 2.905  3.282  0  0.176  0.493 -0.094</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.5   1.137   0 4.280 4.741 5.000 4.597  2.254  0 -0.221  0.367  2.258</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.6   1.137  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.7   0.968  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.8   0.692  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.9   0.490  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.10  1.004  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.11  1.790  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.12  0.167  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.13  1.084  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.14  1.016  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.15  1.291  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.16  0.732  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.17  1.512  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.18  1.711  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.19  0.818  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.20  1.507  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.21  0.635  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.22  1.497  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.23  0.651  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.24  1.169  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.25  0.799  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.26  1.542  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.27  1.833  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.28  1.049  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.29  0.814  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.30  0.351  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.31  2.492  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.32  0.098  NA    NA    NA    NA    NA     NA NA     NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             d4     d5 t1     t2     t3     t4     t5      d  g  u</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.1   1.512 -3.324  0 -0.068  0.185  0.041 -1.161     NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.2   2.295  0.342  0 -1.020 -0.423  0.195  0.364     NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.3  -0.887 -0.329  0  0.300  0.807 -0.062  0.021     NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.4   0.403  0.082  0  0.702  0.092 -0.446 -0.607     NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.5  -0.256 -0.741  0  0.219  0.566 -0.022 -0.984     NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.6      NA     NA NA     NA     NA     NA     NA -2.052  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.7      NA     NA NA     NA     NA     NA     NA  1.365  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.8      NA     NA NA     NA     NA     NA     NA -1.511  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.9      NA     NA NA     NA     NA     NA     NA  2.124  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.10     NA     NA NA     NA     NA     NA     NA -0.369  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.11     NA     NA NA     NA     NA     NA     NA  5.344  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.12     NA     NA NA     NA     NA     NA     NA -0.333  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.13     NA     NA NA     NA     NA     NA     NA  0.832  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.14     NA     NA NA     NA     NA     NA     NA  1.167  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.15     NA     NA NA     NA     NA     NA     NA  1.919  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.16     NA     NA NA     NA     NA     NA     NA -0.389  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.17     NA     NA NA     NA     NA     NA     NA  4.134  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.18     NA     NA NA     NA     NA     NA     NA -0.876  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.19     NA     NA NA     NA     NA     NA     NA  0.225  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.20     NA     NA NA     NA     NA     NA     NA  2.598  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.21     NA     NA NA     NA     NA     NA     NA  2.548  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.22     NA     NA NA     NA     NA     NA     NA  3.442  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.23     NA     NA NA     NA     NA     NA     NA -0.853  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.24     NA     NA NA     NA     NA     NA     NA  1.245  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.25     NA     NA NA     NA     NA     NA     NA -0.566  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.26     NA     NA NA     NA     NA     NA     NA -0.195  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.27     NA     NA NA     NA     NA     NA     NA  2.720  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.28     NA     NA NA     NA     NA     NA     NA  0.168  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.29     NA     NA NA     NA     NA     NA     NA -0.745  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.30     NA     NA NA     NA     NA     NA     NA -0.233  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.31     NA     NA NA     NA     NA     NA     NA  2.889  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.32     NA     NA NA     NA     NA     NA     NA -1.637  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $means</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> F1 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $cov</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    F1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> F1  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mcmmod</span><span class="op">)</span><span class="op">$</span><span class="va">Item.1</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           a1 ak0 ak1      ak2      ak3      ak4       ak5 d0       d1       d2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par 0.414822   0   5 3.688692 2.375132 2.291442 -2.734945  0 1.533551 1.408033</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           d3       d4        d5 t1          t2        t3         t4        t5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par 1.660332 1.512211 -3.323699  0 -0.06778762 0.1850828 0.04133907 -1.160814</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mcmmod</span>, IRTpars<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">Item.1</span> <span class="co"># original parameterization (a0, c0 for DK category)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             a0       a1        a2        a3        a4        a5         c0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par -0.7342571 1.339853 0.7958935 0.2509998 0.2162835 -1.868772 -0.4650714</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          c1        c2      c3      c4       c5        d1        d2        d3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par 1.06848 0.9429617 1.19526 1.04714 -3.78877 0.2225579 0.2079712 0.2678079</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           d4         d5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par 0.231951 0.06971203</span>
+<span class="r-in"><span><span class="fu"><a href="itemplot.html">itemplot</a></span><span class="op">(</span><span class="va">mcmmod</span>, <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="mirt-35.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co">###########</span></span></span>
+<span class="r-in"><span><span class="co"># Binomial trials model (Spray, 1990) for the number of successes in 10 attempts</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1234</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">N</span> <span class="op">&lt;-</span> <span class="fl">2000</span></span></span>
+<span class="r-in"><span><span class="va">theta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">N</span>, sd <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.5</span>, <span class="op">-</span><span class="fl">.5</span>, <span class="fl">0</span>, <span class="fl">.5</span>, <span class="fl">1.5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">d</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">N</span>, size <span class="op">=</span> <span class="fl">10</span>, prob <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="va">theta</span> <span class="op">+</span> <span class="va">d</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">'Task'</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      Task1 Task2 Task3 Task4 Task5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]     0     1     1     2     5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]     3     4     6     7     9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]     4     6     9     8    10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]     0     0     1     3     4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]     2     5     7     9    10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]     5     5     5     8     8</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># customK declares the 11 possible counts (0-10), including any that were not observed</span></span></span>
+<span class="r-in"><span><span class="va">btmmod</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">dat</span>, <span class="fl">1</span>, <span class="st">'btm'</span>, technical <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>customK <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">11</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">btmmod</span>, simplify <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          a1      d</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Task1 1.170 -1.501</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Task2 1.169 -0.496</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Task3 1.221  0.007</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Task4 1.137  0.505</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Task5 1.181  1.487</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $means</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> F1 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $cov</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    F1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> F1  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Spray's one-parameter model: slopes fixed to 1 and the latent variance freed</span></span></span>
+<span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="st">'F = 1-5</span></span></span>
+<span class="r-in"><span><span class="st">          START = (1-5, a1, 1)</span></span></span>
+<span class="r-in"><span><span class="st">          FIXED = (1-5, a1)</span></span></span>
+<span class="r-in"><span><span class="st">          FREE = (GROUP, COV_11)'</span></span></span>
+<span class="r-in"><span><span class="va">spray</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">dat</span>, <span class="va">model</span>, <span class="st">'btm'</span>, technical <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>customK <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">11</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">spray</span>, simplify <span class="op">=</span> <span class="cn">TRUE</span>, IRTpars <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       a      b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Task1 1  1.504</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Task2 1  0.497</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Task3 1 -0.007</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Task4 1 -0.511</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Task5 1 -1.484</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $means</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> F </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $cov</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       F</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> F 1.382</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">spray</span>, <span class="va">btmmod</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             AIC    SABIC       HQ      BIC    logLik    X2 df     p</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> spray  36935.22 36949.76 36947.56 36968.83 -18461.61               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> btmmod 36935.50 36959.74 36956.06 36991.50 -18457.75 7.724  4 0.102</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># spline success probability functions (monotonic I-spline for the first task)</span></span></span>
+<span class="r-in"><span><span class="va">splmod</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">dat</span>, <span class="fl">1</span>, <span class="st">'btmspline'</span>, technical <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>customK <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">11</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>               spline_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Task1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>fun <span class="op">=</span> <span class="st">'iSpline'</span>, df <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">btmmod</span>, <span class="va">splmod</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             AIC    SABIC       HQ      BIC    logLik    X2 df     p</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> btmmod 36935.50 36959.74 36956.06 36991.50 -18457.75               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> splmod 36950.57 37001.47 36993.75 37068.18 -18454.28 6.932 11 0.805</span>
+<span class="r-in"><span><span class="fu"><a href="itemplot.html">itemplot</a></span><span class="op">(</span><span class="va">splmod</span>, <span class="fl">1</span>, type <span class="op">=</span> <span class="st">'score'</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="mirt-36.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co">###########</span></span></span>
 <span class="r-in"><span><span class="co"># using the MH-RM algorithm</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">LSAT7</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fulldata</span> <span class="op">&lt;-</span> <span class="fu"><a href="expand.table.html">expand.table</a></span><span class="op">(</span><span class="va">LSAT7</span><span class="op">)</span></span></span>
@@ -2565,75 +2807,75 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        a1 a2      d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par 1.369  0 -0.887 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par 1.392  0 -0.876 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        a1 a2      d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par 0.437  0 -1.496 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par 0.591  0 -1.492 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        a1 a2     d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par 1.177  0 1.613 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        a1 a2    d g u</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par 0.752  0 1.45 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        a1    a2     d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par 1.482 0.567 0.019 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        a1   a2     d g u</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par 1.073 0.41 0.057 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     a1    a2    d1    d2     d3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par  0 1.451 3.039 1.987 -0.433</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par  0 1.451 2.913 1.886 -0.526</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     a1    a2  d1    d2     d3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par  0 0.409 2.5 1.038 -0.962</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     a1    a2   d1    d2     d3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par  0 0.648 2.61 1.008 -1.064</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_7</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     a1    a2   d1    d2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par  0 0.976 1.94 0.008</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     a1    a2    d1     d2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par  0 0.846 1.907 -0.035</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     a1    a2     d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par  0 0.984 1.017 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par  0 0.927 0.954 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $GroupPars</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     MEAN_1 MEAN_2 COV_11 COV_21 COV_22</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par      0      0      1   0.43      1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par      0      0      1  0.467      1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           F1    F2    h2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1 0.627       0.393</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2 0.249       0.062</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3 0.569       0.324</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4 0.637 0.244 0.465</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1 0.633       0.401</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2 0.328       0.108</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3 0.404       0.163</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4 0.523 0.199 0.313</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_5       0.649 0.421</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6       0.234 0.055</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7       0.497 0.247</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8       0.500 0.250</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6       0.356 0.127</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7       0.445 0.198</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8       0.478 0.229</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> SS loadings:  1.184 1.033 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Proportion Var:  0.148 0.129 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> SS loadings:  0.945 1.014 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Proportion Var:  0.118 0.127 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Factor correlations: </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      F1 F2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> F1 1.00   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> F2 0.43  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       F1 F2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> F1 1.000   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> F2 0.467  1</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">mod1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> LD matrix (lower triangle) and standardized residual correlations (upper triangle)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Upper triangle summary:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.059  -0.022   0.003   0.003   0.024   0.073 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.058  -0.020  -0.010  -0.006   0.015   0.053 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        Item_1 Item_2 Item_3 Item_4 Item_5 Item_6 Item_7 Item_8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1         0.004  0.005  0.003 -0.059 -0.023  0.010  0.037</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  0.031        -0.024 -0.001  0.042  0.073  0.021  0.003</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  0.050  1.143        -0.007  0.038 -0.029  0.017  0.017</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  0.014  0.001  0.094        -0.049  0.032 -0.022  0.012</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  6.894  3.612  2.942  4.806         0.036  0.046 -0.022</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  1.092 10.556  1.702  2.020  7.658        -0.021 -0.025</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  0.215  0.868  0.563  0.974  8.297  1.798        -0.023</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  2.777  0.013  0.610  0.310  0.978  1.280  1.081       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1         0.010 -0.013 -0.005 -0.039  0.016 -0.021 -0.012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  0.204         0.003 -0.011  0.030  0.032 -0.030  0.021</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  0.317  0.019         0.007 -0.058  0.022 -0.013 -0.016</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  0.044  0.253  0.087        -0.034  0.053 -0.015 -0.005</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  3.059  1.795  6.769  2.353        -0.047  0.021  0.015</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  0.490  2.051  0.932  5.622 13.031        -0.043 -0.019</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  0.917  1.783  0.339  0.466  1.779  7.557        -0.008</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  0.310  0.913  0.514  0.044  0.459  0.741  0.121       </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#####</span></span></span>
 <span class="r-in"><span><span class="co"># bifactor</span></span></span>
@@ -2646,35 +2888,35 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod3</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        a1    a2 a3      d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par 0.734 1.231  0 -0.903 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par 0.843 0.833  0 -0.824 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        a1    a2 a3      d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par 0.347 0.203  0 -1.486 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par 0.447 0.436  0 -1.503 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        a1    a2 a3     d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par 0.731 0.882  0 1.606 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par 0.509 0.655  0 1.482 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        a1    a2 a3     d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par 1.572 1.048  0 0.029 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        a1    a2 a3    d g u</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par 1.326 0.673  0 0.06 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       a1 a2    a3    d1    d2     d3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par 1.08  0 1.034 3.098 2.029 -0.428</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        a1 a2    a3    d1    d2     d3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par 1.008  0 1.098 2.952 1.916 -0.529</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       a1 a2    a3    d1    d2     d3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par 0.36  0 0.189 2.504 1.041 -0.958</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        a1 a2    a3    d1    d2     d3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par 0.597  0 0.271 2.617 1.013 -1.065</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_7</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        a1 a2    a3   d1   d2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par 0.695  0 0.726 1.97 0.02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        a1 a2    a3    d1     d2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par 0.551  0 0.675 1.922 -0.035</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        a1 a2    a3    d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par 0.862  0 0.421 1.02 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        a1 a2    a3     d g u</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par 0.635  0 0.628 0.946 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $GroupPars</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     MEAN_1 MEAN_2 MEAN_3 COV_11 COV_21 COV_31 COV_22 COV_32 COV_33</span>
@@ -2682,17 +2924,17 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod3</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            G    F1    F2    h2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1 0.330 0.553       0.415</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2 0.198 0.116       0.053</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3 0.356 0.430       0.312</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4 0.618 0.412       0.552</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5 0.477       0.456 0.436</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6 0.206       0.108 0.054</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7 0.352       0.367 0.258</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8 0.441       0.216 0.241</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1 0.406 0.402       0.327</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2 0.246 0.241       0.119</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3 0.269 0.346       0.192</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4 0.587 0.298       0.433</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5 0.446       0.485 0.434</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6 0.327       0.148 0.129</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7 0.288       0.353 0.208</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8 0.331       0.327 0.216</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> SS loadings:  1.245 0.674 0.401 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Proportion Var:  0.156 0.084 0.05 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> SS loadings:  1.14 0.428 0.489 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Proportion Var:  0.142 0.053 0.061 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Factor correlations: </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -2705,21 +2947,21 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Upper triangle summary:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.048  -0.021   0.005   0.002   0.019   0.066 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.058  -0.026  -0.008  -0.008   0.011   0.040 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        Item_1 Item_2 Item_3 Item_4 Item_5 Item_6 Item_7 Item_8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1         0.018  0.007  0.007 -0.048 -0.025  0.018  0.031</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  0.633        -0.015  0.003  0.040  0.066  0.014 -0.015</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  0.085  0.425        -0.008 -0.039 -0.033  0.015 -0.005</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  0.092  0.024  0.136         0.050  0.028  0.014 -0.008</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  4.599  3.202  3.081  4.987         0.036 -0.045  0.023</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  1.226  8.734  2.138  1.595  7.867        -0.021 -0.024</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  0.666  0.400  0.462  0.390  8.174  1.743        -0.021</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  1.956  0.466  0.043  0.114  1.033  1.166  0.905       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1         0.015 -0.009  0.010 -0.037 -0.024 -0.016 -0.009</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  0.450        -0.006 -0.024  0.026 -0.032 -0.031  0.017</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  0.167  0.070        -0.008 -0.058  0.010 -0.012 -0.015</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  0.194  1.109  0.135        -0.032  0.040  0.005  0.005</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  2.799  1.361  6.782  2.024        -0.046  0.020  0.016</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  1.165  2.079  0.183  3.264 12.522        -0.043  0.017</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  0.499  1.894  0.272  0.043  1.610  7.335        -0.007</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  0.151  0.597  0.478  0.048  0.508  0.586  0.086       </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">mod1</span>,<span class="va">mod3</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           AIC    SABIC       HQ      BIC    logLik    X2 df     p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mod1 24744.68 24800.43 24791.98 24873.50 -12349.34               </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mod3 24748.16 24818.45 24807.80 24910.59 -12345.08 8.523  6 0.202</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mod1 25039.89 25095.63 25087.19 25168.71 -12496.94               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mod3 25043.01 25113.30 25102.65 25205.44 -12492.50 8.878  6 0.181</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#####</span></span></span>
 <span class="r-in"><span><span class="co"># polynomial/combinations</span></span></span>
@@ -2822,15 +3064,15 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># non-linear item and test plots</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod.quad</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="mirt-35.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod.combo</span>, type <span class="op">=</span> <span class="st">'SE'</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="mirt-36.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu"><a href="itemplot.html">itemplot</a></span><span class="op">(</span><span class="va">mod.quad</span>, <span class="fl">1</span>, type <span class="op">=</span> <span class="st">'score'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="mirt-37.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu"><a href="itemplot.html">itemplot</a></span><span class="op">(</span><span class="va">mod.combo</span>, <span class="fl">2</span>, type <span class="op">=</span> <span class="st">'score'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod.combo</span>, type <span class="op">=</span> <span class="st">'SE'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="mirt-38.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu"><a href="itemplot.html">itemplot</a></span><span class="op">(</span><span class="va">mod.combo</span>, <span class="fl">2</span>, type <span class="op">=</span> <span class="st">'infocontour'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="itemplot.html">itemplot</a></span><span class="op">(</span><span class="va">mod.quad</span>, <span class="fl">1</span>, type <span class="op">=</span> <span class="st">'score'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="mirt-39.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu"><a href="itemplot.html">itemplot</a></span><span class="op">(</span><span class="va">mod.combo</span>, <span class="fl">2</span>, type <span class="op">=</span> <span class="st">'score'</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="mirt-40.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu"><a href="itemplot.html">itemplot</a></span><span class="op">(</span><span class="va">mod.combo</span>, <span class="fl">2</span>, type <span class="op">=</span> <span class="st">'infocontour'</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="mirt-41.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## empirical histogram examples (normal, skew and bimodality)</span></span></span>
 <span class="r-in"><span><span class="co"># make some data</span></span></span>
@@ -2849,27 +3091,27 @@ IL: Scientific Software International.</p>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   Final values were: </span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   -54245.249, -54245.24, -54245.231</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">normal</span>, type <span class="op">=</span> <span class="st">'empiricalhist'</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="mirt-40.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="mirt-42.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu">histogram</span><span class="op">(</span><span class="va">ThetaNormal</span>, breaks<span class="op">=</span><span class="fl">30</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="mirt-41.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="mirt-43.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">bimodal</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">datBimodal</span>, <span class="fl">1</span>, dentype <span class="op">=</span> <span class="st">"empiricalhist"</span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Observed log-likelihood/log-posterior may still be increasing.</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   Final values were: </span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   -53408.807, -53408.794, -53408.78</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">bimodal</span>, type <span class="op">=</span> <span class="st">'empiricalhist'</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="mirt-42.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="mirt-44.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu">histogram</span><span class="op">(</span><span class="va">ThetaBimodal</span>, breaks<span class="op">=</span><span class="fl">30</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="mirt-43.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="mirt-45.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">skew</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">datSkew</span>, <span class="fl">1</span>, dentype <span class="op">=</span> <span class="st">"empiricalhist"</span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Observed log-likelihood/log-posterior may still be increasing.</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   Final values were: </span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   -55069.018, -55069.01, -55069.003</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">skew</span>, type <span class="op">=</span> <span class="st">'empiricalhist'</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="mirt-44.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="mirt-46.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu">histogram</span><span class="op">(</span><span class="va">ThetaSkew</span>, breaks<span class="op">=</span><span class="fl">30</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="mirt-45.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="mirt-47.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#####</span></span></span>
 <span class="r-in"><span><span class="co"># non-linear parameter constraints with Rsolnp package (nloptr supported as well):</span></span></span>
@@ -3579,7 +3821,7 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span>                   key <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">4</span>,<span class="fl">5</span>,<span class="fl">2</span>,<span class="fl">3</span>,<span class="fl">1</span>,<span class="fl">2</span>,<span class="fl">1</span>,<span class="fl">3</span>,<span class="fl">1</span>,<span class="fl">2</span>,<span class="fl">4</span>,<span class="fl">2</span>,<span class="fl">1</span>,<span class="fl">5</span>,<span class="fl">3</span>,<span class="fl">4</span>,<span class="fl">4</span>,<span class="fl">1</span>,<span class="fl">4</span>,<span class="fl">3</span>,<span class="fl">3</span>,<span class="fl">4</span>,<span class="fl">1</span>,<span class="fl">3</span>,<span class="fl">5</span>,<span class="fl">1</span>,<span class="fl">3</span>,<span class="fl">1</span>,<span class="fl">5</span>,<span class="fl">4</span>,<span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">dav</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">dat</span>, <span class="fl">1</span>, dentype <span class="op">=</span> <span class="st">'Davidian-4'</span><span class="op">)</span> <span class="co"># use four smoothing parameters</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">dav</span>, type <span class="op">=</span> <span class="st">'Davidian'</span><span class="op">)</span> <span class="co"># shape of latent trait distribution</span></span></span>
-<span class="r-plt img"><img src="mirt-46.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="mirt-48.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">dav</span>, simplify<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            a1      d g u</span>
@@ -3666,11 +3908,11 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Benefit 1 -7.643334 10.09140  8.542895 6.286179</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="mirt-47.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod</span>, type <span class="op">=</span> <span class="st">'trace'</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="mirt-48.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod</span>, type <span class="op">=</span> <span class="st">'itemscore'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="mirt-49.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod</span>, type <span class="op">=</span> <span class="st">'trace'</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="mirt-50.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod</span>, type <span class="op">=</span> <span class="st">'itemscore'</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="mirt-51.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># EAP estimates</span></span></span>
 <span class="r-in"><span><span class="va">fs</span> <span class="op">&lt;-</span> <span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></span>
@@ -3787,9 +4029,9 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mod2PL      5337.610 5354.927 5356.263 5386.688 -2658.805               </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mod2PL_asym 5345.073 5371.049 5373.052 5418.689 -2657.537 2.537  5 0.771</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod2PL</span>, type <span class="op">=</span> <span class="st">'trace'</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="mirt-50.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="mirt-52.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod2PL_asym</span>, type <span class="op">=</span> <span class="st">'trace'</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="mirt-51.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="mirt-53.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">###################</span></span></span>
@@ -4092,11 +4334,11 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># additional information for LLTM</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">lltm</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="mirt-52.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">lltm</span>, type <span class="op">=</span> <span class="st">'trace'</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="mirt-53.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu"><a href="itemplot.html">itemplot</a></span><span class="op">(</span><span class="va">lltm</span>, item<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="mirt-54.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">lltm</span>, type <span class="op">=</span> <span class="st">'trace'</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="mirt-55.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu"><a href="itemplot.html">itemplot</a></span><span class="op">(</span><span class="va">lltm</span>, item<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="mirt-56.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu"><a href="itemfit.html">itemfit</a></span><span class="op">(</span><span class="va">lltm</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       item   S_X2 df.S_X2 RMSEA.S_X2 p.S_X2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1   Item_1 41.823      21      0.032  0.004</span>
@@ -4934,9 +5176,9 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_29       1        1  1.00000000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_30       1        1  2.00000000</span>
 <span class="r-in"><span><span class="fu"><a href="itemplot.html">itemplot</a></span><span class="op">(</span><span class="va">mod</span>, <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="mirt-55.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="mirt-57.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu"><a href="itemplot.html">itemplot</a></span><span class="op">(</span><span class="va">mod</span>, <span class="fl">30</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="mirt-56.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="mirt-58.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># MLTM design only for PC1PL items</span></span></span>
 <span class="r-in"><span><span class="va">itemdesign</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>t1_difficulty<span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">d1</span>, labels<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'medium'</span>, <span class="st">'easy'</span><span class="op">)</span><span class="op">)</span>,</span></span>
