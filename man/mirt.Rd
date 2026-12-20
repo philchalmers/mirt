@@ -1124,6 +1124,55 @@ plot(Theta, testinfo(mod2, Theta), type = 'l', main = 'Test information', ylab =
 lines(Theta, testinfo(mod0, Theta), col = 'red')
 
 ###########
+# Thissen and Steinberg (1984) multiple-choice model for the first 5 items,
+# using weakly informative priors for the "don't know" (DK) parameters
+
+itemtype <- c(rep('mcm', 5), rep('2PL', 27))
+sv <- mirt(scoredSAT12, 1, itemtype, key=key, pars='values')
+subset(sv, item == 'Item.1') # item.1 parameters
+
+# put weak priors on t and d parameters in whole test
+pick <- sv$class == 'mcm' & sv$est & grepl('^[td][0-9]', sv$name)
+sv$prior.type[pick] <- 'norm'
+sv$prior_1[pick] <- 0
+sv$prior_2[pick] <- ifelse(substr(sv$name[pick], 1, 1) == 't', 1, 2)
+
+mcmmod <- mirt(scoredSAT12, 1, itemtype, key=key, pars=sv)
+coef(mcmmod, simplify=TRUE)
+coef(mcmmod)$Item.1
+coef(mcmmod, IRTpars=TRUE)$Item.1 # original parameterization (a0, c0 for DK category)
+itemplot(mcmmod, 1)
+
+###########
+# Binomial trials model (Spray, 1990) for the number of successes in 10 attempts
+set.seed(1234)
+N <- 2000
+theta <- rnorm(N, sd = 1.2)
+d <- c(-1.5, -.5, 0, .5, 1.5)
+dat <- sapply(d, function(d) rbinom(N, size = 10, prob = plogis(theta + d)))
+colnames(dat) <- paste0('Task', 1:5)
+head(dat)
+
+# customK declares the 11 possible counts (0-10), including any that were not observed
+btmmod <- mirt(dat, 1, 'btm', technical = list(customK = rep(11, 5)))
+coef(btmmod, simplify = TRUE)
+
+# Spray's one-parameter model: slopes fixed to 1 and the latent variance freed
+model <- 'F = 1-5
+          START = (1-5, a1, 1)
+          FIXED = (1-5, a1)
+          FREE = (GROUP, COV_11)'
+spray <- mirt(dat, model, 'btm', technical = list(customK = rep(11, 5)))
+coef(spray, simplify = TRUE, IRTpars = TRUE)
+anova(spray, btmmod)
+
+# spline success probability functions (monotonic I-spline for the first task)
+splmod <- mirt(dat, 1, 'btmspline', technical = list(customK = rep(11, 5)),
+               spline_args = list(Task1 = list(fun = 'iSpline', df = 4)))
+anova(btmmod, splmod)
+itemplot(splmod, 1, type = 'score')
+
+###########
 # using the MH-RM algorithm
 data(LSAT7)
 fulldata <- expand.table(LSAT7)
