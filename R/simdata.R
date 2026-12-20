@@ -15,32 +15,69 @@
 #'   (because only one intercept per item is provided). When \code{itemtype = 'lca'} intercepts will not
 #'   be used
 #' @param itemtype a character vector of length \code{nrow(a)} (or 1, if all the item types are
-#'   the same) specifying the type of items to simulate. Inputs can either be the same as
-#'   the inputs found in the \code{itemtype} argument in \code{\link{mirt}} or the
-#'   internal classes defined by the package. Typical \code{itemtype} inputs that
-#'   are passed to \code{\link{mirt}} are used then these will be converted into
-#'   the respective internal classes automatically.
+#'   the same) specifying the type of items to simulate. Every \code{itemtype} accepted by
+#'   \code{\link{mirt}} is supported (as are the internal class names, such as \code{'dich'},
+#'   \code{'partcomp'}, \code{'nestlogit'}, \code{'rating'}, \code{'fivePL'}, \code{'cll'},
+#'   \code{'ull'}, and \code{'Luo2001'}), as well as the names of user-defined items
+#'   passed through \code{customItems}. The parameters for each item are taken from the
+#'   inputs listed below, or alternatively from the respective element in \code{par.list}.
 #'
-#'   If the internal class of the object is specified instead, the inputs can
-#'   be \code{'dich', 'graded', 'gpcm', 'sequential', 'nominal', 'nestlogit', 'partcomp', 'gumm'},
-#'   \code{'lca'}, and all the models under the Luo (2001) family (see \code{\link{mirt}}),
-#'   for dichotomous, graded, generalized partial credit, sequential,
-#'   nominal, nested logit, partially compensatory,
-#'   generalized graded unfolding model, latent class analysis model, and ordered unfolding models.
-#'   Note that for the gpcm, nominal, and nested logit models there should
-#'   be as many parameters as desired categories, however to parametrized them for meaningful
-#'   interpretation the first category intercept should
-#'   equal 0 for these models (second column for \code{'nestlogit'}, since first column is for the
-#'   correct item traceline). For nested logit models the 'correct' category is always the lowest
-#'   category (i.e., == 1). It may be helpful to use \code{\link{mod2values}} on data-sets that
+#'   \describe{
+#'     \item{\code{'Rasch', '1PL', '2PL', '3PL', '3PLu', '4PL'}}{\code{a}, a single
+#'       intercept in \code{d}, \code{guess}, and \code{upper}. \code{'Rasch'} items with more
+#'       than one value in \code{d} are simulated as \code{'gpcm'} items}
+#'     \item{\code{'5PL'}}{requires \code{par.list}, with elements \code{c(a1, d, g, u, logS)}}
+#'     \item{\code{'CLL'}}{a single intercept in \code{d}, where \eqn{b = -d}; \code{a} is not used}
+#'     \item{\code{'ULL'}}{\code{a} is used for the \code{eta} parameter and \code{d} for the
+#'       \code{log_lambda} values. When \code{Theta} is not supplied the latent traits are drawn from
+#'       a log-normal distribution with parameters \code{mu} and \code{sigma}}
+#'     \item{\code{'graded', 'sequential', 'Tutz'}}{\code{a} and the \eqn{K-1} intercepts in
+#'       \code{d}. For \code{'Tutz'} the slopes should be set to 1}
+#'     \item{\code{'grsm', 'grsmIRT'}}{\code{a} and the \eqn{K-1} decreasing \code{b} values in
+#'       \code{d}; the \code{c} parameter is set to 0 (shift these \code{b} values instead)}
+#'     \item{\code{'gpcm'}}{\code{a} and \eqn{K} intercepts in \code{d}, where the first is
+#'       typically 0. Optionally uses \code{gpcm_mats} for the scoring functions}
+#'     \item{\code{'gpcmIRT', 'rsm'}}{\code{a} and the \eqn{K-1} \code{b} values in \code{d};
+#'       \code{c} is set to 0}
+#'     \item{\code{'nominal'}}{\code{a}, \eqn{K} intercepts in \code{d}, and \eqn{K} slopes in
+#'       \code{nominal}}
+#'     \item{\code{'2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM'}}{the first column of \code{d} is the
+#'       intercept of the correct response (with \code{guess} and \code{upper}), while the
+#'       remaining columns of \code{d} and \code{nominal} contain the intercepts and slopes of the
+#'       nominal model for the distractors. The 'correct' category is always the lowest
+#'       category (i.e., == 1)}
+#'     \item{\code{'mcm'}}{\code{a}, the \eqn{K+1} intercepts \code{d0, ..., dK} in \code{d},
+#'       the \eqn{K+1} slopes \code{ak0, ..., akK} in \code{nominal}, and the \eqn{K} values
+#'       \code{t1, ..., tK} in \code{t} (default is 0 for all, i.e., equal guessing).
+#'       The first element of each is for the latent 'don't know' category}
+#'     \item{\code{'PC1PL', 'PC2PL', 'PC3PL'}}{\code{a}, one intercept in \code{d} per factor,
+#'       and \code{guess}}
+#'     \item{\code{'PCgraded'}}{\code{a}, and in \code{d} the \eqn{K-1} decreasing intercepts for
+#'       each factor with a non-zero slope, stacked factor by factor}
+#'     \item{\code{'ideal'}}{\code{a} and a single negative intercept in \code{d}}
+#'     \item{\code{'lca'}}{\code{a} only (\code{d} is not used); see \code{lca_cats}. Items with
+#'       more than two categories require \code{par.list}}
+#'     \item{\code{'spline', 'monospline'}}{requires \code{par.list} containing the spline
+#'       coefficients, and optionally \code{spline_args}}
+#'     \item{\code{'monopoly'}}{requires \code{par.list}, with elements
+#'       \code{c(omega, xi1, ..., alpha1, tau1, ...)}; see also \code{monopoly.k}}
+#'     \item{\code{'ggum'}}{\code{a}, the \code{b} values in \code{d} (one per factor), and the
+#'       \code{t} values in \code{t}, which also determine the number of categories}
+#'     \item{\code{'alm', 'galm', 'hcm', 'ghcm', 'paralla', 'gparalla', 'sslm', 'gsslm'}}{\code{a},
+#'       a single intercept in \code{d}, and the positive values in \code{rho}}
+#'   }
+#'
+#'   It may be helpful to use \code{\link{coef}} or \code{\link{mod2values}} on models that
 #'   have already been estimated to understand the itemtypes more intimately
 #' @param nominal a matrix of specific item category slopes for nominal models.
 #'   Should be the dimensions as the intercept specification with one less column, with \code{NA}
 #'   in locations where not applicable. Note that during estimation the first slope will be
 #'   constrained to 0 and the last will be constrained to the number of categories minus 1,
-#'   so it is best to set these as the values for the first and last categories as well
-#' @param t matrix of t-values for the 'ggum' itemtype, where each row corresponds to a given item.
-#'   Also determines the number of categories, where \code{NA} can be used for non-applicable categories
+#'   so it is best to set these as the values for the first and last categories as well.
+#'   Also used for the \code{ak} slopes of \code{'mcm'} items
+#' @param t matrix of t-values for the 'ggum' and 'mcm' itemtypes, where each row corresponds to a
+#'   given item. For 'ggum' this also determines the number of categories, where \code{NA} can be used
+#'   for non-applicable categories
 #' @param N sample size
 #' @param guess a vector of guessing parameters for each item; only applicable
 #'   for dichotomous items. Must be either a scalar value that will affect all of
@@ -79,6 +116,27 @@
 #' @param prob.list an optional list containing matrix/data.frames of probabilities values for
 #'   each category to be simulated. This is useful when creating customized probability functions
 #'   to be sampled from
+#' @param par.list an optional list with one element per item containing the full vector of
+#'   item parameters, in the same order and on the same scale as reported by
+#'   \code{coef(mod)} (e.g., \code{g} and \code{u} on the probability scale).
+#'   When an element is supplied the respective rows of \code{a}, \code{d}, \code{guess},
+#'   etc are ignored for that item; elements set to \code{NULL} use these inputs instead.
+#'   This is the most general way to define items, and is required for itemtypes with
+#'   parameters that have no counterpart in the other inputs (\code{'5PL'}, \code{'spline'},
+#'   \code{'monospline'}, \code{'monopoly'}, and \code{'lca'} items with more than two categories).
+#'   If \code{a} is omitted the number of factors is taken from \code{Theta}, \code{sigma},
+#'   or \code{mu}
+#' @param spline_args a named list (names matching the simulated item names, \code{'Item_1'},
+#'   \code{'Item_2'}, etc) or an unnamed list with one element per item, specifying the spline
+#'   basis for \code{'spline'} items. Uses the same elements as \code{spline_args} in
+#'   \code{\link{mirt}} (\code{fun}, \code{df}, \code{knots}, \code{degree}, \code{intercept}), plus
+#'   \code{Boundary.knots} (default \code{c(-6, 6)}, matching the default quadrature range used
+#'   during estimation)
+#' @param monopoly.k an integer vector (or single value) indicating the degree of the monotone
+#'   polynomial for \code{'monopoly'} items. Default is 1
+#' @param customItems a named list of user-defined item objects created with
+#'   \code{\link{createItem}}, where the names correspond to the \code{itemtype} inputs. The
+#'   parameters stored in the objects are used unless an element in \code{par.list} is supplied
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
 #' @references
@@ -329,6 +387,31 @@
 #' # list(est=coef(mod, simplify=TRUE)$items, pop=cbind(a, d, log(rho)))
 #'
 #'
+#' ### Itemtypes with additional parameters can be supplied via par.list, using the
+#' # same parameter order and scale as coef(mod)
+#' nitems <- 10
+#' par.list <- lapply(1:nitems, function(i)
+#'    c(a1 = rlnorm(1, .2, .2), d = rnorm(1), g = .1, u = .95, logS = log(1.5)))
+#' dat <- simdata(par.list=par.list, N=1000, itemtype='5PL')
+#'
+#' # par.list also mixes with the standard inputs (NULL elements use a, d, etc)
+#' a <- matrix(rlnorm(5, .2, .2))
+#' d <- matrix(rnorm(5))
+#' pl <- list(NULL, NULL, NULL, NULL, c(a1 = 1, d = -.5, g = .2, u = 1, logS = log(2)))
+#' dat <- simdata(a, d, N=1000, itemtype = c(rep('2PL', 4), '5PL'), par.list=pl)
+#'
+#' # simulate from the coefficients of a fitted model (here, a monotonic polynomial model)
+#' mod <- mirt(Science, 1, itemtype = 'monopoly')
+#' cfs <- coef(mod)
+#' pl <- lapply(1:4, function(i) cfs[[i]]['par', ])
+#' dat <- simdata(par.list=pl, N=1000, itemtype='monopoly')
+#'
+#' ### Thissen-Steinberg (1984) multiple-choice model with 4 options, option 3 keyed
+#' nominal <- matrix(c(-1, -.5, -.25, 4, -.5), 5, 5, byrow=TRUE)
+#' d <- matrix(c(0, .5, -.5, 1, 0), 5, 5, byrow=TRUE)
+#' dat <- simdata(matrix(1, 5), d, 1000, 'mcm', nominal=nominal)
+#' # mod <- mirt(dat, 1, 'mcm', key=rep(3, 5))
+#'
 #' ######
 #' # prob.list example
 #'
@@ -367,194 +450,420 @@
 #'
 #' }
 simdata <- function(a, d, N, itemtype, sigma = NULL, mu = NULL, guess = 0,
-	upper = 1, rho = NULL, nominal = NULL, t = NULL, Theta = NULL, gpcm_mats = list(), returnList = FALSE,
-	model = NULL, equal.K = TRUE, which.items = NULL, mins = 0, lca_cats = NULL, prob.list = NULL)
+    upper = 1, rho = NULL, nominal = NULL, t = NULL, Theta = NULL, gpcm_mats = list(), returnList = FALSE,
+    model = NULL, equal.K = TRUE, which.items = NULL, mins = 0, lca_cats = NULL, prob.list = NULL,
+    par.list = NULL, spline_args = list(), monopoly.k = 1L, customItems = list())
 {
-    if(!is.null(prob.list)){
-        if(!all(sapply(prob.list, function(x) is.matrix(x) || is.data.frame(x))))
-            stop('Elements of prob.list must be either a matrix or data.frame', call.=FALSE)
-        prob.list <- lapply(prob.list, as.matrix)
-        if(!all(sapply(prob.list, nrow) == nrow(prob.list[[1L]])))
-            stop('prob.list elements have unequal rows', call.=FALSE)
-        K <- sapply(prob.list, ncol)
-        nitems <- length(K)
-        if(any(K == 1L)) stop('prob.list elements should have more than 1 column', call.=FALSE)
-        if(length(mins) == 1L) mins <- rep(mins, nitems)
-        stopifnot(length(mins) == nitems)
-        data <- matrix(NA, nrow(prob.list[[1L]]), nitems)
-        for(i in 1L:nitems) data[,i] <- respSample(prob.list[[i]])
-        data <- (t(t(data) + mins))
-        colnames(data) <- paste("Item_", 1L:nitems, sep="")
-        return(data)
-    }
-    if(!is.null(model)){
-        stopifnot(is(model, 'SingleGroupClass'))
-        nitems <- extract.mirt(model, 'nitems')
-        if(is.null(which.items)) which.items <- 1L:nitems
-        nfact <- extract.mirt(model, 'nfact')
-        cfs <- coef(model, simplify=TRUE)
-        if(is.null(sigma)) sigma <- cfs$cov
-        if(is.null(mu)) mu <- cfs$means
-        if(is.null(Theta)){
-            if(missing(N)) N <- nrow(extract.mirt(model, 'data'))
-            Theta <- mirt_rmvnorm(N,mu,sigma,check=TRUE)
-        } else N <- nrow(Theta)
-        data <- matrix(0, N, nitems)
-        colnames(data) <- extract.mirt(model, 'itemnames')
-        K <- extract.mirt(model, 'K')
-        for(i in which.items){
-            obj <- extract.item(model, i)
-            P <- ProbTrace(obj, Theta)
-            data[,i] <- respSample(P)
-            if(equal.K)
-                while(length(unique(data[,i])) != K[i])
-                    data[,i] <- respSample(P)
-        }
-        ret <- t(t(data) + model@Data$mins)
-        return(ret[,which.items, drop=FALSE])
-    }
+    if(!is.null(prob.list))
+        return(simdata_prob.list(prob.list, mins=mins))
+    if(!is.null(model))
+        return(simdata_model(model, N=if(missing(N)) NULL else N, Theta=Theta, mu=mu,
+                             sigma=sigma, equal.K=equal.K, which.items=which.items))
+
+    #### dimensions and inputs
     if(missing(N) && is.null(Theta)) missingMsg('N or Theta')
-    if(missing(a)) missingMsg('a')
     if(missing(itemtype)) missingMsg('itemtype')
-    if(missing(d) && !all(itemtype == 'lca')) missingMsg('d')
+    if(!is.null(par.list) && !is.list(par.list))
+        stop('par.list must be a list', call.=FALSE)
+    if(missing(a)){
+        if(is.null(par.list)) missingMsg('a')
+        nfact <- if(!is.null(Theta)) NCOL(Theta) else if(!is.null(sigma)) NCOL(sigma) else
+            if(!is.null(mu)) length(mu) else 1L
+        a <- matrix(NA_real_, length(par.list), nfact)
+    }
     if(is.vector(a)) a <- matrix(a)
     a <- as.matrix(a)
-    if(missing(d)) d <- matrix(1, nrow(a))
+    nfact <- ncol(a)
+    nitems <- nrow(a)
+    if(missing(d)) d <- matrix(NA_real_, nitems)
     if(is.vector(d)) d <- matrix(d)
     d <- as.matrix(d)
-    stopifnot(is.matrix(d))
-    if(any(itemtype == 'nominal') && is.null(nominal))
-        stop('nominal itemtypes require a \'nominal\' matrix input of scoring coefficients (the ak values)',
+    if(nrow(d) != nitems) stop('a and d inputs must have the same number of rows', call.=FALSE)
+    if(is.null(par.list)) par.list <- vector('list', nitems)
+    if(length(par.list) != nitems)
+        stop('par.list must have one element per item (use NULL for items defined by a, d, etc)',
              call.=FALSE)
-    if(any(apply(d, 1, function(x) all(is.na(x)))))
-        stop('d input contains only NA elements associated with its respective item. Please fix', call.=FALSE)
-	nfact <- ncol(a)
-	nitems <- nrow(a)
-	if(length(mins) == 1L) mins <- rep(mins, nitems)
-	stopifnot(length(mins) == nitems)
-	K <- rep(0L,nitems)
-	if(length(guess) == 1L) guess <- rep(guess,nitems)
-	if(length(guess) != nitems) stop("Guessing parameter is incorrect", call.=FALSE)
-	if(length(upper) == 1L) upper <- rep(upper,nitems)
-	if(length(upper) != nitems) stop("Upper bound parameter is incorrect", call.=FALSE)
     if(length(itemtype) == 1L) itemtype <- rep(itemtype, nitems)
-    if(length(gpcm_mats)){
-        stopifnot(length(gpcm_mats) == nitems)
-        use_gpcm_mats <- sapply(gpcm_mats, is.matrix)
-    } else use_gpcm_mats <- rep(FALSE, nitems)
-    if(any(itemtype %in% Valid_iteminputs())){
-        if(any(itemtype %in% c('grsm', 'grsmIRT')))
-            stop('Please rewrite rating scale models as gpcm', call.=FALSE)
-        if(any(itemtype %in% c('Rasch')))
-            stop('Rasch itemtype is ambiguous, please specify either gpcm or dich/2PL class', call.=FALSE)
-        itemtype <- toInternalItemtype(itemtype)
-    }
-	if(any(itemtype == 'ggum') && is.null(t))
-	    stop('ggum requires t matrix input', call.=FALSE)
-	for(i in 1L:length(K)){
-	    K[i] <- length(na.omit(d[i, ])) + 1L
-	    if(itemtype[i] =='partcomp') K[i] <- 2L
-	    if(itemtype[i] == 'ggum') K[i] <- length(na.omit(t[i, ])) + 1L
-	    if(any(itemtype[i] == c('gpcm', 'nominal', 'nestlogit'))) K[i] <- K[i] - 1L
-	}
-	if(!is.null(lca_cats)) K[itemtype == 'lca'] <- lca_cats[itemtype == 'lca']
-	K <- as.integer(K)
+    if(length(itemtype) != nitems) stop('itemtype must have length 1 or nrow(a)', call.=FALSE)
+    if(length(mins) == 1L) mins <- rep(mins, nitems)
+    if(length(mins) != nitems) stop('mins must have length 1 or nrow(a)', call.=FALSE)
+    if(length(guess) == 1L) guess <- rep(guess,nitems)
+    if(length(guess) != nitems) stop("Guessing parameter is incorrect", call.=FALSE)
+    if(length(upper) == 1L) upper <- rep(upper,nitems)
+    if(length(upper) != nitems) stop("Upper bound parameter is incorrect", call.=FALSE)
     if(any(guess > 1 | guess < 0)) stop('guess input must be between 0 and 1', call.=FALSE)
     if(any(upper > 1 | upper < 0)) stop('upper input must be between 0 and 1', call.=FALSE)
-    guess <- logit(guess)
-    upper <- logit(upper)
-    oldguess <- guess
-    oldupper <- upper
-    guess[K > 2L] <- upper[K > 2L] <- NA
-    guess[itemtype == 'nestlogit'] <- oldguess[itemtype == 'nestlogit']
-    upper[itemtype == 'nestlogit'] <- oldupper[itemtype == 'nestlogit']
-	if(is.null(sigma)) sigma <- diag(nfact)
-	if(is.null(mu)) mu <- rep(0,nfact)
-	if(!is.null(Theta)){
-	    if(!is.matrix(Theta)) Theta <- matrix(Theta)
-		if(ncol(Theta) != nfact)
-			stop("The input Theta matrix does not have the correct dimensions", call.=FALSE)
-	    N <- nrow(Theta)
-	}
-	if(is.null(Theta)) Theta <- mirt_rmvnorm(N,mu,sigma,check=TRUE)
-    if(is.null(nominal)) nominal <- matrix(NA, nitems, max(K))
-	data <- matrix(0, N, nitems)
+    if(length(gpcm_mats) && length(gpcm_mats) != nitems)
+        stop('gpcm_mats must have one element per item', call.=FALSE)
+    if(!is.null(lca_cats) && length(lca_cats) == 1L) lca_cats <- rep(lca_cats, nitems)
+    if(length(monopoly.k) == 1L) monopoly.k <- rep(monopoly.k, nitems)
+    itemnames <- paste("Item_", 1L:nitems, sep="")
     a[is.na(a)] <- 0
-    itemobjects <- vector('list', nitems)
-    pick <- itemtype == 'graded' & K == 2L
-    if(any(pick)){
-        upper[pick] <- 999
-        guess[pick] <- -999
-        itemtype[pick] <- 'dich'
+    cls <- simdata_itemclass(itemtype, customItems)
+
+    #### latent traits
+    if(is.null(sigma)) sigma <- diag(nfact)
+    if(is.null(mu)) mu <- rep(0,nfact)
+    if(!is.null(Theta)){
+        if(!is.matrix(Theta)) Theta <- matrix(Theta)
+        if(ncol(Theta) != nfact)
+            stop("The input Theta matrix does not have the correct dimensions", call.=FALSE)
+        N <- nrow(Theta)
+    } else {
+        Theta <- mirt_rmvnorm(N,mu,sigma,check=TRUE)
+        # unipolar models are defined for theta > 0 only; use a log-normal(mu, sigma) density
+        if(any(cls == 'ull')) Theta <- exp(Theta)
     }
-	for(i in 1L:nitems){
-	    if(itemtype[i] == 'nestlogit'){
-	        par <- na.omit(c(a[i, ],d[i,1], guess[i], upper[i], nominal[i,-1L],d[i,-1L]))
-	        obj <- new(itemtype[i], par=par, nfact=nfact, correctcat=1L)
-	    } else {
-	        if(itemtype[i] == 'gpcm'){
-    	        if(!use_gpcm_mats[i]){
-                    par <- na.omit(c(a[i, ],0:(K[i]-1), d[i,]))
-                } else {
-                    stopifnot(nrow(gpcm_mats[[i]]) == K[i])
-                    stopifnot(ncol(gpcm_mats[[i]]) == nfact)
-                    par <- na.omit(c(a[i, ],as.vector(gpcm_mats[[i]]), d[i,]))
-                }
-            } else if(itemtype[i] == 'ideal'){
-                if(K[i] > 2) stop('ideal point models for dichotomous items only', call.=FALSE)
-                if(d[i,1] > 0) stop('ideal point intercepts must be negative', call.=FALSE)
-                par <- na.omit(c(a[i, ],d[i,]))
-            } else if(itemtype[i] == 'lca'){
-                par <- na.omit(a[i, ])
-                item.Q <- matrix(1, K[i], nfact)
-                item.Q[1,] <- 0
-            } else if(itemtype[i] == 'nominal'){
-                if(length(na.omit(nominal[i,])) != length(na.omit(d[i,])))
-                    stop('nominal and d inputs must have same length for nominal reponse model', call.=FALSE)
-                par <- na.omit(c(a[i, ],nominal[i,],d[i,],guess[i],upper[i]))
-            } else if(itemtype[i] == 'partcomp'){
-                par <- na.omit(c(a[i, ],d[i,],guess[i],upper[i]))
-            } else {
-                par <- na.omit(c(a[i, ],d[i,],guess[i],upper[i]))
-            }
-	        if(itemtype[i] %in% Luo2001Set()){
-	            stopifnot(is.matrix(rho))
-	            K[i] <- length(na.omit(rho[i,])) + 1L
-	            par <- na.omit(c(a[i, ],d[i,], log(rho[i,])))
-	            if(substr(itemtype[i], 1, 1) == 'g')
-	                itemtype[i] <- sub('g', '', itemtype[i])
-	            link_fn <- pick.Lui2001.fn(itemtype[i])
-	            itemtype[i] <- 'Luo2001'
-	        }
-            obj <- new(itemtype[i], par=par, nfact=nfact, ncat=K[i])
-            if(itemtype[i] == 'Luo2001') obj@fn <- link_fn
-            if(itemtype[i] %in% c('gpcm', 'nominal')) obj@mat <- FALSE
-            if(use_gpcm_mats[i]) obj@mat <- TRUE
-    	    if(itemtype[i] == 'lca') obj@item.Q <- item.Q
-    	    if(itemtype[i] == 'ggum'){
-    	        if(length(na.omit(a[i,])) != length(na.omit(d[i,])))
-    	            stop('ggums must have the same number of a and d values per item', call.=FALSE)
-    	        par <- c(na.omit(a[i, ]), d[i,], t[i,])
-    	        obj <- new(itemtype[i], par=par, nfact=nfact, ncat=K[i])
-    	    }
-	    }
-        if(any(itemtype[i] == c('gpcm','nominal', 'nestlogit', 'ggum')))
-            obj@ncat <- K[i]
-        if(itemtype[i] == 'partcomp'){
-            obj@cpow <- as.integer(a[i,] != 0)
-            obj@factor.ind <- as.integer(1:ncol(Theta))
-            obj@fixed.ind <- integer(0)
-        }
+
+    #### build items and draw responses
+    data <- matrix(0, N, nitems)
+    colnames(data) <- itemnames
+    itemobjects <- vector('list', nitems)
+    for(i in seq_len(nitems)){
+        obj <- simdata_item(cls[i], itemtype=itemtype[i], a=a[i, ], d=d[i, ],
+                            guess=guess[i], upper=upper[i],
+                            nominal=if(!is.null(nominal)) nominal[i, ],
+                            t=if(!is.null(t)) t[i, ], rho=if(!is.null(rho)) rho[i, ],
+                            gpcm_mat=if(length(gpcm_mats)) gpcm_mats[[i]],
+                            lca_cat=if(!is.null(lca_cats)) lca_cats[i],
+                            par=par.list[[i]], monopoly.k=monopoly.k[i],
+                            spline_args=simdata_spline_args(spline_args, i, itemnames[i]),
+                            customItem=customItems[[itemtype[i]]], Theta=Theta, item=i)
         P <- ProbTrace(obj, Theta)
         data[,i] <- respSample(P)
         itemobjects[[i]] <- obj
-	}
+    }
     data <- (t(t(data) + mins))
-	colnames(data) <- paste("Item_", 1L:nitems, sep="")
     if(returnList){
         return(list(itemobjects=itemobjects, data=data, Theta=Theta))
     } else {
-	    return(data)
+        return(data)
     }
 }
 
+#------------------------------------------------------------------------
+# internal helpers for simdata()
+
+simdata_prob.list <- function(prob.list, mins){
+    if(!all(sapply(prob.list, function(x) is.matrix(x) || is.data.frame(x))))
+        stop('Elements of prob.list must be either a matrix or data.frame', call.=FALSE)
+    prob.list <- lapply(prob.list, as.matrix)
+    if(!all(sapply(prob.list, nrow) == nrow(prob.list[[1L]])))
+        stop('prob.list elements have unequal rows', call.=FALSE)
+    K <- sapply(prob.list, ncol)
+    nitems <- length(K)
+    if(any(K == 1L)) stop('prob.list elements should have more than 1 column', call.=FALSE)
+    if(length(mins) == 1L) mins <- rep(mins, nitems)
+    stopifnot(length(mins) == nitems)
+    data <- matrix(NA, nrow(prob.list[[1L]]), nitems)
+    for(i in 1L:nitems) data[,i] <- respSample(prob.list[[i]])
+    data <- (t(t(data) + mins))
+    colnames(data) <- paste("Item_", 1L:nitems, sep="")
+    data
+}
+
+simdata_model <- function(model, N, Theta, mu, sigma, equal.K, which.items){
+    if(!is(model, 'SingleGroupClass'))
+        stop('model input must be a single group object (e.g., from mirt() or bfactor())',
+             call.=FALSE)
+    nitems <- extract.mirt(model, 'nitems')
+    if(is.null(which.items)) which.items <- 1L:nitems
+    if(is.null(Theta)){
+        gp <- extract.item(model, nitems + 1L)
+        if(gp@dentype == 'custom' && all(c('meanlog', 'sdlog') %in% gp@parnames)){
+            # unipolar (ULL) models use a log-normal latent density
+            if(is.null(N)) N <- nrow(extract.mirt(model, 'data'))
+            Theta <- matrix(rlnorm(N, meanlog=gp@par[gp@parnames == 'meanlog'],
+                                   sdlog=gp@par[gp@parnames == 'sdlog']))
+        } else {
+            cfs <- coef(model, simplify=TRUE)
+            if(is.null(sigma)) sigma <- cfs$cov
+            if(is.null(mu)) mu <- cfs$means
+            if(is.null(N)) N <- nrow(extract.mirt(model, 'data'))
+            Theta <- mirt_rmvnorm(N,mu,sigma,check=TRUE)
+        }
+    } else {
+        if(!is.matrix(Theta)) Theta <- matrix(Theta)
+        N <- nrow(Theta)
+    }
+    data <- matrix(0, N, nitems)
+    colnames(data) <- extract.mirt(model, 'itemnames')
+    K <- extract.mirt(model, 'K')
+    for(i in which.items){
+        obj <- extract.item(model, i)
+        P <- ProbTrace(obj, Theta)
+        data[,i] <- respSample(P)
+        if(equal.K){
+            tries <- 0L
+            while(length(unique(data[,i])) != K[i]){
+                tries <- tries + 1L
+                if(tries > 1000L){
+                    warning(sprintf(paste0('Could not generate all %i categories for item %i',
+                                           ' after 1000 redraws; returning last draw'), K[i], i),
+                            call.=FALSE)
+                    break
+                }
+                data[,i] <- respSample(P)
+            }
+        }
+    }
+    ret <- t(t(data) + model@Data$mins)
+    ret[,which.items, drop=FALSE]
+}
+
+# map user itemtype inputs to the internal item classes used by simdata
+simdata_itemclass <- function(itemtype, customItems){
+    custom <- itemtype %in% names(customItems)
+    ret <- itemtype
+    ret[ret %in% c('1PL', '2PL', '3PL', '3PLu', '4PL')] <- 'dich'
+    ret[ret == '5PL'] <- 'fivePL'
+    ret[ret == 'CLL'] <- 'cll'
+    ret[ret == 'ULL'] <- 'ull'
+    ret[ret == 'grsm'] <- 'grsmIRT'
+    ret[ret == 'rsm'] <- 'gpcmIRT'
+    ret[ret == 'Tutz'] <- 'sequential'
+    ret[ret %in% c('PC1PL', 'PC2PL', 'PC3PL')] <- 'partcomp'
+    ret[ret %in% c('2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM')] <- 'nestlogit'
+    ret[ret == 'monospline'] <- 'spline'
+    ret[ret %in% Luo2001Set()] <- 'Luo2001'
+    ret[custom] <- 'custom'
+    valid <- c('Rasch', 'dich', 'fivePL', 'cll', 'ull', 'graded', 'rating', 'grsmIRT',
+               'gpcm', 'gpcmIRT', 'sequential', 'nominal', 'mcm', 'nestlogit', 'partcomp',
+               'PCgraded', 'ideal', 'lca', 'spline', 'monopoly', 'ggum', 'Luo2001', 'custom')
+    bad <- !(ret %in% valid)
+    if(any(bad))
+        stop(paste0('Unknown itemtype(s) in simdata(): ', paste(unique(itemtype[bad]), collapse=', '),
+                    '. Custom items must be supplied via the customItems argument'), call.=FALSE)
+    ret
+}
+
+simdata_spline_args <- function(spline_args, i, itemname){
+    if(!length(spline_args)) return(list())
+    if(!is.null(names(spline_args)) && itemname %in% names(spline_args))
+        return(spline_args[[itemname]])
+    if(is.null(names(spline_args)) && length(spline_args) >= i && is.list(spline_args[[i]]))
+        return(spline_args[[i]])
+    list()
+}
+
+# number of categories implied by a full parameter vector (as in coef(mod)[[item]])
+simdata_ncat_from_par <- function(cls, par, nfact, mat = FALSE, k = 1L){
+    np <- length(par)
+    K <- switch(cls,
+                dich=, fivePL=, cll=, ideal=, partcomp=, spline=2,
+                graded=, sequential=np - nfact + 1,
+                rating=, grsmIRT=, gpcmIRT=, Luo2001=np - nfact,
+                gpcm=if(mat) (np - nfact) / (nfact + 1) else (np - nfact) / 2,
+                nominal=(np - nfact) / 2,
+                mcm=(np - nfact - 2) / 3,
+                nestlogit=(np - nfact - 3) / 2 + 1,
+                PCgraded=(np - nfact) / nfact + 1,
+                ggum=np - 2*nfact + 1,
+                lca=np / nfact + 1,
+                ull=np,
+                monopoly=np - 2*k,
+                NA)
+    if(is.na(K) || K < 2 || K != round(K))
+        stop(sprintf('par.list element for a \'%s\' item has an invalid number of parameters (%i)',
+                     cls, np), call.=FALSE)
+    as.integer(K)
+}
+
+# construct a single item object used to simulate data
+simdata_item <- function(cls, itemtype, a, d, guess, upper, nominal, t, rho, gpcm_mat,
+                         lca_cat, par, monopoly.k, spline_args, customItem, Theta, item){
+    nona <- function(x) as.vector(x[!is.na(x)])
+    nfact <- length(a)
+    err <- function(...) stop(paste0('Item ', item, ' (', itemtype, '): ', ...), call.=FALSE)
+    d <- nona(d)
+    use_mat <- is.matrix(gpcm_mat)
+    if(cls == 'Rasch')
+        cls <- if(!is.null(par)) ifelse(length(par) == nfact + 3L, 'dich', 'gpcm') else
+            ifelse(length(d) == 1L, 'dich', 'gpcm')
+    if(cls %in% c('fivePL', 'cll', 'ull', 'gpcmIRT', 'grsmIRT', 'monopoly', 'spline') && nfact > 1L)
+        err('only unidimensional models are supported for this itemtype')
+    if(cls == 'custom'){
+        obj <- customItem
+        if(!is.null(par)) obj@par <- par
+        K <- if(length(obj@ncat) && !is.na(obj@ncat[1L]) && obj@ncat[1L] > 1L) obj@ncat else
+            if(length(d)) length(d) + 1L else 2L
+        obj@nfact <- nfact
+        obj@ncat <- as.integer(K)
+        # the number of categories is whatever the user-defined P() function returns
+        obj@ncat <- ncol(ProbTrace(obj, Theta[1L, , drop=FALSE]))
+        return(obj)
+    }
+    if(!is.null(par)){
+        #### full parameter vectors, ordered and scaled as in coef(mod)
+        par <- as.numeric(par)
+        K <- simdata_ncat_from_par(cls, par, nfact, mat=use_mat, k=monopoly.k)
+        gu <- switch(cls, dich=nfact + 2L:3L, nestlogit=nfact + 2L:3L,
+                     partcomp=2L*nfact + 1L:2L, fivePL=3L:4L, integer(0))
+        if(length(gu)){
+            if(any(par[gu] < 0 | par[gu] > 1))
+                err('g and u values in par.list must be between 0 and 1')
+            par[gu] <- logit(par[gu])
+        }
+    } else {
+        #### natural inputs from a, d, guess, upper, nominal, t, rho, and gpcm_mats
+        need_par <- function() err('this itemtype requires a par.list input')
+        if(!length(d) && !(cls %in% c('lca', 'ggum', 'Luo2001', 'fivePL', 'spline', 'monopoly')))
+            err('d input contains only NA elements')
+        if(cls == 'graded' && length(d) == 1L){
+            cls <- 'dich'
+            guess <- 0
+            upper <- 1
+        }
+        g <- logit(guess)
+        u <- logit(upper)
+        K <- length(d) + 1L
+        par <- switch(cls,
+            dich={
+                if(length(d) != 1L) err('requires exactly one intercept in d')
+                c(a, d, g, u)
+            },
+            fivePL=need_par(),
+            cll={
+                if(length(d) != 1L) err('requires exactly one intercept in d')
+                -d
+            },
+            ull=c(a, d),
+            graded=, sequential=c(a, d),
+            rating=, gpcmIRT=c(a, d, 0),
+            grsmIRT={
+                if(K > 2L && any(diff(d) >= 0)) err('d (the b values) must be strictly decreasing')
+                c(a, d, 0)
+            },
+            gpcm={
+                K <- length(d)
+                if(use_mat){
+                    if(nrow(gpcm_mat) != K || ncol(gpcm_mat) != nfact)
+                        err('gpcm_mats element must have ', K, ' rows and ', nfact, ' columns')
+                    c(a, as.vector(gpcm_mat), d)
+                } else c(a, 0:(K-1L), d)
+            },
+            nominal={
+                K <- length(d)
+                ak <- nona(nominal)
+                if(is.null(nominal) || length(ak) != K)
+                    err('nominal and d inputs must have same length for nominal response model')
+                c(a, ak, d)
+            },
+            mcm={
+                K <- length(d) - 1L
+                ak <- nona(nominal)
+                if(is.null(nominal) || length(ak) != K + 1L)
+                    err('nominal (ak0, ..., akK) and d (d0, ..., dK) inputs must have the same length')
+                tt <- if(is.null(t)) rep(0, K) else nona(t)
+                if(length(tt) != K) err('t input must contain the K values t1, ..., tK')
+                c(a, ak, d, tt)
+            },
+            nestlogit={
+                K <- length(d)
+                ak <- nona(nominal[-1L])
+                if(length(ak) != K - 1L)
+                    err('nominal[-1] and d[-1] must have the same length for nested logit models')
+                c(a, d[1L], g, u, ak, d[-1L])
+            },
+            partcomp={
+                K <- 2L
+                act <- which(a != 0)
+                if(length(d) == length(act) && length(act) < nfact){
+                    dd <- numeric(nfact)
+                    dd[act] <- d
+                    d <- dd
+                }
+                if(length(d) != nfact) err('requires one intercept per factor in d')
+                c(a, d, g, u)
+            },
+            PCgraded={
+                act <- which(a != 0)
+                nb <- length(d) / length(act)
+                if(!length(act) || nb != round(nb) || nb < 1)
+                    err('d must contain K-1 intercepts for each factor with a non-zero slope')
+                K <- as.integer(nb + 1)
+                phi <- matrix(0, nb, nfact)
+                dmat <- matrix(d, nb, length(act))
+                if(nb > 1L && any(apply(dmat, 2L, diff) >= 0))
+                    err('intercepts must be strictly decreasing within each factor')
+                phi[1L, act] <- dmat[1L, ]
+                if(nb > 1L)
+                    phi[-1L, act] <- log(-apply(dmat, 2L, diff))
+                c(a, as.vector(phi))
+            },
+            ideal={
+                if(length(d) != 1L) err('ideal point models for dichotomous items only')
+                if(d > 0) err('ideal point intercepts must be negative')
+                c(a, d)
+            },
+            lca={
+                K <- if(is.null(lca_cat)) 2L else as.integer(lca_cat)
+                if(K > 2L) err('lca items with more than 2 categories require a par.list input')
+                a
+            },
+            spline=need_par(),
+            monopoly=need_par(),
+            ggum={
+                tt <- nona(t)
+                if(!length(tt)) err('ggum requires t matrix input')
+                if(length(d) != nfact)
+                    err('ggums must have the same number of a and d values per item')
+                K <- length(tt) + 1L
+                c(a, d, tt)
+            },
+            Luo2001={
+                if(is.null(rho)) err('requires rho input')
+                rr <- nona(rho)
+                if(any(rr <= 0)) err('rho values must be positive')
+                K <- length(rr) + 1L
+                c(a, d, log(rr))
+            })
+    }
+    K <- as.integer(K)
+
+    #### create object and fill class-specific slots
+    if(cls == 'Luo2001'){
+        fold <- sub('^g', '', itemtype)
+        if(!(fold %in% c('alm', 'hcm', 'paralla', 'sslm'))) fold <- 'hcm'
+        obj <- new('Luo2001', par=par, nfact=nfact, ncat=K, fn.fold=fold,
+                   fn=pick.Lui2001.fn(fold), dfn=pick.Lui2001.dfn(fold))
+    } else if(cls == 'grsmIRT'){
+        obj <- new('grsmIRT', nfact=nfact, ncat=K)
+        obj@par[] <- par
+        obj@ncat <- K
+    } else if(cls == 'nestlogit'){
+        obj <- new('nestlogit', par=par, nfact=nfact, ncat=K, correctcat=1L)
+    } else {
+        obj <- new(cls, par=par, nfact=nfact, ncat=K)
+    }
+    if(cls %in% c('gpcm', 'nominal')) obj@mat <- use_mat && cls == 'gpcm'
+    if(cls == 'lca'){
+        item.Q <- matrix(1, K, nfact)
+        item.Q[1L, ] <- 0
+        obj@item.Q <- item.Q
+    }
+    if(cls %in% c('partcomp', 'PCgraded')){
+        obj@cpow <- as.integer(par[seq_len(nfact)] != 0)
+        obj@factor.ind <- as.integer(seq_len(nfact))
+        obj@fixed.ind <- integer(0)
+    }
+    if(cls == 'monopoly') obj@k <- as.integer(monopoly.k)
+    if(cls == 'spline'){
+        sa <- function(nm, default = NULL)
+            if(!is.null(spline_args[[nm]])) spline_args[[nm]] else default
+        stype <- if(itemtype == 'monospline') 'iSpline' else sa('fun', 'bs')
+        sargs <- list(stype=stype, intercept=sa('intercept', TRUE), df=sa('df'),
+                      knots=sa('knots'), degree=sa('degree', 3))
+        obj@stype <- stype
+        obj@sargs <- sargs
+        obj@item.Q <- matrix(c(0, 1), K, length(par), byrow=FALSE)
+        # place the knots as mirt() does during estimation: on the default quadrature
+        # grid (61 points over theta_lim = c(-6, 6)), unless Boundary.knots are given
+        bk <- sa('Boundary.knots', c(-6, 6))
+        obj <- loadSplineParsItem(obj, matrix(seq(bk[1L], bk[2L], length.out=61L)))
+        if(ncol(obj@Theta_prime) != length(par))
+            err('par.list element must contain ', ncol(obj@Theta_prime),
+                ' spline coefficients for the requested basis')
+    }
+    obj
+}

@@ -24,7 +24,11 @@ simdata(
   which.items = NULL,
   mins = 0,
   lca_cats = NULL,
-  prob.list = NULL
+  prob.list = NULL,
+  par.list = NULL,
+  spline_args = list(),
+  monopoly.k = 1L,
+  customItems = list()
 )
 }
 \arguments{
@@ -40,24 +44,59 @@ be used}
 \item{N}{sample size}
 
 \item{itemtype}{a character vector of length \code{nrow(a)} (or 1, if all the item types are
-  the same) specifying the type of items to simulate. Inputs can either be the same as
-  the inputs found in the \code{itemtype} argument in \code{\link{mirt}} or the
-  internal classes defined by the package. Typical \code{itemtype} inputs that
-  are passed to \code{\link{mirt}} are used then these will be converted into
-  the respective internal classes automatically.
+  the same) specifying the type of items to simulate. Every \code{itemtype} accepted by
+  \code{\link{mirt}} is supported (as are the internal class names, such as \code{'dich'},
+  \code{'partcomp'}, \code{'nestlogit'}, \code{'rating'}, \code{'fivePL'}, \code{'cll'},
+  \code{'ull'}, and \code{'Luo2001'}), as well as the names of user-defined items
+  passed through \code{customItems}. The parameters for each item are taken from the
+  inputs listed below, or alternatively from the respective element in \code{par.list}.
 
-  If the internal class of the object is specified instead, the inputs can
-  be \code{'dich', 'graded', 'gpcm', 'sequential', 'nominal', 'nestlogit', 'partcomp', 'gumm'},
-  \code{'lca'}, and all the models under the Luo (2001) family (see \code{\link{mirt}}),
-  for dichotomous, graded, generalized partial credit, sequential,
-  nominal, nested logit, partially compensatory,
-  generalized graded unfolding model, latent class analysis model, and ordered unfolding models.
-  Note that for the gpcm, nominal, and nested logit models there should
-  be as many parameters as desired categories, however to parametrized them for meaningful
-  interpretation the first category intercept should
-  equal 0 for these models (second column for \code{'nestlogit'}, since first column is for the
-  correct item traceline). For nested logit models the 'correct' category is always the lowest
-  category (i.e., == 1). It may be helpful to use \code{\link{mod2values}} on data-sets that
+  \describe{
+    \item{\code{'Rasch', '1PL', '2PL', '3PL', '3PLu', '4PL'}}{\code{a}, a single
+      intercept in \code{d}, \code{guess}, and \code{upper}. \code{'Rasch'} items with more
+      than one value in \code{d} are simulated as \code{'gpcm'} items}
+    \item{\code{'5PL'}}{requires \code{par.list}, with elements \code{c(a1, d, g, u, logS)}}
+    \item{\code{'CLL'}}{a single intercept in \code{d}, where \eqn{b = -d}; \code{a} is not used}
+    \item{\code{'ULL'}}{\code{a} is used for the \code{eta} parameter and \code{d} for the
+      \code{log_lambda} values. When \code{Theta} is not supplied the latent traits are drawn from
+      a log-normal distribution with parameters \code{mu} and \code{sigma}}
+    \item{\code{'graded', 'sequential', 'Tutz'}}{\code{a} and the \eqn{K-1} intercepts in
+      \code{d}. For \code{'Tutz'} the slopes should be set to 1}
+    \item{\code{'grsm', 'grsmIRT'}}{\code{a} and the \eqn{K-1} decreasing \code{b} values in
+      \code{d}; the \code{c} parameter is set to 0 (shift these \code{b} values instead)}
+    \item{\code{'gpcm'}}{\code{a} and \eqn{K} intercepts in \code{d}, where the first is
+      typically 0. Optionally uses \code{gpcm_mats} for the scoring functions}
+    \item{\code{'gpcmIRT', 'rsm'}}{\code{a} and the \eqn{K-1} \code{b} values in \code{d};
+      \code{c} is set to 0}
+    \item{\code{'nominal'}}{\code{a}, \eqn{K} intercepts in \code{d}, and \eqn{K} slopes in
+      \code{nominal}}
+    \item{\code{'2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM'}}{the first column of \code{d} is the
+      intercept of the correct response (with \code{guess} and \code{upper}), while the
+      remaining columns of \code{d} and \code{nominal} contain the intercepts and slopes of the
+      nominal model for the distractors. The 'correct' category is always the lowest
+      category (i.e., == 1)}
+    \item{\code{'mcm'}}{\code{a}, the \eqn{K+1} intercepts \code{d0, ..., dK} in \code{d},
+      the \eqn{K+1} slopes \code{ak0, ..., akK} in \code{nominal}, and the \eqn{K} values
+      \code{t1, ..., tK} in \code{t} (default is 0 for all, i.e., equal guessing).
+      The first element of each is for the latent 'don't know' category}
+    \item{\code{'PC1PL', 'PC2PL', 'PC3PL'}}{\code{a}, one intercept in \code{d} per factor,
+      and \code{guess}}
+    \item{\code{'PCgraded'}}{\code{a}, and in \code{d} the \eqn{K-1} decreasing intercepts for
+      each factor with a non-zero slope, stacked factor by factor}
+    \item{\code{'ideal'}}{\code{a} and a single negative intercept in \code{d}}
+    \item{\code{'lca'}}{\code{a} only (\code{d} is not used); see \code{lca_cats}. Items with
+      more than two categories require \code{par.list}}
+    \item{\code{'spline', 'monospline'}}{requires \code{par.list} containing the spline
+      coefficients, and optionally \code{spline_args}}
+    \item{\code{'monopoly'}}{requires \code{par.list}, with elements
+      \code{c(omega, xi1, ..., alpha1, tau1, ...)}; see also \code{monopoly.k}}
+    \item{\code{'ggum'}}{\code{a}, the \code{b} values in \code{d} (one per factor), and the
+      \code{t} values in \code{t}, which also determine the number of categories}
+    \item{\code{'alm', 'galm', 'hcm', 'ghcm', 'paralla', 'gparalla', 'sslm', 'gsslm'}}{\code{a},
+      a single intercept in \code{d}, and the positive values in \code{rho}}
+  }
+
+  It may be helpful to use \code{\link{coef}} or \code{\link{mod2values}} on models that
   have already been estimated to understand the itemtypes more intimately}
 
 \item{sigma}{a covariance matrix of the underlying distribution. Default is
@@ -80,10 +119,12 @@ acceptance. All values must be positive}
 Should be the dimensions as the intercept specification with one less column, with \code{NA}
 in locations where not applicable. Note that during estimation the first slope will be
 constrained to 0 and the last will be constrained to the number of categories minus 1,
-so it is best to set these as the values for the first and last categories as well}
+so it is best to set these as the values for the first and last categories as well.
+Also used for the \code{ak} slopes of \code{'mcm'} items}
 
-\item{t}{matrix of t-values for the 'ggum' itemtype, where each row corresponds to a given item.
-Also determines the number of categories, where \code{NA} can be used for non-applicable categories}
+\item{t}{matrix of t-values for the 'ggum' and 'mcm' itemtypes, where each row corresponds to a
+given item. For 'ggum' this also determines the number of categories, where \code{NA} can be used
+for non-applicable categories}
 
 \item{Theta}{a user specified matrix of the underlying ability parameters,
 where \code{nrow(Theta) == N} and \code{ncol(Theta) == ncol(a)}. When this is supplied the
@@ -119,6 +160,31 @@ then it is assumed that 2 categories should be generated for each item}
 \item{prob.list}{an optional list containing matrix/data.frames of probabilities values for
 each category to be simulated. This is useful when creating customized probability functions
 to be sampled from}
+
+\item{par.list}{an optional list with one element per item containing the full vector of
+item parameters, in the same order and on the same scale as reported by
+\code{coef(mod)} (e.g., \code{g} and \code{u} on the probability scale).
+When an element is supplied the respective rows of \code{a}, \code{d}, \code{guess},
+etc are ignored for that item; elements set to \code{NULL} use these inputs instead.
+This is the most general way to define items, and is required for itemtypes with
+parameters that have no counterpart in the other inputs (\code{'5PL'}, \code{'spline'},
+\code{'monospline'}, \code{'monopoly'}, and \code{'lca'} items with more than two categories).
+If \code{a} is omitted the number of factors is taken from \code{Theta}, \code{sigma},
+or \code{mu}}
+
+\item{spline_args}{a named list (names matching the simulated item names, \code{'Item_1'},
+\code{'Item_2'}, etc) or an unnamed list with one element per item, specifying the spline
+basis for \code{'spline'} items. Uses the same elements as \code{spline_args} in
+\code{\link{mirt}} (\code{fun}, \code{df}, \code{knots}, \code{degree}, \code{intercept}), plus
+\code{Boundary.knots} (default \code{c(-6, 6)}, matching the default quadrature range used
+during estimation)}
+
+\item{monopoly.k}{an integer vector (or single value) indicating the degree of the monotone
+polynomial for \code{'monopoly'} items. Default is 1}
+
+\item{customItems}{a named list of user-defined item objects created with
+\code{\link{createItem}}, where the names correspond to the \code{itemtype} inputs. The
+parameters stored in the objects are used unless an element in \code{par.list} is supplied}
 }
 \description{
 Simulates response patterns for compensatory and noncompensatory MIRT models
@@ -368,6 +434,31 @@ itemstats(dat)
 # mod <- mirt(dat, 1, 'hcm')
 # list(est=coef(mod, simplify=TRUE)$items, pop=cbind(a, d, log(rho)))
 
+
+### Itemtypes with additional parameters can be supplied via par.list, using the
+# same parameter order and scale as coef(mod)
+nitems <- 10
+par.list <- lapply(1:nitems, function(i)
+   c(a1 = rlnorm(1, .2, .2), d = rnorm(1), g = .1, u = .95, logS = log(1.5)))
+dat <- simdata(par.list=par.list, N=1000, itemtype='5PL')
+
+# par.list also mixes with the standard inputs (NULL elements use a, d, etc)
+a <- matrix(rlnorm(5, .2, .2))
+d <- matrix(rnorm(5))
+pl <- list(NULL, NULL, NULL, NULL, c(a1 = 1, d = -.5, g = .2, u = 1, logS = log(2)))
+dat <- simdata(a, d, N=1000, itemtype = c(rep('2PL', 4), '5PL'), par.list=pl)
+
+# simulate from the coefficients of a fitted model (here, a monotonic polynomial model)
+mod <- mirt(Science, 1, itemtype = 'monopoly')
+cfs <- coef(mod)
+pl <- lapply(1:4, function(i) cfs[[i]]['par', ])
+dat <- simdata(par.list=pl, N=1000, itemtype='monopoly')
+
+### Thissen-Steinberg (1984) multiple-choice model with 4 options, option 3 keyed
+nominal <- matrix(c(-1, -.5, -.25, 4, -.5), 5, 5, byrow=TRUE)
+d <- matrix(c(0, .5, -.5, 1, 0), 5, 5, byrow=TRUE)
+dat <- simdata(matrix(1, 5), d, 1000, 'mcm', nominal=nominal)
+# mod <- mirt(dat, 1, 'mcm', key=rep(3, 5))
 
 ######
 # prob.list example
