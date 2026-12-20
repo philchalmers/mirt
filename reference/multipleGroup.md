@@ -317,7 +317,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group,
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.204  0.034  0.078  0.074  0.000  0.001 
+#>  0.236  0.046  0.073  0.095  0.000  0.001 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the
 #  M-step's, though occasionally less stable
@@ -325,7 +325,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group, optimizer = 'NR',
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.154  0.033  0.059  0.046  0.000  0.000 
+#>  0.212  0.045  0.094  0.052  0.000  0.000 
 
 summary(mod_scalar2)
 #> 
@@ -1459,9 +1459,9 @@ anova(refmodel, estmodels[[1]])
 # family-wise error control
 p <- do.call(rbind, lapply(anovas, function(x) x[2, 'p']))
 p.adjust(p, method = 'BH')
-#>  [1] 0.9085059 0.8301660 0.8301660 0.8301660 0.8863174 0.8301660 0.8301660
-#>  [8] 0.8301660 0.9085059 0.8301660 0.8301660 0.8301660 0.9085059 0.8301660
-#> [15] 0.8301660
+#>  [1] 0.9085059 0.8301661 0.8301661 0.8301661 0.8863174 0.8301661 0.8301661
+#>  [8] 0.8301661 0.9085059 0.8301661 0.8301661 0.8301661 0.9085059 0.8301661
+#> [15] 0.8301661
 
 # same as above, except only test if slopes vary (1 df)
 # constrain all intercepts
