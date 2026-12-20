@@ -265,6 +265,15 @@ LoadPars <- function(itemtype, itemloc, lambdas, zetas, guess, upper, fulldata, 
             val <- c(lambdas[i,], btm_start_intercept(fulldata, itemloc, i))
             fp <- c(estLambdas[i, ], TRUE)
             names(val) <- c(paste('a', 1L:nfact, sep=''), 'd')
+        } else if(itemtype[i] == 'ibm'){
+            val <- c(lambdas[i,], ibm_start_intercept(fulldata, itemloc, i, item_args[[i]]$size))
+            fp <- c(estLambdas[i, ], TRUE)
+            names(val) <- c(paste('a', 1L:nfact, sep=''), 'd')
+        } else if(itemtype[i] %in% count_itemtypes()){
+            sv <- count_start_values(itemtype[i], fulldata, itemloc, i, lambdas[i,],
+                                     estLambdas[i,])
+            val <- sv$val
+            fp <- sv$fp
         } else if (itemtype[i] %in% Luo2001Set()){
             val <- c(rep(1, nfact), 1/2, seq(-1, 1, length.out=K[i]-1))
             val[!estLambdas[i,]] <- 0
@@ -304,14 +313,16 @@ LoadPars <- function(itemtype, itemloc, lambdas, zetas, guess, upper, fulldata, 
             startvalues[[i]] <- c(betas, startvalues[[i]])
         }
         mixed.design$fixed[is.na(mixed.design$fixed)] <- 0
-        valid.ints <- ifelse(any(K > 2), '', 'd')
+        valid.ints <- ifelse(any(K > 2 & !(itemtype %in% count_itemtypes())), '', 'd')
         if(mixed.design$from != 'mixedmirt') # for partcomp
             valid.ints <- c(valid.ints, paste0('d', 1:(nfact-nfixedeffects)))
         for(i in 1L:J){
             if(mixed.design$has_idesign[i]){
                 pick <- names(freepars[[i]]) %in% valid.ints
                 freepars[[i]][pick] <- FALSE
-                startvalues[[i]][pick] <- 0
+                # count items keep their (log mean) intercept as a starting value
+                if(!(itemtype[i] %in% count_itemtypes()))
+                    startvalues[[i]][pick] <- 0
             }
         }
         if(mixed.design$from == 'mixedmirt'){
@@ -774,6 +785,34 @@ LoadPars <- function(itemtype, itemloc, lambdas, zetas, guess, upper, fulldata, 
             tmp2 <- parnumber:(parnumber + length(freepars[[i]]) - 1L)
             pars[[i]]@parnum <- tmp2
             parnumber <- parnumber + length(freepars[[i]])
+            next
+        }
+
+        if(itemtype[i] == 'ibm'){
+            pars[[i]] <- new('ibm', par=startvalues[[i]], est=freepars[[i]],
+                             size=item_args[[i]]$size,
+                             parnames=names(freepars[[i]]), nfact=nfact, ncat=K[i],
+                             nfixedeffects=nfixedeffects, any.prior=FALSE, itemclass=9L,
+                             prior.type=rep(0L, length(startvalues[[i]])),
+                             fixed.design=fixed.design.list[[i]],
+                             lbound=rep(-Inf, length(startvalues[[i]])),
+                             ubound=rep(Inf, length(startvalues[[i]])),
+                             prior_1=rep(NaN,length(startvalues[[i]])),
+                             prior_2=rep(NaN,length(startvalues[[i]])))
+            tmp2 <- parnumber:(parnumber + length(pars[[i]]@par) - 1L)
+            pars[[i]]@parnum <- tmp2
+            parnumber <- parnumber + length(pars[[i]]@par)
+            next
+        }
+
+        if(itemtype[i] %in% count_itemtypes()){
+            pars[[i]] <- count_item(itemtype[i], startvalues=startvalues[[i]],
+                                    freepars=freepars[[i]], nfact=nfact, K=K[i],
+                                    nfixedeffects=nfixedeffects,
+                                    fixed.design=fixed.design.list[[i]])
+            tmp2 <- parnumber:(parnumber + length(pars[[i]]@par) - 1L)
+            pars[[i]]@parnum <- tmp2
+            parnumber <- parnumber + length(pars[[i]]@par)
             next
         }
 

@@ -64,6 +64,9 @@ be used}
     \item{\code{'graded', 'sequential', 'Tutz'}}{\code{a} and the \eqn{K-1} intercepts in
       \code{d}. For \code{'Tutz'} the slopes should be set to 1. For sequential items the link
       and direction are set with \code{item_args}}
+    \item{\code{'ibm'}}{\code{a} and a single intercept in \code{d} for the logit of the
+      success probability, with the number of required successes given by the \code{size}
+      element of \code{item_args}. Responses are the (unbounded) number of failures}
     \item{\code{'gsequential'}}{requires \code{par.list}, with the step-specific slopes
       followed by the \eqn{K-1} intercepts (\code{c(a1_1, ..., a1_K-1, d1, ..., dK-1)} for
       unidimensional items); see also \code{item_args}}
@@ -99,6 +102,11 @@ be used}
       \code{t} values in \code{t}, which also determine the number of categories}
     \item{\code{'alm', 'galm', 'hcm', 'ghcm', 'paralla', 'gparalla', 'sslm', 'gsslm'}}{\code{a},
       a single intercept in \code{d}, and the positive values in \code{rho}}
+    \item{\code{'poisson', 'rpcm'}}{\code{a} and a single intercept in \code{d}, where
+      \eqn{log(\mu) = a'\theta + d} (set the slopes to 1 for \code{'rpcm'}). Counts are drawn
+      directly from the model, so they have no upper limit}
+    \item{\code{'negbin', 'cmp'}}{require \code{par.list}, with elements \code{c(a1, d, alpha)}
+      and \code{c(a1, d, log_nu)}, respectively}
   }
 
   It may be helpful to use \code{\link{coef}} or \code{\link{mod2values}} on models that
@@ -150,8 +158,9 @@ estimated model can be generated and evaluated}
 
 \item{equal.K}{logical; when a \code{model} input is supplied, should the generated data contain the same
 number of categories as the original data indicated by \code{extract.mirt(model, 'K')}? Default is TRUE,
-which will redrawn data until this condition is satisfied (not applied to \code{'btm'} and
-\code{'btmspline'} items, where unobserved counts of successes are expected)}
+which will redrawn data until this condition is satisfied (not applied to \code{'btm'},
+\code{'btmspline'}, and \code{'ibm'} items, where unobserved counts are expected, or to count
+items such as \code{'poisson'}, which are drawn directly from the model)}
 
 \item{which.items}{an integer vector used to indicate which items to simulate when a
 \code{model} input is included. Default simulates all items}
@@ -195,7 +204,8 @@ parameters stored in the objects are used unless an element in \code{par.list} i
 \item{item_args}{a named list (names matching the simulated item names) or an unnamed list
 with one element per item, containing the \code{item_args} options used by
 \code{\link{mirt}} (e.g., \code{list(link = 'cloglog', direction = 'backward')} for
-\code{'sequential'}, \code{'Tutz'}, and \code{'gsequential'} items)}
+\code{'sequential'}, \code{'Tutz'}, and \code{'gsequential'} items, or \code{list(size = 5)}
+for \code{'ibm'} items)}
 }
 \description{
 Simulates response patterns for compensatory and noncompensatory MIRT models

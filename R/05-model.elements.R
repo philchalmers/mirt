@@ -143,10 +143,13 @@ model.elements <- function(model, factorNames, itemtype, nfactNames, nfact, J, K
                     gpcm_mats=gpcm_mats, spline_args=spline_args, itemnames=itemnames,
                     item_args=item_args)
 
+    # Rasch Poisson counts models: start the latent variances near their moment estimate
+    if(all(itemtype == 'rpcm'))
+        diag(gcov) <- rpcm_start_variance(fulldata, itemloc)
     ret[[length(ret) + 1L]] <- LoadGroupPars(gmeans=gmeans, gcov=gcov, estgmeans=estgmeans,
                                              estgcov=estgcov, parnumber=attr(ret, 'parnumber'),
                                              parprior=parprior,
-                                             Rasch=all(itemtype %in% c('Rasch', 'rsm', 'Tutz', 'PC1PL')),
+                                             Rasch=all(itemtype %in% c('Rasch', 'rsm', 'Tutz', 'PC1PL', 'rpcm')),
                                              customGroup=customGroup, dcIRT_nphi=dcIRT_nphi, dentype=dentype)
     attr(ret, 'prodlist') <- prodlist
     attr(ret, 'exploratory') <- exploratory

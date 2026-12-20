@@ -34,6 +34,9 @@
 #'     \item{\code{'graded', 'sequential', 'Tutz'}}{\code{a} and the \eqn{K-1} intercepts in
 #'       \code{d}. For \code{'Tutz'} the slopes should be set to 1. For sequential items the link
 #'       and direction are set with \code{item_args}}
+#'     \item{\code{'ibm'}}{\code{a} and a single intercept in \code{d} for the logit of the
+#'       success probability, with the number of required successes given by the \code{size}
+#'       element of \code{item_args}. Responses are the (unbounded) number of failures}
 #'     \item{\code{'gsequential'}}{requires \code{par.list}, with the step-specific slopes
 #'       followed by the \eqn{K-1} intercepts (\code{c(a1_1, ..., a1_K-1, d1, ..., dK-1)} for
 #'       unidimensional items); see also \code{item_args}}
@@ -69,6 +72,11 @@
 #'       \code{t} values in \code{t}, which also determine the number of categories}
 #'     \item{\code{'alm', 'galm', 'hcm', 'ghcm', 'paralla', 'gparalla', 'sslm', 'gsslm'}}{\code{a},
 #'       a single intercept in \code{d}, and the positive values in \code{rho}}
+#'     \item{\code{'poisson', 'rpcm'}}{\code{a} and a single intercept in \code{d}, where
+#'       \eqn{log(\mu) = a'\theta + d} (set the slopes to 1 for \code{'rpcm'}). Counts are drawn
+#'       directly from the model, so they have no upper limit}
+#'     \item{\code{'negbin', 'cmp'}}{require \code{par.list}, with elements \code{c(a1, d, alpha)}
+#'       and \code{c(a1, d, log_nu)}, respectively}
 #'   }
 #'
 #'   It may be helpful to use \code{\link{coef}} or \code{\link{mod2values}} on models that
@@ -109,8 +117,9 @@
 #'   estimated model can be generated and evaluated
 #' @param equal.K logical; when a \code{model} input is supplied, should the generated data contain the same
 #'   number of categories as the original data indicated by \code{extract.mirt(model, 'K')}? Default is TRUE,
-#'   which will redrawn data until this condition is satisfied (not applied to \code{'btm'} and
-#'   \code{'btmspline'} items, where unobserved counts of successes are expected)
+#'   which will redrawn data until this condition is satisfied (not applied to \code{'btm'},
+#'   \code{'btmspline'}, and \code{'ibm'} items, where unobserved counts are expected, or to count
+#'   items such as \code{'poisson'}, which are drawn directly from the model)
 #' @param which.items an integer vector used to indicate which items to simulate when a
 #'   \code{model} input is included. Default simulates all items
 #' @param mins an integer vector (or single value to be used for each item) indicating what
@@ -145,7 +154,8 @@
 #' @param item_args a named list (names matching the simulated item names) or an unnamed list
 #'   with one element per item, containing the \code{item_args} options used by
 #'   \code{\link{mirt}} (e.g., \code{list(link = 'cloglog', direction = 'backward')} for
-#'   \code{'sequential'}, \code{'Tutz'}, and \code{'gsequential'} items)
+#'   \code{'sequential'}, \code{'Tutz'}, and \code{'gsequential'} items, or \code{list(size = 5)}
+#'   for \code{'ibm'} items)
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
 #' @references
@@ -540,8 +550,13 @@ simdata <- function(a, d, N, itemtype, sigma = NULL, mu = NULL, guess = 0,
                             spline_args=simdata_spline_args(spline_args, i, itemnames[i]),
                             item_args=simdata_spline_args(item_args, i, itemnames[i]),
                             customItem=customItems[[itemtype[i]]], Theta=Theta, item=i)
-        P <- ProbTrace(obj, Theta)
-        data[,i] <- respSample(P)
+        if(is(obj, 'countIRT')){
+            # counts are drawn directly from the model (no upper limit)
+            data[,i] <- count_draw(obj, Theta)
+            obj@ncat <- as.integer(max(data[,i]) + 2L)
+        } else {
+            data[,i] <- simdata_draw(obj, Theta)
+        }
         itemobjects[[i]] <- obj
     }
     data <- (t(t(data) + mins))
@@ -602,8 +617,12 @@ simdata_model <- function(model, N, Theta, mu, sigma, equal.K, which.items){
     K <- extract.mirt(model, 'K')
     for(i in which.items){
         obj <- extract.item(model, i)
+        if(is(obj, 'countIRT')){
+            data[,i] <- count_draw(obj, Theta)
+            next
+        }
         P <- ProbTrace(obj, Theta)
-        data[,i] <- respSample(P)
+        data[,i] <- simdata_draw(obj, Theta, P)
         if(equal.K && !is(obj, 'btm') && !is(obj, 'btmspline')){
             tries <- 0L
             while(length(unique(data[,i])) != K[i]){
@@ -614,12 +633,21 @@ simdata_model <- function(model, N, Theta, mu, sigma, equal.K, which.items){
                             call.=FALSE)
                     break
                 }
-                data[,i] <- respSample(P)
+                data[,i] <- simdata_draw(obj, Theta, P)
             }
         }
     }
     ret <- t(t(data) + model@Data$mins)
     ret[,which.items, drop=FALSE]
+}
+
+# draw responses for one item; inverse binomial counts are unbounded, so they are drawn
+# directly rather than from the (tail-collapsed) trace lines
+simdata_draw <- function(obj, Theta, P = NULL){
+    if(is(obj, 'ibm'))
+        return(rnbinom(nrow(Theta), size=obj@size, prob=plogis(btm_eta(obj, Theta))))
+    if(is.null(P)) P <- ProbTrace(obj, Theta)
+    respSample(P)
 }
 
 # map user itemtype inputs to the internal item classes used by simdata
@@ -637,10 +665,12 @@ simdata_itemclass <- function(itemtype, customItems){
     ret[ret %in% c('2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM')] <- 'nestlogit'
     ret[ret == 'monospline'] <- 'spline'
     ret[ret %in% Luo2001Set()] <- 'Luo2001'
+    ret[ret == 'rpcm'] <- 'poisson'
     ret[custom] <- 'custom'
     valid <- c('Rasch', 'dich', 'fivePL', 'cll', 'ull', 'graded', 'rating', 'grsmIRT',
                'gpcm', 'gpcmIRT', 'sequential', 'gsequential', 'nominal', 'mcm', 'nestlogit', 'partcomp',
-               'PCgraded', 'ideal', 'lca', 'spline', 'monopoly', 'ggum', 'Luo2001', 'custom')
+               'PCgraded', 'ideal', 'lca', 'spline', 'monopoly', 'ggum', 'Luo2001', 'ibm', 'custom',
+               'poisson', 'negbin', 'cmp')
     bad <- !(ret %in% valid)
     if(any(bad))
         stop(paste0('Unknown itemtype(s) in simdata(): ', paste(unique(itemtype[bad]), collapse=', '),
@@ -661,7 +691,7 @@ simdata_spline_args <- function(spline_args, i, itemname){
 simdata_ncat_from_par <- function(cls, par, nfact, mat = FALSE, k = 1L){
     np <- length(par)
     K <- switch(cls,
-                dich=, fivePL=, cll=, ideal=, partcomp=, spline=2,
+                dich=, fivePL=, cll=, ideal=, partcomp=, spline=, ibm=2,
                 graded=, sequential=np - nfact + 1,
                 gsequential=np / (nfact + 1) + 1,
                 rating=, grsmIRT=, gpcmIRT=, Luo2001=np - nfact,
@@ -706,6 +736,22 @@ simdata_item <- function(cls, itemtype, a, d, guess, upper, nominal, t, rho, gpc
         obj@ncat <- ncol(ProbTrace(obj, Theta[1L, , drop=FALSE]))
         return(obj)
     }
+    if(cls %in% c('poisson', 'negbin', 'cmp')){
+        #### count items: c(a, d) or, from par.list, c(a, d, alpha) / c(a, d, log_nu)
+        np <- nfact + 1L + (cls != 'poisson')
+        if(is.null(par)){
+            if(cls != 'poisson')
+                err('this itemtype requires a par.list input with elements c(a, d, ',
+                    if(cls == 'negbin') 'alpha)' else 'log_nu)')
+            if(length(d) != 1L) err('requires exactly one intercept in d')
+            par <- c(a, d)
+        }
+        par <- as.numeric(par)
+        if(length(par) != np)
+            err('par.list element should contain ', np, ' parameters')
+        if(cls == 'negbin' && par[np] < 0) err('alpha must be non-negative')
+        return(new(cls, par=par, nfact=nfact, ncat=2L))
+    }
     if(!is.null(par)){
         #### full parameter vectors, ordered and scaled as in coef(mod)
         par <- as.numeric(par)
@@ -741,6 +787,10 @@ simdata_item <- function(cls, itemtype, a, d, guess, upper, nominal, t, rho, gpc
                 -d
             },
             ull=c(a, d),
+            ibm={
+                if(length(d) != 1L) err('requires exactly one intercept in d')
+                c(a, d)
+            },
             graded=, sequential=c(a, d),
             gsequential=need_par(),
             rating=, gpcmIRT=c(a, d, 0),
@@ -866,7 +916,9 @@ simdata_item <- function(cls, itemtype, a, d, guess, upper, nominal, t, rho, gpc
         sargs <- sequential_args(item_args, paste0('Item_', item))
         obj@link <- sargs$link
         obj@direction <- sargs$direction
-    } else if(length(item_args)) err('item_args are only supported for sequential-type items')
+    } else if(cls == 'ibm'){
+        obj@size <- ibm_args(item_args, paste0('Item_', item))$size
+    } else if(length(item_args)) err('item_args are only supported for sequential-type and ibm items')
     if(cls == 'spline'){
         sa <- function(nm, default = NULL)
             if(!is.null(spline_args[[nm]])) spline_args[[nm]] else default

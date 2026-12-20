@@ -113,9 +113,15 @@ model will be fit unless otherwise specified}
       the upper asymptote only (Suh and Bolt, 2010)
     \item \code{'mcm'} - multiple-choice model containing a latent "don't know" category
       (Thissen and Steinberg, 1984)
+    \item \code{'ibm'} - inverse binomial model (Spray, 1990) for the number of failures
+      before a fixed number of successes, where the number of successes is set via \code{item_args}
     \item \code{'btm'} and \code{'btmspline'} - binomial trials model (Spray, 1990) for the
       number of successes in repeated, independent attempts, with a logistic or spline
       success probability function
+    \item \code{'poisson'}, \code{'rpcm'}, \code{'negbin'}, and \code{'cmp'} - count data
+      models with a log-linear mean: two-parameter Poisson, Rasch Poisson counts (Rasch, 1960),
+      negative binomial (Hung, 2012), and Conway-Maxwell-Poisson (Forthmann, Guhne, and
+      Doebler, 2020; Beisemann, 2022) counts models
     \item \code{'spline'} - spline response model with the \code{\link{bs}} (default)
       or the \code{\link{ns}} function
     \item \code{'monospline'} - monotonic spline response model with a constrained version of the
@@ -392,6 +398,12 @@ for that item. Currently supported for the \code{'sequential'}, \code{'Tutz'}, a
 \describe{
   \item{link}{the step function: \code{'logit'} (default), \code{'probit'}, or \code{'cloglog'}}
   \item{direction}{\code{'forward'} (default) or \code{'backward'} continuation ratios}
+}
+and for the \code{'ibm'} itemtype, which accepts
+\describe{
+  \item{size}{the number of successes required before the attempts stop (required)}
+  \item{cap}{the largest number of failures modelled individually; larger counts are
+    treated as right-censored at the cap (default 100; use \code{Inf} for no cap)}
 }
 For example, \code{item_args = list(item1 = list(link = 'cloglog'))}, or to apply the same
 options to all items use
@@ -849,6 +861,50 @@ number of categories (using \eqn{k} for specific category instances).
     declare all the item categories using \code{technical = list(customK = ...)} (where
     \code{customK} is \eqn{n + 1} for binomial trials items)
   }
+  \item{poisson, rpcm, negbin, and cmp}{Count data models for unbounded counts
+    \eqn{x = 0, 1, 2, \ldots} (e.g., the number of words read or ideas generated in a fixed
+    time), with the log-linear mean function
+    \deqn{\log(\mu(\theta)) = a'\theta + d}
+    For \code{'poisson'} (two-parameter Poisson counts model) \eqn{x} is Poisson with mean
+    \eqn{\mu(\theta)}, while \code{'rpcm'} is the Rasch Poisson counts model (Rasch, 1960), where
+    the slopes are fixed to 1 and the latent variance is freely estimated (as with \code{'Rasch'}).
+    \code{'negbin'} is the negative binomial counts model (Hung, 2012), with
+    \eqn{Var(x | \theta) = \mu(\theta) + \alpha \mu(\theta)^2} for overdispersed counts, where
+    \eqn{\alpha \ge 0} is estimated and \eqn{\alpha = 0} is the Poisson model. \code{'cmp'} is the
+    mean-parameterized Conway-Maxwell-Poisson counts model (Huang, 2017; Forthmann, Guhne, and
+    Doebler, 2020; Beisemann, 2022)
+    \deqn{P(x = k | \theta, \psi) = \frac{\lambda(\theta)^k}{(k!)^\nu Z(\lambda(\theta), \nu)}}
+    where \eqn{\lambda(\theta)} is chosen so that \eqn{E(x | \theta) = \mu(\theta)}, and the
+    dispersion \eqn{\nu} (estimated as \code{log_nu}) gives overdispersion when \eqn{\nu < 1} and
+    underdispersion when \eqn{\nu > 1}. \code{coef(mod, IRTpars = TRUE)} returns \eqn{b = -d/a}
+    (for unidimensional items), \eqn{\alpha}, and \eqn{\nu}.
+    The data must contain the raw counts. Internally the categories are the counts
+    \eqn{0, \ldots, n} (\eqn{n} = largest observed count) plus a final category for
+    \eqn{P(x > n)}, so the likelihood is exact while the post-estimation functions (e.g.,
+    \code{\link{expected.item}}, \code{\link{iteminfo}}, and \code{\link{itemplot}}) treat
+    counts above \eqn{n} as \eqn{n + 1}. Use \code{technical = list(customK = ...)} to
+    include more categories in these functions. These itemtypes use a default \code{TOL} of
+    \code{1e-5}, as count data log-likelihoods are steep
+  }
+  \item{ibm}{Inverse binomial model (Spray, 1990) for repeated, independent attempts that
+    continue until a fixed number of successes, \eqn{r}, is reached. The response is the
+    number of failures, \eqn{x = 0, 1, 2, \ldots}, before the \eqn{r}-th success:
+    \deqn{P(x = k | \theta, \psi) = {k + r - 1 \choose k} p(\theta)^r (1 - p(\theta))^k}
+    where \eqn{logit(p(\theta)) = a'\theta + d} is the success probability, so that larger
+    values of \eqn{a'\theta} imply fewer failures (if the number of attempts was recorded
+    instead, subtract \eqn{r}). The number of required successes must be given for each
+    item via \code{item_args} (e.g., \code{item_args = list(item1 = list(size = 5))}).
+    As the counts are unbounded, the item categories are the counts
+    \eqn{0, \ldots, m - 1} along with a final category for the tail probability
+    \eqn{P(x \ge m)}, where \eqn{m} is one more than the largest observed count; hence, the
+    likelihood of the observed counts is exact. Because the number of failures can be very
+    large for low \eqn{\theta} values, counts larger than a cap (the \code{cap} element of
+    \code{item_args}, default 100) are treated as right-censored, \eqn{x \ge cap}, in which
+    case \eqn{m = cap}. This also matches designs where the attempts stop after a fixed
+    number of failures. Use \code{cap = Inf} to model every count exactly.
+    As with \code{'btm'},
+    \code{coef(mod, IRTpars = TRUE)} returns \eqn{b = -d/a}
+  }
   \item{ggum}{The (multidimensional) generalized graded unfolding model is a
     class of ideal point models useful for ordinal response data. The form is
     \deqn{P(z=k|\theta,\psi)=\frac{exp\left[\left(z\sqrt{\sum_{d=1}^{D}
@@ -1214,6 +1270,16 @@ splmod <- mirt(dat, 1, 'btmspline', technical = list(customK = rep(11, 5)),
 anova(btmmod, splmod)
 itemplot(splmod, 1, type = 'score')
 
+# inverse binomial model: attempts continue until 'size' successes (failures recorded)
+size <- c(3, 5, 5, 8, 10)
+a <- matrix(c(1, 1.3, .8, 1.1, 1.5))
+d <- matrix(c(.5, 0, 1, .2, -.3))
+ibm_args <- setNames(lapply(size, function(r) list(size = r)), paste0('Item_', 1:5))
+dat <- simdata(a, d, N = 1000, itemtype = 'ibm', item_args = ibm_args)
+ibmmod <- mirt(dat, 1, 'ibm', item_args = ibm_args)
+coef(ibmmod, simplify = TRUE, IRTpars = TRUE)
+itemplot(ibmmod, 1, type = 'score')
+
 ###########
 # Continuation ratio (CR) models via the sequential itemtypes
 crmod <- mirt(Science, 1, 'sequential') # forward logit CR model
@@ -1231,6 +1297,30 @@ gcrmod <- mirt(Science, 1, 'gsequential')
 coef(gcrmod, simplify = TRUE)
 anova(crmod, gcrmod)
 itemplot(gcrmod, 1)
+
+###########
+# Count data models for the number of responses in a fixed time
+set.seed(1)
+N <- 1000
+theta <- rnorm(N)
+d <- c(1, 1.5, 2, 2.5, 3)
+dat <- sapply(d, function(d) rnbinom(N, size = 5, mu = exp(.3 * theta + d)))
+colnames(dat) <- paste0('Count', 1:5)
+
+rpcm <- mirt(dat, 1, 'rpcm') # Rasch Poisson counts model
+pois <- mirt(dat, 1, 'poisson')
+nb <- mirt(dat, 1, 'negbin')
+coef(nb, simplify = TRUE, IRTpars = TRUE) # alpha = 1/size = .2
+anova(rpcm, pois)
+anova(pois, nb)
+itemplot(nb, 1, type = 'score')
+
+\donttest{
+# Conway-Maxwell-Poisson counts model (log_nu < 0 indicates overdispersion)
+cmp <- mirt(dat, 1, 'cmp')
+coef(cmp, simplify = TRUE)
+anova(cmp, nb)
+}
 
 ###########
 # using the MH-RM algorithm
@@ -1696,6 +1786,10 @@ Andrich, D., and Luo, G. (1993). A hyperbolic cosine latent trait model for unfo
 Andrich, D. (1988). The application of an unfolding model of the PIRT type to the measurement of
 attitude. \emph{Applied Psychological Measurement, 12}, 33-51.
 
+Beisemann, M. (2022). A flexible approach to modelling over-, under- and equidispersed count
+data in IRT: The two-parameter Conway-Maxwell-Poisson model. \emph{British Journal of
+Mathematical and Statistical Psychology, 75}(3), 411-443.
+
 Bock, R. D., & Aitkin, M. (1981). Marginal maximum likelihood estimation of
 item parameters: Application of an EM algorithm. \emph{Psychometrika,
 46}(4), 443-459.
@@ -1741,11 +1835,21 @@ Multiple Group Analysis. \emph{Psychometrika, 81}, 434-460.
 Fischer, G. H. (1983). Logistic latent trait models with linear constraints.
 \emph{Psychometrika, 48}, 3-26.
 
+Forthmann, B., Guhne, D., & Doebler, P. (2020). Revisiting dispersion in count data item
+response theory models: The Conway-Maxwell-Poisson counts model. \emph{British Journal of
+Mathematical and Statistical Psychology, 73}(S1), 32-50.
+
 Hemker, B. T., van der Ark, L. A., & Sijtsma, K. (2001). On measurement properties of
 continuation ratio models. \emph{Psychometrika, 66}, 487-506.
 
 Hoijtink H. (1990). PARELLA: Measurement of latent traits by proximity items.
 The Netherlands: University of Groningen.
+
+Huang, A. (2017). Mean-parametrized Conway-Maxwell-Poisson regression models for dispersed
+counts. \emph{Statistical Modelling, 17}(6), 359-380.
+
+Hung, L.-F. (2012). A negative binomial regression model for accuracy tests.
+\emph{Applied Psychological Measurement, 36}(2), 88-103.
 
 Laara, E. & Matthews, J. N. S. (1985). The equivalence of two models for ordinal data.
 \emph{Biometrika, 72}, 206-207.

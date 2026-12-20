@@ -47,9 +47,11 @@ PrepData <- function(data, model, itemtype, guess, upper, gpcm_mats, opts,
     }
     K <- rep(0L,J)
     for(i in 1L:J) K[i] <- length(uniques[[i]])
-    if(any(K > 30L) && opts$warn)
+    bigK <- K > 30L & !(rep_len(if(is.null(itemtype)) '' else itemtype, J) %in%
+                            raw_count_itemtypes())
+    if(any(bigK) && opts$warn)
         warning(paste0('The following items have a large number of categories which may cause estimation issues: ',
-                       paste0(as.character(which(K > 30L)), collapse = " ")), call. = FALSE)
+                       paste0(as.character(which(bigK)), collapse = " ")), call. = FALSE)
     if(any(itemtype %in% c('2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM') & K < 3))
         stop('Nested-logit models must have 3 or more categories', call.=FALSE)
     if(!is.null(technical$customK)){
@@ -80,6 +82,31 @@ PrepData <- function(data, model, itemtype, guess, upper, gpcm_mats, opts,
             uniques[[i]] <- 0L:max(data[,i], na.rm=TRUE)
             K[i] <- length(uniques[[i]])
         }
+    }
+    # inverse binomial items: categories are the failure counts 0, ..., m - 1 plus a final
+    # category for the tail P(x >= m), where m = min(largest count + 1, cap) unless customK
+    # is used (counts above the cap were censored at the cap in ESTIMATION())
+    for(i in which(itemtype == 'ibm')){
+        if(any(data[,i] < 0, na.rm=TRUE))
+            stop('ibm items require non-negative counts of failures', call.=FALSE)
+        if(is.null(technical$customK)){
+            cap <- ibm_cap(opts$item_args[[itemnames[i]]], itemnames[i])
+            uniques[[i]] <- 0L:min(max(data[,i], na.rm=TRUE) + 1L, cap)
+            K[i] <- length(uniques[[i]])
+        } else if(K[i] - 1L < max(data[,i], na.rm=TRUE)){
+            stop(sprintf('customK for ibm item %i must be larger than its largest count', i),
+                 call.=FALSE)
+        }
+    }
+    # count items: categories are the counts 0, ..., m - 1 (m - 1 = largest count) plus a
+    # final category for the (unobserved) tail probability P(y >= m)
+    for(i in which(itemtype %in% count_itemtypes())){
+        if(any(data[,i] < 0 | data[,i] != round(data[,i]), na.rm=TRUE))
+            stop('count itemtypes require non-negative integer counts', call.=FALSE)
+        Ki <- max(data[,i], na.rm=TRUE) + 2L
+        if(!is.null(technical$customK)) Ki <- max(Ki, technical$customK[i])
+        uniques[[i]] <- 0L:(Ki - 1L)
+        K[i] <- Ki
     }
     guess[guess == 0 & itemtype %in% c('3PL', '4PL', 'PC3PL', '3PLNRM', '4PLNRM')] <- .15
     upper[upper == 1 & itemtype %in% c('4PL', '3PLu', '3PLuNRM', '4PLNRM')] <- .85

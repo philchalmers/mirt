@@ -78,6 +78,9 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
         opts <- makeopts(GenRandomPars=GenRandomPars,
                          hasCustomGroup=!is.null(customGroup), ...)
         opts$item_args <- item_args
+        if(is.null(dots$TOL) && any(itemtype %in% count_itemtypes()) &&
+           opts$method %in% c('EM', 'QMCEM'))
+            opts$TOL <- 1e-5
         if(opts$Moptim == 'NR'){
             if(is.null(control$tol)) control$tol <- opts$TOL/1000
             if(is.null(control$maxit)) control$maxit <- 50L
@@ -206,7 +209,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
             }
             # binomial trials items keep their raw success counts
             isbtm <- rep_len(if(is.null(itemtype)) '' else itemtype, ncol(data)) %in%
-                c('btm', 'btmspline')
+                raw_count_itemtypes()
             if(any(!isbtm))
                 data[ , !isbtm] <- remap.distance(data[ , !isbtm, drop=FALSE], message = opts$verbose)
         }
@@ -227,6 +230,8 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
                nrow(attr(mixed.design, 'covdata')) == length(pick))
                 attr(mixed.design, 'covdata') <- attr(mixed.design, 'covdata')[pick, , drop=FALSE]
         }
+        # inverse binomial counts above the item's cap are censored at the cap
+        data <- ibm_cap_data(data, itemtype, item_args)
         Data$data <- data
 
         if(is.null(opts$grsm.block)) Data$grsm.block <- rep(1L, ncol(data))
@@ -247,7 +252,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
         Data$mins[!is.finite(Data$mins)] <- 0L
         # binomial trials items always start at 0 successes
         Data$mins[rep_len(if(is.null(itemtype)) '' else itemtype, ncol(data)) %in%
-                      c('btm', 'btmspline')] <- 0L
+                      raw_count_itemtypes()] <- 0L
         if(!is.null(opts$technical$mins)) Data$mins <- opts$technical$mins
         if(opts$zeroExtreme && !is.list(large)){
             n_is_na <- rowSums(is.na(Data$data))
@@ -501,6 +506,8 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
     nfact <- PrepList[[1L]]$pars[[nitems+1L]]@nfact
     if(nfact != 1L && any(c('Rasch') %in% itemtype ) && PrepList[[1L]]$exploratory)
        stop('Rasch itemtype is for confirmatory models only.', call.=FALSE)
+    if(nfact != 1L && any(c('rpcm') %in% itemtype ) && PrepList[[1L]]$exploratory)
+       stop('rpcm itemtype is for confirmatory models only.', call.=FALSE)
     nLambdas <- PrepList[[1L]]$pars[[1L]]@nfact
     if(is.null(constrain)) constrain <- list()
     nspec <- ifelse(!is.null(attr(model, 'nspec')), attr(model, 'nspec'), 1L)
@@ -628,7 +635,8 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
                 tmp <- apply(subset(Data$data, Data$group == Data$groupNames[j]), 2L,
                              function(x) length(unique(na.omit(x)))) == Data$K |
                     sapply(PrepList[[j]]$pars[seq_len(Data$nitems)], is, 'btm') |
-                    sapply(PrepList[[j]]$pars[seq_len(Data$nitems)], is, 'btmspline')
+                    sapply(PrepList[[j]]$pars[seq_len(Data$nitems)], is, 'btmspline') |
+                    sapply(PrepList[[j]]$pars[seq_len(Data$nitems)], is, 'countIRT')
             for(i in which(!tmp)){
                 if(any(PrepList[[j]]$pars[[i]]@est) && !isTRUE(opts$technical$IGNOREWARNINGS))
                     stop(paste0('Multiple Group model will not be identified without ',

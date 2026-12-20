@@ -433,6 +433,8 @@ mixedmirt <- function(data, covdata = NULL, model = 1, fixed = ~ 1, random = NUL
     mf <- model.frame(fixed, longdata)
     mm <- model.matrix(fixed, mf)
     K <- sapply(as.data.frame(data), function(x) length(na.omit(unique(x))))
+    # count items have a single intercept, like dichotomous items
+    K[rep_len(itemtype, ncol(data)) %in% count_itemtypes()] <- 2L
     if(any(K > 2)){
         if(any(colnames(mm) %in% paste0('items', 1:ncol(data))))
             stop('fixed formulas do no support the \'items\' internal variable for
@@ -464,6 +466,10 @@ mixedmirt <- function(data, covdata = NULL, model = 1, fixed = ~ 1, random = NUL
                      D=1, mixed.design=mixed.design, method='MIXED', constrain=NULL, pars='values',
                      latent.regression=latent.regression, ...)
     mmnames <- colnames(mm)
+    # count items: start the item-level fixed effects from a regression of the starting
+    # (log mean) intercepts on the item design
+    if(ncol(mm) > 0L && !ncol(mmitems) && all(itemtype %in% count_itemtypes()))
+        sv <- count_fixed_starts(sv, mm, nitems=ncol(data), mmnames=mmnames)
     if(ncol(mm) > 0L){
         for(i in 1L:ncol(mm)){
             mmparnum <- sv$parnum[sv$name == mmnames[i]]
