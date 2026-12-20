@@ -1,7 +1,7 @@
 LoadPars <- function(itemtype, itemloc, lambdas, zetas, guess, upper, fulldata, J, K, nfact,
                      parprior, parnumber, estLambdas, BFACTOR = FALSE, mixed.design, customItems,
                      key, gpcm_mats, spline_args, itemnames, monopoly.k, customItemsData, item.Q,
-                     factorNames)
+                     factorNames, item_args = list())
 {
     customItemNames <- unique(names(customItems))
     if(is.null(customItemNames)) customItemNames <- 'UsElEsSiNtErNaLNaMe'
@@ -19,6 +19,7 @@ LoadPars <- function(itemtype, itemloc, lambdas, zetas, guess, upper, fulldata, 
             stop(paste0('Matricies in gpcm_mats should only have ', nfact, ' column(s)'), call.=FALSE)
         use_gpcm_mats <- as.logical(sapply(gpcm_mats, length))
     } else use_gpcm_mats <- rep(FALSE, length(itemtype))
+    item_args <- resolve_item_args(item_args, itemnames=itemnames, itemtype=itemtype)
     pars <- vector('list', J)
     guess <- logit(guess)
     upper <- logit(upper)
@@ -136,10 +137,23 @@ LoadPars <- function(itemtype, itemloc, lambdas, zetas, guess, upper, fulldata, 
                 tmp <- rbind(paste0('d1_', 1:nfact), tmp0)
                 names(val) <- c(paste('a', 1L:nfact, sep=''), as.vector(tmp))
             }
-        } else if(itemtype[i] %in% c('sequential', 'Tutz')){
-            val <- c(lambdas[i,], zetas[[i]])
-            fp <- c(estLambdas[i, ], rep(TRUE, K[i]-1L))
-            names(val) <- c(paste('a', 1L:nfact, sep=''), paste('d', 1L:(K[i]-1L), sep=''))
+        } else if(itemtype[i] %in% c('sequential', 'Tutz', 'gsequential')){
+            nb <- K[i] - 1L
+            dstart <- zetas[[i]]
+            if(item_args[[i]]$link != 'logit' || item_args[[i]]$direction != 'forward')
+                dstart <- seq_start_intercepts(colSums(fulldata[, itemloc[i]:(itemloc[i+1L] - 1L), drop=FALSE]),
+                                               link=item_args[[i]]$link,
+                                               direction=item_args[[i]]$direction, a=lambdas[i,])
+            if(itemtype[i] == 'gsequential'){
+                val <- c(rep(lambdas[i,], nb), dstart)
+                fp <- c(rep(estLambdas[i, ], nb), rep(TRUE, nb))
+                names(val) <- c(paste0('a', rep(1L:nfact, nb), '_', rep(1L:nb, each=nfact)),
+                                paste('d', 1L:nb, sep=''))
+            } else {
+                val <- c(lambdas[i,], dstart)
+                fp <- c(estLambdas[i, ], rep(TRUE, nb))
+                names(val) <- c(paste('a', 1L:nfact, sep=''), paste('d', 1L:nb, sep=''))
+            }
             if(itemtype[i] == 'Tutz'){
                 val[1L] <- 1
                 fp[1L] <- FALSE
@@ -518,9 +532,11 @@ LoadPars <- function(itemtype, itemloc, lambdas, zetas, guess, upper, fulldata, 
             next
         }
 
-        if(itemtype[i] %in% c('sequential', 'Tutz')){
-            pars[[i]] <- new('sequential',
+        if(itemtype[i] %in% c('sequential', 'Tutz', 'gsequential')){
+            pars[[i]] <- new(ifelse(itemtype[i] == 'gsequential', 'gsequential', 'sequential'),
                              par=startvalues[[i]],
+                             link=item_args[[i]]$link,
+                             direction=item_args[[i]]$direction,
                              parnames=names(freepars[[i]]),
                              nfact=nfact,
                              ncat=K[i],

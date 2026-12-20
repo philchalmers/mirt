@@ -19,21 +19,21 @@ Valid_iteminputs <- function() c('Rasch', '1PL', '2PL', '3PL', '3PLu', '4PL', '5
                                  'graded', 'grsm', 'gpcm', 'gpcmIRT', 'PCgraded',
                                  'rsm', 'nominal','PC1PL', 'PC2PL','PC3PL', '2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM',
                                  'ideal', 'lca', 'spline', 'monospline',
-                                 'monopoly', 'ggum', 'sequential', 'Tutz', 'mcm',
+                                 'monopoly', 'ggum', 'sequential', 'Tutz', 'gsequential', 'mcm',
                                  'btm', 'btmspline', Experimental_itemtypes())
 
-ordinal_itemtypes <- function() c('dich', 'fivePL', 'graded', 'gpcm', 'sequential', 'cll', 'ull',
+ordinal_itemtypes <- function() c('dich', 'fivePL', 'graded', 'gpcm', 'sequential', 'gsequential', 'cll', 'ull',
                                   'ggum', 'rating', 'spline', 'monospline', 'monopoly',
                                   'partcomp', 'rsm', 'ideal', 'gpcmIRT', 'grsmIRT',
                                   'GUM', 'PCgraded')
 
 # Indicate which functions should use the R function instead of those written in C++
-Use_R_ProbTrace <- function() c('custom', 'spline', 'monospline', 'sequential', 'Tutz', 'Luo2001', 'PCgraded', 'mcm',
+Use_R_ProbTrace <- function() c('custom', 'spline', 'monospline', 'sequential', 'Tutz', 'gsequential', 'Luo2001', 'PCgraded', 'mcm',
                                 'btm', 'btmspline',
                                 Experimental_itemtypes())
 
 Use_R_Deriv <- function() c('custom', 'rating', 'partcomp', 'nestlogit', 'spline', 'monospline', 'sequential', 'Tutz',
-                            'Luo2001', 'PCgraded', 'mcm',
+                            'gsequential', 'Luo2001', 'PCgraded', 'mcm',
                             'btm', 'btmspline', Experimental_itemtypes())
 
 #--------------------------------------------------------------------
@@ -3154,8 +3154,158 @@ setMethod(
 
 # ----------------------------------------------------------------
 
+# Sequential (continuation ratio) items. Step j = 1, ..., K-1 has the linear predictor
+# z_j = a_j' theta + d_j (a_j = a for 'sequential'/'Tutz', step-specific for 'gsequential')
+# and the step probability F(z_j), where F() is the 'link' item_args option (logit, probit,
+# or cloglog). For direction = 'forward', F(z_j) = P(x >= j | x >= j-1); for
+# direction = 'backward', F(z_j) = P(x = j | x <= j)
 setClass("sequential", contains = 'AllItemsClass',
-         representation = representation())
+         representation = representation(link='character', direction='character'),
+         prototype = prototype(link='logit', direction='forward'))
+
+setClass("gsequential", contains = 'sequential')
+
+sequential_links <- function() c('logit', 'probit', 'cloglog')
+
+# objects saved with older versions of mirt do not contain the link/direction slots
+seq_link <- function(x)
+    if(.hasSlot(x, 'link') && length(x@link)) x@link else 'logit'
+seq_direction <- function(x)
+    if(.hasSlot(x, 'direction') && length(x@direction)) x@direction else 'forward'
+
+# nfact x (K-1) matrix of step slopes
+seq_slopes <- function(x, nfact = x@nfact){
+    nb <- x@ncat - 1L
+    if(is(x, 'gsequential')) matrix(x@par[seq_len(nfact * nb)], nfact, nb)
+    else matrix(x@par[seq_len(nfact)], nfact, nb)
+}
+
+seq_intercepts <- function(x) x@par[length(x@par) - (x@ncat - 2L):0]
+
+# ncat x (K-1) indicators: log P_k = sum_j C1[k,j] log F(z_j) + C0[k,j] log(1 - F(z_j))
+seq_design <- function(ncat, direction){
+    nb <- ncat - 1L
+    k <- matrix(0L:nb, ncat, nb)
+    j <- matrix(seq_len(nb), ncat, nb, byrow=TRUE)
+    if(direction == 'forward') list(C1 = (j <= k) * 1, C0 = (j == k + 1L) * 1)
+    else list(C1 = (j == k) * 1, C0 = (j > k) * 1)
+}
+
+# log F, log(1 - F), and their first two derivatives in z, each evaluated elementwise
+seq_linkfuns <- function(z, link, derivs = TRUE){
+    switch(link,
+           logit={
+               ret <- list(logF=plogis(z, log.p=TRUE),
+                           log1mF=plogis(z, lower.tail=FALSE, log.p=TRUE))
+               if(derivs){
+                   F <- plogis(z)
+                   ret$h1 <- 1 - F
+                   ret$g1 <- -F
+                   ret$h2 <- ret$g2 <- -F * (1 - F)
+               }
+           },
+           probit={
+               ret <- list(logF=pnorm(z, log.p=TRUE),
+                           log1mF=pnorm(z, lower.tail=FALSE, log.p=TRUE))
+               if(derivs){
+                   ld <- dnorm(z, log=TRUE)
+                   r <- exp(ld - ret$logF)
+                   s <- exp(ld - ret$log1mF)
+                   ret$h1 <- r
+                   ret$h2 <- -r * (z + r)
+                   ret$g1 <- -s
+                   ret$g2 <- s * (z - s)
+               }
+           },
+           cloglog={
+               u <- exp(z)
+               ret <- list(logF=log(-expm1(-u)), log1mF=-u)
+               if(derivs){
+                   # h1 = u / (exp(u) - 1); h2 = h1 * (1 + u / (exp(-u) - 1))
+                   h1 <- ifelse(u > 0, u / expm1(u), 1)
+                   ret$h1 <- h1
+                   ret$h2 <- ifelse(u > 0, h1 * (1 + u / expm1(-u)), 0)
+                   ret$g1 <- ret$g2 <- -u
+               }
+           },
+           stop('link must be one of: ', paste(sequential_links(), collapse=', '), call.=FALSE))
+    # bounded to avoid 0 * -Inf in the design products (exp(-700) is effectively 0)
+    ret$logF <- pmax(ret$logF, -700)
+    ret$log1mF <- pmax(ret$log1mF, -700)
+    ret
+}
+
+# item_args: a list with elements named after the items, each a list of options for that item.
+# Returns one (validated, completed) list per item; NULL for items without item_args options
+resolve_item_args <- function(item_args, itemnames, itemtype){
+    if(is.null(item_args)) item_args <- list()
+    if(!is.list(item_args))
+        stop('item_args must be a list', call.=FALSE)
+    if(length(item_args)){
+        nms <- names(item_args)
+        if(is.null(nms) || any(nms == ''))
+            stop('All elements of item_args must be named after the items they apply to',
+                 call.=FALSE)
+        bad <- setdiff(nms, itemnames)
+        if(length(bad))
+            stop('item_args names do not match any item: ', paste(bad, collapse=', '),
+                 call.=FALSE)
+    }
+    ret <- vector('list', length(itemnames))
+    for(i in seq_along(itemnames)){
+        args <- item_args[[itemnames[i]]]
+        if(itemtype[i] %in% c('sequential', 'Tutz', 'gsequential')){
+            ret[[i]] <- sequential_args(args, itemnames[i])
+        } else if(length(args)){
+            stop(sprintf('item_args are not supported for itemtype \'%s\' (item %s)',
+                         itemtype[i], itemnames[i]), call.=FALSE)
+        }
+    }
+    ret
+}
+
+sequential_args <- function(args, itemname){
+    if(is.null(args)) args <- list()
+    if(!is.list(args))
+        stop(sprintf('item_args element for item %s must be a list', itemname), call.=FALSE)
+    bad <- setdiff(names(args), c('link', 'direction'))
+    if(length(bad) || (length(args) && is.null(names(args))))
+        stop(sprintf('Invalid item_args element(s) for sequential item %s: %s. Supported: link, direction',
+                     itemname, paste(bad, collapse=', ')), call.=FALSE)
+    link <- if(is.null(args$link)) 'logit' else args$link
+    direction <- if(is.null(args$direction)) 'forward' else args$direction
+    if(length(link) != 1L || !(link %in% sequential_links()))
+        stop(sprintf('item_args link for item %s must be one of: %s', itemname,
+                     paste(sequential_links(), collapse=', ')), call.=FALSE)
+    if(length(direction) != 1L || !(direction %in% c('forward', 'backward')))
+        stop(sprintf('item_args direction for item %s must be \'forward\' or \'backward\'', itemname),
+             call.=FALSE)
+    list(link=link, direction=direction)
+}
+
+# data-based starting intercepts from the observed step (continuation) proportions,
+# inflated to account for the slopes given standard normal latent traits
+seq_start_intercepts <- function(counts, link, direction, a){
+    ncat <- length(counts)
+    counts <- counts + .5
+    p <- if(direction == 'forward'){
+        sapply(seq_len(ncat - 1L), function(j) sum(counts[(j+1L):ncat]) / sum(counts[j:ncat]))
+    } else {
+        sapply(seq_len(ncat - 1L), function(j) counts[j+1L] / sum(counts[1L:(j+1L)]))
+    }
+    q <- switch(link, logit=qlogis(p), probit=qnorm(p), cloglog=log(-log1p(-p)))
+    q * sqrt(1 + sum(a^2) * ifelse(link == 'probit', 1, 1/2.89))
+}
+
+P.sequential <- function(x, Theta){
+    nb <- x@ncat - 1L
+    Z <- Theta %*% seq_slopes(x, ncol(Theta)) + matrix(seq_intercepts(x), nrow(Theta), nb, byrow=TRUE)
+    lf <- seq_linkfuns(Z, seq_link(x), derivs=FALSE)
+    C <- seq_design(x@ncat, seq_direction(x))
+    P <- exp(lf$logF %*% t(C$C1) + lf$log1mF %*% t(C$C0))
+    P[P < 1e-50] <- 1e-50
+    P
+}
 
 setMethod(
     f = "print",
@@ -3184,12 +3334,23 @@ setMethod(
     }
 )
 
+# for step-specific slopes use the average slope across the steps
+setMethod(
+    f = "ExtractLambdas",
+    signature = signature(x = 'gsequential'),
+    definition = function(x, include_fixed = TRUE){
+        pick <- if(include_fixed)
+            seq_len(x@nfact) else (x@nfixedeffects + 1):x@nfact
+        rowMeans(seq_slopes(x))[pick]
+    }
+)
+
 #extract the intercepts
 setMethod(
     f = "ExtractZetas",
     signature = signature(x = 'sequential'),
     definition = function(x){
-        x@par[length(x@par)] #intercepts
+        seq_intercepts(x)
     }
 )
 
@@ -3198,8 +3359,9 @@ setMethod(
     f = "GenRandomPars",
     signature = signature(x = 'sequential'),
     definition = function(x){
-        par <- c(rlnorm(x@nfact, meanlog=0, sdlog=.5),
-                 sort(rnorm(x@ncat-1L, sd = 2), decreasing=TRUE))
+        nslope <- length(x@par) - (x@ncat - 1L)
+        par <- c(rlnorm(nslope, meanlog=0, sdlog=.5),
+                 sort(rnorm(x@ncat-1L, sd = 2), decreasing=seq_direction(x) == 'forward'))
         x@par[x@est] <- par[x@est]
         x
     }
@@ -3210,8 +3372,9 @@ setMethod(
     f = "set_null_model",
     signature = signature(x = 'sequential'),
     definition = function(x){
-        x@par[seq_len(x@nfact)] <- 0
-        x@est[seq_len(x@nfact)] <- FALSE
+        nslope <- length(x@par) - (x@ncat - 1L)
+        x@par[seq_len(nslope)] <- 0
+        x@est[seq_len(nslope)] <- FALSE
         x
     }
 )
@@ -3221,52 +3384,38 @@ setMethod(
     f = "ProbTrace",
     signature = signature(x = 'sequential', Theta = 'matrix'),
     definition = function(x, Theta, itemexp = FALSE){
-        par <- x@par
-        a <- par[1L:ncol(Theta)]
-        d <- par[-c(1L:ncol(Theta))]
-        ncat <- length(d) + 1L
-        Z <- matrix(0, nrow(Theta), ncat - 1L)
-        for(i in seq_along(d))
-            Z[,i] <- Theta %*% a + d[i]
-        P <- matrix(0, nrow(Theta), ncat)
-        Psi <- matrix(0, nrow(Theta), ncat + 1L)
-        Psi[,1L] <- 1
-        for(i in seq_along(d))
-            Psi[,i+1L] <- 1 / (1 + exp(-Z[,i]))
-        Pkc <- t(apply(Psi, 1L, cumprod))
-        for(i in 1L:ncat)
-            P[,i] <- Pkc[,i] * (1 -  Psi[,i+1L])
-        if(itemexp) return(list(Psi=Psi, P=P))
-        P
+        P.sequential(x, Theta)
     }
 )
 
-# complete-data derivative used in parameter estimation (here it is done numerically)
-# analytic derivatives of the sequential item: with Psi_k = plogis(a'theta + d_k),
-# log P_k = sum_{j<k} log(Psi_j) + log(1 - Psi_k) (the last term absent for k = ncat)
+# analytic derivatives of the sequential item: with z_j the step linear predictors,
+# log P_k = sum_j C1[k,j] log F(z_j) + C0[k,j] log(1 - F(z_j)) (see seq_design())
 derivs.sequential <- function(x, Theta, hess = FALSE, theta = TRUE){
     nfact <- ncol(Theta)
     ncat <- x@ncat
     nb <- ncat - 1L
     npar <- length(x@par)
     N <- nrow(Theta)
-    a <- x@par[seq_len(nfact)]
-    Psi <- plogis(outer(as.vector(Theta %*% a), x@par[-seq_len(nfact)], '+'))
-    # F1[,k,j], F2[,k,j]: first/second derivative of the log P_k term in z_j
+    A <- seq_slopes(x, nfact)
+    Z <- Theta %*% A + matrix(seq_intercepts(x), N, nb, byrow=TRUE)
+    lf <- seq_linkfuns(Z, seq_link(x))
+    C <- seq_design(ncat, seq_direction(x))
+    # F1[,k,j], F2[,k,j]: first/second derivative of log P_k in z_j
     F1 <- F2 <- array(0, c(N, ncat, nb))
-    for(k in seq_len(ncat)){
-        for(j in seq_len(nb)){
-            if(j < k){
-                F1[,k,j] <- 1 - Psi[,j]
-                F2[,k,j] <- -Psi[,j] * (1 - Psi[,j])
-            } else if(j == k){
-                F1[,k,j] <- -Psi[,j]
-                F2[,k,j] <- -Psi[,j] * (1 - Psi[,j])
-            }
-        }
+    for(j in seq_len(nb)){
+        F1[,,j] <- outer(lf$h1[,j], C$C1[,j]) + outer(lf$g1[,j], C$C0[,j])
+        F2[,,j] <- outer(lf$h2[,j], C$C1[,j]) + outer(lf$g2[,j], C$C0[,j])
     }
-    # dz_j/dpar: theta for the slopes, 1 for d_j
-    X <- function(j, p) if(p <= nfact) Theta[,p] else as.numeric(p - nfact == j)
+    # dz_j/dpar: theta for the slopes of step j, 1 for d_j, 0 otherwise
+    nslope <- npar - nb
+    gseq <- is(x, 'gsequential')
+    X <- function(j, p){
+        if(p <= nslope){
+            if(gseq){
+                if((p - 1L) %/% nfact + 1L == j) Theta[,(p - 1L) %% nfact + 1L] else 0
+            } else Theta[,p]
+        } else as.numeric(p - nslope == j)
+    }
     L1 <- array(0, c(N, ncat, npar))
     for(p in seq_len(npar))
         for(j in seq_len(nb))
@@ -3279,15 +3428,16 @@ derivs.sequential <- function(x, Theta, hess = FALSE, theta = TRUE){
                 for(j in seq_len(nb))
                     L2[,,p,q] <- L2[,,q,p] <- L2[,,p,q] + F2[,,j] * (X(j, p) * X(j, q))
     }
-    P <- ProbTrace(x, Theta)
+    P <- exp(lf$logF %*% t(C$C1) + lf$log1mF %*% t(C$C0))
+    P[P < 1e-50] <- 1e-50
     ret <- logP2P(P, L1, L2)
     ret$P <- P
     if(!theta) return(ret)
     T1 <- T2 <- array(0, c(N, ncat, nfact))
     for(f in seq_len(nfact)){
         for(j in seq_len(nb)){
-            T1[,,f] <- T1[,,f] + F1[,,j] * a[f]
-            T2[,,f] <- T2[,,f] + F2[,,j] * a[f]^2
+            T1[,,f] <- T1[,,f] + F1[,,j] * A[f,j]
+            T2[,,f] <- T2[,,f] + F2[,,j] * A[f,j]^2
         }
     }
     ret$dTheta <- array(as.vector(P) * T1, dim(T1))
@@ -3307,7 +3457,7 @@ setMethod(
     }
 )
 
-# derivative of the model wft to the Theta values (done numerically here)
+# derivative of the model wft to the Theta values
 setMethod(
     f = "DerivTheta",
     signature = signature(x = 'sequential', Theta = 'matrix'),
@@ -3317,7 +3467,7 @@ setMethod(
     }
 )
 
-# derivative of the probability trace line function wrt Theta (done numerically here)
+# derivative of the probability trace line function wrt the parameters
 setMethod(
     f = "dP",
     signature = signature(x = 'sequential', Theta = 'matrix'),

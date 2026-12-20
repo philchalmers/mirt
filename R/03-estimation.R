@@ -5,7 +5,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
                        GenRandomPars = FALSE, large = FALSE,
                        survey.weights = NULL, latent.regression = NULL,
                        gpcm_mats=list(), spline_args=list(), monopoly.k=1,
-                       control = list(), ...)
+                       item_args=list(), control = list(), ...)
 {
     start.time <- proc.time()[3L]
     old_seed <- get0('.Random.seed', envir=globalenv(), inherits=FALSE)
@@ -77,6 +77,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
         stopifnot(is(large, 'logical') || is(large, 'list') || is(large, 'character'))
         opts <- makeopts(GenRandomPars=GenRandomPars,
                          hasCustomGroup=!is.null(customGroup), ...)
+        opts$item_args <- item_args
         if(opts$Moptim == 'NR'){
             if(is.null(control$tol)) control$tol <- opts$TOL/1000
             if(is.null(control$maxit)) control$maxit <- 50L
@@ -1199,7 +1200,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
                       bfactor=list(), CUSTOM.IND=CUSTOM.IND, SLOW.IND=SLOW.IND,
                       survey.weights=survey.weights, theta_lim = opts$theta_lim,
                       customGroup=customGroup, customItems=customItems,
-                      monopoly.k=monopoly.k, gpcm_mats=gpcm_mats)
+                      monopoly.k=monopoly.k, gpcm_mats=gpcm_mats, item_args=item_args)
     if(opts$method == 'EM'){
         tmp <- lapply(ESTIMATE$Etable, function(tab)
             data.frame(Theta, posterior=rowSums(tab$r1)))

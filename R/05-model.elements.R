@@ -2,7 +2,7 @@ model.elements <- function(model, factorNames, itemtype, nfactNames, nfact, J, K
                            itemloc, data, N, guess, upper, itemnames, exploratory, parprior,
                            parnumber, BFACTOR = FALSE, mixed.design, customItems, customItemsData,
                            dentype, item.Q, customGroup, key, gpcm_mats, spline_args,
-                           monopoly.k, dcIRT_nphi = NULL, groupName)
+                           monopoly.k, dcIRT_nphi = NULL, groupName, item_args = list())
 {
     hasProdTerms <- ifelse(nfact == nfactNames, FALSE, TRUE)
     prodlist <- NULL
@@ -140,7 +140,8 @@ model.elements <- function(model, factorNames, itemtype, nfactNames, nfact, J, K
                     nfact=nfact+length(prodlist), parprior=parprior, monopoly.k=monopoly.k,
                     parnumber=parnumber, estLambdas=estlam, BFACTOR=BFACTOR, item.Q=item.Q,
                     mixed.design=mixed.design, customItems=customItems, key=key, factorNames=factorNames,
-                    gpcm_mats=gpcm_mats, spline_args=spline_args, itemnames=itemnames)
+                    gpcm_mats=gpcm_mats, spline_args=spline_args, itemnames=itemnames,
+                    item_args=item_args)
 
     ret[[length(ret) + 1L]] <- LoadGroupPars(gmeans=gmeans, gcov=gcov, estgmeans=estgmeans,
                                              estgcov=estgcov, parnumber=attr(ret, 'parnumber'),

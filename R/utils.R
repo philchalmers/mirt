@@ -2483,6 +2483,7 @@ refit_settings <- function(mod){
                 key=extract.mirt(mod, 'key'),
                 gpcm_mats=extract.mirt(mod, 'gpcm_mats'),
                 monopoly.k=extract.mirt(mod, 'monopoly.k'),
+                item_args=extract.mirt(mod, 'item_args'),
                 customItems=extract.mirt(mod, 'customItems'),
                 customGroup=extract.mirt(mod, 'customGroup'))
     if(is(mod, 'SingleGroupClass')){

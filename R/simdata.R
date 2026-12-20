@@ -32,7 +32,11 @@
 #'       \code{log_lambda} values. When \code{Theta} is not supplied the latent traits are drawn from
 #'       a log-normal distribution with parameters \code{mu} and \code{sigma}}
 #'     \item{\code{'graded', 'sequential', 'Tutz'}}{\code{a} and the \eqn{K-1} intercepts in
-#'       \code{d}. For \code{'Tutz'} the slopes should be set to 1}
+#'       \code{d}. For \code{'Tutz'} the slopes should be set to 1. For sequential items the link
+#'       and direction are set with \code{item_args}}
+#'     \item{\code{'gsequential'}}{requires \code{par.list}, with the step-specific slopes
+#'       followed by the \eqn{K-1} intercepts (\code{c(a1_1, ..., a1_K-1, d1, ..., dK-1)} for
+#'       unidimensional items); see also \code{item_args}}
 #'     \item{\code{'grsm', 'grsmIRT'}}{\code{a} and the \eqn{K-1} decreasing \code{b} values in
 #'       \code{d}; the \code{c} parameter is set to 0 (shift these \code{b} values instead)}
 #'     \item{\code{'gpcm'}}{\code{a} and \eqn{K} intercepts in \code{d}, where the first is
@@ -138,6 +142,10 @@
 #' @param customItems a named list of user-defined item objects created with
 #'   \code{\link{createItem}}, where the names correspond to the \code{itemtype} inputs. The
 #'   parameters stored in the objects are used unless an element in \code{par.list} is supplied
+#' @param item_args a named list (names matching the simulated item names) or an unnamed list
+#'   with one element per item, containing the \code{item_args} options used by
+#'   \code{\link{mirt}} (e.g., \code{list(link = 'cloglog', direction = 'backward')} for
+#'   \code{'sequential'}, \code{'Tutz'}, and \code{'gsequential'} items)
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
 #' @references
@@ -453,7 +461,8 @@
 simdata <- function(a, d, N, itemtype, sigma = NULL, mu = NULL, guess = 0,
     upper = 1, rho = NULL, nominal = NULL, t = NULL, Theta = NULL, gpcm_mats = list(), returnList = FALSE,
     model = NULL, equal.K = TRUE, which.items = NULL, mins = 0, lca_cats = NULL, prob.list = NULL,
-    par.list = NULL, spline_args = list(), monopoly.k = 1L, customItems = list())
+    par.list = NULL, spline_args = list(), monopoly.k = 1L, customItems = list(),
+    item_args = list())
 {
     if(!is.null(prob.list))
         return(simdata_prob.list(prob.list, mins=mins))
@@ -529,6 +538,7 @@ simdata <- function(a, d, N, itemtype, sigma = NULL, mu = NULL, guess = 0,
                             lca_cat=if(!is.null(lca_cats)) lca_cats[i],
                             par=par.list[[i]], monopoly.k=monopoly.k[i],
                             spline_args=simdata_spline_args(spline_args, i, itemnames[i]),
+                            item_args=simdata_spline_args(item_args, i, itemnames[i]),
                             customItem=customItems[[itemtype[i]]], Theta=Theta, item=i)
         P <- ProbTrace(obj, Theta)
         data[,i] <- respSample(P)
@@ -629,7 +639,7 @@ simdata_itemclass <- function(itemtype, customItems){
     ret[ret %in% Luo2001Set()] <- 'Luo2001'
     ret[custom] <- 'custom'
     valid <- c('Rasch', 'dich', 'fivePL', 'cll', 'ull', 'graded', 'rating', 'grsmIRT',
-               'gpcm', 'gpcmIRT', 'sequential', 'nominal', 'mcm', 'nestlogit', 'partcomp',
+               'gpcm', 'gpcmIRT', 'sequential', 'gsequential', 'nominal', 'mcm', 'nestlogit', 'partcomp',
                'PCgraded', 'ideal', 'lca', 'spline', 'monopoly', 'ggum', 'Luo2001', 'custom')
     bad <- !(ret %in% valid)
     if(any(bad))
@@ -653,6 +663,7 @@ simdata_ncat_from_par <- function(cls, par, nfact, mat = FALSE, k = 1L){
     K <- switch(cls,
                 dich=, fivePL=, cll=, ideal=, partcomp=, spline=2,
                 graded=, sequential=np - nfact + 1,
+                gsequential=np / (nfact + 1) + 1,
                 rating=, grsmIRT=, gpcmIRT=, Luo2001=np - nfact,
                 gpcm=if(mat) (np - nfact) / (nfact + 1) else (np - nfact) / 2,
                 nominal=(np - nfact) / 2,
@@ -672,7 +683,8 @@ simdata_ncat_from_par <- function(cls, par, nfact, mat = FALSE, k = 1L){
 
 # construct a single item object used to simulate data
 simdata_item <- function(cls, itemtype, a, d, guess, upper, nominal, t, rho, gpcm_mat,
-                         lca_cat, par, monopoly.k, spline_args, customItem, Theta, item){
+                         lca_cat, par, monopoly.k, spline_args, customItem, Theta, item,
+                         item_args = list()){
     nona <- function(x) as.vector(x[!is.na(x)])
     nfact <- length(a)
     err <- function(...) stop(paste0('Item ', item, ' (', itemtype, '): ', ...), call.=FALSE)
@@ -730,6 +742,7 @@ simdata_item <- function(cls, itemtype, a, d, guess, upper, nominal, t, rho, gpc
             },
             ull=c(a, d),
             graded=, sequential=c(a, d),
+            gsequential=need_par(),
             rating=, gpcmIRT=c(a, d, 0),
             grsmIRT={
                 if(K > 2L && any(diff(d) >= 0)) err('d (the b values) must be strictly decreasing')
@@ -849,6 +862,11 @@ simdata_item <- function(cls, itemtype, a, d, guess, upper, nominal, t, rho, gpc
         obj@fixed.ind <- integer(0)
     }
     if(cls == 'monopoly') obj@k <- as.integer(monopoly.k)
+    if(cls %in% c('sequential', 'gsequential')){
+        sargs <- sequential_args(item_args, paste0('Item_', item))
+        obj@link <- sargs$link
+        obj@direction <- sargs$direction
+    } else if(length(item_args)) err('item_args are only supported for sequential-type items')
     if(cls == 'spline'){
         sa <- function(nm, default = NULL)
             if(!is.null(spline_args[[nm]])) spline_args[[nm]] else default

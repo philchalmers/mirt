@@ -57,7 +57,8 @@ extract.group <- function(x, group){
     pick <- if(is(x, 'MultipleGroupClass'))
         groupvec == groupNames[group] else rep(TRUE, length(groupvec))
     if(!any(pick)) pick <- rep(TRUE, nrow(dat))
-    sv <- mirt(dat[pick, ], nfact, itemtype=itemtype,
+    item_args <- extract.mirt(x, 'item_args')
+    sv <- mirt(dat[pick, ], nfact, itemtype=itemtype, item_args=item_args,
                 pars = 'values', technical = list(customK = K))
     sv$value <- vals$value
     sv$est <- vals$est
@@ -68,7 +69,7 @@ extract.group <- function(x, group){
         for(i in length(constrain):1L)
             if(!all(constrain[[i]] %in% parnum)) constrain[[i]] <- NULL
     }
-    mod <- mirt(dat[pick, ], nfact, itemtype=itemtype,
+    mod <- mirt(dat[pick, ], nfact, itemtype=itemtype, item_args=item_args,
                 pars = sv, technical = list(customK = K, warn=FALSE, mins=mins),
                 TOL = NaN, quadpts=1L, constrain=constrain)
     return(mod)

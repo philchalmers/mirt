@@ -1862,6 +1862,21 @@ mirt2traditional <- function(x, vcov, nfact){
         }
         names(par) <- c(a.nms, paste0('b', 2:ncat-1L))
         index <- delta_index
+    } else if(cls %in% c('sequential', 'gsequential')){
+        # b_k = -d_k / a_k, where a_k is the slope of step k (common for 'sequential')
+        nb <- ncat - 1L
+        nslope <- length(par) - nb
+        fns <- vector('list', length(par))
+        delta_index <- as.list(rep(NA, length(par)))
+        for(k in seq_len(nb)){
+            apos <- if(cls == 'gsequential') (k - 1L) * nfact + which.a else which.a
+            fns[[nslope + k]] <- function(par, index, opar) -par[2]/par[1]
+            delta_index[[nslope + k]] <- c(apos, nslope + k)
+            par[nslope + k] <- -opar[nslope + k]/opar[apos]
+        }
+        names(par) <- c(if(cls == 'gsequential') x@parnames[seq_len(nslope)] else a.nms,
+                        paste0('b', seq_len(nb)))
+        index <- delta_index
     } else if(cls == 'gpcm'){
         fns <- vector('list', ncat+nfact)
         for(i in 2L:ncat-1L){
@@ -2017,7 +2032,7 @@ mirt2traditional <- function(x, vcov, nfact){
     names(x@est) <- names(par)
     x@parnames <- names(x@par)
     if(!valid_vcov(vcov) || !(cls %in% c('dich', 'graded', 'gpcm', 'nominal', 'nestlogit', 'Luo2001', 'mcm',
-                                      'btm'))){
+                                      'btm', 'sequential', 'gsequential'))){
         x@SEpar <- numeric()
     } else {
         vpick <- subset_vcov(xorg, vcov)

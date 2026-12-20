@@ -28,7 +28,8 @@ simdata(
   par.list = NULL,
   spline_args = list(),
   monopoly.k = 1L,
-  customItems = list()
+  customItems = list(),
+  item_args = list()
 )
 }
 \arguments{
@@ -61,7 +62,11 @@ be used}
       \code{log_lambda} values. When \code{Theta} is not supplied the latent traits are drawn from
       a log-normal distribution with parameters \code{mu} and \code{sigma}}
     \item{\code{'graded', 'sequential', 'Tutz'}}{\code{a} and the \eqn{K-1} intercepts in
-      \code{d}. For \code{'Tutz'} the slopes should be set to 1}
+      \code{d}. For \code{'Tutz'} the slopes should be set to 1. For sequential items the link
+      and direction are set with \code{item_args}}
+    \item{\code{'gsequential'}}{requires \code{par.list}, with the step-specific slopes
+      followed by the \eqn{K-1} intercepts (\code{c(a1_1, ..., a1_K-1, d1, ..., dK-1)} for
+      unidimensional items); see also \code{item_args}}
     \item{\code{'grsm', 'grsmIRT'}}{\code{a} and the \eqn{K-1} decreasing \code{b} values in
       \code{d}; the \code{c} parameter is set to 0 (shift these \code{b} values instead)}
     \item{\code{'gpcm'}}{\code{a} and \eqn{K} intercepts in \code{d}, where the first is
@@ -186,6 +191,11 @@ polynomial for \code{'monopoly'} items. Default is 1}
 \item{customItems}{a named list of user-defined item objects created with
 \code{\link{createItem}}, where the names correspond to the \code{itemtype} inputs. The
 parameters stored in the objects are used unless an element in \code{par.list} is supplied}
+
+\item{item_args}{a named list (names matching the simulated item names) or an unnamed list
+with one element per item, containing the \code{item_args} options used by
+\code{\link{mirt}} (e.g., \code{list(link = 'cloglog', direction = 'backward')} for
+\code{'sequential'}, \code{'Tutz'}, and \code{'gsequential'} items)}
 }
 \description{
 Simulates response patterns for compensatory and noncompensatory MIRT models

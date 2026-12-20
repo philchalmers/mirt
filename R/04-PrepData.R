@@ -128,7 +128,8 @@ PrepData <- function(data, model, itemtype, guess, upper, gpcm_mats, opts,
                            customItems=customItems, customItemsData=customItemsData,
                            customGroup=customGroup, key=key, groupName=groupName,
                            gpcm_mats=gpcm_mats, spline_args=spline_args, monopoly.k=monopoly.k,
-                           dcIRT_nphi=dcIRT_nphi, dentype=dentype, item.Q=item.Q)
+                           dcIRT_nphi=dcIRT_nphi, dentype=dentype, item.Q=item.Q,
+                           item_args=opts$item_args)
     prodlist <- attr(pars, 'prodlist')
     exploratory <- attr(pars, 'exploratory')
     if(is(pars[[1L]], 'numeric') || is(pars[[1L]], 'logical')){

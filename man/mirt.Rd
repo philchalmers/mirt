@@ -39,6 +39,7 @@ mirt(
   solnp_args = list(),
   nloptr_args = list(),
   spline_args = list(),
+  item_args = list(),
   control = list(),
   technical = list(),
   ...
@@ -99,6 +100,10 @@ model will be fit unless otherwise specified}
     \item \code{'sequential'} - multidimensional sequential response model (Tutz, 1990) in slope-intercept form
     \item \code{'Tutz'} - same as the \code{'sequential'} itemtype, except the slopes are fixed to 1
       and the latent variance terms are freely estimated (similar to the \code{'Rasch'} itemtype input)
+    \item \code{'gsequential'} - generalized sequential (continuation ratio) model with
+      step-specific slopes. The \code{'sequential'}, \code{'Tutz'}, and \code{'gsequential'}
+      itemtypes contain the continuation ratio models, where the link function and direction
+      of the steps can be modified via \code{item_args}
     \item \code{'PC1PL'}, \code{'PC2PL'}, and \code{'PC3PL'} - 1-3 parameter partially compensatory model.
       Note that constraining the slopes to be equal across items will also reduce the model to
       Embretson's (a.k.a. Whitely's) multicomponent model (1980), while for \code{'PC1PL'} the
@@ -379,6 +384,21 @@ function for equality constraints, inequality constraints, etc}
 
   This code input changes the \code{bs()} splines function to have a \code{degree = 4} input,
   while the second element changes to the \code{ns()} function with knots set a \code{c(-2, 2)}}
+
+\item{item_args}{a named list of lists containing additional options for specific items,
+where the names refer to the item names and the internal lists contain the options
+for that item. Currently supported for the \code{'sequential'}, \code{'Tutz'}, and
+\code{'gsequential'} itemtypes, which accept
+\describe{
+  \item{link}{the step function: \code{'logit'} (default), \code{'probit'}, or \code{'cloglog'}}
+  \item{direction}{\code{'forward'} (default) or \code{'backward'} continuation ratios}
+}
+For example, \code{item_args = list(item1 = list(link = 'cloglog'))}, or to apply the same
+options to all items use
+\code{setNames(rep(list(list(link = 'probit')), ncol(data)), colnames(data))}.
+These options are stored in the item objects but not in the starting values
+\code{data.frame}, so the same \code{item_args} must be supplied when passing a modified
+\code{pars} input}
 
 \item{control}{a list passed to the respective optimizers (i.e., \code{optim()}, \code{nlminb()},
 etc). Additional arguments have been included for the \code{'NR'} optimizer: \code{'tol'}
@@ -733,15 +753,37 @@ number of categories (using \eqn{k} for specific category instances).
      is analogous to the relationship between the graded model and the grsm (with an additional
      constraint regarding the fixed discrimination parameters).
    }
-   \item{sequential/Tutz}{
+   \item{sequential/Tutz/gsequential}{
     The multidimensional sequential response model has the form
     \deqn{P(x = k | \theta, \psi) = \prod (1 - F(a_1 \theta_1 + a_2 \theta_2 + d_{sk}))
       F(a_1 \theta_1 + a_2 \theta_2 + d_{jk})}
-    where \eqn{F(\cdot)} is the cumulative logistic function.
+    where \eqn{F(\cdot)} is the cumulative logistic function. More formally, with
+    \eqn{z_j = a_1 \theta_1 + a_2 \theta_2 + d_j} for the \eqn{j = 1, \dots, K-1} steps,
+    \deqn{F(z_j) = P(x \ge j | x \ge j - 1, \theta, \psi)}
+    is the probability of continuing past step \eqn{j} given that it was reached, so that
+    \eqn{P(x = k | \theta, \psi) = [1 - F(z_{k+1})] \prod_{j \le k} F(z_j)}
+    (the bracketed term is omitted for the highest category).
     The Tutz variant of this model (Tutz, 1990) (via \code{itemtype = 'Tutz'})
     assumes that the slope terms are all equal to 1 and the latent
     variance terms are estimated (i.e., is a Rasch variant).
 
+    The continuation ratio (CR) model is a special case of this model: the default
+    \code{'sequential'} item is the (forward, logit) CR model, and \code{'Tutz'} is the
+    one-parameter CR model. Other members of the CR family are available through
+    \code{item_args}. The \code{link} element changes \eqn{F(\cdot)} to the
+    cumulative normal (\code{'probit'}) or complementary log-log
+    (\code{F(z) = 1 - exp(-exp(z))}; \code{'cloglog'}) function, where the forward cloglog
+    CR model is equivalent to a graded model with a cloglog link (Laara and Matthews, 1985).
+    Setting \code{direction = 'backward'} instead defines the steps from the top
+    of the scale, \eqn{F(z_j) = P(x = j | x \le j, \theta, \psi)}, so that
+    \eqn{P(x = k | \theta, \psi) = F(z_k) \prod_{j > k} [1 - F(z_j)]}, where
+    \eqn{F(z_0) = 1}.
+
+    Finally, \code{itemtype = 'gsequential'} is the generalized CR model, where each step
+    has its own slopes, \eqn{z_j = a_{1j} \theta_1 + a_{2j} \theta_2 + d_j}. The slope
+    for factor \eqn{f} at step \eqn{j} is labeled \code{af_j} (e.g., \code{a1_2}).
+    The traditional IRT parameterization (\code{coef(mod, IRTpars = TRUE)}) for
+    unidimensional sequential items uses the step difficulties \eqn{b_j = -d_j / a_j}
   }
   \item{ideal}{
     The ideal point model has the form, with the upper bound constraint on \eqn{d} set to 0:
@@ -1171,6 +1213,24 @@ splmod <- mirt(dat, 1, 'btmspline', technical = list(customK = rep(11, 5)),
                spline_args = list(Task1 = list(fun = 'iSpline', df = 4)))
 anova(btmmod, splmod)
 itemplot(splmod, 1, type = 'score')
+
+###########
+# Continuation ratio (CR) models via the sequential itemtypes
+crmod <- mirt(Science, 1, 'sequential') # forward logit CR model
+coef(crmod, simplify = TRUE, IRTpars = TRUE) # step difficulties b = -d/a
+
+# same link and direction options for all items
+cr_args <- function(...) setNames(rep(list(list(...)), ncol(Science)), colnames(Science))
+crcll <- mirt(Science, 1, 'sequential', item_args = cr_args(link = 'cloglog'))
+crback <- mirt(Science, 1, 'sequential', item_args = cr_args(direction = 'backward'))
+anova(crmod, crcll)
+anova(crmod, crback)
+
+# generalized CR model with step-specific slopes
+gcrmod <- mirt(Science, 1, 'gsequential')
+coef(gcrmod, simplify = TRUE)
+anova(crmod, gcrmod)
+itemplot(gcrmod, 1)
 
 ###########
 # using the MH-RM algorithm
@@ -1681,8 +1741,14 @@ Multiple Group Analysis. \emph{Psychometrika, 81}, 434-460.
 Fischer, G. H. (1983). Logistic latent trait models with linear constraints.
 \emph{Psychometrika, 48}, 3-26.
 
+Hemker, B. T., van der Ark, L. A., & Sijtsma, K. (2001). On measurement properties of
+continuation ratio models. \emph{Psychometrika, 66}, 487-506.
+
 Hoijtink H. (1990). PARELLA: Measurement of latent traits by proximity items.
 The Netherlands: University of Groningen.
+
+Laara, E. & Matthews, J. N. S. (1985). The equivalence of two models for ordinal data.
+\emph{Biometrika, 72}, 206-207.
 
 Lord, F. M. & Novick, M. R. (1968). Statistical theory of mental test scores. Addison-Wesley.
 

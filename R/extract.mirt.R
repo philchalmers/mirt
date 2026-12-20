@@ -185,6 +185,7 @@ extract.mirt <- function(x, what, item = 1, ...){
                   customItems=x@Internals$customItems,
                   gpcm_mats=x@Internals$gpcm_mats,
                   monopoly.k=x@Internals$monopoly.k,
+                  item_args=x@Internals$item_args,
                   grsm.block=x@Data$grsm.block,
                   rsm.block=x@Data$rsm.block,
                   exploratory=x@Options$exploratory,
