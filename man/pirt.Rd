@@ -205,9 +205,9 @@ as <- cbind(rep(c(2.63, 1.63, 1.38), each=5),
 as
 
 set.seed(8675309)
-diffs <- t(apply(matrix(runif(20*4, .5, 1), 20), 1, cumsum))
+diffs <- t(apply(matrix(runif(15*4, .5, 1), 15), 1, cumsum))
 diffs <- -(diffs - rowMeans(diffs))
-d <- diffs + rnorm(20)
+d <- diffs + rnorm(15)
 nitems <- nrow(d)
 nfact <- ncol(as)
 dat <- simdata(as, d, 10000, itemtype='graded')
