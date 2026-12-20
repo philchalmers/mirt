@@ -102,7 +102,11 @@ a user input matrix of \(\theta\)'s.</p>
 <span>  which.items <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  mins <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  lca_cats <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  prob.list <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  prob.list <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  par.list <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  spline_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  monopoly.k <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  customItems <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -129,23 +133,94 @@ be used</p></dd>
 
 <dt id="arg-itemtype">itemtype<a class="anchor" aria-label="anchor" href="#arg-itemtype"></a></dt>
 <dd><p>a character vector of length <code>nrow(a)</code> (or 1, if all the item types are
-  the same) specifying the type of items to simulate. Inputs can either be the same as
-  the inputs found in the <code>itemtype</code> argument in <code><a href="mirt.html">mirt</a></code> or the
-  internal classes defined by the package. Typical <code>itemtype</code> inputs that
-  are passed to <code><a href="mirt.html">mirt</a></code> are used then these will be converted into
-  the respective internal classes automatically.</p>
-<p>If the internal class of the object is specified instead, the inputs can
-  be <code>'dich', 'graded', 'gpcm', 'sequential', 'nominal', 'nestlogit', 'partcomp', 'gumm'</code>,
-  <code>'lca'</code>, and all the models under the Luo (2001) family (see <code><a href="mirt.html">mirt</a></code>),
-  for dichotomous, graded, generalized partial credit, sequential,
-  nominal, nested logit, partially compensatory,
-  generalized graded unfolding model, latent class analysis model, and ordered unfolding models.
-  Note that for the gpcm, nominal, and nested logit models there should
-  be as many parameters as desired categories, however to parametrized them for meaningful
-  interpretation the first category intercept should
-  equal 0 for these models (second column for <code>'nestlogit'</code>, since first column is for the
-  correct item traceline). For nested logit models the 'correct' category is always the lowest
-  category (i.e., == 1). It may be helpful to use <code><a href="mod2values.html">mod2values</a></code> on data-sets that
+  the same) specifying the type of items to simulate. Every <code>itemtype</code> accepted by
+  <code><a href="mirt.html">mirt</a></code> is supported (as are the internal class names, such as <code>'dich'</code>,
+  <code>'partcomp'</code>, <code>'nestlogit'</code>, <code>'rating'</code>, <code>'fivePL'</code>, <code>'cll'</code>,
+  <code>'ull'</code>, and <code>'Luo2001'</code>), as well as the names of user-defined items
+  passed through <code>customItems</code>. The parameters for each item are taken from the
+  inputs listed below, or alternatively from the respective element in <code>par.list</code>.</p>
+<p></p><dl><dt><code>'Rasch', '1PL', '2PL', '3PL', '3PLu', '4PL'</code></dt>
+<dd><p><code>a</code>, a single
+      intercept in <code>d</code>, <code>guess</code>, and <code>upper</code>. <code>'Rasch'</code> items with more
+      than one value in <code>d</code> are simulated as <code>'gpcm'</code> items</p></dd>
+
+    <dt><code>'5PL'</code></dt>
+<dd><p>requires <code>par.list</code>, with elements <code>c(a1, d, g, u, logS)</code></p></dd>
+
+    <dt><code>'CLL'</code></dt>
+<dd><p>a single intercept in <code>d</code>, where \(b = -d\); <code>a</code> is not used</p></dd>
+
+    <dt><code>'ULL'</code></dt>
+<dd><p><code>a</code> is used for the <code>eta</code> parameter and <code>d</code> for the
+      <code>log_lambda</code> values. When <code>Theta</code> is not supplied the latent traits are drawn from
+      a log-normal distribution with parameters <code>mu</code> and <code>sigma</code></p></dd>
+
+    <dt><code>'graded', 'sequential', 'Tutz'</code></dt>
+<dd><p><code>a</code> and the \(K-1\) intercepts in
+      <code>d</code>. For <code>'Tutz'</code> the slopes should be set to 1</p></dd>
+
+    <dt><code>'grsm', 'grsmIRT'</code></dt>
+<dd><p><code>a</code> and the \(K-1\) decreasing <code>b</code> values in
+      <code>d</code>; the <code>c</code> parameter is set to 0 (shift these <code>b</code> values instead)</p></dd>
+
+    <dt><code>'gpcm'</code></dt>
+<dd><p><code>a</code> and \(K\) intercepts in <code>d</code>, where the first is
+      typically 0. Optionally uses <code>gpcm_mats</code> for the scoring functions</p></dd>
+
+    <dt><code>'gpcmIRT', 'rsm'</code></dt>
+<dd><p><code>a</code> and the \(K-1\) <code>b</code> values in <code>d</code>;
+      <code>c</code> is set to 0</p></dd>
+
+    <dt><code>'nominal'</code></dt>
+<dd><p><code>a</code>, \(K\) intercepts in <code>d</code>, and \(K\) slopes in
+      <code>nominal</code></p></dd>
+
+    <dt><code>'2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM'</code></dt>
+<dd><p>the first column of <code>d</code> is the
+      intercept of the correct response (with <code>guess</code> and <code>upper</code>), while the
+      remaining columns of <code>d</code> and <code>nominal</code> contain the intercepts and slopes of the
+      nominal model for the distractors. The 'correct' category is always the lowest
+      category (i.e., == 1)</p></dd>
+
+    <dt><code>'mcm'</code></dt>
+<dd><p><code>a</code>, the \(K+1\) intercepts <code>d0, ..., dK</code> in <code>d</code>,
+      the \(K+1\) slopes <code>ak0, ..., akK</code> in <code>nominal</code>, and the \(K\) values
+      <code>t1, ..., tK</code> in <code>t</code> (default is 0 for all, i.e., equal guessing).
+      The first element of each is for the latent 'don't know' category</p></dd>
+
+    <dt><code>'PC1PL', 'PC2PL', 'PC3PL'</code></dt>
+<dd><p><code>a</code>, one intercept in <code>d</code> per factor,
+      and <code>guess</code></p></dd>
+
+    <dt><code>'PCgraded'</code></dt>
+<dd><p><code>a</code>, and in <code>d</code> the \(K-1\) decreasing intercepts for
+      each factor with a non-zero slope, stacked factor by factor</p></dd>
+
+    <dt><code>'ideal'</code></dt>
+<dd><p><code>a</code> and a single negative intercept in <code>d</code></p></dd>
+
+    <dt><code>'lca'</code></dt>
+<dd><p><code>a</code> only (<code>d</code> is not used); see <code>lca_cats</code>. Items with
+      more than two categories require <code>par.list</code></p></dd>
+
+    <dt><code>'spline', 'monospline'</code></dt>
+<dd><p>requires <code>par.list</code> containing the spline
+      coefficients, and optionally <code>spline_args</code></p></dd>
+
+    <dt><code>'monopoly'</code></dt>
+<dd><p>requires <code>par.list</code>, with elements
+      <code>c(omega, xi1, ..., alpha1, tau1, ...)</code>; see also <code>monopoly.k</code></p></dd>
+
+    <dt><code>'ggum'</code></dt>
+<dd><p><code>a</code>, the <code>b</code> values in <code>d</code> (one per factor), and the
+      <code>t</code> values in <code>t</code>, which also determine the number of categories</p></dd>
+
+    <dt><code>'alm', 'galm', 'hcm', 'ghcm', 'paralla', 'gparalla', 'sslm', 'gsslm'</code></dt>
+<dd><p><code>a</code>,
+      a single intercept in <code>d</code>, and the positive values in <code>rho</code></p></dd>
+
+
+</dl><p>It may be helpful to use <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></code> or <code><a href="mod2values.html">mod2values</a></code> on models that
   have already been estimated to understand the itemtypes more intimately</p></dd>
 
 
@@ -180,12 +255,14 @@ acceptance. All values must be positive</p></dd>
 Should be the dimensions as the intercept specification with one less column, with <code>NA</code>
 in locations where not applicable. Note that during estimation the first slope will be
 constrained to 0 and the last will be constrained to the number of categories minus 1,
-so it is best to set these as the values for the first and last categories as well</p></dd>
+so it is best to set these as the values for the first and last categories as well.
+Also used for the <code>ak</code> slopes of <code>'mcm'</code> items</p></dd>
 
 
 <dt id="arg-t">t<a class="anchor" aria-label="anchor" href="#arg-t"></a></dt>
-<dd><p>matrix of t-values for the 'ggum' itemtype, where each row corresponds to a given item.
-Also determines the number of categories, where <code>NA</code> can be used for non-applicable categories</p></dd>
+<dd><p>matrix of t-values for the 'ggum' and 'mcm' itemtypes, where each row corresponds to a
+given item. For 'ggum' this also determines the number of categories, where <code>NA</code> can be used
+for non-applicable categories</p></dd>
 
 
 <dt id="arg-theta">Theta<a class="anchor" aria-label="anchor" href="#arg-theta"></a></dt>
@@ -239,6 +316,39 @@ then it is assumed that 2 categories should be generated for each item</p></dd>
 <dd><p>an optional list containing matrix/data.frames of probabilities values for
 each category to be simulated. This is useful when creating customized probability functions
 to be sampled from</p></dd>
+
+
+<dt id="arg-par-list">par.list<a class="anchor" aria-label="anchor" href="#arg-par-list"></a></dt>
+<dd><p>an optional list with one element per item containing the full vector of
+item parameters, in the same order and on the same scale as reported by
+<code>coef(mod)</code> (e.g., <code>g</code> and <code>u</code> on the probability scale).
+When an element is supplied the respective rows of <code>a</code>, <code>d</code>, <code>guess</code>,
+etc are ignored for that item; elements set to <code>NULL</code> use these inputs instead.
+This is the most general way to define items, and is required for itemtypes with
+parameters that have no counterpart in the other inputs (<code>'5PL'</code>, <code>'spline'</code>,
+<code>'monospline'</code>, <code>'monopoly'</code>, and <code>'lca'</code> items with more than two categories).
+If <code>a</code> is omitted the number of factors is taken from <code>Theta</code>, <code>sigma</code>,
+or <code>mu</code></p></dd>
+
+
+<dt id="arg-spline-args">spline_args<a class="anchor" aria-label="anchor" href="#arg-spline-args"></a></dt>
+<dd><p>a named list (names matching the simulated item names, <code>'Item_1'</code>,
+<code>'Item_2'</code>, etc) or an unnamed list with one element per item, specifying the spline
+basis for <code>'spline'</code> items. Uses the same elements as <code>spline_args</code> in
+<code><a href="mirt.html">mirt</a></code> (<code>fun</code>, <code>df</code>, <code>knots</code>, <code>degree</code>, <code>intercept</code>), plus
+<code>Boundary.knots</code> (default <code>c(-6, 6)</code>, matching the default quadrature range used
+during estimation)</p></dd>
+
+
+<dt id="arg-monopoly-k">monopoly.k<a class="anchor" aria-label="anchor" href="#arg-monopoly-k"></a></dt>
+<dd><p>an integer vector (or single value) indicating the degree of the monotone
+polynomial for <code>'monopoly'</code> items. Default is 1</p></dd>
+
+
+<dt id="arg-customitems">customItems<a class="anchor" aria-label="anchor" href="#arg-customitems"></a></dt>
+<dd><p>a named list of user-defined item objects created with
+<code><a href="createItem.html">createItem</a></code>, where the names correspond to the <code>itemtype</code> inputs. The
+parameters stored in the objects are used unless an element in <code>par.list</code> is supplied</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -532,7 +642,6 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span>  $ itemobjects:List of 4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ :Formal class 'dich' [package "mirt"] with 23 slots</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. ..@ par          : num [1:4] 0.863 -1 -999 999</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. .. ..- attr(*, "na.action")= 'omit' int [1:3] 3 4 5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. ..@ SEpar        : num(0) </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. ..@ parnames     : chr(0) </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. ..@ est          : logi(0) </span>
@@ -557,7 +666,6 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. ..@ prior_2      : num(0) </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ :Formal class 'dich' [package "mirt"] with 23 slots</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. ..@ par          : num [1:4] 1.25 1.5 -999 999</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. .. ..- attr(*, "na.action")= 'omit' int [1:3] 3 4 5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. ..@ SEpar        : num(0) </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. ..@ parnames     : chr(0) </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. ..@ est          : logi(0) </span>
@@ -582,7 +690,6 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. ..@ prior_2      : num(0) </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ :Formal class 'dich' [package "mirt"] with 23 slots</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. ..@ par          : num [1:4] 1.02 0 -999 999</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. .. ..- attr(*, "na.action")= 'omit' int [1:3] 3 4 5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. ..@ SEpar        : num(0) </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. ..@ parnames     : chr(0) </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   .. .. ..@ est          : logi(0) </span>
@@ -725,6 +832,31 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="co"># mod &lt;- mirt(dat, 1, 'hcm')</span></span></span>
 <span class="r-in"><span><span class="co"># list(est=coef(mod, simplify=TRUE)$items, pop=cbind(a, d, log(rho)))</span></span></span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co">### Itemtypes with additional parameters can be supplied via par.list, using the</span></span></span>
+<span class="r-in"><span><span class="co"># same parameter order and scale as coef(mod)</span></span></span>
+<span class="r-in"><span><span class="va">nitems</span> <span class="op">&lt;-</span> <span class="fl">10</span></span></span>
+<span class="r-in"><span><span class="va">par.list</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="va">nitems</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span></span></span>
+<span class="r-in"><span>   <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Lognormal.html" class="external-link">rlnorm</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">.2</span>, <span class="fl">.2</span><span class="op">)</span>, d <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>, g <span class="op">=</span> <span class="fl">.1</span>, u <span class="op">=</span> <span class="fl">.95</span>, logS <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">simdata</span><span class="op">(</span>par.list<span class="op">=</span><span class="va">par.list</span>, N<span class="op">=</span><span class="fl">1000</span>, itemtype<span class="op">=</span><span class="st">'5PL'</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># par.list also mixes with the standard inputs (NULL elements use a, d, etc)</span></span></span>
+<span class="r-in"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Lognormal.html" class="external-link">rlnorm</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">.2</span>, <span class="fl">.2</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">pl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="cn">NULL</span>, <span class="cn">NULL</span>, <span class="cn">NULL</span>, <span class="cn">NULL</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a1 <span class="op">=</span> <span class="fl">1</span>, d <span class="op">=</span> <span class="op">-</span><span class="fl">.5</span>, g <span class="op">=</span> <span class="fl">.2</span>, u <span class="op">=</span> <span class="fl">1</span>, logS <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">simdata</span><span class="op">(</span><span class="va">a</span>, <span class="va">d</span>, N<span class="op">=</span><span class="fl">1000</span>, itemtype <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">'2PL'</span>, <span class="fl">4</span><span class="op">)</span>, <span class="st">'5PL'</span><span class="op">)</span>, par.list<span class="op">=</span><span class="va">pl</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># simulate from the coefficients of a fitted model (here, a monotonic polynomial model)</span></span></span>
+<span class="r-in"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">Science</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">'monopoly'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">cfs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">pl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="va">cfs</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="st">'par'</span>, <span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">simdata</span><span class="op">(</span>par.list<span class="op">=</span><span class="va">pl</span>, N<span class="op">=</span><span class="fl">1000</span>, itemtype<span class="op">=</span><span class="st">'monopoly'</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co">### Thissen-Steinberg (1984) multiple-choice model with 4 options, option 3 keyed</span></span></span>
+<span class="r-in"><span><span class="va">nominal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">.5</span>, <span class="op">-</span><span class="fl">.25</span>, <span class="fl">4</span>, <span class="op">-</span><span class="fl">.5</span><span class="op">)</span>, <span class="fl">5</span>, <span class="fl">5</span>, byrow<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">.5</span>, <span class="op">-</span><span class="fl">.5</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fl">5</span>, <span class="fl">5</span>, byrow<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">simdata</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span>, <span class="va">d</span>, <span class="fl">1000</span>, <span class="st">'mcm'</span>, nominal<span class="op">=</span><span class="va">nominal</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># mod &lt;- mirt(dat, 1, 'mcm', key=rep(3, 5))</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">######</span></span></span>
 <span class="r-in"><span><span class="co"># prob.list example</span></span></span>

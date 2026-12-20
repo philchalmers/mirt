@@ -27,7 +27,11 @@ simdata(
   which.items = NULL,
   mins = 0,
   lca_cats = NULL,
-  prob.list = NULL
+  prob.list = NULL,
+  par.list = NULL,
+  spline_args = list(),
+  monopoly.k = 1L,
+  customItems = list()
 )
 ```
 
@@ -53,33 +57,116 @@ simdata(
 - itemtype:
 
   a character vector of length `nrow(a)` (or 1, if all the item types
-  are the same) specifying the type of items to simulate. Inputs can
-  either be the same as the inputs found in the `itemtype` argument in
-  [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) or the
-  internal classes defined by the package. Typical `itemtype` inputs
-  that are passed to
-  [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) are
-  used then these will be converted into the respective internal classes
-  automatically.
+  are the same) specifying the type of items to simulate. Every
+  `itemtype` accepted by
+  [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) is
+  supported (as are the internal class names, such as `'dich'`,
+  `'partcomp'`, `'nestlogit'`, `'rating'`, `'fivePL'`, `'cll'`, `'ull'`,
+  and `'Luo2001'`), as well as the names of user-defined items passed
+  through `customItems`. The parameters for each item are taken from the
+  inputs listed below, or alternatively from the respective element in
+  `par.list`.
 
-  If the internal class of the object is specified instead, the inputs
-  can be
-  `'dich', 'graded', 'gpcm', 'sequential', 'nominal', 'nestlogit', 'partcomp', 'gumm'`,
-  `'lca'`, and all the models under the Luo (2001) family (see
-  [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md)), for
-  dichotomous, graded, generalized partial credit, sequential, nominal,
-  nested logit, partially compensatory, generalized graded unfolding
-  model, latent class analysis model, and ordered unfolding models. Note
-  that for the gpcm, nominal, and nested logit models there should be as
-  many parameters as desired categories, however to parametrized them
-  for meaningful interpretation the first category intercept should
-  equal 0 for these models (second column for `'nestlogit'`, since first
-  column is for the correct item traceline). For nested logit models the
-  'correct' category is always the lowest category (i.e., == 1). It may
-  be helpful to use
+  `'Rasch', '1PL', '2PL', '3PL', '3PLu', '4PL'`
+
+  :   `a`, a single intercept in `d`, `guess`, and `upper`. `'Rasch'`
+      items with more than one value in `d` are simulated as `'gpcm'`
+      items
+
+  `'5PL'`
+
+  :   requires `par.list`, with elements `c(a1, d, g, u, logS)`
+
+  `'CLL'`
+
+  :   a single intercept in `d`, where \\b = -d\\; `a` is not used
+
+  `'ULL'`
+
+  :   `a` is used for the `eta` parameter and `d` for the `log_lambda`
+      values. When `Theta` is not supplied the latent traits are drawn
+      from a log-normal distribution with parameters `mu` and `sigma`
+
+  `'graded', 'sequential', 'Tutz'`
+
+  :   `a` and the \\K-1\\ intercepts in `d`. For `'Tutz'` the slopes
+      should be set to 1
+
+  `'grsm', 'grsmIRT'`
+
+  :   `a` and the \\K-1\\ decreasing `b` values in `d`; the `c`
+      parameter is set to 0 (shift these `b` values instead)
+
+  `'gpcm'`
+
+  :   `a` and \\K\\ intercepts in `d`, where the first is typically 0.
+      Optionally uses `gpcm_mats` for the scoring functions
+
+  `'gpcmIRT', 'rsm'`
+
+  :   `a` and the \\K-1\\ `b` values in `d`; `c` is set to 0
+
+  `'nominal'`
+
+  :   `a`, \\K\\ intercepts in `d`, and \\K\\ slopes in `nominal`
+
+  `'2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM'`
+
+  :   the first column of `d` is the intercept of the correct response
+      (with `guess` and `upper`), while the remaining columns of `d` and
+      `nominal` contain the intercepts and slopes of the nominal model
+      for the distractors. The 'correct' category is always the lowest
+      category (i.e., == 1)
+
+  `'mcm'`
+
+  :   `a`, the \\K+1\\ intercepts `d0, ..., dK` in `d`, the \\K+1\\
+      slopes `ak0, ..., akK` in `nominal`, and the \\K\\ values
+      `t1, ..., tK` in `t` (default is 0 for all, i.e., equal guessing).
+      The first element of each is for the latent 'don't know' category
+
+  `'PC1PL', 'PC2PL', 'PC3PL'`
+
+  :   `a`, one intercept in `d` per factor, and `guess`
+
+  `'PCgraded'`
+
+  :   `a`, and in `d` the \\K-1\\ decreasing intercepts for each factor
+      with a non-zero slope, stacked factor by factor
+
+  `'ideal'`
+
+  :   `a` and a single negative intercept in `d`
+
+  `'lca'`
+
+  :   `a` only (`d` is not used); see `lca_cats`. Items with more than
+      two categories require `par.list`
+
+  `'spline', 'monospline'`
+
+  :   requires `par.list` containing the spline coefficients, and
+      optionally `spline_args`
+
+  `'monopoly'`
+
+  :   requires `par.list`, with elements
+      `c(omega, xi1, ..., alpha1, tau1, ...)`; see also `monopoly.k`
+
+  `'ggum'`
+
+  :   `a`, the `b` values in `d` (one per factor), and the `t` values in
+      `t`, which also determine the number of categories
+
+  `'alm', 'galm', 'hcm', 'ghcm', 'paralla', 'gparalla', 'sslm', 'gsslm'`
+
+  :   `a`, a single intercept in `d`, and the positive values in `rho`
+
+  It may be helpful to use [`coef`](https://rdrr.io/r/stats/coef.html)
+  or
   [`mod2values`](https://philchalmers.github.io/mirt/reference/mod2values.md)
-  on data-sets that have already been estimated to understand the
-  itemtypes more intimately
+  on models that have already been estimated to understand the itemtypes
+  more intimately
 
 - sigma:
 
@@ -116,13 +203,15 @@ simdata(
   with `NA` in locations where not applicable. Note that during
   estimation the first slope will be constrained to 0 and the last will
   be constrained to the number of categories minus 1, so it is best to
-  set these as the values for the first and last categories as well
+  set these as the values for the first and last categories as well.
+  Also used for the `ak` slopes of `'mcm'` items
 
 - t:
 
-  matrix of t-values for the 'ggum' itemtype, where each row corresponds
-  to a given item. Also determines the number of categories, where `NA`
-  can be used for non-applicable categories
+  matrix of t-values for the 'ggum' and 'mcm' itemtypes, where each row
+  corresponds to a given item. For 'ggum' this also determines the
+  number of categories, where `NA` can be used for non-applicable
+  categories
 
 - Theta:
 
@@ -184,6 +273,43 @@ simdata(
   an optional list containing matrix/data.frames of probabilities values
   for each category to be simulated. This is useful when creating
   customized probability functions to be sampled from
+
+- par.list:
+
+  an optional list with one element per item containing the full vector
+  of item parameters, in the same order and on the same scale as
+  reported by `coef(mod)` (e.g., `g` and `u` on the probability scale).
+  When an element is supplied the respective rows of `a`, `d`, `guess`,
+  etc are ignored for that item; elements set to `NULL` use these inputs
+  instead. This is the most general way to define items, and is required
+  for itemtypes with parameters that have no counterpart in the other
+  inputs (`'5PL'`, `'spline'`, `'monospline'`, `'monopoly'`, and `'lca'`
+  items with more than two categories). If `a` is omitted the number of
+  factors is taken from `Theta`, `sigma`, or `mu`
+
+- spline_args:
+
+  a named list (names matching the simulated item names, `'Item_1'`,
+  `'Item_2'`, etc) or an unnamed list with one element per item,
+  specifying the spline basis for `'spline'` items. Uses the same
+  elements as `spline_args` in
+  [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md)
+  (`fun`, `df`, `knots`, `degree`, `intercept`), plus `Boundary.knots`
+  (default `c(-6, 6)`, matching the default quadrature range used during
+  estimation)
+
+- monopoly.k:
+
+  an integer vector (or single value) indicating the degree of the
+  monotone polynomial for `'monopoly'` items. Default is 1
+
+- customItems:
+
+  a named list of user-defined item objects created with
+  [`createItem`](https://philchalmers.github.io/mirt/reference/createItem.md),
+  where the names correspond to the `itemtype` inputs. The parameters
+  stored in the objects are used unless an element in `par.list` is
+  supplied
 
 ## Details
 
@@ -478,7 +604,6 @@ str(listobj)
 #>  $ itemobjects:List of 4
 #>   ..$ :Formal class 'dich' [package "mirt"] with 23 slots
 #>   .. .. ..@ par          : num [1:4] 0.863 -1 -999 999
-#>   .. .. .. ..- attr(*, "na.action")= 'omit' int [1:3] 3 4 5
 #>   .. .. ..@ SEpar        : num(0) 
 #>   .. .. ..@ parnames     : chr(0) 
 #>   .. .. ..@ est          : logi(0) 
@@ -503,7 +628,6 @@ str(listobj)
 #>   .. .. ..@ prior_2      : num(0) 
 #>   ..$ :Formal class 'dich' [package "mirt"] with 23 slots
 #>   .. .. ..@ par          : num [1:4] 1.25 1.5 -999 999
-#>   .. .. .. ..- attr(*, "na.action")= 'omit' int [1:3] 3 4 5
 #>   .. .. ..@ SEpar        : num(0) 
 #>   .. .. ..@ parnames     : chr(0) 
 #>   .. .. ..@ est          : logi(0) 
@@ -528,7 +652,6 @@ str(listobj)
 #>   .. .. ..@ prior_2      : num(0) 
 #>   ..$ :Formal class 'dich' [package "mirt"] with 23 slots
 #>   .. .. ..@ par          : num [1:4] 1.02 0 -999 999
-#>   .. .. .. ..- attr(*, "na.action")= 'omit' int [1:3] 3 4 5
 #>   .. .. ..@ SEpar        : num(0) 
 #>   .. .. ..@ parnames     : chr(0) 
 #>   .. .. ..@ est          : logi(0) 
@@ -671,6 +794,31 @@ itemstats(dat)
 # mod <- mirt(dat, 1, 'hcm')
 # list(est=coef(mod, simplify=TRUE)$items, pop=cbind(a, d, log(rho)))
 
+
+### Itemtypes with additional parameters can be supplied via par.list, using the
+# same parameter order and scale as coef(mod)
+nitems <- 10
+par.list <- lapply(1:nitems, function(i)
+   c(a1 = rlnorm(1, .2, .2), d = rnorm(1), g = .1, u = .95, logS = log(1.5)))
+dat <- simdata(par.list=par.list, N=1000, itemtype='5PL')
+
+# par.list also mixes with the standard inputs (NULL elements use a, d, etc)
+a <- matrix(rlnorm(5, .2, .2))
+d <- matrix(rnorm(5))
+pl <- list(NULL, NULL, NULL, NULL, c(a1 = 1, d = -.5, g = .2, u = 1, logS = log(2)))
+dat <- simdata(a, d, N=1000, itemtype = c(rep('2PL', 4), '5PL'), par.list=pl)
+
+# simulate from the coefficients of a fitted model (here, a monotonic polynomial model)
+mod <- mirt(Science, 1, itemtype = 'monopoly')
+cfs <- coef(mod)
+pl <- lapply(1:4, function(i) cfs[[i]]['par', ])
+dat <- simdata(par.list=pl, N=1000, itemtype='monopoly')
+
+### Thissen-Steinberg (1984) multiple-choice model with 4 options, option 3 keyed
+nominal <- matrix(c(-1, -.5, -.25, 4, -.5), 5, 5, byrow=TRUE)
+d <- matrix(c(0, .5, -.5, 1, 0), 5, 5, byrow=TRUE)
+dat <- simdata(matrix(1, 5), d, 1000, 'mcm', nominal=nominal)
+# mod <- mirt(dat, 1, 'mcm', key=rep(3, 5))
 
 ######
 # prob.list example
