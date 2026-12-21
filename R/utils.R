@@ -1015,11 +1015,14 @@ UpdateParameters <- function(PrepList, model, groupNames){
                             x@prior.type[which] <- type
                             x@prior_1[which] <- val1
                             x@prior_2[which] <- val2
-                            x@par[which] <- switch(type,
-                                                   '1'=val1,
-                                                   '2'=exp(val1),
-                                                   '3'=(val1-1)/(val1 + val2 - 2),
-                                                   '4'=expbeta_sv(val1, val2))
+                            # a hyperparameter (NA here) is filled in by init_hyper(), and
+                            # the item keeps its usual starting value
+                            if(!is.na(val1))
+                                x@par[which] <- switch(type,
+                                                       '1'=val1,
+                                                       '2'=exp(val1),
+                                                       '3'=(val1-1)/(val1 + val2 - 2),
+                                                       '4'=expbeta_sv(val1, val2))
                             if(type == '2')
                                 x@lbound[which] <- 0
                             if(type == '3'){
@@ -1029,8 +1032,8 @@ UpdateParameters <- function(PrepList, model, groupNames){
                             x
                         }, name = e$parname,
                         type = e$prior,
-                        val1 = as.numeric(e[[pf[1L]]]),
-                        val2 = as.numeric(e[[pf[2L]]]))
+                        val1 = suppressWarnings(as.numeric(e[[pf[1L]]])),
+                        val2 = suppressWarnings(as.numeric(e[[pf[2L]]])))
                     }
                     pars[[gpick]][pick] <- tmp
                 }

@@ -15,7 +15,7 @@ PrepData <- function(data, model, itemtype, guess, upper, gpcm_mats, opts,
     itemnames <- colnames(data)
     if(any(itemnames == "")) stop("Items in data input must have valid names", call.=FALSE)
     keywords <- c('COV', 'CONSTRAIN', 'CONSTRAINB', 'PRIOR', 'MEAN', 'START', 'LBOUND', 'UBOUND',
-                  'FIXED', 'FREE', 'NEXPLORE')
+                  'FIXED', 'FREE', 'NEXPLORE', 'HYPER')
     data <- as.matrix(data)
     colnames(data) <- itemnames
     J <- ncol(data)

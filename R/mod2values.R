@@ -156,6 +156,7 @@ mod2values <- function(x){
                       prior.type=prior.type, prior_1=prior_1, prior_2=prior_2, stringsAsFactors = FALSE)
     ret <- as.mirt_values(ret)
     attr(ret, 'itemtype') <- extract.mirt(x, 'itemtype')
+    ret <- add_hyper_values(ret, x@Model$hyper, groupNames=names(PrepList), itemnames=itemnames)
     ret
 }
 

@@ -102,7 +102,7 @@ parameter (\code{COV_11}) to 1.5:
 \code{START = (GROUP, COV_11, 1.5)}
 
 \strong{Named arguments.} Each entry of the bracketed keywords
-(\code{CONSTRAIN, CONSTRAINB, START, LBOUND, UBOUND, FIXED, FREE, PRIOR})
+(\code{CONSTRAIN, CONSTRAINB, START, LBOUND, UBOUND, FIXED, FREE, PRIOR, HYPER})
 may also be written with named arguments, which are matched the same way R
 matches the arguments of a function call. For example, the following are equivalent:
 
@@ -124,6 +124,9 @@ The arguments of each keyword, in positional order, are
     \code{alpha, beta} for \code{prior=beta} and \code{prior=expbeta}
     (\code{alpha} and \code{beta} are the \code{shape1} and \code{shape2} arguments of
     \code{\link{dbeta}})}
+  \item{\code{HYPER}}{\code{name, prior}, followed by the arguments of the chosen hyperprior:
+    none for \code{prior=none}, \code{mean, sd} for \code{prior=norm}, and
+    \code{shape, scale} for \code{prior=invgamma}}
 }
 
 Arguments are matched by exact name first, then by unique partial name (e.g., \code{par=a1} or
@@ -190,10 +193,62 @@ can be used as item specifications in either form.
   \code{(items, beta, alpha, beta)} for beta, and \code{(items, expbeta, alpha, beta)}
   for the beta distribution after applying the
   function \code{\link{plogis}} to the input value (note, this is specifically for applying a beta
-  prior to the lower-bound parameters in 3/4PL models)}. Note that the beta prior
+  prior to the lower-bound parameters in 3/4PL models). Note that the beta prior
   specification focuses on the mode of the beta distribution centered around
   the value \eqn{\frac{\alpha}{(\alpha + \beta)}} rather than the mean; for the
   mean of the beta distribution specify \code{alpha + 1} and \code{beta + 1} instead
+
+  For the \code{norm} and \code{lnorm} priors the mean and SD values may also be names
+  (beginning with a letter), such as \code{PRIOR = (1-20, a1, lnorm, mu_a, sd_a)}. Each name is a
+  hyperparameter that is estimated with the model, and must be declared in \code{HYPER} (see
+  below). The same name used in several entries, items, or groups refers to one shared
+  hyperparameter}
+
+\item{HYPER}{A bracketed, comma separated list declaring the hyperparameters used by
+  hierarchical priors in \code{PRIOR}, along with their hyperpriors. The input format is
+  \code{HYPER = (name, priorType, val1, val2)} or, with named arguments,
+  \code{HYPER = (name=..., prior=..., ...)}. Supported hyperpriors are \code{none}
+  (flat; no values), \code{norm} with arguments \code{mean, sd} (for hyperparameters used as
+  prior means), and \code{invgamma} with arguments \code{shape, scale}, an inverse-gamma
+  distribution on the squared SD (for hyperparameters used as prior SDs).
+  For example,
+
+  \code{PRIOR = (items=1-20, parname=a1, prior=lnorm, meanlog=mu_a, sdlog=sd_a)}
+
+  \code{HYPER = (name=mu_a, prior=norm, mean=0, sd=1), (name=sd_a, prior=none)}
+
+  shrinks the log-slopes toward a common estimated mean, with an estimated spread.
+  \code{HYPER} applies to all groups, and cannot be given group brackets; group-specific
+  hyperparameters are obtained by using different names in group-specific
+  \code{PRIOR [group] = ...} entries.
+
+  Hierarchical priors are available with the EM-based estimation methods
+  (\code{method = 'EM', 'QMCEM', 'MCEM', 'AQEM'}).
+  Within each EM cycle the items use the current hyperparameter values as fixed priors.
+  After each M-step the prior means are updated to their conditional posterior mode (the
+  precision-weighted average of the linked parameters, on the log scale for \code{lnorm}),
+  and the prior SDs with the marginal (empirical Bayes) EM update
+  \deqn{\hat\sigma^2 = \frac{\sum_k [(z_k - \mu_k)^2 + V_k] + 2\beta}{K + 2\alpha + 2},}
+  where \eqn{z_k} are the \eqn{K} linked parameters, \eqn{V_k} their posterior
+  variances obtained from the item Hessians, and \eqn{\alpha, \beta} the shape and scale
+  of an inverse-gamma hyperprior (\eqn{\alpha = -1, \beta = 0} for \code{none}). The joint
+  posterior mode is not used for the SDs because it is at 0. When the linked parameters vary
+  no more than their sampling error suggests, the marginal estimate of an SD is itself 0;
+  a warning is then given, and fixing the SD or using an \code{invgamma} hyperprior is
+  recommended. Standard errors of the
+  item parameters treat the final hyperparameter values as fixed (empirical Bayes plug-in),
+  and are therefore slightly optimistic; standard errors of the hyperparameters are not
+  computed. Estimated hyperparameters count as estimated parameters in the degrees of freedom
+  and information criteria, and the log-density of the hyperpriors is included in the
+  reported log-posterior.
+
+  The hyperparameters appear in \code{pars = 'values'} and \code{\link{mod2values}} as rows
+  with \code{item = 'HYPER'} and \code{class = 'HyperPars'}, where the starting values,
+  \code{est}, and hyperpriors may be edited; the item rows gain the columns
+  \code{prior_1_hyper} and \code{prior_2_hyper} naming the linked hyperparameters (the links
+  themselves are always taken from the model syntax). The estimates are returned in
+  \code{coef(mod)$HYPER} and \code{extract.mirt(mod, 'HYPER')}.
+  Parameters with hierarchical priors cannot also be in \code{CONSTRAIN}}
 
 \item{LBOUND}{A bracketed, comma separate list specifying lower bounds for estimated
   parameters (used in optimizers such as \code{L-BFGS-B} and \code{nlminb}).
@@ -274,6 +329,17 @@ s <- 'F = 1-10
 model <- mirt.model(s)
 model           # syntax and the matched arguments of each entry
 model$entries   # matched arguments as a list
+
+## hierarchical priors: slopes shrink toward an estimated mean with an estimated SD,
+#  and the intercepts likewise
+s <- 'F = 1-10
+      PRIOR = (items=1-10, parname=a1, prior=lnorm, meanlog=mu_a, sdlog=sd_a),
+              (items=1-10, parname=d,  prior=norm,  mean=mu_d,    sd=sd_d)
+      HYPER = (name=mu_a, prior=norm, mean=0, sd=1),
+              (name=sd_a, prior=none), (name=mu_d, prior=none), (name=sd_d, prior=none)'
+model <- mirt.model(s)
+# mod <- mirt(dat, model)
+# coef(mod)$HYPER
 
 
 ## constrain various items slopes and intercepts across groups for use in multipleGroup(),

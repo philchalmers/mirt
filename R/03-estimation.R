@@ -467,6 +467,8 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
         }
     }
     PrepList <- UpdateParameters(PrepList, model, groupNames=Data$groupNames)
+    hyper <- init_hyper(model, PrepList, groupNames=Data$groupNames)
+    hyper_check_method(hyper, method=opts$method, dentype=opts$dentype)
     if(GenRandomPars){
         for(g in seq_len(Data$ngroups))
             for(i in seq_len(length(PrepList[[g]]$pars)))
@@ -483,6 +485,8 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
     if(!is.null(pars)){
         if(is(pars, 'data.frame')){
             SUPPLIED_STARTS <- TRUE
+            tmp <- split_hyper_values(mirt_values_compat(pars), hyper)
+            pars <- tmp$pars; hyper <- tmp$hyper
             PrepList <- UpdatePrepList(PrepList, pars, random=mixed.design$random,
                                        clist=constrain, nclist=opts$technical$nconstrain,
                                        itemtype=itemtype, lrPars=lrPars, lr.random=latent.regression$lr.random, MG = TRUE)
@@ -498,6 +502,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
         if(!is.null(attr(pars, 'values')) || (is.character(pars)))
             RETURNVALUES <- TRUE
     }
+    PrepList <- apply_hyper_PrepList(hyper, PrepList)
     pars <- vector('list', Data$ngroups)
     for(g in seq_len(Data$ngroups))
         pars[[g]] <- PrepList[[g]]$pars
@@ -583,14 +588,17 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
                                  nLambdas=nLambdas, J=nitems, ngroups=Data$ngroups, PrepList=PrepList,
                                  method=opts$method, itemnames=PrepList[[1L]]$itemnames, model=model,
                                  groupNames=Data$groupNames, mixed.design=mixed.design)
+    hyper_check_constrain(hyper, pars=pars, constrain=c(constrain, opts$technical$nconstrain))
     pars <- resetPriorConstrain(pars=pars, constrain=constrain,
                                 nconstrain=opts$technical$nconstrain)
     if(RETURNVALUES){
         for(g in seq_len(Data$ngroups))
             PrepList[[g]]$pars <- pars[[g]]
-        return(ReturnPars(PrepList, PrepList[[1L]]$itemnames, lr.random=latent.regression$lr.random,
+        ret <- ReturnPars(PrepList, PrepList[[1L]]$itemnames, lr.random=latent.regression$lr.random,
                           random=mixed.design$random, lrPars=lrPars, clist=constrain,
-                          nclist=opts$technical$nconstrain, itemtype=itemtype, MG = TRUE))
+                          nclist=opts$technical$nconstrain, itemtype=itemtype, MG = TRUE)
+        return(add_hyper_values(ret, hyper, groupNames=Data$groupNames,
+                                itemnames=PrepList[[1L]]$itemnames))
     }
     startlongpars <- c()
     if(opts$NULL.MODEL){
@@ -620,6 +628,8 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
     }
     if(length(lrPars))
         nestpars <- nestpars + sum(lrPars@est)
+    if(!is.null(hyper))
+        nestpars <- nestpars + sum(hyper$pars$est)
     if(!is.null(dots$structure)) nestpars <- nestpars - 1L
     if(!is.null(opts$technical$nconstrain))
         constrain <- c(constrain, opts$technical$nconstrain)
@@ -795,13 +805,14 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
                                          QMC.type=opts$QMC.type, AQ_tol=opts$AQ_tol,
                                          AQ_maxit=opts$AQ_maxit, AQ_type=opts$AQ_type,
                                          AQ_prune=opts$AQ_prune, AQ_freeze=opts$AQ_freeze,
-                                         AQ_refresh=opts$AQ_refresh),
+                                         AQ_refresh=opts$AQ_refresh, hyper=hyper),
                              Theta=Theta, DERIV=DERIV, solnp_args=opts$solnp_args, control=control,
                              nconstrain=opts$technical$nconstrain, fixedEtable=opts$technical$fixedEtable)
         if(opts$method == 'MCEM')
             opts$quadpts <- opts$MCEM_draws(ESTIMATE$cycles)
         opts$Moptim <- ESTIMATE$Moptim
         lrPars <- ESTIMATE$lrPars
+        hyper <- ESTIMATE$hyper
         startlongpars <- ESTIMATE$longpars
         rlist <- ESTIMATE$rlist
         logPrior <- ESTIMATE$logPrior
@@ -1179,7 +1190,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
                   itemloc=PrepList[[1L]]$itemloc, nfact=nfact, pis=pis,
                   Theta=Theta, constrain=constrain, nconstrain= opts$technical$nconstrain,
                   parprior=parprior, invariance=invariance, lrPars=lrPars, formulas=attr(mixed.design, 'formula'),
-                  prodlist=PrepList[[1L]]$prodlist, nestpars=nestpars)
+                  prodlist=PrepList[[1L]]$prodlist, nestpars=nestpars, hyper=hyper)
     if(!is.null(opts$technical$Etable)){
         Model$Etable <- ESTIMATE$rlist
         Model$Etable$Theta <- Theta

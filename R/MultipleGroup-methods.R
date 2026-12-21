@@ -30,8 +30,11 @@ setMethod(
             tmp@Model$lrPars <- object@ParObjects$lrPars
             tmp@Data$data <- object@Data$data[1L, , drop=FALSE]
             tmp@vcov <- object@vcov
+            tmp@Model$hyper <- NULL
             allPars[[g]] <- coef(tmp, ...)
         }
+        if(!is.null(object@Model$hyper))
+            allPars$HYPER <- hyper_values(object@Model$hyper)
         return(allPars)
     }
 )

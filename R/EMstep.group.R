@@ -3,6 +3,8 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
 {
     verbose <- list$verbose
     lrPars <- list$lrPars
+    hyper <- list$hyper
+    hyper_change <- 0
     nfact <- list$nfact
     if(list$dentype %in% c('EH', 'EHW') && nfact != 1L)
         stop('empirical histogram only available for unidimensional models', call.=FALSE)
@@ -200,7 +202,7 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
     is_SEM <- list$SE.type == 'SEM'
     accel <- 0; Mrate <- ifelse(is_SEM, 1, .4)
     Estep.time <- Mstep.time <- 0
-    collectLL <- rep(NA, NCYCLES)
+    collectLL <- collectLP <- rep(NA, NCYCLES)
     hess <- matrix(0)
     Elist <- list()
     startMrate <- ifelse(Moptim == 'L-BFGS-B', 5L, 1L)
@@ -208,6 +210,9 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                                    nconstrain=nconstrain)
     pars <- reloadPars(longpars=longpars, pars=pars, ngroups=ngroups, J=J)
     if(list$method == 'BL'){
+        if(!is.null(hyper))
+            stop('Hierarchical priors (HYPER = ...) are not supported for method = \'BL\'',
+                 call.=FALSE)
         start <- proc.time()[3L]
         lower <- LBOUND[est]; upper <- UBOUND[est]
         Moptim <- ifelse(any(is.finite(lower) | is.finite(upper)), 'nlminb', 'BFGS')
@@ -336,6 +341,7 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                 }
             }
             collectLL[cycles] <- LL
+            collectLP[cycles] <- LP + hyper_logprior(hyper)
             if(is.nan(LL))
                 stop('Optimization error: Could not compute observed log-likelihood. Try
                      estimating with different starting values by passing GenRandomPars = TRUE',
@@ -369,6 +375,10 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
             start <- proc.time()[3L]
             preMstep.longpars2 <- preMstep.longpars
             preMstep.longpars <- longpars
+            if(!is.null(hyper)){
+                hyper_pre2 <- if(cycles > 1L) hyper_pre else hyper_scale(hyper)
+                hyper_pre <- hyper_scale(hyper)
+            }
             if(all(!est)) break
             if(is.nan(TOL)) break
             longpars <- Mstep(pars=pars, est=est, longpars=longpars, ngroups=ngroups, J=J,
@@ -388,13 +398,21 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                         longpars[tmpparnum[2L]] <- attr(Prior[[g]], 'mean_var')['var']
                 }
             }
+            if(!is.null(hyper)){
+                # conditional update of the hyperparameters given the new item parameters
+                pars <- reloadPars(longpars=longpars, pars=pars, ngroups=ngroups, J=J)
+                tmp <- update_hyper(hyper, pars=pars, gTheta=gTheta, DERIV=DERIV)
+                hyper_change <- max(abs(tmp$hyper$pars$value - hyper$pars$value))
+                hyper <- tmp$hyper; pars <- tmp$pars
+            }
             if(verbose && interactive())
                 printf('\rIteration: %d, Log-Lik: %.3f, Max-Change: %.5f',
                             cycles, LL + LP, max(abs(preMstep.longpars - longpars)))
 
             EHsettled <- !(dentype %in% c('EH', 'EHW')) || is.null(lastPrior) ||
                 max(abs(unlist(Prior) - unlist(lastPrior))) < TOL
-            if(hasConverged(preMstep.longpars, longpars, TOL) && EHsettled){
+            if(hasConverged(preMstep.longpars, longpars, TOL) && EHsettled &&
+               hyper_change < TOL){
                 pars <- reloadPars(longpars=longpars, pars=pars,
                                    ngroups=ngroups, J=J)
                 if(length(lrPars)){
@@ -454,6 +472,12 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                                                           accel * preMstep.longpars)[!latent_longpars]
                             if(is.finite(accelLL(tmp))){
                                 longpars <- tmp
+                                # extrapolate the hyperparameters the same way
+                                if(!is.null(hyper)){
+                                    hyper <- hyper_rescale(hyper, (1 - accel) * hyper_scale(hyper) +
+                                                               accel * hyper_pre)
+                                    pars <- apply_hyper(hyper, pars)
+                                }
                                 break
                             }
                             accel <- accel / 2
@@ -484,6 +508,12 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                     }
                     tmp <- preMstep.longpars2 - 2 * accel * r  + accel^2 * v
                     longpars[!latent_longpars] <- tmp[!latent_longpars]
+                    if(!is.null(hyper)){
+                        hr <- hyper_pre - hyper_pre2
+                        hv <- (hyper_scale(hyper) - hyper_pre) - hr
+                        hyper <- hyper_rescale(hyper, hyper_pre2 - 2 * accel * hr + accel^2 * hv)
+                        pars <- apply_hyper(hyper, pars)
+                    }
                 } else stop('acceleration option not defined', call.=FALSE)
             }
             EMhistory[cycles+1L,] <- longpars
@@ -571,8 +601,11 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                                " likely indicates a problem in the M-step. \nCheck with the more stable ",
                                "optimizer = \'nlminb\', or supply better starting values"), call.=FALSE)
         }
-        if(list$warn && cycles > 3 && method != 'MCEM'){
-            pickLLs <- collectLL[(cycles-2):cycles]
+        # estimated prior SDs use a marginal update, which is not a stationary point of the
+        # log-posterior, so that check does not apply to them (see hyper_check_boundary())
+        if(list$warn && cycles > 3 && method != 'MCEM' && !hyper_has_est_sd(hyper)){
+            # the objective is the log-posterior when priors are used
+            pickLLs <- collectLL[(cycles-2):cycles] + collectLP[(cycles-2):cycles]
             AACdiff <- AAC(pickLLs)
             if(abs(AACdiff) > 1e-3 && abs(pickLLs[3] - pickLLs[2]) > 1e-3)
                 warning(paste0('Observed log-likelihood/log-posterior may still be increasing.',
@@ -602,7 +635,8 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
     correction <- numeric(length(estpars[estpars & !redun_constr]))
     names(correction) <- names(estpars[estpars & !redun_constr])
     collectLL <- as.numeric(na.omit(collectLL))
-    LP <- unname(LP)
+    LP <- unname(LP) + hyper_logprior(hyper)
+    if(list$warn) hyper_check_boundary(hyper)
     qmc_logden_se <- if(QMC)
         compute_qmc_logden(pars=pars, gTheta=gTheta, nfact=nfact, J=J, dentype=dentype)
     else NULL
@@ -743,7 +777,7 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                     collectLL=collectLL, shortpars=longpars[estpars & !redun_constr],
                     lrPars=lrPars, logPrior=LP, fail_invert_info=FALSE, Etable=Elist$rlist,
                     start.time.SE=start.time.SE, Theta=gTheta[[1L]], gTheta=gTheta,
-                    qmc_logden=qmc_logden_se, sitems=sitems)
+                    qmc_logden=qmc_logden_se, sitems=sitems, hyper=hyper)
     } else {
         ret <- list(pars=pars, cycles = cycles, info=matrix(0), longpars=longpars, converge=converge,
                     logLik=LL, rlist=rlist, SElogLik=0, L=L, infological=infological, Moptim=Moptim,
@@ -752,7 +786,7 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                     prior=prior, Priorbetween=Priorbetween, sitems=sitems, collectLL=collectLL,
                     shortpars=longpars[estpars & !redun_constr], lrPars=lrPars, EMhistory=na.omit(EMhistory),
                     logPrior=LP, fail_invert_info=FALSE, Etable=Elist$rlist, Theta=gTheta[[1L]],
-                    gTheta=gTheta, qmc_logden=qmc_logden_se)
+                    gTheta=gTheta, qmc_logden=qmc_logden_se, hyper=hyper)
     }
     attr(ret$EMhistory, "na.action") <- NULL
     for(g in seq_len(ngroups))

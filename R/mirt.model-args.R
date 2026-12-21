@@ -18,20 +18,34 @@ mirt.model_formals <- function(keyword){
            FIXED = c('items', 'parname'),
            FREE = c('items', 'parname'),
            PRIOR = c('items', 'parname', 'prior'),
+           HYPER = c('name', 'prior'),
            NULL)
 }
 
 # distribution-specific arguments of PRIOR, in positional order. The beta arguments
 # alpha and beta are the shape1 and shape2 arguments of stats::dbeta()
-mirt.model_prior_formals <- function(){
+mirt.model_prior_formals <- function(keyword = 'PRIOR'){
+    if(keyword == 'HYPER'){
+        # hyperpriors: none (flat), norm for means, invgamma (on the variance) for SDs
+        return(list(none = character(0L),
+                    norm = c('mean', 'sd'),
+                    invgamma = c('shape', 'scale')))
+    }
     list(norm = c('mean', 'sd'),
          lnorm = c('meanlog', 'sdlog'),
          beta = c('alpha', 'beta'),
          expbeta = c('alpha', 'beta'))
 }
 
+# keywords whose entries are followed by the arguments of a chosen distribution
+mirt.model_dist_keywords <- function() c('PRIOR', 'HYPER')
+
 mirt.model_bracket_keywords <- function()
-    c('CONSTRAIN', 'CONSTRAINB', 'START', 'LBOUND', 'UBOUND', 'FIXED', 'FREE', 'PRIOR')
+    c('CONSTRAIN', 'CONSTRAINB', 'START', 'LBOUND', 'UBOUND', 'FIXED', 'FREE', 'PRIOR', 'HYPER')
+
+# valid name of a hyperparameter: starts with a letter, then letters, digits, '.' or '_'
+syntax_is_hypername <- function(x)
+    grepl('^[[:alpha:]][[:alnum:]._]*$', x)
 
 # position of every character of x that is not inside () or [] brackets
 syntax_top_level <- function(x){
@@ -149,6 +163,21 @@ syntax_entry_positional <- function(tokens, keyword){
         ret$parname <- tokens[!isitem]
         return(ret)
     }
+    if(keyword == 'HYPER'){
+        if(n < 2L)
+            stop('HYPER = ... has not been supplied enough arguments', call.=FALSE)
+        ret$name <- tokens[1L]
+        ret$prior <- tokens[2L]
+        pf <- mirt.model_prior_formals('HYPER')[[ret$prior]]
+        if(is.null(pf))
+            stop(sprintf("HYPER = ... prior '%s' is not available (use none, norm, or invgamma)",
+                         ret$prior), call.=FALSE)
+        if(n != 2L + length(pf))
+            stop(sprintf("HYPER = ... prior '%s' takes %i values: (%s)", ret$prior,
+                         length(pf), paste0(tokens, collapse=',')), call.=FALSE)
+        for(j in seq_along(pf)) ret[[pf[j]]] <- tokens[2L + j]
+        return(ret)
+    }
     nlast <- switch(keyword, CONSTRAINB = 1L, START = 2L, LBOUND = 2L, UBOUND = 2L,
                     FIXED = 1L, FREE = 1L, PRIOR = 4L)
     if(n < nlast + 1L)
@@ -184,7 +213,8 @@ syntax_parse_entry <- function(entry, keyword){
         stop(keyword, ' = ... contains an incomplete name=value argument: (', entry, ')',
              call.=FALSE)
     formals <- mirt.model_formals(keyword)
-    pformals <- if(keyword == 'PRIOR') unique(unlist(mirt.model_prior_formals())) else character(0L)
+    pformals <- if(keyword %in% mirt.model_dist_keywords())
+        unique(unlist(mirt.model_prior_formals(keyword))) else character(0L)
     allnames <- c(formals, pformals)
     named <- nchar(nms) > 0L
     matched <- rep(NA_character_, length(tokens))
@@ -210,23 +240,27 @@ syntax_parse_entry <- function(entry, keyword){
     tmp <- fill(ret, formals, unnamed)
     ret <- tmp$ret; unnamed <- tmp$unnamed
     deferred <- which(named & is.na(matched))
-    if(keyword == 'PRIOR'){
+    if(keyword %in% mirt.model_dist_keywords()){
         # stage 2: the arguments of the chosen distribution
         if(is.null(ret$prior))
-            stop('PRIOR = ... argument \'prior\' is missing: (', entry, ')', call.=FALSE)
-        pf <- mirt.model_prior_formals()[[ret$prior]]
+            stop(keyword, ' = ... argument \'prior\' is missing: (', entry, ')', call.=FALSE)
+        pf <- mirt.model_prior_formals(keyword)[[ret$prior]]
         if(is.null(pf))
-            stop('Prior type specified in PRIOR = ... not available', call.=FALSE)
+            stop(sprintf("%s = ... prior '%s' is not available (use %s)", keyword, ret$prior,
+                         paste0(names(mirt.model_prior_formals(keyword)), collapse=', ')),
+                 call.=FALSE)
         if(length(deferred)){
-            m2 <- syntax_match_names(nms[deferred], pf, pf, keyword)
+            m2 <- if(length(pf)) syntax_match_names(nms[deferred], pf, pf, keyword)
+                else rep(NA_character_, length(deferred))
             bad <- is.na(m2)
             if(any(bad))
-                stop(sprintf("PRIOR = ... argument '%s' is not used by prior '%s' (arguments: %s)",
-                             nms[deferred][bad][1L], ret$prior, paste0(pf, collapse=', ')),
+                stop(sprintf("%s = ... argument '%s' is not used by prior '%s' (arguments: %s)",
+                             keyword, nms[deferred][bad][1L], ret$prior,
+                             if(length(pf)) paste0(pf, collapse=', ') else 'none'),
                      call.=FALSE)
             for(i in seq_along(deferred)){
                 if(!is.null(ret[[m2[i]]]))
-                    stop(sprintf("PRIOR = ... argument '%s' was supplied more than once", m2[i]),
+                    stop(sprintf("%s = ... argument '%s' was supplied more than once", keyword, m2[i]),
                          call.=FALSE)
                 ret[[m2[i]]] <- vals[deferred[i]]
             }
@@ -245,6 +279,12 @@ syntax_parse_entry <- function(entry, keyword){
     if(length(missing))
         stop(sprintf("%s = ... argument '%s' is missing: (%s)", keyword, missing[1L], entry),
              call.=FALSE)
+    if(keyword == 'HYPER'){
+        if(!syntax_is_hypername(ret$name))
+            stop(sprintf("HYPER = ... name '%s' is not valid; names must start with a letter",
+                         ret$name), call.=FALSE)
+        return(ret[c(formals, setdiff(names(ret), formals))])
+    }
     ret$items <- syntax_unvec(ret$items)
     ret$parname <- syntax_unvec(ret$parname)
     if(keyword != 'CONSTRAIN' && length(ret$parname) != 1L)
@@ -260,7 +300,23 @@ syntax_parse_keyword <- function(keyword, input){
         for(i in seq_along(ret))
             syntax_check_numeric(ret[[i]]$value, keyword, 'value')
     } else if(keyword == 'PRIOR'){
+        # norm and lnorm values may also name a hyperparameter declared in HYPER
         pfs <- mirt.model_prior_formals()
+        for(i in seq_along(ret)){
+            hier <- ret[[i]]$prior %in% c('norm', 'lnorm')
+            for(f in pfs[[ret[[i]]$prior]]){
+                val <- ret[[i]][[f]]
+                isnum <- !is.na(suppressWarnings(as.numeric(val)))
+                if(!isnum && syntax_is_hypername(val)){
+                    if(hier) next
+                    stop(sprintf("PRIOR = ... argument '%s' names hyperparameter '%s', but hierarchical priors are only available for the norm and lnorm priors",
+                                 f, val), call.=FALSE)
+                }
+                syntax_check_numeric(val, keyword, f)
+            }
+        }
+    } else if(keyword == 'HYPER'){
+        pfs <- mirt.model_prior_formals('HYPER')
         for(i in seq_along(ret))
             for(f in pfs[[ret[[i]]$prior]])
                 syntax_check_numeric(ret[[i]][[f]], keyword, f)
@@ -307,7 +363,71 @@ mirt.model_entries <- function(x){
             ret[i] <- list(syntax_parse_keyword(keywords[i], x[i, 'Parameters']))
     }
     names(ret) <- x[, 'Type']
+    mirt.model_check_hyper(ret)
     ret
+}
+
+# names of the hyperparameters used in a parsed PRIOR entry, by slot (1 = mean, 2 = SD)
+syntax_prior_hypers <- function(e){
+    pf <- mirt.model_prior_formals()[[e$prior]]
+    ret <- c(NA_character_, NA_character_)
+    if(!(e$prior %in% c('norm', 'lnorm'))) return(ret)
+    for(j in 1L:2L){
+        val <- e[[pf[j]]]
+        if(is.na(suppressWarnings(as.numeric(val)))) ret[j] <- val
+    }
+    ret
+}
+
+# Check that the hyperparameters named in PRIOR and those declared in HYPER agree
+mirt.model_check_hyper <- function(entries){
+    types <- names(entries)
+    keywords <- trimws(sub('\\[.*$', '', types))
+    hyper <- which(keywords == 'HYPER')
+    used <- list()
+    for(i in which(keywords == 'PRIOR')){
+        for(e in entries[[i]]){
+            h <- syntax_prior_hypers(e)
+            for(j in which(!is.na(h)))
+                used[[length(used) + 1L]] <- c(name=h[j], role=c('mean', 'sd')[j])
+        }
+    }
+    used <- if(length(used)) do.call(rbind, used) else matrix(character(0L), 0L, 2L,
+                                                             dimnames=list(NULL, c('name', 'role')))
+    if(!length(hyper)){
+        if(nrow(used))
+            stop(sprintf("PRIOR = ... uses hyperparameter '%s', which must be declared in HYPER = ...",
+                         used[1L, 'name']), call.=FALSE)
+        return(invisible(TRUE))
+    }
+    if(any(types[hyper] != 'HYPER'))
+        stop('HYPER = ... applies to all groups; it cannot be given group brackets', call.=FALSE)
+    decl <- do.call(c, entries[hyper])
+    nms <- vapply(decl, function(e) e$name, character(1L))
+    if(anyDuplicated(nms))
+        stop(sprintf("HYPER = ... declares '%s' more than once", nms[anyDuplicated(nms)]),
+             call.=FALSE)
+    undeclared <- setdiff(used[, 'name'], nms)
+    if(length(undeclared))
+        stop(sprintf("PRIOR = ... uses hyperparameter '%s', which must be declared in HYPER = ...",
+                     undeclared[1L]), call.=FALSE)
+    unused <- setdiff(nms, used[, 'name'])
+    if(length(unused))
+        stop(sprintf("HYPER = ... declares '%s', which is not used in any PRIOR = ... entry",
+                     unused[1L]), call.=FALSE)
+    for(k in seq_along(decl)){
+        roles <- unique(used[used[, 'name'] == nms[k], 'role'])
+        if(length(roles) > 1L)
+            stop(sprintf("hyperparameter '%s' is used both as a prior mean and as a prior SD",
+                         nms[k]), call.=FALSE)
+        if(roles == 'mean' && decl[[k]]$prior == 'invgamma')
+            stop(sprintf("hyperparameter '%s' is a prior mean, so its hyperprior must be none or norm",
+                         nms[k]), call.=FALSE)
+        if(roles == 'sd' && decl[[k]]$prior == 'norm')
+            stop(sprintf("hyperparameter '%s' is a prior SD, so its hyperprior must be none or invgamma",
+                         nms[k]), call.=FALSE)
+    }
+    invisible(TRUE)
 }
 
 #' @method print mirt.model

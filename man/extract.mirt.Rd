@@ -64,6 +64,8 @@ Objects which can be extracted from mirt objects include:
     the convergence criteria}
   \item{iterations}{number of iterations it took to reach the convergence criteria}
   \item{nestpars}{number of freely estimated parameters}
+  \item{HYPER}{named vector of the hyperparameter values of hierarchical priors
+    (\code{HYPER} in \code{\link{mirt.model}}), or \code{NULL} when none were used}
   \item{parvec}{vector containing uniquely estimated parameters}
   \item{vcov}{parameter covariance matrix (associated with parvec)}
   \item{condnum}{the condition number of the Hessian (if computed). Otherwise NA}

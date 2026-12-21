@@ -45,6 +45,8 @@
 #'     the convergence criteria}
 #'   \item{iterations}{number of iterations it took to reach the convergence criteria}
 #'   \item{nestpars}{number of freely estimated parameters}
+#'   \item{HYPER}{named vector of the hyperparameter values of hierarchical priors
+#'     (\code{HYPER} in \code{\link{mirt.model}}), or \code{NULL} when none were used}
 #'   \item{parvec}{vector containing uniquely estimated parameters}
 #'   \item{vcov}{parameter covariance matrix (associated with parvec)}
 #'   \item{condnum}{the condition number of the Hessian (if computed). Otherwise NA}
@@ -178,6 +180,7 @@ extract.mirt <- function(x, what, item = 1, ...){
                   dentype = x@Options$dentype,
                   pis = x@Model$pis,
                   nestpars=x@Model$nestpars,
+                  HYPER = if(!is.null(x@Model$hyper)) hyper_values(x@Model$hyper),
                   nest=x@Model$nestpars,
                   prodlist=x@Model$prodlist,
                   completely_missing=x@Data$completely_missing,

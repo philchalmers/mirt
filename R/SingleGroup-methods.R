@@ -79,6 +79,9 @@ setMethod(
                 cat("\nLog-posterior = ", x@Fit$logLik + x@Fit$logPrior, if(method == 'MHRM')
                     paste(', SE =', round(x@Fit$SElogLik,3)), "\n",sep='')
                 cat('Estimated parameters:', extract.mirt(x, 'nestpars'), '\n')
+                if(!is.null(x@Model$hyper))
+                    cat('Hierarchical priors with ', sum(x@Model$hyper$pars$est),
+                        ' estimated hyperparameter(s) (see coef(mod)$HYPER)\n', sep='')
             } else {
                 cat("\nLog-likelihood = ", x@Fit$logLik, if(method == 'MHRM')
                     paste(', SE =', round(x@Fit$SElogLik,3)), "\n",sep='')
@@ -474,6 +477,8 @@ setMethod(
                 }
             }
         }
+        if(!is.null(object@Model$hyper) && !as.data.frame)
+            allPars$HYPER <- hyper_values(object@Model$hyper)
         if(!as.data.frame)
             class(allPars) <- c('mirt_list', 'list')
         return(allPars)

@@ -57,6 +57,17 @@
 #' that ranges from negative infinity to positive infinity, such as the normally distributed
 #' prior via the \code{'norm'} input (see \code{\link{mirt.model}}).
 #'
+#' @section Hierarchical priors:
+#'
+#' With the EM-based methods the means and SDs of \code{norm} and \code{lnorm} priors may be
+#' estimated rather than fixed, by naming them in \code{PRIOR} and declaring the names in
+#' \code{HYPER} (see \code{\link{mirt.model}}). For example,
+#' \code{PRIOR = (1-20, a1, lnorm, mu_a, sd_a)} with \code{HYPER = (mu_a, none), (sd_a, none)}
+#' shrinks the 20 slopes toward a common estimated centre by an amount estimated from the data.
+#' The prior means are updated to their conditional posterior mode and the SDs by a marginal
+#' (empirical Bayes) EM step after each M-step; item standard errors treat the final
+#' hyperparameter values as fixed.
+#'
 #' @section Convergence for quadrature methods:
 #'
 #' Unrestricted full-information factor analysis is known to have problems with
