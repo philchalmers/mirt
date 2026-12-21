@@ -180,6 +180,9 @@ mirt(
     the number of successes in repeated, independent attempts, with a
     logistic or spline success probability function
 
+  - `'crm'` - continuous response model for bounded continuous responses
+    (Samejima, 1973; Wang and Zeng, 1998)
+
   - `'poisson'`, `'rpcm'`, `'negbin'`, and `'cmp'` - count data models
     with a log-linear mean: two-parameter Poisson, Rasch Poisson counts
     (Rasch, 1960), negative binomial (Hung, 2012), and
@@ -626,7 +629,7 @@ mirt(
 
   :   `'forward'` (default) or `'backward'` continuation ratios
 
-  and for the `'ibm'` itemtype, which accepts
+  for the `'ibm'` itemtype, which accepts
 
   size
 
@@ -638,6 +641,18 @@ mirt(
   :   the largest number of failures modelled individually; larger
       counts are treated as right-censored at the cap (default 100; use
       `Inf` for no cap)
+
+  and for the `'crm'` itemtype, which accepts
+
+  bounds
+
+  :   the lower and upper bounds of the responses (default `c(0, 1)`)
+
+  squeeze
+
+  :   logical; if `TRUE`, the rescaled responses \\u\\ are moved inside
+      the interval with \\(u(n - 1) + 0.5)/n\\ (Smithson and Verkuilen,
+      2006), which allows responses on the bounds. Default is `FALSE`
 
   For example, `item_args = list(item1 = list(link = 'cloglog'))`, or to
   apply the same options to all items use
@@ -1407,6 +1422,36 @@ category instances).
   failures. Use `cap = Inf` to model every count exactly. As with
   `'btm'`, `coef(mod, IRTpars = TRUE)` returns \\b = -d/a\\
 
+- crm:
+
+  Continuous response model (Samejima, 1973) for responses in an open
+  interval \\(L, U)\\, such as visual analogue scales, in the
+  parameterization of Wang and Zeng (1998). The responses are
+  transformed to \\z = logit((x - L)/(U - L))\\, and \$\$f(z \| \theta,
+  \psi) = \frac{a}{\alpha\sqrt{2\pi}}
+  \exp\left(-\frac{a^2}{2}\left(\theta - b -
+  \frac{z}{\alpha}\right)^2\right)\$\$ so that \\z\\ is normally
+  distributed with mean \\\alpha(\theta - b)\\ and standard deviation
+  \\\alpha / a\\, where \\a \> 0\\ and \\\alpha \> 0\\. The bounds
+  default to \\L = 0\\ and \\U = 1\\ and are set for each item via
+  `item_args` (e.g.,
+  `item_args = list(item1 = list(bounds = c(0, 100)))`); responses must
+  lie strictly between the bounds. The log-likelihood includes the
+  Jacobian of the transformation, so it is on the scale of the supplied
+  responses. The parameters are labelled `a1`, `b`, and `alpha` (`a`,
+  `b`, and `alpha` with `coef(mod, IRTpars = TRUE)`). Currently limited
+  to unidimensional models estimated with `method = 'EM'` or `'MHRM'`
+  (which may include discrete items and multiple groups). With `'MHRM'`
+  the log-likelihood is computed by quadrature, and `SE.type = 'FMHRM'`
+  is recommended as the information matrix accumulated during the (often
+  short) MH-RM run can underestimate the information matrix elements and
+  resulting standard errors. The post-estimation functions such as
+  [`fscores()`](https://philchalmers.github.io/mirt/reference/fscores.md),
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html), and
+  [`itemfit()`](https://philchalmers.github.io/mirt/reference/itemfit.md)
+  are not yet supported, and the goodness-of-fit statistics based on the
+  response patterns (`G2`, `RMSEA`, etc) are not defined
+
 - ggum:
 
   The (multidimensional) generalized graded unfolding model is a class
@@ -1653,6 +1698,9 @@ Responses. *Applied Psychological Measurement, 24*, 3-32.
 Samejima, F. (1969). Estimation of latent ability using a response
 pattern of graded scores. *Psychometrika Monographs*, 34.
 
+Samejima, F. (1973). Homogeneous case of the continuous response model.
+*Psychometrika, 38*(2), 203-219.
+
 Schilling, S. & Bock, R. D. (2005). High-dimensional maximum marginal
 likelihood item factor analysis by adaptive quadrature. *Psychometrika,
 70*(3), 533-555.
@@ -1665,6 +1713,10 @@ Spray, J. A. (1990). One-parameter item response theory models for
 psychomotor tests involving repeated, independent attempts. *Research
 Quarterly for Exercise and Sport, 61*(2), 162-168.
 [doi:10.1080/02701367.1990.10608670](https://doi.org/10.1080/02701367.1990.10608670)
+
+Smithson, M. & Verkuilen, J. (2006). A better lemon squeezer?
+Maximum-likelihood regression with beta-distributed dependent variables.
+*Psychological Methods, 11*(1), 54-71.
 
 Suh, Y. & Bolt, D. (2010). Nested logit models for multiple-choice item
 response data. *Psychometrika, 75*, 454-473.
@@ -1684,6 +1736,10 @@ Tutz, G. (1990). Sequential item response models with ordered response.
 Varadhan, R. & Roland, C. (2008). Simple and Globally Convergent Methods
 for Accelerating the Convergence of Any EM Algorithm. *Scandinavian
 Journal of Statistics, 35*, 335-353.
+
+Wang, T. & Zeng, L. (1998). Item parameter estimation for a continuous
+response model using an EM algorithm. *Applied Psychological
+Measurement, 22*(4), 333-344.
 
 Whitely, S. E. (1980). Multicomponent latent trait models for ability
 tests. *Psychometrika, 45*(4), 470-494.
@@ -2500,7 +2556,7 @@ itemplot(nomod, 3)
 #> mirt(data = Science, model = 1, itemtype = "ggum")
 #> 
 #> Full-information item factor analysis with 1 factor(s).
-#> Converged within 1e-04 tolerance after 110 EM iterations.
+#> Converged within 1e-04 tolerance after 118 EM iterations.
 #> mirt version: 1.49.4 
 #> M-step optimizer: nlminb 
 #> EM acceleration: Ramsay 
@@ -2516,10 +2572,10 @@ itemplot(nomod, 3)
 coef(ggum, simplify=TRUE)
 #> $items
 #>            a1    b1    t1    t2    t3
-#> Comfort 0.824 3.478 6.826 6.475 1.780
+#> Comfort 0.824 3.478 6.826 6.474 1.779
 #> Work    0.818 3.217 5.280 4.274 0.969
-#> Future  2.240 2.798 4.885 3.772 1.959
-#> Benefit 0.696 3.584 6.556 4.725 1.744
+#> Future  2.240 2.798 4.886 3.772 1.959
+#> Benefit 0.696 3.583 6.555 4.725 1.744
 #> 
 #> $means
 #> F1 
@@ -2686,13 +2742,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.181  0.030  0.046  0.087  0.000  0.000 
+#>  0.358  0.043  0.063  0.218  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.121  0.023  0.040  0.042  0.000  0.001 
+#>  0.217  0.034  0.083  0.074  0.000  0.001 
 
 # }
 
@@ -3146,14 +3202,14 @@ coef(mcmmod)$Item.1
 #>           a1 ak0 ak1      ak2      ak3      ak4       ak5 d0       d1       d2
 #> par 0.414822   0   5 3.688692 2.375132 2.291442 -2.734945  0 1.533551 1.408033
 #>           d3       d4        d5 t1          t2        t3         t4        t5
-#> par 1.660332 1.512211 -3.323699  0 -0.06778762 0.1850828 0.04133907 -1.160814
+#> par 1.660332 1.512211 -3.323699  0 -0.06778762 0.1850828 0.04133908 -1.160814
 coef(mcmmod, IRTpars=TRUE)$Item.1 # original parameterization (a0, c0 for DK category)
-#>             a0       a1        a2        a3        a4        a5         c0
-#> par -0.7342571 1.339853 0.7958935 0.2509998 0.2162835 -1.868772 -0.4650714
+#>            a0       a1        a2        a3        a4        a5         c0
+#> par -0.734257 1.339853 0.7958935 0.2509998 0.2162835 -1.868772 -0.4650714
 #>          c1        c2      c3      c4       c5        d1        d2        d3
-#> par 1.06848 0.9429617 1.19526 1.04714 -3.78877 0.2225579 0.2079712 0.2678079
+#> par 1.06848 0.9429618 1.19526 1.04714 -3.78877 0.2225579 0.2079712 0.2678079
 #>           d4         d5
-#> par 0.231951 0.06971203
+#> par 0.231951 0.06971202
 itemplot(mcmmod, 1)
 
 
@@ -3228,7 +3284,7 @@ splmod <- mirt(dat, 1, 'btmspline', technical = list(customK = rep(11, 5)),
 anova(btmmod, splmod)
 #>             AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> btmmod 36935.50 36959.74 36956.06 36991.50 -18457.75               
-#> splmod 36950.57 37001.47 36993.75 37068.18 -18454.28 6.932 11 0.805
+#> splmod 36950.57 37001.47 36993.75 37068.18 -18454.28 6.931 11 0.805
 itemplot(splmod, 1, type = 'score')
 
 
@@ -3258,6 +3314,60 @@ coef(ibmmod, simplify = TRUE, IRTpars = TRUE)
 #> 
 itemplot(ibmmod, 1, type = 'score')
 
+
+###########
+# continuous response model (Wang and Zeng, 1998) for 0-100 visual analogue scales
+set.seed(1)
+N <- 1000
+theta <- rnorm(N)
+a <- c(1, 1.5, 2, .8); b <- c(-.5, 0, .5, 1); alpha <- c(1, .8, 1.2, .5)
+z <- sapply(1:4, function(j) alpha[j] * (theta - b[j]) + rnorm(N, 0, alpha[j] / a[j]))
+vas <- data.frame(100 * plogis(z))
+bounds <- setNames(rep(list(list(bounds = c(0, 100))), 4), colnames(vas))
+crmmod <- mirt(vas, 1, 'crm', item_args = bounds)
+coef(crmmod, simplify = TRUE, IRTpars = TRUE)
+#> $items
+#>        a      b alpha
+#> X1 1.019 -0.450 1.050
+#> X2 1.518  0.001 0.848
+#> X3 2.116  0.477 1.267
+#> X4 0.775  1.071 0.484
+#> 
+#> $means
+#> F1 
+#>  0 
+#> 
+#> $cov
+#>    F1
+#> F1  1
+#> 
+
+# combined with dichotomous items measuring the same trait
+dich <- simdata(matrix(1.2, 5), matrix(seq(-1, 1, length.out = 5)), N,
+                itemtype = '2PL', Theta = matrix(theta))
+dat <- cbind(vas, dich)
+mixmod <- mirt(dat, 1, c(rep('crm', 4), rep('2PL', 5)), item_args = bounds)
+coef(mixmod, simplify = TRUE)
+#> $items
+#>           a1      b alpha      d  g  u
+#> X1     1.023 -0.449 1.052     NA NA NA
+#> X2     1.554  0.001 0.854     NA NA NA
+#> X3     2.041  0.480 1.259     NA NA NA
+#> X4     0.777  1.068 0.485     NA NA NA
+#> Item_1 1.189     NA    NA -1.051  0  1
+#> Item_2 1.372     NA    NA -0.585  0  1
+#> Item_3 1.212     NA    NA -0.002  0  1
+#> Item_4 1.067     NA    NA  0.464  0  1
+#> Item_5 1.189     NA    NA  1.091  0  1
+#> 
+#> $means
+#> F1 
+#>  0 
+#> 
+#> $cov
+#>    F1
+#> F1  1
+#> 
 
 ###########
 # Continuation ratio (CR) models via the sequential itemtypes
@@ -3744,7 +3854,7 @@ print(mod)
 #>     pars = sv, solnp_args = list(eqfun = eqfun, eqB = 0, LB = LB))
 #> 
 #> Full-information item factor analysis with 1 factor(s).
-#> Converged within 1e-04 tolerance after 35 EM iterations.
+#> Converged within 1e-04 tolerance after 34 EM iterations.
 #> mirt version: 1.49.4 
 #> M-step optimizer: solnp 
 #> EM acceleration: Ramsay 
@@ -3753,9 +3863,9 @@ print(mod)
 #> 
 #> Log-likelihood = -2466.943
 #> Estimated parameters: 7 
-#> AIC = 4947.886
-#> BIC = 4982.24; SABIC = 4960.008
-#> G2 (25) = 21.81, p = 0.6468
+#> AIC = 4947.887
+#> BIC = 4982.241; SABIC = 4960.009
+#> G2 (25) = 21.81, p = 0.6467
 #> RMSEA = 0, CFI = NaN, TLI = NaN
 coef(mod)
 #> $Item_1
@@ -3784,9 +3894,9 @@ coef(mod)
 #> 
 (ds <- sapply(coef(mod)[1:5], function(x) x[,'d']))
 #>     Item_1     Item_2     Item_3     Item_4     Item_5 
-#>  1.2529512 -0.4754451 -1.2327746 -0.1681555  0.6234240 
+#>  1.2529573 -0.4754475 -1.2327338 -0.1681700  0.6233940 
 sum(ds)
-#> [1] 4.912737e-15
+#> [1] 4.718448e-15
 
 # same likelihood location as: mirt(dat, 1, itemtype = 'Rasch')
 
@@ -4191,9 +4301,9 @@ cfs <- coef(mod1, printSE=TRUE)
 (z <- cfs$lr.betas[[1]] / cfs$lr.betas[[2]])
 #>                     F1
 #> (Intercept)         NA
-#> X1           5.4728847
-#> X2          -7.9449119
-#> X3          -0.2748306
+#> X1           5.4728845
+#> X2          -7.9449116
+#> X3          -0.2748305
 ps <- round(pnorm(abs(z[,1]), lower.tail=FALSE)*2, 3)
 names(ps) <- paste0('p.', names(ps))
 ps
@@ -4411,7 +4521,7 @@ coef(dav, simplify=TRUE)
 #> Item.10 0.983 -0.323 0 1
 #> Item.11 2.220  5.538 0 1
 #> Item.12 0.168 -0.331 0 1
-#> Item.13 1.203  0.900 0 1
+#> Item.13 1.204  0.900 0 1
 #> Item.14 1.181  1.246 0 1
 #> Item.15 1.425  1.978 0 1
 #> Item.16 0.745 -0.366 0 1
@@ -4425,11 +4535,11 @@ coef(dav, simplify=TRUE)
 #> Item.24 1.359  1.342 0 1
 #> Item.25 0.778 -0.537 0 1
 #> Item.26 1.662 -0.072 0 1
-#> Item.27 2.432  3.068 0 1
+#> Item.27 2.433  3.069 0 1
 #> Item.28 1.064  0.215 0 1
 #> Item.29 0.839 -0.719 0 1
 #> Item.30 0.363 -0.228 0 1
-#> Item.31 3.098  3.231 0 1
+#> Item.31 3.098  3.232 0 1
 #> Item.32 0.159 -1.642 0 1
 #> 
 #> $means
@@ -4441,19 +4551,19 @@ coef(dav, simplify=TRUE)
 #> F1  1
 #> 
 #> $Davidian_phis
-#> [1] 1.287 0.568 0.009 0.735
+#> [1] 1.287 0.569 0.009 0.735
 #> 
 
 fs <- fscores(dav) # assume normal prior
 fs2 <- fscores(dav, use_dentype_estimate=TRUE) # use Davidian estimated prior shape
 head(cbind(fs, fs2))
-#>               F1          F1
-#> [1,]  2.63853635  2.91377395
-#> [2,]  0.11831283  0.00945258
-#> [3,]  0.04633934 -0.04960057
-#> [4,] -0.44580288 -0.46908395
-#> [5,]  0.64588007  0.55448589
-#> [6,]  0.41592327  0.29714849
+#>               F1           F1
+#> [1,]  2.63850196  2.913507306
+#> [2,]  0.11828058  0.009398115
+#> [3,]  0.04631273 -0.049648632
+#> [4,] -0.44582776 -0.469115940
+#> [5,]  0.64584834  0.554466197
+#> [6,]  0.41587557  0.297086765
 
 itemfit(dav) # assume normal prior
 #> Error: Only X2, G2, PV_Q1, PV_Q1*, infit, X2*, and X2*_df can be computed with missing data.

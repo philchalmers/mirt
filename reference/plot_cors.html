@@ -117,9 +117,7 @@
 <dl><dt id="arg-r">r<a class="anchor" aria-label="anchor" href="#arg-r"></a></dt>
 <dd><p>square matrix (correlations, or any matrix with values on a common
 scale), or a data.frame/non-square matrix of raw data, in which
-case <code>cor(r, use = "pairwise.complete.obs")</code> is computed.
-When <code>symmetric = FALSE</code> any J x K matrix (e.g., a matrix
-of factor loadings) is plotted as given</p></dd>
+case <code>cor(r, use = "pairwise.complete.obs")</code> is computed</p></dd>
 
 
 <dt id="arg-numbers">numbers<a class="anchor" aria-label="anchor" href="#arg-numbers"></a></dt>
@@ -218,15 +216,8 @@ the size is measured at draw time, so it adapts to the device.</p></dd>
 
 
 <dt id="arg-symmetric">symmetric<a class="anchor" aria-label="anchor" href="#arg-symmetric"></a></dt>
-<dd><p>if <code>TRUE</code> (default), <code>r</code> is treated as a symmetric
-correlation-type matrix (raw data are converted with <code><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor()</a></code>),
-and the <code>upper</code>, <code>diag</code>, and <code>pval</code> triangle options apply.
-If <code>FALSE</code>, <code>r</code> is plotted cell-by-cell as a general
-J x K matrix (rows on the y-axis, columns on the x-axis), such as
-a matrix of (standardized) factor loadings. In this case <code>upper</code>
-and <code>diag</code> are ignored, <code>labels</code> names the columns,
-<code>select</code> subsets the rows, and <code>pval</code> (also J x K) is
-only used to draw significance stars on every cell</p></dd>
+<dd><p>if <code>TRUE</code> and <code>r</code> is square, row i is plotted in the same position
+as column i</p></dd>
 
 
 <dt id="arg-xaxis">xaxis<a class="anchor" aria-label="anchor" href="#arg-xaxis"></a></dt>

@@ -46,9 +46,7 @@ plot_cors(
 
   square matrix (correlations, or any matrix with values on a common
   scale), or a data.frame/non-square matrix of raw data, in which case
-  `cor(r, use = "pairwise.complete.obs")` is computed. When
-  `symmetric = FALSE` any J x K matrix (e.g., a matrix of factor
-  loadings) is plotted as given
+  `cor(r, use = "pairwise.complete.obs")` is computed
 
 - numbers:
 
@@ -145,15 +143,8 @@ plot_cors(
 
 - symmetric:
 
-  if `TRUE` (default), `r` is treated as a symmetric correlation-type
-  matrix (raw data are converted with
-  [`cor()`](https://rdrr.io/r/stats/cor.html)), and the `upper`, `diag`,
-  and `pval` triangle options apply. If `FALSE`, `r` is plotted
-  cell-by-cell as a general J x K matrix (rows on the y-axis, columns on
-  the x-axis), such as a matrix of (standardized) factor loadings. In
-  this case `upper` and `diag` are ignored, `labels` names the columns,
-  `select` subsets the rows, and `pval` (also J x K) is only used to
-  draw significance stars on every cell
+  if `TRUE` and `r` is square, row i is plotted in the same position as
+  column i
 
 - xaxis:
 
