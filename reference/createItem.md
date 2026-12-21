@@ -266,8 +266,8 @@ coef(mod, simplify=TRUE)
 
 # several secondary functions supported
 M2(mod, calcNull=FALSE)
-#>           M2 df     p RMSEA RMSEA_5 RMSEA_95 SRMSR
-#> stats 11.938  5 0.036 0.037   0.009    0.065 0.032
+#>         X2 df     p RMSEA RMSEA_5 RMSEA_95 SRMSR
+#> M2* 11.938  5 0.036 0.037   0.009    0.065 0.032
 itemfit(mod)
 #>     item   S_X2 df.S_X2 RMSEA.S_X2 p.S_X2
 #> 1 Item.1  4.751       2      0.037  0.093
@@ -438,13 +438,13 @@ coef(nommod)
 Tnom.dev(4) %*% coef(nommod)[[1]][1:3] #a
 #>             [,1]
 #> [1,] -1.64257387
-#> [2,] -0.09472647
+#> [2,] -0.09472646
 #> [3,]  0.36672888
-#> [4,]  1.37057146
+#> [4,]  1.37057145
 Tnom.dev(4) %*% coef(nommod)[[1]][4:6] #d
 #>            [,1]
 #> [1,] -3.5122182
-#> [2,]  0.1166733
+#> [2,]  0.1166732
 #> [3,]  2.3827789
 #> [4,]  1.0127661
 

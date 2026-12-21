@@ -254,11 +254,11 @@ anova(mod, mod.rho) # original model fits much worse
 #> mod     581.139 571.917 587.275 597.051 -282.569             
 #> mod.rho 422.277 403.834 434.550 454.101 -195.138 174.862  8 0
 M2(mod)
-#>            M2 df p RMSEA RMSEA_5 RMSEA_95 SRMSR   TLI   CFI
-#> stats 271.095 28 0 0.405   0.358    0.445 0.423 0.359 0.359
+#>          X2 df p RMSEA RMSEA_5 RMSEA_95 SRMSR   TLI   CFI
+#> M2* 271.095 28 0 0.405   0.358    0.445 0.423 0.359 0.359
 M2(mod.rho)
-#>           M2 df     p RMSEA RMSEA_5 RMSEA_95 SRMSR   TLI   CFI
-#> stats 35.652 20 0.017 0.122   0.051    0.183  0.08 0.942 0.959
+#>         X2 df     p RMSEA RMSEA_5 RMSEA_95 SRMSR   TLI   CFI
+#> M2* 35.652 20 0.017 0.122   0.051    0.183  0.08 0.942 0.959
 itemfit(mod, p.adjust='fdr')
 #>                    item   S_X2 df.S_X2 RMSEA.S_X2 p.S_X2
 #> 1               hideous  9.192       4      0.157  0.075

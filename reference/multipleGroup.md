@@ -303,8 +303,8 @@ itemstats(dat, group=group)
 mod_configural <- multipleGroup(dat, 1, group = group) #completely separate analyses
 # limited information fit statistics
 M2(mod_configural)
-#>            M2  df     p RMSEA RMSEA_5 RMSEA_95 SRMSR.D1 SRMSR.D2   TLI CFI
-#> stats 142.988 180 0.981     0       0        0    0.024    0.019 1.005   1
+#>          X2  df     p RMSEA RMSEA_5 RMSEA_95 SRMSR.D1 SRMSR.D2   TLI CFI
+#> M2* 142.988 180 0.981     0       0        0    0.024    0.019 1.005   1
 
 mod_metric <- multipleGroup(dat, 1, group = group,
                             invariance=c('slopes', 'free_var')) #equal slopes
@@ -317,7 +317,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group,
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.239  0.045  0.077  0.092  0.000  0.001 
+#>  0.174  0.034  0.055  0.066  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the
 #  M-step's, though occasionally less stable
@@ -325,7 +325,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group, optimizer = 'NR',
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.199  0.045  0.073  0.057  0.000  0.000 
+#>  0.150  0.034  0.054  0.046  0.000  0.000 
 
 summary(mod_scalar2)
 #> 
@@ -1459,9 +1459,9 @@ anova(refmodel, estmodels[[1]])
 # family-wise error control
 p <- do.call(rbind, lapply(anovas, function(x) x[2, 'p']))
 p.adjust(p, method = 'BH')
-#>  [1] 0.9085059 0.8301661 0.8301661 0.8301661 0.8863174 0.8301661 0.8301661
-#>  [8] 0.8301661 0.9085059 0.8301661 0.8301661 0.8301661 0.9085059 0.8301661
-#> [15] 0.8301661
+#>  [1] 0.9085059 0.8301660 0.8301660 0.8301660 0.8863174 0.8301660 0.8301660
+#>  [8] 0.8301660 0.9085059 0.8301660 0.8301660 0.8301660 0.9085059 0.8301660
+#> [15] 0.8301660
 
 # same as above, except only test if slopes vary (1 df)
 # constrain all intercepts
