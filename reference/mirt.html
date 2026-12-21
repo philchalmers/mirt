@@ -6,20 +6,22 @@
     }
   };
 </script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Full-Information Item Factor Analysis (Multidimensional Item Response Theory) — mirt"><meta name="description" content="mirt fits a maximum likelihood (or maximum a posteriori) factor analysis model
-to any mixture of dichotomous and polytomous data under the
-multidimensional item response theory paradigm
-using either Cai's (2010) Metropolis-Hastings Robbins-Monro (MHRM) algorithm, with
-an EM algorithm approach outlined by Bock and Aitkin (1981) using rectangular or
-quasi-Monte Carlo integration grids, or with the stochastic EM (i.e., the first two stages
-of the MH-RM algorithm). Unidimensional and multidimensional
+to any mixture of dichotomous, polytomous, and continuous response data under the
+multidimensional item response theory paradigm. Various modal estimators are currently supported,
+such as Cai's (2010) Metropolis-Hastings Robbins-Monro (MHRM) algorithm, the EM algorithm
+approach outlined by Bock and Aitkin (1981) using rectangular or
+quasi-Monte Carlo integration grids, stochastic EM (i.e., the first two stages
+of the MH-RM algorithm), and adaptive quadrature (Schilling and Bock, 2005).
+Unidimensional and multidimensional
 dominance/compensatory response models or unfolding/pairwise comparison models can
 be specified independently via the itemtype argument."><meta property="og:description" content="mirt fits a maximum likelihood (or maximum a posteriori) factor analysis model
-to any mixture of dichotomous and polytomous data under the
-multidimensional item response theory paradigm
-using either Cai's (2010) Metropolis-Hastings Robbins-Monro (MHRM) algorithm, with
-an EM algorithm approach outlined by Bock and Aitkin (1981) using rectangular or
-quasi-Monte Carlo integration grids, or with the stochastic EM (i.e., the first two stages
-of the MH-RM algorithm). Unidimensional and multidimensional
+to any mixture of dichotomous, polytomous, and continuous response data under the
+multidimensional item response theory paradigm. Various modal estimators are currently supported,
+such as Cai's (2010) Metropolis-Hastings Robbins-Monro (MHRM) algorithm, the EM algorithm
+approach outlined by Bock and Aitkin (1981) using rectangular or
+quasi-Monte Carlo integration grids, stochastic EM (i.e., the first two stages
+of the MH-RM algorithm), and adaptive quadrature (Schilling and Bock, 2005).
+Unidimensional and multidimensional
 dominance/compensatory response models or unfolding/pairwise comparison models can
 be specified independently via the itemtype argument."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -88,12 +90,13 @@ be specified independently via the itemtype argument."></head><body>
 
     <div class="ref-description section level2">
     <p><code>mirt</code> fits a maximum likelihood (or maximum a posteriori) factor analysis model
-to any mixture of dichotomous and polytomous data under the
-multidimensional item response theory paradigm
-using either Cai's (2010) Metropolis-Hastings Robbins-Monro (MHRM) algorithm, with
-an EM algorithm approach outlined by Bock and Aitkin (1981) using rectangular or
-quasi-Monte Carlo integration grids, or with the stochastic EM (i.e., the first two stages
-of the MH-RM algorithm). Unidimensional and multidimensional
+to any mixture of dichotomous, polytomous, and continuous response data under the
+multidimensional item response theory paradigm. Various modal estimators are currently supported,
+such as Cai's (2010) Metropolis-Hastings Robbins-Monro (MHRM) algorithm, the EM algorithm
+approach outlined by Bock and Aitkin (1981) using rectangular or
+quasi-Monte Carlo integration grids, stochastic EM (i.e., the first two stages
+of the MH-RM algorithm), and adaptive quadrature (Schilling and Bock, 2005).
+Unidimensional and multidimensional
 dominance/compensatory response models or unfolding/pairwise comparison models can
 be specified independently via the <code>itemtype</code> argument.</p>
     </div>
@@ -2423,13 +2426,13 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod1</span>, <span class="st">'time'</span><span class="op">)</span> <span class="co">#time elapsed for each estimation component</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.358  0.043  0.063  0.218  0.000  0.000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.315  0.042  0.058  0.191  0.000  0.001 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># optionally use Newton-Raphson for (generally) faster convergence in the M-step's</span></span></span>
 <span class="r-in"><span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, optimizer <span class="op">=</span> <span class="st">'NR'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod1</span>, <span class="st">'time'</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.217  0.034  0.083  0.074  0.000  0.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.234  0.030  0.078  0.101  0.000  0.001 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>

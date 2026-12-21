@@ -1,15 +1,16 @@
 # Full-Information Item Factor Analysis (Multidimensional Item Response Theory)
 
 `mirt` fits a maximum likelihood (or maximum a posteriori) factor
-analysis model to any mixture of dichotomous and polytomous data under
-the multidimensional item response theory paradigm using either Cai's
-(2010) Metropolis-Hastings Robbins-Monro (MHRM) algorithm, with an EM
-algorithm approach outlined by Bock and Aitkin (1981) using rectangular
-or quasi-Monte Carlo integration grids, or with the stochastic EM (i.e.,
-the first two stages of the MH-RM algorithm). Unidimensional and
-multidimensional dominance/compensatory response models or
-unfolding/pairwise comparison models can be specified independently via
-the `itemtype` argument.
+analysis model to any mixture of dichotomous, polytomous, and continuous
+response data under the multidimensional item response theory paradigm.
+Various modal estimators are currently supported, such as Cai's (2010)
+Metropolis-Hastings Robbins-Monro (MHRM) algorithm, the EM algorithm
+approach outlined by Bock and Aitkin (1981) using rectangular or
+quasi-Monte Carlo integration grids, stochastic EM (i.e., the first two
+stages of the MH-RM algorithm), and adaptive quadrature (Schilling and
+Bock, 2005). Unidimensional and multidimensional dominance/compensatory
+response models or unfolding/pairwise comparison models can be specified
+independently via the `itemtype` argument.
 
 ## Usage
 
@@ -2742,13 +2743,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.358  0.043  0.063  0.218  0.000  0.000 
+#>  0.315  0.042  0.058  0.191  0.000  0.001 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.217  0.034  0.083  0.074  0.000  0.001 
+#>  0.234  0.030  0.078  0.101  0.000  0.001 
 
 # }
 
