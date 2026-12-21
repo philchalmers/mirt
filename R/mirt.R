@@ -2,12 +2,13 @@
 #' Theory)
 #'
 #' \code{mirt} fits a maximum likelihood (or maximum a posteriori) factor analysis model
-#' to any mixture of dichotomous and polytomous data under the
-#' multidimensional item response theory paradigm
-#' using either Cai's (2010) Metropolis-Hastings Robbins-Monro (MHRM) algorithm, with
-#' an EM algorithm approach outlined by Bock and Aitkin (1981) using rectangular or
-#' quasi-Monte Carlo integration grids, or with the stochastic EM (i.e., the first two stages
-#' of the MH-RM algorithm). Unidimensional and multidimensional
+#' to any mixture of dichotomous, polytomous, and continuous response data under the
+#' multidimensional item response theory paradigm. Various modal estimators are currently supported,
+#' such as Cai's (2010) Metropolis-Hastings Robbins-Monro (MHRM) algorithm, the EM algorithm
+#' approach outlined by Bock and Aitkin (1981) using rectangular or
+#' quasi-Monte Carlo integration grids, stochastic EM (i.e., the first two stages
+#' of the MH-RM algorithm), and adaptive quadrature (Schilling and Bock, 2005).
+#' Unidimensional and multidimensional
 #' dominance/compensatory response models or unfolding/pairwise comparison models can
 #' be specified independently via the \code{itemtype} argument.
 #'
