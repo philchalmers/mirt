@@ -79,13 +79,14 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
                          hasCustomGroup=!is.null(customGroup), ...)
         opts$item_args <- item_args
         if(any(itemtype %in% continuous_itemtypes())){
-            if(!(opts$method %in% c('EM')))
-                stop('Continuous itemtypes (e.g., \'crm\') are currently only supported with method = \'EM\'',
+            if(!(opts$method %in% c('EM', 'MHRM')))
+                stop('Continuous itemtypes (e.g., \'crm\') are currently only supported with method = \'EM\' or \'MHRM\'',
                      call.=FALSE)
             if(opts$dentype != 'Gaussian')
                 stop('Continuous itemtypes (e.g., \'crm\') currently require a Gaussian latent density',
                      call.=FALSE)
-            if(opts$SE && !(opts$SE.type %in% c('Oakes', 'Richardson', 'forward', 'central')))
+            if(opts$SE && opts$method == 'EM' &&
+               !(opts$SE.type %in% c('Oakes', 'Richardson', 'forward', 'central')))
                 stop(paste0('SE.type = \'', opts$SE.type, '\' is not supported for continuous ',
                             'itemtypes. Use SE.type = \'Oakes\' (default) or a numerical method'),
                      call.=FALSE)
@@ -1141,7 +1142,14 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
     if(opts$method %in% c('MHRM', 'MIXED', 'SEM') && opts$calcLL &&
        (!opts$logLik_if_converged || !(!ESTIMATE$converge && opts$logLik_if_converged))){
         logLik <- G2 <- SElogLik <- 0
-        if(opts$draws > 0L){
+        if(!is.null(Data$contdata)){
+            for(g in seq_len(Data$ngroups))
+                logLik <- logLik + crm_marginal_logLik(cmods[[g]]@ParObjects$pars,
+                                                       fulldata=Data$fulldata[[g]],
+                                                       pick=Data$group == Data$groupNames[g],
+                                                       itemloc=PrepList[[1L]]$itemloc,
+                                                       CUSTOM.IND=CUSTOM.IND)
+        } else if(opts$draws > 0L){
             if(opts$verbose) catf("\nCalculating log-likelihood...\n")
             if(!opts$technical$parallel){
                 ncores <- .mirtClusterEnv$ncores

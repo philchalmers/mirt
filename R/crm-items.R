@@ -304,3 +304,60 @@ crm_unsupported <- function(x, what){
                      what), call.=FALSE)
     invisible(NULL)
 }
+
+# MH-RM helpers --------------------------------------------------------------
+
+# keep the responses of the rows in pick (one group) in the continuous items
+crm_subset_rows <- function(pars, pick){
+    for(i in crm_cont_ind(pars)){
+        pars[[i]]@z <- pars[[i]]@z[pick]
+        pars[[i]]@logjac <- pars[[i]]@logjac[pick]
+    }
+    pars
+}
+
+crm_restore_rows <- function(pars, orgpars){
+    for(i in crm_cont_ind(pars)){
+        pars[[i]]@z <- orgpars[[i]]@z
+        pars[[i]]@logjac <- orgpars[[i]]@logjac
+    }
+    pars
+}
+
+# person-level sufficient statistics (N x 3) for the complete-data derivatives given one
+# draw of theta per person, i.e., Deriv() with each person as a 'node'
+crm_person_stats <- function(x){
+    z <- x@z
+    obs <- !is.na(z)
+    z[!obs] <- 0
+    cbind(as.numeric(obs), z, z^2)
+}
+
+# log-density of each person's response at their own theta (rows aligned)
+crm_logdens_person <- function(x, Theta){
+    a <- x@par[1L]
+    b <- x@par[2L]
+    alpha <- x@par[3L]
+    z <- x@z
+    ret <- log(a) - log(alpha) - .5 * log(2 * pi) -
+        .5 * a^2 * (Theta[, 1L] - b - z / alpha)^2 + x@logjac
+    ret[is.na(z)] <- 0
+    ret
+}
+
+# marginal log-likelihood of one group by fixed quadrature (continuous items require a
+# unidimensional Gaussian latent trait)
+crm_marginal_logLik <- function(pars, fulldata, pick, itemloc, CUSTOM.IND, quadpts = 121L){
+    pars <- crm_subset_rows(pars, pick)
+    gp <- ExtractGroupPars(pars[[length(pars)]])
+    mu <- gp$gmeans[1L]
+    s <- sqrt(gp$gcov[1L, 1L])
+    Theta <- matrix(seq(mu - 6 * s, mu + 6 * s, length.out=quadpts))
+    prior <- dnorm(Theta[, 1L], mu, s)
+    prior <- prior / sum(prior)
+    itemtrace <- computeItemtrace(pars, Theta=Theta, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND)
+    ret <- Estep.crm(pars, tabdata=fulldata, freq=rep(1, nrow(fulldata)), Theta=Theta,
+                     prior=prior, itemloc=itemloc, wmiss=rep(1, nrow(fulldata)),
+                     itemtrace=itemtrace, cont.ind=crm_cont_ind(pars), Etable=FALSE)
+    sum(ret$logexpected)
+}

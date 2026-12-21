@@ -983,7 +983,11 @@ number of categories (using \eqn{k} for specific category instances).
     transformation, so it is on the scale of the supplied responses. The parameters are
     labelled \code{a1}, \code{b}, and \code{alpha} (\code{a}, \code{b}, and \code{alpha} with
     \code{coef(mod, IRTpars = TRUE)}). Currently limited to unidimensional models estimated
-    with \code{method = 'EM'} (which may include discrete items and multiple groups); the
+    with \code{method = 'EM'} or \code{'MHRM'} (which may include discrete items and multiple
+    groups). With \code{'MHRM'} the log-likelihood is computed by quadrature, and
+    \code{SE.type = 'FMHRM'} is recommended as the information matrix accumulated during the
+    (often short) MH-RM run can underestimate the information matrix elements and resulting
+    standard errors. The
     post-estimation functions such as \code{fscores()}, \code{plot()}, and \code{itemfit()}
     are not yet supported, and the goodness-of-fit statistics based on the response
     patterns (\code{G2}, \code{RMSEA}, etc) are not defined

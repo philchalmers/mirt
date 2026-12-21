@@ -82,10 +82,42 @@ test_that('crm mixed with discrete items, missing data, and groups', {
     expect_true(logLik(mg) >= logLik(mod))
 })
 
+test_that('crm with MH-RM agrees with EM', {
+    dat <- crm_data()
+    em <- mirt(dat, 1, 'crm', item_args = crm_bounds(dat), verbose = FALSE, SE = TRUE)
+    mh <- mirt(dat, 1, 'crm', item_args = crm_bounds(dat), verbose = FALSE, method = 'MHRM',
+               SE = TRUE, SE.type = 'FMHRM')
+    expect_equal(coef(mh, simplify = TRUE)$items, coef(em, simplify = TRUE)$items,
+                 tolerance = .03)
+    # marginal log-likelihood is computed by quadrature (no Monte Carlo error)
+    expect_equal(mh@Fit$SElogLik, 0)
+    expect_equal(logLik(mh), logLik(em), tolerance = 1e-4)
+    expect_equal(sqrt(diag(vcov(mh))), sqrt(diag(vcov(em))), tolerance = .15)
+    # mixed item types, missing data, and multiple groups
+    set.seed(99)
+    N <- 1200
+    theta <- rnorm(N, rep(c(0, .5), each = N / 2))
+    z <- sapply(1:3, function(j) (theta - c(0, .5, -.5)[j]) + rnorm(N, 0, .6))
+    d2 <- sapply(1:5, function(j) rbinom(N, 1, plogis(1.2 * theta + c(-1, -.5, 0, .5, 1)[j])))
+    dat <- cbind(plogis(z), d2)
+    colnames(dat) <- c(paste0('C', 1:3), paste0('D', 1:5))
+    dat[sample(length(dat), 400)] <- NA
+    it <- c(rep('crm', 3), rep('2PL', 5))
+    group <- rep(c('A', 'B'), each = N / 2)
+    inv <- c(colnames(dat), 'free_means')
+    em <- multipleGroup(dat, 1, group = group, itemtype = it, invariance = inv, verbose = FALSE)
+    mh <- multipleGroup(dat, 1, group = group, itemtype = it, invariance = inv, verbose = FALSE,
+                        method = 'MHRM')
+    expect_equal(coef(mh, simplify = TRUE)$B$items[, 1:4], coef(em, simplify = TRUE)$B$items[, 1:4],
+                 tolerance = .1)
+    expect_equal(coef(mh, simplify = TRUE)$B$means, coef(em, simplify = TRUE)$B$means,
+                 tolerance = .1)
+})
+
 test_that('crm errors for unsupported inputs', {
     dat <- crm_data() / 100
     mod <- mirt(dat, 1, 'crm', verbose = FALSE)
-    expect_error(mirt(dat, 1, 'crm', method = 'MHRM', verbose = FALSE), 'only supported')
+    expect_error(mirt(dat, 1, 'crm', method = 'QMCEM', verbose = FALSE), 'only supported')
     expect_error(mirt(dat, 2, 'crm', verbose = FALSE), 'unidimensional')
     expect_error(fscores(mod), 'not yet supported')
     expect_error(M2(mod), 'not yet supported')

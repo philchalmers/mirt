@@ -179,7 +179,10 @@ complete.LL <- function(theta, pars, nfact, prior.mu, prior.t.var,
                                   offterm=OffTerm, CUSTOM.IND=CUSTOM.IND)
     log_den <- if(FIXEDTHETA) 0 else
         mirt_dmvnorm(theta[,seq_len(nfact), drop=FALSE], prior.mu, prior.t.var, log=TRUE)
-    rowSums(fulldata * log(itemtrace)) + log_den
+    ret <- rowSums(fulldata * log(itemtrace)) + log_den
+    for(i in crm_cont_ind(pars))
+        ret <- ret + crm_logdens_person(pars[[i]], theta)
+    ret
 }
 
 imputePars <- function(pars, imputenums, constrain, pre.ev){

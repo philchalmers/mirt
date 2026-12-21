@@ -32,6 +32,11 @@ MHRM.group <- function(pars, constrain, Ls, Data, PrepList, list, random = list(
     nfullpars <- 0L
     estpars <- c()
     gtheta0 <- gstructgrouppars <- vector('list', ngroups)
+    # continuous items hold the responses of all rows; keep only the rows of each group
+    crm.pars <- pars
+    if(!is.null(Data$contdata))
+        for(g in seq_len(ngroups))
+            pars[[g]] <- crm_subset_rows(pars[[g]], Data$group == Data$groupNames[g])
     for(g in seq_len(ngroups)){
         gstructgrouppars[[g]] <- ExtractGroupPars(pars[[g]][[J+1L]])
         gtheta0[[g]] <- matrix(0, nrow(Data$fulldata[[g]]), nfact)
@@ -181,7 +186,8 @@ MHRM.group <- function(pars, constrain, Ls, Data, PrepList, list, random = list(
             list$Moptim <- 'L-BFGS-B'
     for(g in seq_len(ngroups))
         for(i in seq_len(J))
-            pars[[g]][[i]]@dat <- Data$fulldata[[g]][, c(itemloc[i]:(itemloc[i+1L] - 1L))]
+            pars[[g]][[i]]@dat <- if(is(pars[[g]][[i]], 'crm')) crm_person_stats(pars[[g]][[i]])
+                else Data$fulldata[[g]][, c(itemloc[i]:(itemloc[i+1L] - 1L))]
     Draws.time <- Mstep.time <- 0
     if(FIXEDTHETA) gamma <- 1
 
@@ -391,6 +397,9 @@ MHRM.group <- function(pars, constrain, Ls, Data, PrepList, list, random = list(
     }
     if(no_stage_3)
         aveAR <- list(NA)
+    if(!is.null(Data$contdata))
+        for(g in seq_len(ngroups))
+            pars[[g]] <- crm_restore_rows(pars[[g]], crm.pars[[g]])
     ret <- list(pars=pars, cycles = cycles-BURNIN-SEMCYCLES, info=if(list$expl) matrix(0) else as.matrix(info),
                 correction=correction, longpars=longpars, converge=converge, SElogLik=0, cand.t.var=cand.t.var,
                 L=L, random=random, lrPars=lrPars, lr.random=lr.random, aveAR=colMeans(do.call(rbind, aveAR)),
