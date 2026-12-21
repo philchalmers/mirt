@@ -40,7 +40,9 @@ plot_cors(
 \arguments{
 \item{r}{square matrix (correlations, or any matrix with values on a common
 scale), or a data.frame/non-square matrix of raw data, in which
-case \code{cor(r, use = "pairwise.complete.obs")} is computed}
+case \code{cor(r, use = "pairwise.complete.obs")} is computed.
+When \code{symmetric = FALSE} any J x K matrix (e.g., a matrix
+of factor loadings) is plotted as given}
 
 \item{numbers}{print the (rounded) values in the cells}
 
@@ -95,8 +97,15 @@ the size is measured at draw time, so it adapts to the device.}
 
 \item{diag}{draw the diagonal?}
 
-\item{symmetric}{if \code{TRUE} and \code{r} is square, row i is plotted in the same position
-as column i}
+\item{symmetric}{if \code{TRUE} (default), \code{r} is treated as a symmetric
+correlation-type matrix (raw data are converted with \code{cor()}),
+and the \code{upper}, \code{diag}, and \code{pval} triangle options apply.
+If \code{FALSE}, \code{r} is plotted cell-by-cell as a general
+J x K matrix (rows on the y-axis, columns on the x-axis), such as
+a matrix of (standardized) factor loadings. In this case \code{upper}
+and \code{diag} are ignored, \code{labels} names the columns,
+\code{select} subsets the rows, and \code{pval} (also J x K) is
+only used to draw significance stars on every cell}
 
 \item{xaxis}{1 = x labels at the bottom, 3 = at the top}
 
