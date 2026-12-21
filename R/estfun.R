@@ -93,6 +93,7 @@
 
 estfun.AllModelClass <- function(x, weights = extract.mirt(x, "survey.weights"), centering=FALSE)
 {
+    crm_unsupported(x, 'estfun')
   ## check class
     epars <- mod2values(x)
     was_discrete <- FALSE

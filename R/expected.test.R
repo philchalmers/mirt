@@ -47,6 +47,7 @@
 expected.test <- function(x, Theta, group = NULL, mins = TRUE,
                           individual = FALSE, which.items = NULL,
                           probs.only = FALSE){
+    crm_unsupported(x, 'expected.test')
     if(missing(x)) missingMsg('x')
     if(missing(Theta)) missingMsg('Theta')
     if(is(x, 'MixedClass'))

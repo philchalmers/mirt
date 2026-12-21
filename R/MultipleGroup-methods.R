@@ -79,6 +79,7 @@ setMethod(
                                               strip.border = list(col = "black")),
                           auto.key = list(space = 'right', points=FALSE, lines=TRUE), ...)
     {
+        crm_unsupported(x, 'plot')
         if (!type %in% c('info','infocontour', 'SE', 'RE', 'score', 'empiricalhist', 'trace',
                          'itemscore', 'infotrace', 'Davidian', 'EAPsum', 'gen.difficulty',
                          'infoSE'))
@@ -373,6 +374,7 @@ setMethod(
     signature = signature(object = 'MultipleGroupClass'),
     definition = function(object, verbose = FALSE, ...)
     {
+        crm_unsupported(object, 'residuals')
         ret <- vector('list', length(object@Data$groupNames))
         names(ret) <- object@Data$groupNames
         for(g in 1L:length(ret)){

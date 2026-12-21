@@ -396,6 +396,24 @@
 #'     As with \code{'btm'},
 #'     \code{coef(mod, IRTpars = TRUE)} returns \eqn{b = -d/a}
 #'   }
+#'   \item{crm}{Continuous response model (Samejima, 1973) for responses in an open interval
+#'     \eqn{(L, U)}, such as visual analogue scales, in the parameterization of Wang and Zeng
+#'     (1998). The responses are transformed to \eqn{z = logit((x - L)/(U - L))}, and
+#'     \deqn{f(z | \theta, \psi) = \frac{a}{\alpha\sqrt{2\pi}}
+#'       \exp\left(-\frac{a^2}{2}\left(\theta - b - \frac{z}{\alpha}\right)^2\right)}
+#'     so that \eqn{z} is normally distributed with mean \eqn{\alpha(\theta - b)} and standard
+#'     deviation \eqn{\alpha / a}, where \eqn{a > 0} and \eqn{\alpha > 0}. The bounds default
+#'     to \eqn{L = 0} and \eqn{U = 1} and are set for each item via \code{item_args}
+#'     (e.g., \code{item_args = list(item1 = list(bounds = c(0, 100)))}); responses must lie
+#'     strictly between the bounds. The log-likelihood includes the Jacobian of the
+#'     transformation, so it is on the scale of the supplied responses. The parameters are
+#'     labelled \code{a1}, \code{b}, and \code{alpha} (\code{a}, \code{b}, and \code{alpha} with
+#'     \code{coef(mod, IRTpars = TRUE)}). Currently limited to unidimensional models estimated
+#'     with \code{method = 'EM'} (which may include discrete items and multiple groups); the
+#'     post-estimation functions such as \code{fscores()}, \code{plot()}, and \code{itemfit()}
+#'     are not yet supported, and the goodness-of-fit statistics based on the response
+#'     patterns (\code{G2}, \code{RMSEA}, etc) are not defined
+#'   }
 #'   \item{ggum}{The (multidimensional) generalized graded unfolding model is a
 #'     class of ideal point models useful for ordinal response data. The form is
 #'     \deqn{P(z=k|\theta,\psi)=\frac{exp\left[\left(z\sqrt{\sum_{d=1}^{D}
@@ -544,6 +562,8 @@
 #'     \item \code{'btm'} and \code{'btmspline'} - binomial trials model (Spray, 1990) for the
 #'       number of successes in repeated, independent attempts, with a logistic or spline
 #'       success probability function
+#'     \item \code{'crm'} - continuous response model for bounded continuous responses
+#'       (Samejima, 1973; Wang and Zeng, 1998)
 #'     \item \code{'poisson'}, \code{'rpcm'}, \code{'negbin'}, and \code{'cmp'} - count data
 #'       models with a log-linear mean: two-parameter Poisson, Rasch Poisson counts (Rasch, 1960),
 #'       negative binomial (Hung, 2012), and Conway-Maxwell-Poisson (Forthmann, Guhne, and
@@ -830,11 +850,18 @@
 #'     \item{link}{the step function: \code{'logit'} (default), \code{'probit'}, or \code{'cloglog'}}
 #'     \item{direction}{\code{'forward'} (default) or \code{'backward'} continuation ratios}
 #'   }
-#'   and for the \code{'ibm'} itemtype, which accepts
+#'   for the \code{'ibm'} itemtype, which accepts
 #'   \describe{
 #'     \item{size}{the number of successes required before the attempts stop (required)}
 #'     \item{cap}{the largest number of failures modelled individually; larger counts are
 #'       treated as right-censored at the cap (default 100; use \code{Inf} for no cap)}
+#'   }
+#'   and for the \code{'crm'} itemtype, which accepts
+#'   \describe{
+#'     \item{bounds}{the lower and upper bounds of the responses (default \code{c(0, 1)})}
+#'     \item{squeeze}{logical; if \code{TRUE}, the rescaled responses \eqn{u} are moved
+#'       inside the interval with \eqn{(u(n - 1) + 0.5)/n} (Smithson and Verkuilen, 2006),
+#'       which allows responses on the bounds. Default is \code{FALSE}}
 #'   }
 #'   For example, \code{item_args = list(item1 = list(link = 'cloglog'))}, or to apply the same
 #'   options to all items use
@@ -1104,6 +1131,9 @@
 #' Samejima, F. (1969). Estimation of latent ability using a response pattern of
 #' graded scores. \emph{Psychometrika Monographs}, 34.
 #'
+#' Samejima, F. (1973). Homogeneous case of the continuous response model.
+#' \emph{Psychometrika, 38}(2), 203-219.
+#'
 #' Schilling, S. & Bock, R. D. (2005). High-dimensional maximum marginal likelihood item factor
 #' analysis by adaptive quadrature. \emph{Psychometrika, 70}(3), 533-555.
 #'
@@ -1114,6 +1144,9 @@
 #' Spray, J. A. (1990). One-parameter item response theory models for psychomotor tests
 #' involving repeated, independent attempts. \emph{Research Quarterly for Exercise and Sport,
 #' 61}(2), 162-168. \doi{10.1080/02701367.1990.10608670}
+#'
+#' Smithson, M. & Verkuilen, J. (2006). A better lemon squeezer? Maximum-likelihood regression
+#' with beta-distributed dependent variables. \emph{Psychological Methods, 11}(1), 54-71.
 #'
 #' Suh, Y. & Bolt, D. (2010). Nested logit models for multiple-choice item response data.
 #' \emph{Psychometrika, 75}, 454-473.
@@ -1132,6 +1165,9 @@
 #'
 #' Varadhan, R. & Roland, C. (2008). Simple and Globally Convergent Methods for Accelerating
 #' the Convergence of Any EM Algorithm. \emph{Scandinavian Journal of Statistics, 35}, 335-353.
+#'
+#' Wang, T. & Zeng, L. (1998). Item parameter estimation for a continuous response model using
+#' an EM algorithm. \emph{Applied Psychological Measurement, 22}(4), 333-344.
 #'
 #' Whitely, S. E. (1980). Multicomponent latent trait models for ability tests.
 #' \emph{Psychometrika, 45}(4), 470-494.
@@ -1446,6 +1482,25 @@
 #' ibmmod <- mirt(dat, 1, 'ibm', item_args = ibm_args)
 #' coef(ibmmod, simplify = TRUE, IRTpars = TRUE)
 #' itemplot(ibmmod, 1, type = 'score')
+#'
+#' ###########
+#' # continuous response model (Wang and Zeng, 1998) for 0-100 visual analogue scales
+#' set.seed(1)
+#' N <- 1000
+#' theta <- rnorm(N)
+#' a <- c(1, 1.5, 2, .8); b <- c(-.5, 0, .5, 1); alpha <- c(1, .8, 1.2, .5)
+#' z <- sapply(1:4, function(j) alpha[j] * (theta - b[j]) + rnorm(N, 0, alpha[j] / a[j]))
+#' vas <- data.frame(100 * plogis(z))
+#' bounds <- setNames(rep(list(list(bounds = c(0, 100))), 4), colnames(vas))
+#' crmmod <- mirt(vas, 1, 'crm', item_args = bounds)
+#' coef(crmmod, simplify = TRUE, IRTpars = TRUE)
+#'
+#' # combined with dichotomous items measuring the same trait
+#' dich <- simdata(matrix(1.2, 5), matrix(seq(-1, 1, length.out = 5)), N,
+#'                 itemtype = '2PL', Theta = matrix(theta))
+#' dat <- cbind(vas, dich)
+#' mixmod <- mirt(dat, 1, c(rep('crm', 4), rep('2PL', 5)), item_args = bounds)
+#' coef(mixmod, simplify = TRUE)
 #'
 #' ###########
 #' # Continuation ratio (CR) models via the sequential itemtypes

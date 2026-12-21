@@ -105,6 +105,7 @@
 #'
 personfit <- function(x, method = 'EAP', Theta = NULL, stats.only = TRUE, return.resids = FALSE,
                       ...){
+    crm_unsupported(x, 'personfit')
     if(missing(x)) missingMsg('x')
     if(is(x, 'DiscreteClass') || is(x, 'MixedClass'))
         stop('personfit() not supported for supplied class', call.=FALSE)

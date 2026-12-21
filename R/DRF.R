@@ -377,6 +377,7 @@ DRF <- function(mod, draws = NULL, focal_items = 1L:extract.mirt(mod, 'nitems'),
                                  strip.border = list(col = "black")),
                 auto.key = list(space = 'right', points=FALSE, lines=TRUE),
                 verbose = interactive(), ...){
+    crm_unsupported(mod, 'DRF')
 
     compute_ps <- function(x, xs, X2=FALSE){
         if(X2){

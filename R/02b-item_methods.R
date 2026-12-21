@@ -21,7 +21,7 @@ Valid_iteminputs <- function() c('Rasch', '1PL', '2PL', '3PL', '3PLu', '4PL', '5
                                  'ideal', 'lca', 'spline', 'monospline',
                                  'monopoly', 'ggum', 'sequential', 'Tutz', 'gsequential', 'mcm',
                                  'btm', 'btmspline',
-                                 'poisson', 'rpcm', 'negbin', 'cmp', 'ibm', Experimental_itemtypes())
+                                 'poisson', 'rpcm', 'negbin', 'cmp', 'ibm', 'crm', Experimental_itemtypes())
 
 ordinal_itemtypes <- function() c('dich', 'fivePL', 'graded', 'gpcm', 'sequential', 'gsequential', 'cll', 'ull',
                                   'ggum', 'rating', 'spline', 'monospline', 'monopoly',
@@ -31,13 +31,13 @@ ordinal_itemtypes <- function() c('dich', 'fivePL', 'graded', 'gpcm', 'sequentia
 # Indicate which functions should use the R function instead of those written in C++
 Use_R_ProbTrace <- function() c('custom', 'spline', 'monospline', 'sequential', 'Tutz', 'gsequential', 'Luo2001', 'PCgraded', 'mcm',
                                 'btm', 'btmspline',
-                                'poisson', 'negbin', 'cmp', 'ibm',
+                                'poisson', 'negbin', 'cmp', 'ibm', 'crm',
                                 Experimental_itemtypes())
 
 Use_R_Deriv <- function() c('custom', 'rating', 'partcomp', 'nestlogit', 'spline', 'monospline', 'sequential', 'Tutz',
                             'gsequential', 'Luo2001', 'PCgraded', 'mcm',
                             'btm', 'btmspline',
-                            'poisson', 'negbin', 'cmp', 'ibm', Experimental_itemtypes())
+                            'poisson', 'negbin', 'cmp', 'ibm', 'crm', Experimental_itemtypes())
 
 #--------------------------------------------------------------------
 # Item model definitions
@@ -3261,6 +3261,8 @@ resolve_item_args <- function(item_args, itemnames, itemtype){
             ret[[i]] <- sequential_args(args, itemnames[i])
         } else if(itemtype[i] == 'ibm'){
             ret[[i]] <- ibm_args(args, itemnames[i])
+        } else if(itemtype[i] == 'crm'){
+            ret[[i]] <- crm_args(args, itemnames[i])
         } else if(length(args)){
             stop(sprintf('item_args are not supported for itemtype \'%s\' (item %s)',
                          itemtype[i], itemnames[i]), call.=FALSE)

@@ -476,6 +476,7 @@ simdata <- function(a, d, N, itemtype, sigma = NULL, mu = NULL, guess = 0,
 {
     if(!is.null(prob.list))
         return(simdata_prob.list(prob.list, mins=mins))
+    if(!is.null(model)) crm_unsupported(model, 'simdata')
     if(!is.null(model))
         return(simdata_model(model, N=if(missing(N)) NULL else N, Theta=Theta, mu=mu,
                              sigma=sigma, equal.K=equal.K, which.items=which.items))

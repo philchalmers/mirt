@@ -1843,6 +1843,11 @@ computeItemtrace <- function(pars, Theta, itemloc, offterm = matrix(0L, 1L, leng
         itemtrace <- .Call('computeItemTrace', pars, Theta, itemloc, offterm, as.integer(omp_threads))
         if(length(CUSTOM.IND)){
             for(i in CUSTOM.IND){
+                # continuous items enter the E-step through their densities (Estep.crm())
+                if(is(pars[[i]], 'crm')){
+                    itemtrace[,itemloc[i]:(itemloc[i+1L] - 1L)] <- 1
+                    next
+                }
                 Thetas <- Theta
                 if(pars[[i]]@nfixedeffects > 0 && nrow(pars[[i]]@fixed.design) == 1)
                     Thetas <- cbind(pars[[i]]@fixed.design[rep(1,nrow(Theta)),], Theta)

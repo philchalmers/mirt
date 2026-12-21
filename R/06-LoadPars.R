@@ -9,6 +9,9 @@ LoadPars <- function(itemtype, itemloc, lambdas, zetas, guess, upper, fulldata, 
     invalid.items <- is.na(match(itemtype, valid.items))
     if(any(invalid.items & !(itemtype %in% customItemNames)))
         stop(paste("Unknown itemtype:", paste(itemtype[invalid.items], collapse=" ")), call.=FALSE)
+    if(any(itemtype %in% continuous_itemtypes()) && (nfact > 1L || !is.null(mixed.design)))
+        stop('crm itemtypes currently require a unidimensional model without fixed effects',
+             call.=FALSE)
     if(any(itemtype %in% c('gpcmIRT', 'monopoly', 'grsmIRT', 'btmspline')) && nfact > 1L)
         stop('Multidimensional model not supported for select itemtype(s)', call.=FALSE)
     if(any(itemtype %in% c('spline', 'monospline') & K > 2L))
@@ -269,6 +272,11 @@ LoadPars <- function(itemtype, itemloc, lambdas, zetas, guess, upper, fulldata, 
             val <- c(lambdas[i,], ibm_start_intercept(fulldata, itemloc, i, item_args[[i]]$size))
             fp <- c(estLambdas[i, ], TRUE)
             names(val) <- c(paste('a', 1L:nfact, sep=''), 'd')
+        } else if(itemtype[i] == 'crm'){
+            # placeholder; data-based values are set by crm_load_data()
+            val <- c(1, 0, 1)
+            fp <- rep(TRUE, 3L)
+            names(val) <- c('a1', 'b', 'alpha')
         } else if(itemtype[i] %in% count_itemtypes()){
             sv <- count_start_values(itemtype[i], fulldata, itemloc, i, lambdas[i,],
                                      estLambdas[i,])
@@ -799,6 +807,20 @@ LoadPars <- function(itemtype, itemloc, lambdas, zetas, guess, upper, fulldata, 
                              ubound=rep(Inf, length(startvalues[[i]])),
                              prior_1=rep(NaN,length(startvalues[[i]])),
                              prior_2=rep(NaN,length(startvalues[[i]])))
+            tmp2 <- parnumber:(parnumber + length(pars[[i]]@par) - 1L)
+            pars[[i]]@parnum <- tmp2
+            parnumber <- parnumber + length(pars[[i]]@par)
+            next
+        }
+
+        if(itemtype[i] == 'crm'){
+            pars[[i]] <- new('crm', par=startvalues[[i]], est=freepars[[i]],
+                             parnames=names(freepars[[i]]), nfact=nfact, ncat=3L,
+                             nfixedeffects=nfixedeffects, any.prior=FALSE, itemclass=9L,
+                             prior.type=rep(0L, 3L), fixed.design=fixed.design.list[[i]],
+                             lbound=c(1e-8, -Inf, 1e-8), ubound=rep(Inf, 3L),
+                             prior_1=rep(NaN, 3L), prior_2=rep(NaN, 3L),
+                             bounds=item_args[[i]]$bounds)
             tmp2 <- parnumber:(parnumber + length(pars[[i]]@par) - 1L)
             pars[[i]]@parnum <- tmp2
             parnumber <- parnumber + length(pars[[i]]@par)

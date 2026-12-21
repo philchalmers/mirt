@@ -329,6 +329,7 @@ fscores <- function(object, method = "EAP", full.scores = TRUE, rotate = 'oblimi
                     custom_theta = NULL, expected.info=FALSE,
                     min_expected = 1, max_theta = 20, start = NULL, AQ = FALSE, ...)
 {
+    crm_unsupported(object, 'fscores')
     if(is(object, 'MixedClass'))
         stop('fscores() not supported for mixedmirt() models; use randef() to predict the',
              ' latent traits and random effects', call.=FALSE)

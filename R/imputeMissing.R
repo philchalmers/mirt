@@ -43,6 +43,7 @@
 #'
 #' }
 imputeMissing <- function(x, Theta, warn = TRUE, ...){
+    crm_unsupported(x, 'imputeMissing')
     if(missing(x)) missingMsg('x')
     if(missing(Theta)) missingMsg('Theta')
     if(is(x, 'MixedClass'))

@@ -47,6 +47,7 @@
 #' }
 testinfo <- function(x, Theta, degrees = NULL, group = NULL, individual = FALSE,
                      which.items = 1:extract.mirt(x, 'nitems')){
+    crm_unsupported(x, 'testinfo')
     if(missing(x)) missingMsg('x')
     if(is(x, 'DiscreteClass'))
         stop('testinfo() is not defined for latent class (mdirt) models', call.=FALSE)

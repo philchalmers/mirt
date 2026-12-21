@@ -270,6 +270,7 @@ itemfit <- function(x, fit_stats = 'S_X2',
                     par.settings = list(strip.background = list(col = '#9ECAE1'),
                                         strip.border = list(col = "black")),
                     auto.key = list(space = 'right', points=FALSE, lines=TRUE), ...){
+    crm_unsupported(x, 'itemfit')
 
     impute <- 0
     # fn <- function(ind, Theta, obj, vals, ...){

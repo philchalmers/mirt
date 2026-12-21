@@ -53,6 +53,14 @@ Estep.mirt <- function(pars, tabdata, freq, Theta, prior, itemloc, CUSTOM.IND, w
                                       CUSTOM.IND=CUSTOM.IND, omp_threads=omp_threads)
     if(full && length(freq) == 1L)
         freq <- rep(as.numeric(freq), nrow(tabdata))
+    cont.ind <- crm_cont_ind(pars)
+    if(length(cont.ind)){
+        retlist <- Estep.crm(pars=pars, tabdata=tabdata, freq=freq, Theta=Theta, prior=prior,
+                             itemloc=itemloc, wmiss=wmiss, itemtrace=itemtrace,
+                             cont.ind=cont.ind, Etable=Etable)
+        if(deriv) retlist$itemtrace <- itemtrace
+        return(retlist)
+    }
     retlist <- if(full) .Call("Estep2", itemtrace, prior, tabdata, freq,
                               wmiss, Etable, omp_threads)
         else .Call("Estep", itemtrace, prior, tabdata, freq,
@@ -398,6 +406,9 @@ LogLikMstep <- function(x, Theta, itemloc, rs, any.prior, CUSTOM.IND){
         suppressWarnings(log_itemtrace <- log(computeItemtrace(pars=x, Theta=Theta,
                                               itemloc=itemloc, CUSTOM.IND=CUSTOM.IND)))
         LL <- sum(rs$r1 * log_itemtrace)
+        for(i in crm_cont_ind(x))
+            LL <- LL + crm_complete_LL(x[[i]], Theta=Theta,
+                                       stats=rs$r1[, itemloc[i]:(itemloc[i] + 2L), drop=FALSE])
     }
     if(any.prior){
         for(i in seq_len(length(x)-1L))

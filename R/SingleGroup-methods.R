@@ -605,6 +605,9 @@ setMethod(
             return(ret)
         }
         df <- abs(object@Fit$df - object2@Fit$df)
+        # df not defined when continuous items are present; use the number of parameters
+        if(is.nan(df))
+            df <- abs(extract.mirt(object, 'nestpars') - extract.mirt(object2, 'nestpars'))
         ret <- data.frame(AIC = c(object@Fit$AIC, object2@Fit$AIC),
                           SABIC = c(object@Fit$SABIC, object2@Fit$SABIC),
                           HQ = c(object@Fit$HQ, object2@Fit$HQ),
@@ -776,6 +779,7 @@ setMethod(
                           suppress = NA, theta_lim = c(-6, 6), quadpts = NULL, fold = TRUE,
                           upper = TRUE, technical = list(), ...)
     {
+        crm_unsupported(object, 'residuals')
         dots <- list(...)
         warn_survey_weights(object, 'residuals')
         if(.hasSlot(object@Model$lrPars, 'beta'))
@@ -1255,6 +1259,7 @@ setMethod(
                           auto.key = list(space = 'right', points=FALSE, lines=TRUE),
                           profile = FALSE, ...)
     {
+        crm_unsupported(x, 'plot')
         dots <- list(...)
         if(!(type %in% c('info', 'SE', 'infoSE', 'rxx', 'trace', 'score', 'itemscore',
                        'infocontour', 'infotrace', 'scorecontour', 'empiricalhist', 'Davidian',
@@ -1816,6 +1821,12 @@ setMethod(
 mirt2traditional <- function(x, vcov, nfact){
     xorg <- x
     cls <- class(x)
+    if(cls == 'crm'){
+        # already in Wang and Zeng's (1998) IRT parameterization
+        names(x@par) <- names(x@est) <- x@parnames <- c('a', 'b', 'alpha')
+        if(!valid_vcov(vcov)) x@SEpar <- numeric()
+        return(x)
+    }
     opar <- par <- x@par
     which.a <- which(x@par[1L:nfact] != 0)
     if(length(which.a) != 1L) return(x)

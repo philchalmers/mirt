@@ -92,6 +92,7 @@
 #' }
 M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-6, 6),
                 CI = .9, residmat = FALSE, QMC = FALSE, QMC.type = 'Halton', suppress = 1, ...){
+    crm_unsupported(obj, 'M2')
     impute <- 0
     if(is(obj, 'MixtureClass'))
         stop('Mixture IRT models not yet supported', call.=FALSE)

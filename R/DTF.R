@@ -119,6 +119,7 @@
 #' }
 DTF <- function(mod, draws = NULL, CI = .95, npts = 1000, theta_lim=c(-6,6), Theta_nodes = NULL,
                 plot = 'none', auto.key = list(space = 'right', points=FALSE, lines=TRUE), ...){
+    crm_unsupported(mod, 'DTF')
 
     bs_range <- function(x, CI){
         ss <- sort(x)

@@ -143,6 +143,7 @@ empirical_ES <- function(mod, Theta.focal = NULL,
                                                list(col = '#9ECAE1'),
                                              strip.border =
                                                list(col = "black")), ...){
+    crm_unsupported(mod, 'empirical_ES')
     stopifnot("Only unidimensional models supported" = extract.mirt(mod, 'nfact') == 1L)
     stopifnot("Only two groups supported" = extract.mirt(mod, 'ngroups') == 2L)
     ref.group <- 1

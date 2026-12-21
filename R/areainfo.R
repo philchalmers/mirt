@@ -47,6 +47,7 @@
 #'
 #' }
 areainfo <- function(x, theta_lim, which.items = 1:extract.mirt(x, 'nitems'), group = NULL, ...){
+    crm_unsupported(x, 'areainfo')
     if(is(x, 'MultipleGroupClass') && is.null(group))
         stop('Input must be a SingleGroupClass object or a MultipleGroupClass object with a suitable group input',
              call.=FALSE)

@@ -78,7 +78,22 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
         opts <- makeopts(GenRandomPars=GenRandomPars,
                          hasCustomGroup=!is.null(customGroup), ...)
         opts$item_args <- item_args
-        if(is.null(dots$TOL) && any(itemtype %in% count_itemtypes()) &&
+        if(any(itemtype %in% continuous_itemtypes())){
+            if(!(opts$method %in% c('EM')))
+                stop('Continuous itemtypes (e.g., \'crm\') are currently only supported with method = \'EM\'',
+                     call.=FALSE)
+            if(opts$dentype != 'Gaussian')
+                stop('Continuous itemtypes (e.g., \'crm\') currently require a Gaussian latent density',
+                     call.=FALSE)
+            if(opts$SE && !(opts$SE.type %in% c('Oakes', 'Richardson', 'forward', 'central')))
+                stop(paste0('SE.type = \'', opts$SE.type, '\' is not supported for continuous ',
+                            'itemtypes. Use SE.type = \'Oakes\' (default) or a numerical method'),
+                     call.=FALSE)
+            if(is.list(large) || isTRUE(large))
+                stop('large input not supported for continuous itemtypes', call.=FALSE)
+            opts$calcNull <- FALSE
+        }
+        if(is.null(dots$TOL) && any(itemtype %in% c(count_itemtypes(), continuous_itemtypes())) &&
            opts$method %in% c('EM', 'QMCEM'))
             opts$TOL <- 1e-5
         if(opts$Moptim == 'NR'){
@@ -190,12 +205,16 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
         data <- as.matrix(data)
         if(!all(apply(data, 2L, class) %in% c('integer', 'numeric')))
             stop('Input data must be integer or numeric values only', call.=FALSE)
+        if(is.null(colnames(data)))
+            colnames(data) <- paste0('Item.', 1L:ncol(data))
+        # continuous responses are held separately; their columns become 0 (observed) or NA
+        tmp <- crm_split_data(data, itemtype)
+        data <- tmp$data
+        contdata <- tmp$contdata
         if(is.numeric(data))
             data <- matrix(as.integer(data), nrow(data),
                            dimnames=list(rownames(data), colnames(data)))
         rownames(data) <- 1L:nrow(data)
-        if(is.null(colnames(data)))
-            colnames(data) <- paste0('Item.', 1L:ncol(data))
         if(nrow(data) > 1L && is.null(opts$technical$customK)){
             if(!is.null(key)){
                 key <- sapply(1L:length(key), function(ind, data, key){
@@ -221,6 +240,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
             pick <- rowSums(is.na(data)) != ncol(data)
             Data$rowID <- unname(which(pick))
             data <- subset(data, pick)
+            if(!is.null(contdata)) contdata <- contdata[pick, , drop=FALSE]
             group <- subset(group, pick)
             if(!is.null(survey.weights))
                 survey.weights <- survey.weights[pick]
@@ -233,6 +253,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
         # inverse binomial counts above the item's cap are censored at the cap
         data <- ibm_cap_data(data, itemtype, item_args)
         Data$data <- data
+        Data$contdata <- contdata
 
         if(is.null(opts$grsm.block)) Data$grsm.block <- rep(1L, ncol(data))
         else Data$grsm.block <- opts$grsm.block
@@ -413,7 +434,8 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
     } else {
         if(!is.list(large)){
             tmpdata <- Data$data
-            tmptabdata <- if(is.logical(large) && large){
+            # rows are never collapsed into response patterns when continuous items are present
+            tmptabdata <- if((is.logical(large) && large) || !is.null(Data$contdata)){
                 maketabDataLarge(tmpdata=tmpdata, group=Data$group,
                                  groupNames=if(opts$dentype != 'mixture') Data$groupNames else 'full',
                                  nitem=Data$nitems, K=PrepListFull$K, itemloc=PrepListFull$itemloc,
@@ -448,6 +470,11 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
                     else rep(1, sum(pick_g))
             }
         }
+    }
+    if(!is.null(Data$contdata)){
+        for(g in seq_len(Data$ngroups))
+            PrepList[[g]]$pars <- crm_load_data(PrepList[[g]]$pars, contdata=Data$contdata,
+                                                item_args=opts$item_args)
     }
     if(opts$returnPrepList) return(PrepList)
     if(opts$dentype == 'bfactor'){
@@ -662,7 +689,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
     nestpars <- nestpars - nconstr
     if(opts$dentype == 'EH') nestpars <- nestpars + (opts$quadpts - 1L) * Data$ngroups
     else if(opts$dentype == 'EHW') nestpars <- nestpars + (opts$quadpts - 3L) * Data$ngroups
-    if(df <= nestpars && is.null(opts$technical$PIRT))
+    if(df <= nestpars && is.null(opts$technical$PIRT) && is.null(Data$contdata))
         stop('Too few degrees of freedom. There are only ', df, ' degrees of freedom but ',
              nestpars, ' parameters were freely estimated.', call.=FALSE)
     df <- df - nestpars
@@ -1173,6 +1200,9 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
     }
     if(nmissingtabdata > 0L)
         p.G2 <- RMSEA.G2 <- G2 <- TLI.G2 <- CFI.G2 <-  NaN
+    # no saturated multinomial model exists when continuous responses are present
+    if(!is.null(Data$contdata))
+        df <- p.G2 <- RMSEA.G2 <- G2 <- TLI.G2 <- CFI.G2 <-  NaN
     if(is.null(parprior)) parprior <- list()
     if(is.null(opts$quadpts)) opts$quadpts <- NaN
     opts$times$end.time.post <- proc.time()[3L]
