@@ -9,10 +9,10 @@ test_that('M2 includes free latent parameters in the Jacobian', {
     for(type in c('M2*', 'C2')){
         fA <- M2(modA, type = type, calcNull = FALSE)
         fB <- M2(modB, type = type, calcNull = FALSE)
-        expect_equal(fA$M2, fB$M2, tolerance = 1e-6)
+        expect_equal(fA$X2, fB$X2, tolerance = 1e-6)
         expect_equal(fA$df, fB$df)
     }
     fA <- M2(modA, QMC = TRUE, calcNull = FALSE)
     fB <- M2(modB, QMC = TRUE, calcNull = FALSE)
-    expect_equal(fA$M2, fB$M2, tolerance = 1e-6)
+    expect_equal(fA$X2, fB$X2, tolerance = 1e-6)
 })

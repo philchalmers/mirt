@@ -26,7 +26,7 @@ test_that('exploratory mods', {
 
     fitonefact <- M2(onefact)
     expect_class(fitonefact, 'data.frame')
-    expect_equal(fitonefact$M2, 11.93769, tolerance = 1e-2)
+    expect_equal(fitonefact$X2, 11.93769, tolerance = 1e-2)
     twofact <- mirt(fulldata, 2, verbose = FALSE, draws = 10, method = 'MHRM')
     cfs <- as.numeric(do.call(c, coef(twofact, verbose = FALSE)))
     expect_equal(cfs, c(-1.389256,0.3038708,2.108244,0,1,-1.055821,-1.13757,0.9310239,0,1,-1.376235,-0.6974982,1.71311,0,1,-0.8597142,0.05825403,0.499093,0,1,-0.8210638,0,1.893461,0,1,0,0,1,0,1),

@@ -22,7 +22,7 @@ test_that('dich data', {
     expect_equal(fs[1:3,'G'], c(-3.153628, -2.974464, -2.787013), tolerance = 1e-4)
     expect_equal(fs[1:3,'S1'], c(-1.317960, -1.096223, -0.892490), tolerance = 1e-4)
     fit <- suppressWarnings(M2(mod1))
-    expect_equal(fit$M2, 553.6781, tolerance = 1e-2)
+    expect_equal(fit$X2, 553.6781, tolerance = 1e-2)
     expect_equal(fit$df, 432, tolerance = 1e-2)
     pfit1 <- suppressWarnings(personfit(mod1))
     expect_class(pfit1, 'data.frame')

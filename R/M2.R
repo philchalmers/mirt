@@ -519,7 +519,7 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
     # parameters that do not affect the moments (rank deficiency) do not use up df
     df <- length(p) - (extract.mirt(obj, 'nestpars') - (ncol(delta) - qrd$rank))
     # df <- qr(deltac)$rank
-    newret <- list(M2=M2, df=df)
+    newret <- list(X2=M2, df=df)
     newret$p <- 1 - pchisq(M2, df)
     newret$RMSEA <- rmsea(X2=M2, df=df, N=N)   # CHECKME this seems off with missing data
     RMSEA.90_CI <- RMSEA.CI(M2, df, N, ci.lower=alpha, ci.upper=1-alpha)
@@ -541,14 +541,14 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
         if(is(null.mod, 'try-error'))
             stop('Null model did not converge or is not supported', call.=FALSE)
         null.fit <- M2(null.mod, calcNull=FALSE, type=type, quadpts=2)
-        if(null.fit$M2 > newret$M2){
-            newret$TLI <- tli(X2=newret$M2, X2.null=null.fit$M2, df=newret$df,
+        if(null.fit$X2 > newret$X2){
+            newret$TLI <- tli(X2=newret$X2, X2.null=null.fit$X2, df=newret$df,
                               df.null=null.fit$df)
-            newret$CFI <- cfi(X2=newret$M2, X2.null=null.fit$M2, df=newret$df,
+            newret$CFI <- cfi(X2=newret$X2, X2.null=null.fit$X2, df=newret$df,
                               df.null=null.fit$df)
         } else warning('Null model chi-squared value smaller than fitted model', call.=FALSE)
     }
     newret <- as.mirt_df(as.data.frame(newret))
-    rownames(newret) <- 'stats'
+    rownames(newret) <- type
     newret
 }

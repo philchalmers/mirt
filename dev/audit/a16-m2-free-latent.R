@@ -16,8 +16,8 @@ for(type in c('M2*', 'C2')){
     fA <- M2(modA, type = type, calcNull = FALSE)
     fB <- M2(modB, type = type, calcNull = FALSE)
     cat(sprintf('%-4s Rasch: M2 = %.5f df = %d   1PL: M2 = %.5f df = %d\n',
-                type, fA$M2, fA$df, fB$M2, fB$df))
+                type, fA$X2, fA$df, fB$X2, fB$df))
 }
 ## QMC integration (nodes move with the latent variance)
 fA <- M2(modA, QMC = TRUE, calcNull = FALSE); fB <- M2(modB, QMC = TRUE, calcNull = FALSE)
-cat(sprintf('QMC  Rasch: M2 = %.5f   1PL: M2 = %.5f\n', fA$M2, fB$M2))
+cat(sprintf('QMC  Rasch: M2 = %.5f   1PL: M2 = %.5f\n', fA$X2, fB$X2))

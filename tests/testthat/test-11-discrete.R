@@ -15,7 +15,7 @@ test_that('discrete', {
                  tolerance = 1e-4)
 
     M <- M2(mod)
-    expect_equal(M$M2, 4.603509, tolerance = 1e-4)
+    expect_equal(M$X2, 4.603509, tolerance = 1e-4)
     fs <- fscores(mod, full.scores=FALSE)
     pick <- apply(fs[1:5, c('Class_1', 'Class_2')], 1, max)
     expect_equal(pick, c(0.9885338, 0.9614451, 0.9598363, 0.8736180, 0.9415842),
@@ -114,7 +114,7 @@ test_that('discrete', {
                  verbose = FALSE)
     expect_equal(logLik(mod), -9598.103, tolerance = 1e-4)
     expect_equal(as.numeric(coef(mod)[[1]][[33]]), .4165249, tolerance=1e-2)
-    expect_equal(M2(mod)$M2, 1239.17, tolerance = 1)
+    expect_equal(M2(mod)$X2, 1239.17, tolerance = 1)
 
 #
 #     data(data.read, package = 'sirt')

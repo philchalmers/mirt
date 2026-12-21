@@ -3110,7 +3110,7 @@ derivs.monopoly <- function(x, Theta, hess = FALSE, theta = TRUE){
         Z2 <- array(0, c(N, ncat, npar, npar))
         for(r in seq_len(np))
             for(t in seq_len(np))
-                Z2[,,loc[r],loc[t]] <- outer(md$M2[,(r-1L)*np + t], js)
+                Z2[,,loc[r],loc[t]] <- outer(md$X2[,(r-1L)*np + t], js)
     }
     P <- ProbTrace(x, Theta)
     ret <- dbt_derivs(P, Z1, Z2, hess=hess)

@@ -28,7 +28,7 @@ test_that('AQEM unidimensional', {
                  logLik(mirt(dd, 1, quadpts = 121, verbose = FALSE)), tolerance = 1e-6)
 
     # post-estimation functions use their own fixed grids
-    expect_equal(M2(mod)$M2, M2(mod0)$M2, tolerance = 1e-3)
+    expect_equal(M2(mod)$X2, M2(mod0)$X2, tolerance = 1e-3)
     expect_equal(itemfit(mod)$S_X2, itemfit(mod0)$S_X2, tolerance = 1e-2)
 })
 

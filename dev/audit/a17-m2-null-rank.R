@@ -16,7 +16,7 @@ for(itemtype in c('gpcm', 'graded')){
     m2 <- mirt(dat[, perm], 1, itemtype, verbose = FALSE)
     f1 <- M2(m1); f2 <- M2(m2)
     res <- rbind(res, data.frame(itemtype, order = c('original', 'permuted'),
-                                 M2 = c(f1$M2, f2$M2), df = c(f1$df, f2$df),
+                                 M2 = c(f1$X2, f2$X2), df = c(f1$df, f2$df),
                                  TLI = c(f1$TLI, f2$TLI), CFI = c(f1$CFI, f2$CFI)))
 }
 print(res, digits = 7)
@@ -25,11 +25,11 @@ nm <- mirt:::computeNullModel(dat, key = NULL)
 nm2 <- mirt:::computeNullModel(dat[, perm], key = NULL)
 n1 <- M2(nm, calcNull = FALSE, quadpts = 2)
 n2 <- M2(nm2, calcNull = FALSE, quadpts = 2)
-cat('null M2 original:', n1$M2, ' df', n1$df, '\nnull M2 permuted:', n2$M2, ' df', n2$df, '\n')
+cat('null M2 original:', n1$X2, ' df', n1$df, '\nnull M2 permuted:', n2$X2, ' df', n2$df, '\n')
 ## For the independence null model, M2* and C2 use the same univariate means, and the
 ## C2 Jacobian is full rank, so the rank-corrected M2* null statistic should equal C2's.
 c1 <- M2(nm, type = 'C2', calcNull = FALSE, quadpts = 2)
-cat('null C2:', c1$M2, ' df', c1$df, '\n')
+cat('null C2:', c1$X2, ' df', c1$df, '\n')
 
 ## Related: for an identified but ill-conditioned Jacobian (graded, 10 items with 5
 ## categories, tests/testthat/testdata/rst.rds; condition number ~1.4e9), R's default

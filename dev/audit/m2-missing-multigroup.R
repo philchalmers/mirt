@@ -11,10 +11,10 @@ J <- 8; a <- matrix(rlnorm(J,.2,.3)); d <- matrix(rnorm(J)); N <- 1000
 R <- 150; out <- matrix(NA, R, 3)
 for(r in 1:R){
     dat <- simdata(a, d, N, '2PL')
-    full <- M2(mirt(dat, 1, verbose = FALSE))$M2
+    full <- M2(mirt(dat, 1, verbose = FALSE))$X2
     dat[matrix(runif(N*J) < .2, N)] <- NA
     m <- mirt(dat, 1, verbose = FALSE)
-    out[r, ] <- c(full, M2(m)$M2, M2(m)$df)
+    out[r, ] <- c(full, M2(m)$X2, M2(m)$df)
 }
 cat('df', out[1,3], ' mean M2 complete:', mean(out[,1]), ' 20% MCAR:', mean(out[,2]), '\n')
 cat('var complete:', var(out[,1]), ' MCAR:', var(out[,2]), ' (2df =', 2*out[1,3], ')\n')
@@ -29,7 +29,7 @@ for(r in 1:R){
     dat[matrix(runif(N*J) < .2, N)] <- NA
     m <- mirt(dat, 1, verbose = FALSE)
     a1 <- M2(m, type = 'M2*'); a2 <- M2(m, type = 'C2')
-    out[r, ] <- c(a1$M2, a1$df, a2$M2, a2$df, NA)
+    out[r, ] <- c(a1$X2, a1$df, a2$X2, a2$df, NA)
 }
 cat('graded 20% MCAR  M2*: df', out[1,2], 'mean', mean(out[,1]), 'reject', mean(out[,1] > qchisq(.95, out[1,2])),
     ' C2: df', out[1,4], 'mean', mean(out[,3]), 'reject', mean(out[,3] > qchisq(.95, out[1,4])), '\n')
@@ -43,7 +43,7 @@ R <- 150; out <- matrix(NA, R, 3)
 for(r in 1:R){
     dat <- rbind(simdata(a, d, Ns[1], '2PL'), simdata(a, d, Ns[2], '2PL', mu = .5, sigma = matrix(1.3)))
     m <- multipleGroup(dat, 1, group = group, invariance = inv, verbose = FALSE)
-    out[r, ] <- c(M2(m)$M2, NA, M2(m)$df)
+    out[r, ] <- c(M2(m)$X2, NA, M2(m)$df)
 }
 cat('df', out[1,3], ' mean M2:', mean(out[,1]), '\n')
 cat('var:', var(out[,1]), ' (2df =', 2*out[1,3], ')\n')

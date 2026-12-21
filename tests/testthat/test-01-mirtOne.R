@@ -49,7 +49,7 @@ test_that('dich', {
     modm3b <- mirt(dat, 'F = 1-5
                    CONSTRAIN = (1-5, a1)', verbose=FALSE, SE=F)
     fitm2 <- M2(modm3b)
-    expect_true(mirt:::closeEnough(fitm2$M2 - 5.291470, -1e-4, 1e-4))
+    expect_true(mirt:::closeEnough(fitm2$X2 - 5.291470, -1e-4, 1e-4))
     expect_true(mirt:::closeEnough(fitm2$df.M2 - 9, -1e-4, 1e-4))
     model <- mirt.model('F = 1-5
                         CONSTRAIN = (1-5, a1)', quiet=TRUE)
@@ -105,7 +105,7 @@ test_that('dich', {
     fs <- fscores(mod, QMC=TRUE, verbose=FALSE, full.scores=FALSE)
     expect_equal(fs[1:3,'F1'], c(-1.887721, -1.473813, -1.453804), tolerance=1e-4)
     m2 <- M2(mod, QMC=TRUE)
-    expect_equal(m2$M2, 4.73689, tolerance=1e-4)
+    expect_equal(m2$X2, 4.73689, tolerance=1e-4)
     ifit <- itemfit(mod, QMC=TRUE)
     expect_equal(ifit$p.S_X2[1], .7984, tolerance = 1e-2)
     rfit <- residuals(mod, QMC=TRUE, verbose=FALSE)
@@ -165,11 +165,11 @@ test_that('dich', {
 
     fitm1 <- M2(modm1)
     expect_class(fitm1, 'data.frame')
-    expect_true(mirt:::closeEnough(fitm1$M2 - 11.93841, -1e-2, 1e-2))
+    expect_true(mirt:::closeEnough(fitm1$X2 - 11.93841, -1e-2, 1e-2))
     expect_true(mirt:::closeEnough(fitm1$df.M2 - 5, -1e-4, 1e-4))
     fitm2 <- M2(modm3)
     expect_class(fitm2, 'data.frame')
-    expect_true(mirt:::closeEnough(fitm2$M2 - 5.291576, -1e-2, 1e-2))
+    expect_true(mirt:::closeEnough(fitm2$X2 - 5.291576, -1e-2, 1e-2))
     expect_true(mirt:::closeEnough(fitm2$df.M2 - 9, -1e-4, 1e-4))
 
     data <- expand.table(LSAT7)
@@ -195,7 +195,7 @@ test_that('dich', {
     out1 <- M2(modm1)
     out2 <- suppressMessages(itemfit(modm1, na.rm=TRUE))
     out3 <- fscores(modm1, na.rm=TRUE, method = 'EAPsum', full.scores=FALSE, verbose = FALSE)
-    expect_equal(out1$M2, 11.926193, tolerance=1e-4)
+    expect_equal(out1$X2, 11.926193, tolerance=1e-4)
     expect_equal(out2$S_X2[1], 4.8458256, tolerance=1e-4)
     expect_equal(out3$expected[1], 9.931098, tolerance=1e-4)
 

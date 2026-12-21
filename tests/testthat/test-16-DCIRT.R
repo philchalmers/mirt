@@ -192,7 +192,7 @@ test_that('DCIRT-MG', {
     # plot(mod_scalar)
     # expect_equal(extract.mirt(mod_scalar, 'df'), 33554337)
     # expect_equal(extract.mirt(mod_scalar, 'logLik'), -48247.41, tolerance=1e-4)
-    # expect_equal(M2(mod_scalar)$M2, 600.9787, tolerance=1e-4)
+    # expect_equal(M2(mod_scalar)$X2, 600.9787, tolerance=1e-4)
     # cfs <- as.vector(unname(coef(mod_scalar)$G2$GroupPars))
     # expect_equal(cfs, c(0.4745419,0.6083134,1.200818,2.058516,2.109649,3.667984,-0.6940906,0.7198784), tolerance=1e-4)
     #
