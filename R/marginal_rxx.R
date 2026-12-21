@@ -74,7 +74,6 @@
 #'
 #' }
 marginal_rxx <- function(mod, density = dnorm, ...){
-    crm_unsupported(mod, 'marginal_rxx')
     stopifnot(extract.mirt(mod, 'nfact') == 1L)
     stopifnot(is(mod, 'SingleGroupClass'))
     cfs <- coef(mod, simplify=TRUE)

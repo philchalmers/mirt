@@ -67,6 +67,10 @@ be used}
     \item{\code{'ibm'}}{\code{a} and a single intercept in \code{d} for the logit of the
       success probability, with the number of required successes given by the \code{size}
       element of \code{item_args}. Responses are the (unbounded) number of failures}
+    \item{\code{'crm'}}{requires \code{par.list}, with elements \code{c(a, b, alpha)} in the
+      parameterization of \code{\link{mirt}}. Responses are continuous values between the
+      \code{bounds} given in \code{item_args} (default \code{c(0, 1)}), and \code{mins} is
+      not applied to them}
     \item{\code{'gsequential'}}{requires \code{par.list}, with the step-specific slopes
       followed by the \eqn{K-1} intercepts (\code{c(a1_1, ..., a1_K-1, d1, ..., dK-1)} for
       unidimensional items); see also \code{item_args}}
@@ -205,7 +209,7 @@ parameters stored in the objects are used unless an element in \code{par.list} i
 with one element per item, containing the \code{item_args} options used by
 \code{\link{mirt}} (e.g., \code{list(link = 'cloglog', direction = 'backward')} for
 \code{'sequential'}, \code{'Tutz'}, and \code{'gsequential'} items, or \code{list(size = 5)}
-for \code{'ibm'} items)}
+for \code{'ibm'} items, or \code{list(bounds = c(0, 100))} for \code{'crm'} items)}
 }
 \description{
 Simulates response patterns for compensatory and noncompensatory MIRT models

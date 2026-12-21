@@ -37,6 +37,10 @@
 #'     \item{\code{'ibm'}}{\code{a} and a single intercept in \code{d} for the logit of the
 #'       success probability, with the number of required successes given by the \code{size}
 #'       element of \code{item_args}. Responses are the (unbounded) number of failures}
+#'     \item{\code{'crm'}}{requires \code{par.list}, with elements \code{c(a, b, alpha)} in the
+#'       parameterization of \code{\link{mirt}}. Responses are continuous values between the
+#'       \code{bounds} given in \code{item_args} (default \code{c(0, 1)}), and \code{mins} is
+#'       not applied to them}
 #'     \item{\code{'gsequential'}}{requires \code{par.list}, with the step-specific slopes
 #'       followed by the \eqn{K-1} intercepts (\code{c(a1_1, ..., a1_K-1, d1, ..., dK-1)} for
 #'       unidimensional items); see also \code{item_args}}
@@ -155,7 +159,7 @@
 #'   with one element per item, containing the \code{item_args} options used by
 #'   \code{\link{mirt}} (e.g., \code{list(link = 'cloglog', direction = 'backward')} for
 #'   \code{'sequential'}, \code{'Tutz'}, and \code{'gsequential'} items, or \code{list(size = 5)}
-#'   for \code{'ibm'} items)
+#'   for \code{'ibm'} items, or \code{list(bounds = c(0, 100))} for \code{'crm'} items)
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
 #' @references
@@ -476,7 +480,6 @@ simdata <- function(a, d, N, itemtype, sigma = NULL, mu = NULL, guess = 0,
 {
     if(!is.null(prob.list))
         return(simdata_prob.list(prob.list, mins=mins))
-    if(!is.null(model)) crm_unsupported(model, 'simdata')
     if(!is.null(model))
         return(simdata_model(model, N=if(missing(N)) NULL else N, Theta=Theta, mu=mu,
                              sigma=sigma, equal.K=equal.K, which.items=which.items))
@@ -555,11 +558,14 @@ simdata <- function(a, d, N, itemtype, sigma = NULL, mu = NULL, guess = 0,
             # counts are drawn directly from the model (no upper limit)
             data[,i] <- count_draw(obj, Theta)
             obj@ncat <- as.integer(max(data[,i]) + 2L)
+        } else if(is(obj, 'crm')){
+            data[,i] <- crm_draw(obj, Theta)
         } else {
             data[,i] <- simdata_draw(obj, Theta)
         }
         itemobjects[[i]] <- obj
     }
+    mins[cls == 'crm'] <- 0
     data <- (t(t(data) + mins))
     if(returnList){
         return(list(itemobjects=itemobjects, data=data, Theta=Theta))
@@ -622,6 +628,10 @@ simdata_model <- function(model, N, Theta, mu, sigma, equal.K, which.items){
             data[,i] <- count_draw(obj, Theta)
             next
         }
+        if(is(obj, 'crm')){
+            data[,i] <- crm_draw(obj, Theta)
+            next
+        }
         P <- ProbTrace(obj, Theta)
         data[,i] <- simdata_draw(obj, Theta, P)
         if(equal.K && !is(obj, 'btm') && !is(obj, 'btmspline')){
@@ -671,7 +681,7 @@ simdata_itemclass <- function(itemtype, customItems){
     valid <- c('Rasch', 'dich', 'fivePL', 'cll', 'ull', 'graded', 'rating', 'grsmIRT',
                'gpcm', 'gpcmIRT', 'sequential', 'gsequential', 'nominal', 'mcm', 'nestlogit', 'partcomp',
                'PCgraded', 'ideal', 'lca', 'spline', 'monopoly', 'ggum', 'Luo2001', 'ibm', 'custom',
-               'poisson', 'negbin', 'cmp')
+               'poisson', 'negbin', 'cmp', 'crm')
     bad <- !(ret %in% valid)
     if(any(bad))
         stop(paste0('Unknown itemtype(s) in simdata(): ', paste(unique(itemtype[bad]), collapse=', '),
@@ -736,6 +746,16 @@ simdata_item <- function(cls, itemtype, a, d, guess, upper, nominal, t, rho, gpc
         # the number of categories is whatever the user-defined P() function returns
         obj@ncat <- ncol(ProbTrace(obj, Theta[1L, , drop=FALSE]))
         return(obj)
+    }
+    if(cls == 'crm'){
+        #### continuous responses: par.list element c(a, b, alpha), bounds from item_args
+        if(nfact > 1L) err('only unidimensional models are supported for this itemtype')
+        if(is.null(par)) err('this itemtype requires a par.list input with elements c(a, b, alpha)')
+        par <- as.numeric(par)
+        if(length(par) != 3L) err('par.list element should contain c(a, b, alpha)')
+        if(par[1L] <= 0 || par[3L] <= 0) err('a and alpha must be positive')
+        args <- crm_args(item_args, paste0('Item_', item))
+        return(new('crm', par=par, nfact=1L, ncat=3L, nfixedeffects=0L, bounds=args$bounds))
     }
     if(cls %in% c('poisson', 'negbin', 'cmp')){
         #### count items: c(a, d) or, from par.list, c(a, d, alpha) / c(a, d, log_nu)

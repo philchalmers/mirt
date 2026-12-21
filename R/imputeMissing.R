@@ -43,7 +43,6 @@
 #'
 #' }
 imputeMissing <- function(x, Theta, warn = TRUE, ...){
-    crm_unsupported(x, 'imputeMissing')
     if(missing(x)) missingMsg('x')
     if(missing(Theta)) missingMsg('Theta')
     if(is(x, 'MixedClass'))
@@ -89,9 +88,15 @@ imputeMissing <- function(x, Theta, warn = TRUE, ...){
     mins <- extract.mirt(x, 'mins')
     for (i in seq_len(J)){
         if(!any(is.na(data[,i,drop=FALSE]))) next
-        P <- ProbTrace(x=pars[[i]], Theta=Theta)
         NAind <- Nind[is.na(data[,i])]
         NAind <- NAind[!(NAind %in% completely_missing)]
+        if(is(pars[[i]], 'crm')){
+            # continuous responses are drawn from the model given theta
+            if(length(NAind))
+                data[NAind, i] <- crm_draw(pars[[i]], Theta[NAind, , drop=FALSE])
+            next
+        }
+        P <- ProbTrace(x=pars[[i]], Theta=Theta)
         for(j in seq_len(length(NAind))){
             data[NAind[j], i] <- sample(1L:K[i]-1L+mins[i], 1L,
                                         prob = P[NAind[j], , drop = FALSE])

@@ -66,6 +66,10 @@
 #' @param itemtype same as itemtype in \code{\link{mirt}}, except when the \code{fixed}
 #'   or \code{random} inputs are used does not support the following
 #'   item types: \code{c('PC2PL', 'PC3PL', '2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM')}
+#'   For continuous \code{'crm'} items the fixed and random effects shift the mean of the
+#'   logit-transformed responses, and, as with polytomous items, the item intercepts
+#'   (\code{b}) are always estimated, so the \code{items} variable cannot be used in
+#'   \code{fixed} and the fixed formula should include an intercept (e.g., \code{fixed = ~ X})
 #' @param itemdesign a \code{data.frame} object used to create a design matrix for the items, where
 #'   each \code{nrow(itemdesign) == nitems} and the number of columns is equal to the number of
 #'   fixed effect predictors (i.e., item intercepts). By default an \code{items} variable is

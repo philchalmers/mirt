@@ -32,7 +32,11 @@ setMethod(
             }
             itemtrace <- computeItemtrace(pars=pars, Theta=theta, itemloc=itemloc, offterm=ot,
                                           CUSTOM.IND=CUSTOM.IND)
-            return(rowSums(log(itemtrace)*fulldata))
+            ret <- rowSums(log(itemtrace)*fulldata)
+            for(i in crm_cont_ind(pars))
+                ret <- ret + crm_logdens_person(pars[[i]], theta,
+                                                offterm=if(nrow(ot) > 1L) ot[, i] else 0)
+            return(ret)
         }
         pars <- object@ParObjects$pars
         fulldata <- object@Data$fulldata

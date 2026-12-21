@@ -47,7 +47,6 @@
 expected.test <- function(x, Theta, group = NULL, mins = TRUE,
                           individual = FALSE, which.items = NULL,
                           probs.only = FALSE){
-    crm_unsupported(x, 'expected.test')
     if(missing(x)) missingMsg('x')
     if(missing(Theta)) missingMsg('Theta')
     if(is(x, 'MixedClass'))
@@ -82,6 +81,21 @@ expected.test <- function(x, Theta, group = NULL, mins = TRUE,
     itemloc <- c(1L, 1L + cumsum(K[which.items]))
     MINS <- x@Data$mins[which.items]
     trace <- computeItemtrace(pars, Theta, itemloc=itemloc, CUSTOM.IND=x@Internals$CUSTOM.IND)
+    cont <- which(vapply(pars[seq_along(which.items)], function(p) is(p, 'crm'), logical(1L)))
+    if(length(cont)){
+        # continuous items contribute their expected responses on the raw response scale
+        if(probs.only)
+            stop('probs.only = TRUE is not defined for crm items', call.=FALSE)
+        ret <- sapply(seq_along(MINS), function(item){
+            if(item %in% cont) return(crm_expected(pars[[item]], Theta))
+            index <- itemloc[item]:(itemloc[item+1L]-1L)
+            as.vector((index - min(index)) %*% t(trace[ ,index, drop=FALSE])) +
+                if(mins) MINS[item] else 0
+        })
+        if(!is.matrix(ret)) ret <- matrix(ret, nrow=nrow(Theta))
+        if(!individual) ret <- rowSums(ret)
+        return(ret)
+    }
     if(individual){
         if(probs.only) return(trace)
         ret <- sapply(1L:length(MINS), function(item, trace, itemloc){

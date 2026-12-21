@@ -47,7 +47,10 @@
 #'
 #' }
 areainfo <- function(x, theta_lim, which.items = 1:extract.mirt(x, 'nitems'), group = NULL, ...){
-    crm_unsupported(x, 'areainfo')
+    if(is(x, 'AllModelClass') &&
+       any(x@Model$itemtype[which.items] %in% continuous_itemtypes()))
+        stop(paste0('areainfo() is not defined for crm items: their information is constant ',
+                    'in theta, so the total information is infinite'), call.=FALSE)
     if(is(x, 'MultipleGroupClass') && is.null(group))
         stop('Input must be a SingleGroupClass object or a MultipleGroupClass object with a suitable group input',
              call.=FALSE)

@@ -116,7 +116,6 @@ itemplot <- function(object, item, type = 'trace', degrees = 45, CE = FALSE, CEa
                      par.settings = list(strip.background = list(col = '#9ECAE1'),
                                          strip.border = list(col = "black")),
                      auto.key = list(space = 'right', points=FALSE, lines=TRUE), ...){
-    crm_unsupported(object, 'itemplot')
     if(!missing(object) && is(object, 'MixedClass'))
         stop('itemplot() not supported for mixedmirt() models', call.=FALSE)
     if(!missing(object) && !is.list(object)){
@@ -149,6 +148,10 @@ itemplot <- function(object, item, type = 'trace', degrees = 45, CE = FALSE, CEa
     rotate <- if(is.null(dots$rotate)) 'none' else dots$rotate
     if(type == 'infoSE') par.settings <- c(par.settings,
                                            lattice::simpleTheme(col = c("#0080ff",'red'), lty = 1:2))
+    if(!is.list(object) && any(object@Model$itemtype[item] %in% continuous_itemtypes()))
+        return(crm_itemplot(object=object, item=item, type=type, theta_lim=theta_lim, npts=npts,
+                            CE=CE, CEalpha=CEalpha, CEdraws=CEdraws, auto.key=auto.key,
+                            par.strip.text=par.strip.text, par.settings=par.settings, ...))
     ret <- itemplot.internal(object=object, item=item, type=type, degrees=degrees, CE=CE,
                              CEalpha=CEalpha, CEdraws=CEdraws, drop.zeros=drop.zeros, rot=rot,
                              theta_lim=theta_lim, par.strip.text=par.strip.text,

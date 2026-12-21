@@ -560,7 +560,11 @@ Mstep.LR <- function(Theta, CUSTOM.IND, pars, itemloc, fulldata, prior,
                                   CUSTOM.IND=CUSTOM.IND)
     mu <- lrPars@mus
     X <- lrPars@X
-    ret <- .Call('EAPgroup', itemtrace, fulldata, Theta, prior, mu)
+    cont.ind <- crm_cont_ind(pars)
+    ret <- if(length(cont.ind))
+        crm_EAPgroup(pars, itemtrace=itemtrace, fulldata=fulldata, Theta=Theta, prior=prior,
+                     mu=mu, cont.ind=cont.ind)
+        else .Call('EAPgroup', itemtrace, fulldata, Theta, prior, mu)
     scores <- ret[[1L]]; vars <- ret[[2L]]
     if(retscores) return(scores)
     if(is.null(sw)){

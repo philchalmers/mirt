@@ -54,7 +54,11 @@ including the \code{~ -1 + ...} or 0 constant. \code{G} may contain interaction 
 
 \item{itemtype}{same as itemtype in \code{\link{mirt}}, except when the \code{fixed}
 or \code{random} inputs are used does not support the following
-item types: \code{c('PC2PL', 'PC3PL', '2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM')}}
+item types: \code{c('PC2PL', 'PC3PL', '2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM')}
+For continuous \code{'crm'} items the fixed and random effects shift the mean of the
+logit-transformed responses, and, as with polytomous items, the item intercepts
+(\code{b}) are always estimated, so the \code{items} variable cannot be used in
+\code{fixed} and the fixed formula should include an intercept (e.g., \code{fixed = ~ X})}
 
 \item{lr.fixed}{an R formula (or list of formulas) to specify regression
 effects in the latent variables from the variables in \code{covdata}. This is used to construct models such as the so-called

@@ -56,7 +56,9 @@
 #'   \code{technical} can be supplied to increase the number of burn-in draws and discarded samples).
 #'   For mixture models (\code{dentype = 'mixture-k'}) only \code{'normal'} is available: each
 #'   draw first samples the latent class from its posterior class probabilities, and then
-#'   samples from a normal approximation to the class-conditional posterior
+#'   samples from a normal approximation to the class-conditional posterior. For models with
+#'   continuous \code{'crm'} items, \code{'MH'} instead draws exactly from the (unidimensional)
+#'   posterior by inverse-CDF sampling on the quadrature grid
 #' @param item_weights a user-defined weight vector used in the likelihood expressions
 #'   to add more/less weight for a given observed response. Default is a vector of 1's,
 #'   indicating that all the items receive the same weight
@@ -329,10 +331,21 @@ fscores <- function(object, method = "EAP", full.scores = TRUE, rotate = 'oblimi
                     custom_theta = NULL, expected.info=FALSE,
                     min_expected = 1, max_theta = 20, start = NULL, AQ = FALSE, ...)
 {
-    crm_unsupported(object, 'fscores')
     if(is(object, 'MixedClass'))
         stop('fscores() not supported for mixedmirt() models; use randef() to predict the',
              ' latent traits and random effects', call.=FALSE)
+    if(is(object, 'AllModelClass') && any(object@Model$itemtype %in% continuous_itemtypes()))
+        return(fscores_crm(object, method=method, full.scores=full.scores,
+                           response.pattern=response.pattern,
+                           append_response.pattern=append_response.pattern,
+                           plausible.draws=plausible.draws, plausible.type=plausible.type,
+                           quadpts=quadpts, item_weights=item_weights, returnER=returnER,
+                           T_as_X=T_as_X, mean=mean, cov=cov, verbose=verbose,
+                           full.scores.SE=full.scores.SE, theta_lim=theta_lim, MI=MI,
+                           return.acov=return.acov, custom_den=custom_den,
+                           custom_theta=custom_theta, expected.info=expected.info,
+                           max_theta=max_theta, covdata=covdata, QMC=QMC, AQ=AQ,
+                           use_dentype_estimate=use_dentype_estimate, ...))
     if(method == 'WML') method <- 'WLE'
     if(expected.info)
         stopifnot("expected.info only currently supported unidimensional models"=

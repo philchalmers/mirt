@@ -181,7 +181,8 @@ complete.LL <- function(theta, pars, nfact, prior.mu, prior.t.var,
         mirt_dmvnorm(theta[,seq_len(nfact), drop=FALSE], prior.mu, prior.t.var, log=TRUE)
     ret <- rowSums(fulldata * log(itemtrace)) + log_den
     for(i in crm_cont_ind(pars))
-        ret <- ret + crm_logdens_person(pars[[i]], theta)
+        ret <- ret + crm_logdens_person(pars[[i]], theta,
+                                        offterm=if(nrow(OffTerm) > 1L) OffTerm[, i] else 0)
     ret
 }
 

@@ -9,8 +9,11 @@ LoadPars <- function(itemtype, itemloc, lambdas, zetas, guess, upper, fulldata, 
     invalid.items <- is.na(match(itemtype, valid.items))
     if(any(invalid.items & !(itemtype %in% customItemNames)))
         stop(paste("Unknown itemtype:", paste(itemtype[invalid.items], collapse=" ")), call.=FALSE)
-    if(any(itemtype %in% continuous_itemtypes()) && (nfact > 1L || !is.null(mixed.design)))
-        stop('crm itemtypes currently require a unidimensional model without fixed effects',
+    if(any(itemtype %in% continuous_itemtypes()) && nfact > 1L)
+        stop('crm itemtypes currently require a unidimensional model', call.=FALSE)
+    if(any(itemtype %in% continuous_itemtypes()) && !is.null(mixed.design) &&
+       mixed.design$from != 'mixedmirt')
+        stop('crm itemtypes do not support item-level fixed effects outside of mixedmirt()',
              call.=FALSE)
     if(any(itemtype %in% c('gpcmIRT', 'monopoly', 'grsmIRT', 'btmspline')) && nfact > 1L)
         stop('Multidimensional model not supported for select itemtype(s)', call.=FALSE)
@@ -817,9 +820,12 @@ LoadPars <- function(itemtype, itemloc, lambdas, zetas, guess, upper, fulldata, 
             pars[[i]] <- new('crm', par=startvalues[[i]], est=freepars[[i]],
                              parnames=names(freepars[[i]]), nfact=nfact, ncat=3L,
                              nfixedeffects=nfixedeffects, any.prior=FALSE, itemclass=9L,
-                             prior.type=rep(0L, 3L), fixed.design=fixed.design.list[[i]],
-                             lbound=c(1e-8, -Inf, 1e-8), ubound=rep(Inf, 3L),
-                             prior_1=rep(NaN, 3L), prior_2=rep(NaN, 3L),
+                             prior.type=rep(0L, length(startvalues[[i]])),
+                             fixed.design=fixed.design.list[[i]],
+                             lbound=c(rep(-Inf, nfixedeffects), 1e-8, -Inf, 1e-8),
+                             ubound=rep(Inf, length(startvalues[[i]])),
+                             prior_1=rep(NaN, length(startvalues[[i]])),
+                             prior_2=rep(NaN, length(startvalues[[i]])),
                              bounds=item_args[[i]]$bounds)
             tmp2 <- parnumber:(parnumber + length(pars[[i]]@par) - 1L)
             pars[[i]]@parnum <- tmp2

@@ -103,7 +103,9 @@ samples from the posterior (silently passes object to \code{\link{mirt}}, theref
 \code{technical} can be supplied to increase the number of burn-in draws and discarded samples).
 For mixture models (\code{dentype = 'mixture-k'}) only \code{'normal'} is available: each
 draw first samples the latent class from its posterior class probabilities, and then
-samples from a normal approximation to the class-conditional posterior}
+samples from a normal approximation to the class-conditional posterior. For models with
+continuous \code{'crm'} items, \code{'MH'} instead draws exactly from the (unidimensional)
+posterior by inverse-CDF sampling on the quadrature grid}
 
 \item{quadpts}{number of quadrature to use per dimension. If not specified, a suitable
 one will be created which decreases as the number of dimensions increases

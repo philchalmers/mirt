@@ -984,13 +984,21 @@ number of categories (using \eqn{k} for specific category instances).
     transformation, so it is on the scale of the supplied responses. The parameters are
     labelled \code{a1}, \code{b}, and \code{alpha} (\code{a}, \code{b}, and \code{alpha} with
     \code{coef(mod, IRTpars = TRUE)}). Currently limited to unidimensional models estimated
-    with \code{method = 'EM'} or \code{'MHRM'} (which may include discrete items and multiple
-    groups). With \code{'MHRM'} the log-likelihood is computed by quadrature, and
+    with \code{method = 'EM'} or \code{'MHRM'} (which may include discrete items, multiple
+    groups, and latent regression predictors), or with \code{\link{mixedmirt}}, where
+    item-level fixed and random effects shift the mean of \eqn{z}.
+    With \code{'MHRM'} the log-likelihood is computed by quadrature, and
     \code{SE.type = 'FMHRM'} is recommended as the information matrix accumulated during the
     (often short) MH-RM run can underestimate the information matrix elements and resulting
-    standard errors. The
-    post-estimation functions such as \code{fscores()}, \code{plot()}, and \code{itemfit()}
-    are not yet supported, and the goodness-of-fit statistics based on the response
+    standard errors.
+
+    The Fisher information for \eqn{\theta} is the constant \eqn{a^2}. \code{fscores()}
+    (EAP, MAP, ML, WLE, and plausible values), \code{iteminfo()}, \code{testinfo()},
+    \code{expected.item()} and \code{expected.test()} (expected responses on the scale of
+    the supplied responses), \code{plot()}, \code{itemplot()} (where \code{type = 'trace'}
+    shows conditional quantiles of the responses), \code{simdata()}, and
+    \code{imputeMissing()} support these items. Item fit, \code{M2()}, \code{residuals()},
+    the DIF/DRF functions, and the goodness-of-fit statistics based on the response
     patterns (\code{G2}, \code{RMSEA}, etc) are not defined
   }
   \item{ggum}{The (multidimensional) generalized graded unfolding model is a
@@ -1392,6 +1400,9 @@ dich <- simdata(matrix(1.2, 5), matrix(seq(-1, 1, length.out = 5)), N,
 dat <- cbind(vas, dich)
 mixmod <- mirt(dat, 1, c(rep('crm', 4), rep('2PL', 5)), item_args = bounds)
 coef(mixmod, simplify = TRUE)
+head(fscores(mixmod, full.scores.SE = TRUE))
+itemplot(mixmod, 1)  # conditional quantiles of the responses
+plot(mixmod, type = 'infoSE')
 
 ###########
 # Continuation ratio (CR) models via the sequential itemtypes

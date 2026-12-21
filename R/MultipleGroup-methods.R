@@ -79,7 +79,7 @@ setMethod(
                                               strip.border = list(col = "black")),
                           auto.key = list(space = 'right', points=FALSE, lines=TRUE), ...)
     {
-        crm_unsupported(x, 'plot')
+        cont.items <- which(x@Model$itemtype %in% continuous_itemtypes())
         if (!type %in% c('info','infocontour', 'SE', 'RE', 'score', 'empiricalhist', 'trace',
                          'itemscore', 'infotrace', 'Davidian', 'EAPsum', 'gen.difficulty',
                          'infoSE'))
@@ -121,7 +121,14 @@ setMethod(
             for(i in 1:J)
                 score <- c(score, (0:(x@Data$K[i]-1) + mins[i]) * (i %in% which.items))
             score <- matrix(score, nrow(itemtrace), ncol(itemtrace), byrow = TRUE)
-            gscore <- c(gscore, rowSums(score * itemtrace))
+            gscore <- c(gscore, if(length(cont.items))
+                rowSums(expected.test(x, ThetaFull, group=g, individual=TRUE)[, which.items,
+                                                                              drop=FALSE])
+                else rowSums(score * itemtrace))
+        }
+        for(i in cont.items){
+            mins[i] <- x@ParObjects$pars[[1L]]@ParObjects$pars[[i]]@bounds[1L]
+            maxs[i] <- x@ParObjects$pars[[1L]]@ParObjects$pars[[i]]@bounds[2L]
         }
         plt <- data.frame(info=info, score=gscore, Theta, group=groups)
         bundle <- length(which.items) != J
@@ -272,6 +279,15 @@ setMethod(
 
             }
             if(type == 'trace'){
+                if(any(which.items %in% cont.items)){
+                    if(all(which.items %in% cont.items))
+                        stop(paste0('Trace lines are not defined for crm items; ',
+                                    'use type = \'itemscore\' for their expected responses'),
+                             call.=FALSE)
+                    message('crm items have no trace lines and are not plotted; ',
+                            'use type = \'itemscore\' for their expected responses')
+                    which.items <- setdiff(which.items, cont.items)
+                }
                 plt <- vector('list', ngroups)
                 P <- vector('list', length(which.items))
                 for(g in 1L:ngroups){
@@ -327,6 +343,10 @@ setMethod(
                 plt <- do.call(rbind, plt)
                 plt$item <- factor(plt$item, levels = colnames(x@Data$data)[which.items])
                 maxs <- extract.mirt(x, 'K') + mins - 1
+                for(i in cont.items){
+                    mins[i] <- x@ParObjects$pars[[1L]]@ParObjects$pars[[i]]@bounds[1L]
+                    maxs[i] <- x@ParObjects$pars[[1L]]@ParObjects$pars[[i]]@bounds[2L]
+                }
                 if(facet_items){
                     return(xyplot(S ~ Theta|item, plt, groups = plt$group, ylim=c(min(mins)-ybump, max(maxs)+ybump),
                                   xlab = expression(theta), ylab = expression(S(theta)),

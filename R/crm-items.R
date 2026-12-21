@@ -19,8 +19,15 @@
 
 continuous_itemtypes <- function() c('crm')
 
+# the (a, b, alpha) parameters of a crm item, which follow any fixed effect coefficients
+crm_abalpha <- function(x){
+    k <- x@nfixedeffects
+    x@par[if(length(k)) k + 1:3 else 1:3]
+}
+
 setClass("crm", contains = 'AllItemsClass',
-         representation = representation(z='numeric', logjac='numeric', bounds='numeric'))
+         representation = representation(z='numeric', logjac='numeric', bounds='numeric',
+                                         squeeze_n='numeric'))
 
 crm_args <- function(args, itemname){
     if(is.null(args)) args <- list()
@@ -95,10 +102,12 @@ crm_start_values <- function(z){
 # the log-Jacobian so that the likelihood is on the scale of the supplied responses. Missing
 # responses contribute 0
 crm_logdens <- function(x, Theta){
-    a <- x@par[1L]
-    b <- x@par[2L]
-    alpha <- x@par[3L]
+    p <- crm_abalpha(x)
+    a <- p[1L]
+    b <- p[2L]
+    alpha <- p[3L]
     z <- x@z
+    if(length(x@nfixedeffects) && x@nfixedeffects > 0L) z <- z - crm_eta(x)
     obs <- !is.na(z)
     ret <- matrix(0, length(z), nrow(Theta))
     if(!any(obs)) return(ret)
@@ -123,9 +132,10 @@ crm_suffstats <- function(r1, W, pars, itemloc, cont.ind){
 # expected complete-data log-likelihood from the sufficient statistics (nquad x 3), up to a
 # constant
 crm_complete_LL <- function(x, Theta, stats){
-    a <- x@par[1L]
-    b <- x@par[2L]
-    alpha <- x@par[3L]
+    p <- crm_abalpha(x)
+    a <- p[1L]
+    b <- p[2L]
+    alpha <- p[3L]
     u <- as.vector(Theta[, 1L]) - b
     Q <- stats[, 1L] * u^2 - 2 * u * stats[, 2L] / alpha + stats[, 3L] / alpha^2
     sum(stats[, 1L]) * (log(a) - log(alpha)) - a^2 / 2 * sum(Q)
@@ -154,7 +164,7 @@ setMethod(
     f = "ExtractLambdas",
     signature = signature(x = 'crm'),
     definition = function(x, include_fixed = TRUE){
-        x@par[1L] * 1.702
+        crm_abalpha(x)[1L] * 1.702
     }
 )
 
@@ -162,7 +172,8 @@ setMethod(
     f = "ExtractZetas",
     signature = signature(x = 'crm'),
     definition = function(x){
-        -x@par[2L] * x@par[3L]
+        p <- crm_abalpha(x)
+        -p[2L] * p[3L]
     }
 )
 
@@ -170,7 +181,10 @@ setMethod(
     f = "GenRandomPars",
     signature = signature(x = 'crm'),
     definition = function(x){
-        par <- c(rlnorm(1L, 0, .3), rnorm(1L, x@par[2L], .5), x@par[3L] * rlnorm(1L, 0, .2))
+        k <- x@nfixedeffects
+        p <- crm_abalpha(x)
+        par <- c(x@par[seq_len(k)], rlnorm(1L, 0, .3), rnorm(1L, p[2L], .5),
+                 p[3L] * rlnorm(1L, 0, .2))
         x@par[x@est] <- par[x@est]
         x
     }
@@ -190,7 +204,8 @@ setMethod(
     f = "ProbTrace",
     signature = signature(x = 'crm', Theta = 'matrix'),
     definition = function(x, Theta, ...){
-        stop('Trace lines are not defined for crm items', call.=FALSE)
+        stop(paste0('Trace lines are not defined for crm items; see expected.item() for ',
+                    'the expected response'), call.=FALSE)
     }
 )
 
@@ -201,28 +216,61 @@ setMethod(
     f = "Deriv",
     signature = signature(x = 'crm', Theta = 'matrix'),
     definition = function(x, Theta, estHess = FALSE, offterm = numeric(1L)){
-        a <- x@par[1L]
-        b <- x@par[2L]
-        alpha <- x@par[3L]
-        n <- x@dat[, 1L]
-        S1 <- x@dat[, 2L]
-        S2 <- x@dat[, 3L]
+        p <- crm_abalpha(x)
+        a <- p[1L]
+        b <- p[2L]
+        alpha <- p[3L]
+        k <- x@nfixedeffects
+        person <- k > 0L || length(offterm) > 1L
+        if(person){
+            # mixedmirt(): one row of Theta per person, and the fixed (X beta) and random
+            # (offterm) effects shift the mean of z, so the statistics use z - eta
+            z <- x@z - crm_eta(x, if(length(offterm) > 1L) offterm else 0)
+            obs <- !is.na(z)
+            z[!obs] <- 0
+            n <- as.numeric(obs)
+            S1 <- z
+            S2 <- z^2
+        } else {
+            n <- x@dat[, 1L]
+            S1 <- x@dat[, 2L]
+            S2 <- x@dat[, 3L]
+        }
         u <- as.vector(Theta[, 1L]) - b
         Q <- n * u^2 - 2 * u * S1 / alpha + S2 / alpha^2
         N <- sum(n)
-        grad <- c(N / a - a * sum(Q),
+        grad <- c(numeric(k),
+                  N / a - a * sum(Q),
                   a^2 * sum(n * u - S1 / alpha),
                   -N / alpha - a^2 * sum(u * S1 / alpha^2 - S2 / alpha^3))
+        H <- matrix(0, k + 3L, k + 3L)
+        ind <- k + 1:3
+        if(estHess){
+            H[ind[1L], ind[1L]] <- -N / a^2 - sum(Q)
+            H[ind[1L], ind[2L]] <- 2 * a * sum(n * u - S1 / alpha)
+            H[ind[1L], ind[3L]] <- -2 * a * sum(u * S1 / alpha^2 - S2 / alpha^3)
+            H[ind[2L], ind[2L]] <- -a^2 * N
+            H[ind[2L], ind[3L]] <- a^2 * sum(S1) / alpha^2
+            H[ind[3L], ind[3L]] <- N / alpha^2 + a^2 * sum(2 * u * S1 / alpha^3 - 3 * S2 / alpha^4)
+        }
+        if(k > 0L){
+            # with r = theta - b - (z - eta) / alpha and eta = X beta + offterm,
+            # dLL/dbeta = -a^2 / alpha sum r X
+            X <- x@fixed.design
+            if(nrow(X) == 1L) X <- X[rep(1L, length(n)), , drop=FALSE]
+            r <- n * (u - S1 / alpha)
+            grad[seq_len(k)] <- -a^2 / alpha * colSums(r * X)
+            if(estHess){
+                pb <- seq_len(k)
+                H[pb, pb] <- -a^2 / alpha^2 * crossprod(X * n, X)
+                H[pb, ind[1L]] <- -2 * a / alpha * colSums(r * X)
+                H[pb, ind[2L]] <- a^2 / alpha * colSums(n * X)
+                H[pb, ind[3L]] <- -a^2 * colSums((S1 / alpha^3 - r / alpha^2) * X)
+            }
+        }
         grad[!x@est] <- 0
-        hess <- matrix(0, 3L, 3L)
+        hess <- matrix(0, k + 3L, k + 3L)
         if(estHess && any(x@est)){
-            H <- matrix(0, 3L, 3L)
-            H[1L, 1L] <- -N / a^2 - sum(Q)
-            H[1L, 2L] <- 2 * a * sum(n * u - S1 / alpha)
-            H[1L, 3L] <- -2 * a * sum(u * S1 / alpha^2 - S2 / alpha^3)
-            H[2L, 2L] <- -a^2 * N
-            H[2L, 3L] <- a^2 * sum(S1) / alpha^2
-            H[3L, 3L] <- N / alpha^2 + a^2 * sum(2 * u * S1 / alpha^3 - 3 * S2 / alpha^4)
             H[lower.tri(H)] <- t(H)[lower.tri(H)]
             hess[x@est, x@est] <- H[x@est, x@est]
         }
@@ -291,7 +339,8 @@ crm_load_data <- function(pars, contdata, item_args){
         pars[[i]]@z <- tr$z
         pars[[i]]@logjac <- tr$logjac
         pars[[i]]@bounds <- args$bounds
-        pars[[i]]@par <- crm_start_values(tr$z)
+        pars[[i]]@squeeze_n <- if(args$squeeze) sum(!is.na(contdata[, i])) else 0
+        pars[[i]]@par[pars[[i]]@nfixedeffects + 1:3] <- crm_start_values(tr$z)
     }
     pars
 }
@@ -306,6 +355,16 @@ crm_unsupported <- function(x, what){
 }
 
 # MH-RM helpers --------------------------------------------------------------
+
+# person-specific shift of the mean of z from item-level fixed effects (mixedmirt(), rows of
+# x@fixed.design aligned with x@z) and random effects (offterm)
+crm_eta <- function(x, offterm = 0){
+    eta <- offterm
+    k <- x@nfixedeffects
+    if(length(k) && k > 0L)
+        eta <- eta + as.vector(x@fixed.design %*% x@par[seq_len(k)])
+    eta
+}
 
 # keep the responses of the rows in pick (one group) in the continuous items
 crm_subset_rows <- function(pars, pick){
@@ -334,11 +393,12 @@ crm_person_stats <- function(x){
 }
 
 # log-density of each person's response at their own theta (rows aligned)
-crm_logdens_person <- function(x, Theta){
-    a <- x@par[1L]
-    b <- x@par[2L]
-    alpha <- x@par[3L]
-    z <- x@z
+crm_logdens_person <- function(x, Theta, offterm = 0){
+    p <- crm_abalpha(x)
+    a <- p[1L]
+    b <- p[2L]
+    alpha <- p[3L]
+    z <- x@z - crm_eta(x, offterm)
     ret <- log(a) - log(alpha) - .5 * log(2 * pi) -
         .5 * a^2 * (Theta[, 1L] - b - z / alpha)^2 + x@logjac
     ret[is.na(z)] <- 0
@@ -347,17 +407,125 @@ crm_logdens_person <- function(x, Theta){
 
 # marginal log-likelihood of one group by fixed quadrature (continuous items require a
 # unidimensional Gaussian latent trait)
-crm_marginal_logLik <- function(pars, fulldata, pick, itemloc, CUSTOM.IND, quadpts = 121L){
+crm_marginal_logLik <- function(pars, fulldata, pick, itemloc, CUSTOM.IND, quadpts = 121L,
+                                mus = NULL){
     pars <- crm_subset_rows(pars, pick)
     gp <- ExtractGroupPars(pars[[length(pars)]])
     mu <- gp$gmeans[1L]
     s <- sqrt(gp$gcov[1L, 1L])
-    Theta <- matrix(seq(mu - 6 * s, mu + 6 * s, length.out=quadpts))
-    prior <- dnorm(Theta[, 1L], mu, s)
-    prior <- prior / sum(prior)
+    if(is.null(mus)){
+        Theta <- matrix(seq(mu - 6 * s, mu + 6 * s, length.out=quadpts))
+        prior <- dnorm(Theta[, 1L], mu, s)
+        prior <- prior / sum(prior)
+    } else {
+        # latent regression: person-specific prior means on a grid covering all of them
+        Theta <- matrix(seq(min(mus) - 6 * s, max(mus) + 6 * s,
+                            length.out=quadpts + ceiling(10 * diff(range(mus)) / s)))
+        prior <- outer(mus, Theta[, 1L], function(m, t) dnorm(t, m, s))
+        prior <- prior / rowSums(prior)
+    }
     itemtrace <- computeItemtrace(pars, Theta=Theta, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND)
     ret <- Estep.crm(pars, tabdata=fulldata, freq=rep(1, nrow(fulldata)), Theta=Theta,
                      prior=prior, itemloc=itemloc, wmiss=rep(1, nrow(fulldata)),
                      itemtrace=itemtrace, cont.ind=crm_cont_ind(pars), Etable=FALSE)
     sum(ret$logexpected)
+}
+
+# Latent regression helper ----------------------------------------------------
+
+# R version of the C++ EAPgroup() used by the latent regression M-step when continuous items
+# are present: person-specific posterior means and E[(theta - mu_i)^2] given the per-person
+# prior weights (N x nquad). Continuous items require nfact == 1
+crm_EAPgroup <- function(pars, itemtrace, fulldata, Theta, prior, mu, cont.ind){
+    LL <- log(pmax(prior, .Machine$double.xmin)) +
+        fulldata %*% t(log(pmax(itemtrace, .Machine$double.xmin)))
+    for(i in cont.ind)
+        LL <- LL + crm_logdens(pars[[i]], Theta)
+    P <- exp(LL - apply(LL, 1L, max))
+    P <- P / rowSums(P)
+    theta <- as.vector(Theta[, 1L])
+    scores <- as.vector(P %*% theta)
+    vars <- as.vector(P %*% theta^2) - scores^2 + (scores - mu[, 1L])^2
+    list(scores=matrix(scores), scores2=matrix(vars))
+}
+
+# marginal log-likelihood of mixedmirt() models with continuous items and random effects.
+# As in calcLogLik(), the random effects are drawn from their estimated distributions and the
+# person likelihoods are averaged over the draws; within each draw the latent trait is
+# integrated out with adaptive Gauss-Hermite quadrature centred on each person's posterior
+# (Monte Carlo over theta is very noisy because continuous responses are so informative)
+crm_mixed_logLik <- function(pars, fulldata, itemloc, CUSTOM.IND, random, lrPars, lr.random,
+                             draws, nGH = 21L){
+    J <- length(pars) - 1L
+    N <- nrow(fulldata)
+    gp <- ExtractGroupPars(pars[[J + 1L]])
+    sig <- sqrt(gp$gcov[1L, 1L])
+    mu0 <- if(.hasSlot(lrPars, 'beta')) as.vector(lrPars@X %*% lrPars@beta)
+        else rep(gp$gmeans[1L], N)
+    cont <- crm_cont_ind(pars)
+    anydisc <- length(cont) < J
+    ll_fun <- function(theta, ot){
+        ll <- matrix(0, N, ncol(theta))
+        if(anydisc){
+            for(q in seq_len(ncol(theta))){
+                it <- computeItemtrace(pars, Theta=theta[, q, drop=FALSE], itemloc=itemloc,
+                                       offterm=ot, CUSTOM.IND=CUSTOM.IND)
+                ll[, q] <- rowSums(fulldata * log(pmax(it, .Machine$double.xmin)))
+            }
+        }
+        for(i in cont){
+            x <- pars[[i]]
+            p <- crm_abalpha(x)
+            z <- x@z - crm_eta(x, if(nrow(ot) > 1L) ot[, i] else 0)
+            obs <- !is.na(z)
+            dev <- theta[obs, , drop=FALSE] - p[2L] - z[obs] / p[3L]
+            ll[obs, ] <- ll[obs, ] + log(p[1L]) - log(p[3L]) - .5 * log(2 * pi) -
+                .5 * p[1L]^2 * dev^2 + x@logjac[obs]
+        }
+        ll
+    }
+    row_lse <- function(M){
+        m <- apply(M, 1L, max)
+        m + log(rowSums(exp(M - m)))
+    }
+    # centre and spread of each person's posterior, with the random effects at their last
+    # MH-RM draws
+    ot0 <- if(length(random)) OffTerm(random, J=J, N=N) else matrix(0, 1L, J)
+    g <- seq(-6, 6, length.out=121L)
+    theta <- outer(mu0, sig * g, '+')
+    lp <- ll_fun(theta, ot0) + matrix(dnorm(g, log=TRUE), N, length(g), byrow=TRUE)
+    w <- exp(lp - apply(lp, 1L, max))
+    w <- w / rowSums(w)
+    m <- rowSums(w * theta)
+    s <- pmax(sqrt(pmax(rowSums(w * theta^2) - m^2, 0)) * 1.5, sig * 12 / 120)
+    gh <- crm_gauss_hermite(nGH)
+    LL <- matrix(0, N, draws)
+    for(d in seq_len(draws)){
+        mus <- mu0
+        if(length(lr.random)){
+            for(i in seq_along(lr.random)){
+                mat <- matrix(0, lr.random[[i]]@ndim, lr.random[[i]]@ndim)
+                mat[lower.tri(mat, TRUE)] <- lr.random[[i]]@par
+                mat <- makeSymMat(mat)
+                mus <- mus + mirt_rmvnorm(nrow(lr.random[[i]]@drawvals),
+                                          sigma=mat)[lr.random[[i]]@mtch]
+            }
+        }
+        ot <- matrix(0, 1L, J)
+        if(length(random)){
+            for(i in seq_along(random)){
+                mat <- matrix(0, random[[i]]@ndim, random[[i]]@ndim)
+                mat[lower.tri(mat, TRUE)] <- random[[i]]@par
+                mat <- makeSymMat(mat)
+                random[[i]]@drawvals <- mirt_rmvnorm(nrow(random[[i]]@drawvals), sigma=mat)
+            }
+            ot <- OffTerm(random, J=J, N=N)
+        }
+        theta <- m + outer(s, gh$x)
+        lw <- matrix(log(gh$w) - dnorm(gh$x, log=TRUE), N, nGH, byrow=TRUE) + log(s) +
+            dnorm(theta, mus, sig, log=TRUE)
+        LL[, d] <- row_lse(ll_fun(theta, ot) + lw)
+    }
+    person <- row_lse(LL) - log(draws)
+    list(logLik=sum(person), SElogLik=sqrt(var(person) / draws))
 }

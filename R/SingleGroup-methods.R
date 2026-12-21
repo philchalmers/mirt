@@ -1259,8 +1259,8 @@ setMethod(
                           auto.key = list(space = 'right', points=FALSE, lines=TRUE),
                           profile = FALSE, ...)
     {
-        crm_unsupported(x, 'plot')
         dots <- list(...)
+        cont.items <- which(x@Model$itemtype %in% continuous_itemtypes())
         if(!(type %in% c('info', 'SE', 'infoSE', 'rxx', 'trace', 'score', 'itemscore',
                        'infocontour', 'infotrace', 'scorecontour', 'empiricalhist', 'Davidian',
                        'EAPsum', 'posteriorTheta', 'gen.difficulty', 'SEcontour')))
@@ -1307,6 +1307,15 @@ setMethod(
             score <- c(score, (0:(x@Data$K[i]-1) + mins[i]) * (i %in% which.items))
         score <- matrix(score, nrow(itemtrace), ncol(itemtrace), byrow = TRUE)
         plt <- data.frame(cbind(info,score=rowSums(score*itemtrace),Theta=Theta))
+        if(length(cont.items)){
+            # continuous items contribute their expected responses (raw response scale)
+            plt$score <- rowSums(expected.test(x, ThetaFull, individual=TRUE)[, which.items,
+                                                                               drop=FALSE])
+            for(i in cont.items){
+                mins[i] <- x@ParObjects$pars[[i]]@bounds[1L]
+                maxs[i] <- x@ParObjects$pars[[i]]@bounds[2L]
+            }
+        }
         bundle <- length(which.items) != J
         gp <- ExtractGroupPars(x@ParObjects$pars[[J+1]])
         if(MI > 0L && nfact == 1L){
@@ -1332,7 +1341,10 @@ setMethod(
                 gp2 <- ExtractGroupPars(tmp[[J+1]])
                 itemtrace <- computeItemtrace(tmpx@ParObjects$pars, ThetaFull, x@Model$itemloc,
                                               CUSTOM.IND=x@Internals$CUSTOM.IND)
-                tmpscore <- rowSums(score * itemtrace)
+                tmpscore <- if(length(cont.items))
+                    rowSums(expected.test(tmpx, ThetaFull, individual=TRUE)[, which.items,
+                                                                            drop=FALSE])
+                    else rowSums(score * itemtrace)
                 CIscore[i, ] <- tmpscore
                 CIinfo[i, ] <- testinfo(tmpx, ThetaFull)
                 CIrxx[i, ] <- CIinfo[i, ] / (CIinfo[i, ] + 1/gp2$gcov[1L,1L])
@@ -1651,6 +1663,15 @@ setMethod(
             } else if(type == 'trace'){
                 if(is.null(main))
                     main <- 'Item Probability Functions'
+                if(any(which.items %in% cont.items)){
+                    if(all(which.items %in% cont.items))
+                        stop(paste0('Trace lines are not defined for crm items; ',
+                                    'use type = \'itemscore\' for their expected responses'),
+                             call.=FALSE)
+                    message('crm items have no trace lines and are not plotted; ',
+                            'use type = \'itemscore\' for their expected responses')
+                    which.items <- setdiff(which.items, cont.items)
+                }
                 P <- vector('list', length(which.items))
                 names(P) <- colnames(x@Data$data)[which.items]
                 ind <- 1L
@@ -1823,7 +1844,8 @@ mirt2traditional <- function(x, vcov, nfact){
     cls <- class(x)
     if(cls == 'crm'){
         # already in Wang and Zeng's (1998) IRT parameterization
-        names(x@par) <- names(x@est) <- x@parnames <- c('a', 'b', 'alpha')
+        nms <- c(x@parnames[seq_len(x@nfixedeffects)], 'a', 'b', 'alpha')
+        names(x@par) <- names(x@est) <- x@parnames <- nms
         if(!valid_vcov(vcov)) x@SEpar <- numeric()
         return(x)
     }

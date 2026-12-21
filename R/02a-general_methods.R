@@ -581,6 +581,14 @@ setMethod(
             for(i in seq_len(J))
                 LL2[,i] <- rowSums(LL[,itemloc[i]:(itemloc[i+1L] - 1L)])
         }
+        for(i in crm_cont_ind(pars)){
+            # continuous items: person-specific densities at the proposed effects
+            ll <- if(LR) crm_logdens_person(pars[[i]], Theta2,
+                                            offterm=if(nrow(offterm0) > 1L) offterm0[, i] else 0)
+                else crm_logdens_person(pars[[i]], Theta, offterm=offterm1[, i])
+            if(LR) LL2 <- LL2 + ll
+            else LL2[, i] <- LL2[, i] + ll
+        }
         total_1 <- tapply(LL2, x@mtch, sum) + log_den1
         if(is.null(total_0)){ #for intial draw
             attr(theta1, 'log.lik_full') <- total_1

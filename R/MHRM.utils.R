@@ -9,7 +9,11 @@ MHRM.deriv <- function(pars, gtheta, OffTerm, longpars, USE.FIXED, list, ngroups
     if(length(list$SLOW.IND)){
         for(group in seq_len(ngroups)){
             for (i in list$SLOW.IND){
-                deriv <- DERIV[[group]][[i]](x=pars[[group]][[i]], Theta=gtheta[[group]],
+                deriv <- if(is(pars[[group]][[i]], 'crm'))
+                    DERIV[[group]][[i]](x=pars[[group]][[i]], Theta=gtheta[[group]],
+                                        estHess=estHess,
+                                        offterm=if(nrow(OffTerm) > 1L) OffTerm[, i] else 0)
+                    else DERIV[[group]][[i]](x=pars[[group]][[i]], Theta=gtheta[[group]],
                                              estHess=estHess)
                 g[pars[[group]][[i]]@parnum] <- deriv$grad
                 if(estHess)

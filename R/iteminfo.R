@@ -81,6 +81,15 @@ iteminfo <- function(x, Theta, degrees = NULL, total.info = TRUE, multidim_matri
     use_degrees <- ncol(Theta) > 1L
     if(ncol(Theta) != x@nfact)
         stop('Theta does not have the correct number of dimensions', call.=FALSE)
+    if(is(x, 'crm')){
+        # z | theta ~ N(alpha (theta - b), (alpha / a)^2): constant Fisher information a^2
+        info <- rep(crm_abalpha(x)[1L]^2, nrow(Theta))
+        if(multidim_matrix){
+            info <- lapply(info, as.matrix)
+            if(length(info) == 1L) info <- info[[1L]]
+        }
+        return(info)
+    }
     if(multidim_matrix){
         ret <- lapply(1L:nrow(Theta), function(ind, x, Theta, total.info){
             ItemInfo2(x=x, Theta=Theta[ind, , drop=FALSE], total.info=total.info, MD=TRUE)

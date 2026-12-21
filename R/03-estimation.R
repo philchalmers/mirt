@@ -79,7 +79,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
                          hasCustomGroup=!is.null(customGroup), ...)
         opts$item_args <- item_args
         if(any(itemtype %in% continuous_itemtypes())){
-            if(!(opts$method %in% c('EM', 'MHRM')))
+            if(!(opts$method %in% c('EM', 'MHRM', 'MIXED')))
                 stop('Continuous itemtypes (e.g., \'crm\') are currently only supported with method = \'EM\' or \'MHRM\'',
                      call.=FALSE)
             if(opts$dentype != 'Gaussian')
@@ -1142,13 +1142,23 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
     if(opts$method %in% c('MHRM', 'MIXED', 'SEM') && opts$calcLL &&
        (!opts$logLik_if_converged || !(!ESTIMATE$converge && opts$logLik_if_converged))){
         logLik <- G2 <- SElogLik <- 0
-        if(!is.null(Data$contdata)){
+        if(!is.null(Data$contdata) && !length(ESTIMATE$random) && !length(ESTIMATE$lr.random)){
+            mus <- if(.hasSlot(ESTIMATE$lrPars, 'beta'))
+                as.vector(ESTIMATE$lrPars@X %*% ESTIMATE$lrPars@beta)
             for(g in seq_len(Data$ngroups))
                 logLik <- logLik + crm_marginal_logLik(cmods[[g]]@ParObjects$pars,
                                                        fulldata=Data$fulldata[[g]],
                                                        pick=Data$group == Data$groupNames[g],
                                                        itemloc=PrepList[[1L]]$itemloc,
-                                                       CUSTOM.IND=CUSTOM.IND)
+                                                       CUSTOM.IND=CUSTOM.IND, mus=mus)
+        } else if(!is.null(Data$contdata) && opts$draws > 0L){
+            if(opts$verbose) catf("\nCalculating log-likelihood...\n")
+            tmp <- crm_mixed_logLik(ESTIMATE$pars[[1L]], fulldata=Data$fulldata[[1L]],
+                                    itemloc=PrepList[[1L]]$itemloc, CUSTOM.IND=CUSTOM.IND,
+                                    random=ESTIMATE$random, lrPars=ESTIMATE$lrPars,
+                                    lr.random=ESTIMATE$lr.random, draws=opts$draws)
+            logLik <- tmp$logLik
+            SElogLik <- tmp$SElogLik
         } else if(opts$draws > 0L){
             if(opts$verbose) catf("\nCalculating log-likelihood...\n")
             if(!opts$technical$parallel){
