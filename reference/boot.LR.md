@@ -64,10 +64,12 @@ anova(mod1, mod2)
 #> mod1 5337.610 5354.927 5356.263 5386.688 -2658.805               
 #> mod2 5346.109 5372.084 5374.088 5419.725 -2658.054 1.502  5 0.913
 
+# }
+
+if (FALSE) { # \dontrun{
 # bootstrap LR test (run in parallel to save time)
 if(interactive()) mirtCluster()
 boot.LR(mod1, mod2, R=200)
-#> [1] 0.3482587
 
-# }
+} # }
 ```

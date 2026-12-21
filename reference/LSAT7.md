@@ -91,14 +91,13 @@ coef(mod)
 #> par      0      1
 #> 
 
+# }
+
+if (FALSE) { # \dontrun{
 # monotonic splines models (see Winsberg, Thissen, and Wainer, 1984)
 mod_monospline <- mirt(dat, itemtype = 'monospline')
 anova(mod, mod_monospline)
-#>                    AIC    SABIC       HQ      BIC    logLik    X2 df     p
-#> mod            5337.61 5354.927 5356.263 5386.688 -2658.805               
-#> mod_monospline 5355.36 5389.994 5392.665 5453.515 -2657.680 2.251 10 0.994
 plot(mod_monospline)
-
 
 # compare item 1 trace-lines
 i1 <- extract.item(mod, 1)
@@ -110,8 +109,7 @@ monospline <- probtrace(i1mono, theta)[,2]
 plot(twoPL ~ theta, type = 'l')
 lines(monospline ~ theta, col='red')
 
-
-# }
+} # }
 
 # \donttest{
 dat <- expand.table(LSAT7)

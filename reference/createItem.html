@@ -485,42 +485,15 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">nom1</span> <span class="op">&lt;-</span> <span class="fu">createItem</span><span class="op">(</span><span class="va">name</span>, par<span class="op">=</span><span class="va">par</span>, est<span class="op">=</span><span class="va">est</span>, P<span class="op">=</span><span class="va">P.nom</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="va">nommod</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">Science</span>, <span class="fl">1</span>, <span class="st">'nom1'</span>, customItems<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>nom1<span class="op">=</span><span class="va">nom1</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">nommod</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $Comfort</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       alp1   alp2   alp3   gam1   gam2   gam3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par -1.548 -2.009 -3.013 -3.629 -5.895 -4.525</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $Work</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       alp1   alp2   alp3   gam1   gam2   gam3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par -0.586 -1.267 -2.524 -1.469 -2.331 -0.333</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $Future</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       alp1   alp2   alp3   gam1   gam2   gam3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par -1.621 -3.921 -6.259 -3.776 -6.011 -4.084</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $Benefit</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       alp1   alp2   alp3  gam1   gam2   gam3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par -0.804 -1.349 -2.324 -2.14 -2.905 -1.619</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $GroupPars</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     MEAN_1 COV_11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par      0      1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu">Tnom.dev</span><span class="op">(</span><span class="fl">4</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">nommod</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span> <span class="co">#a</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             [,1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -1.64257387</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.09472646</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]  0.36672888</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]  1.37057145</span>
 <span class="r-in"><span><span class="fu">Tnom.dev</span><span class="op">(</span><span class="fl">4</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">nommod</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="fl">4</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span> <span class="co">#d</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            [,1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -3.5122182</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]  0.1166732</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]  2.3827789</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]  1.0127661</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

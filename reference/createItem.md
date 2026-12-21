@@ -413,40 +413,13 @@ P.nom <- function(par, Theta, ncat){
 }
 
 nom1 <- createItem(name, par=par, est=est, P=P.nom)
+# }
+
+if (FALSE) { # \dontrun{
 nommod <- mirt(Science, 1, 'nom1', customItems=list(nom1=nom1))
 coef(nommod)
-#> $Comfort
-#>       alp1   alp2   alp3   gam1   gam2   gam3
-#> par -1.548 -2.009 -3.013 -3.629 -5.895 -4.525
-#> 
-#> $Work
-#>       alp1   alp2   alp3   gam1   gam2   gam3
-#> par -0.586 -1.267 -2.524 -1.469 -2.331 -0.333
-#> 
-#> $Future
-#>       alp1   alp2   alp3   gam1   gam2   gam3
-#> par -1.621 -3.921 -6.259 -3.776 -6.011 -4.084
-#> 
-#> $Benefit
-#>       alp1   alp2   alp3  gam1   gam2   gam3
-#> par -0.804 -1.349 -2.324 -2.14 -2.905 -1.619
-#> 
-#> $GroupPars
-#>     MEAN_1 COV_11
-#> par      0      1
-#> 
 Tnom.dev(4) %*% coef(nommod)[[1]][1:3] #a
-#>             [,1]
-#> [1,] -1.64257387
-#> [2,] -0.09472646
-#> [3,]  0.36672888
-#> [4,]  1.37057145
 Tnom.dev(4) %*% coef(nommod)[[1]][4:6] #d
-#>            [,1]
-#> [1,] -3.5122182
-#> [2,]  0.1166732
-#> [3,]  2.3827789
-#> [4,]  1.0127661
 
-# }
+} # }
 ```

@@ -583,6 +583,9 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span> D2 0.7771832 -0.06827000 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="co">### sequential schemes (add constraints)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">### sequential searches using SABIC as the selection criteria</span></span></span>
@@ -590,26 +593,23 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="va">stepup</span> <span class="op">&lt;-</span> <span class="fu">DIF</span><span class="op">(</span><span class="va">model</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'a1'</span>, <span class="st">'d'</span><span class="op">)</span>, scheme <span class="op">=</span> <span class="st">'add_sequential'</span>,</span></span>
 <span class="r-in"><span>              items2test<span class="op">=</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">stepup</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        groups converged     AIC   SABIC      HQ     BIC     X2 df     p adj_p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  D1,D2      TRUE -43.160 -38.313 -39.047 -31.958  47.16  2     0 0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  D1,D2      TRUE -34.223 -29.375 -30.110 -23.021 38.223  2     0 0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  D1,D2      TRUE  -7.368  -2.521  -3.255   3.833 11.368  2 0.003 0.003</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># step down procedure for highly constrained model</span></span></span>
 <span class="r-in"><span><span class="va">stepdown</span> <span class="op">&lt;-</span> <span class="fu">DIF</span><span class="op">(</span><span class="va">model_constrained</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'a1'</span>, <span class="st">'d'</span><span class="op">)</span>, scheme <span class="op">=</span> <span class="st">'drop_sequential'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">stepdown</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        groups converged     AIC   SABIC      HQ     BIC     X2 df     p adj_p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  D1,D2      TRUE -43.160 -38.313 -39.047 -31.958  47.16  2     0 0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  D1,D2      TRUE -34.223 -29.375 -30.110 -23.021 38.223  2     0 0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  D1,D2      TRUE  -7.368  -2.521  -3.255   3.833 11.368  2 0.003 0.003</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># view final MG model (only useful when scheme is 'add_sequential')</span></span></span>
 <span class="r-in"><span><span class="va">updated_mod</span> <span class="op">&lt;-</span> <span class="fu">DIF</span><span class="op">(</span><span class="va">model</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'a1'</span>, <span class="st">'d'</span><span class="op">)</span>, scheme <span class="op">=</span> <span class="st">'add_sequential'</span>,</span></span>
 <span class="r-in"><span>               return_seq_model<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">updated_mod</span>, type<span class="op">=</span><span class="st">'trace'</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="DIF-2.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="co">###################################</span></span></span>
 <span class="r-in"><span><span class="co"># Multi-group example</span></span></span>
 <span class="r-in"><span></span></span>
@@ -619,13 +619,6 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="va">d3</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">3</span><span class="op">)</span>, <span class="op">]</span> <span class="op">&lt;-</span> <span class="va">d2</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">3</span><span class="op">)</span>, <span class="op">]</span><span class="op">/</span><span class="fl">4</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>a.group1 <span class="op">=</span> <span class="va">a1</span>, a.group2 <span class="op">=</span> <span class="va">a2</span>, a.group3 <span class="op">=</span> <span class="va">a3</span>,</span></span>
 <span class="r-in"><span>                d.group1 <span class="op">=</span> <span class="va">d1</span>, d.group2 <span class="op">=</span> <span class="va">d2</span>, d.group3 <span class="op">=</span> <span class="va">d3</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    a.group1  a.group2  a.group3   d.group1   d.group2   d.group3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.9921262 0.3307087 0.9921262 -0.6923662 -0.6923662 -0.1730916</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 0.6115843 0.2038614 0.6115843 -0.4398444 -0.4398444 -0.4398444</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 1.0571399 1.0571399 1.0571399  0.5243734  0.5243734  0.1310934</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 1.1508422 1.1508422 1.1508422 -1.0133952 -1.0133952 -1.0133952</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 1.2447020 1.2447020 1.2447020 -0.4542548 -0.4542548 -0.4542548</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 0.6518627 0.6518627 0.6518627  0.7766470  0.7766470  0.7766470</span>
 <span class="r-in"><span><span class="va">itemtype</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">'2PL'</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">a1</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">N</span> <span class="op">&lt;-</span> <span class="fl">1000</span></span></span>
 <span class="r-in"><span><span class="va">dataset1</span> <span class="op">&lt;-</span> <span class="fu"><a href="simdata.html">simdata</a></span><span class="op">(</span><span class="va">a1</span>, <span class="va">d1</span>, <span class="va">N</span>, <span class="va">itemtype</span><span class="op">)</span></span></span>
@@ -639,146 +632,24 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="multipleGroup.html">multipleGroup</a></span><span class="op">(</span><span class="va">dat</span>, group<span class="op">=</span><span class="va">group</span>, SE<span class="op">=</span><span class="cn">TRUE</span>,</span></span>
 <span class="r-in"><span>   invariance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">itemnames</span><span class="op">[</span><span class="fl">11</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span><span class="op">]</span>, <span class="st">'free_means'</span>, <span class="st">'free_var'</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">model</span>, simplify<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $g1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            a1      d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  0.982 -0.707 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  0.571 -0.458 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  0.991  0.557 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  1.240 -1.133 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  1.095 -0.475 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  0.711  0.712 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  0.952 -1.641 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  0.709 -0.568 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  1.131  0.736 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 1.211  0.397 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 1.089 -0.384 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 0.523 -1.044 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 0.983  0.345 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 0.950  0.330 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 1.292 -0.246 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $means</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> F1 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $cov</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    F1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> F1  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $g2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            a1      d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  0.286 -0.788 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  0.080 -0.397 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  0.898  0.505 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  1.025 -0.994 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  1.023 -0.364 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  0.717  0.832 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  1.100 -1.903 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  0.783 -0.487 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  0.956  0.820 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 1.095  0.428 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 1.089 -0.384 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 0.523 -1.044 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 0.983  0.345 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 0.950  0.330 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 1.292 -0.246 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $means</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    F1 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0.038 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $cov</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       F1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> F1 1.653</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $g3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            a1      d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  1.029 -0.180 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  0.766 -0.442 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  1.175  0.171 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  1.319 -1.101 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  1.345 -0.567 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  0.620  0.694 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  1.073 -1.699 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  0.842 -0.678 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  1.227  0.945 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 1.344  0.540 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 1.089 -0.384 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 0.523 -1.044 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 0.983  0.345 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 0.950  0.330 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 1.292 -0.246 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $means</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    F1 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0.189 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $cov</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       F1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> F1 0.893</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># omnibus tests</span></span></span>
 <span class="r-in"><span><span class="va">dif</span> <span class="op">&lt;-</span> <span class="fu">DIF</span><span class="op">(</span><span class="va">model</span>, which.par <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'a1'</span>, <span class="st">'d'</span><span class="op">)</span>, items2test<span class="op">=</span><span class="fl">1</span><span class="op">:</span><span class="fl">9</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">dif</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          groups converged      AIC   SABIC      HQ     BIC      X2 df     p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1 g1,g2,g3      TRUE -100.308 -88.992 -91.666 -76.282 108.308  4     0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2 g1,g2,g3      TRUE  -39.692 -28.376 -31.051 -15.667  47.692  4     0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3 g1,g2,g3      TRUE   -8.642   2.673  -0.001  15.383  16.642  4 0.002</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4 g1,g2,g3      TRUE    4.561  15.877  13.203  28.586   3.439  4 0.487</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5 g1,g2,g3      TRUE    3.087  14.403  11.729  27.113   4.913  4 0.296</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6 g1,g2,g3      TRUE    5.556  16.872  14.198  29.582   2.444  4 0.655</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7 g1,g2,g3      TRUE    4.844  16.160  13.486  28.869   3.156  4 0.532</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8 g1,g2,g3      TRUE    4.502  15.817  13.143  28.527   3.498  4 0.478</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9 g1,g2,g3      TRUE    2.265  13.581  10.907  26.290   5.735  4  0.22</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        adj_p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1 0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2 0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3 0.016</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4 1.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5 1.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6 1.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7 1.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8 1.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9 1.000</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># pairwise post-hoc tests for items flagged via omnibus tests</span></span></span>
 <span class="r-in"><span><span class="va">dif.posthoc</span> <span class="op">&lt;-</span> <span class="fu">DIF</span><span class="op">(</span><span class="va">model</span>, which.par <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'a1'</span>, <span class="st">'d'</span><span class="op">)</span>, items2test<span class="op">=</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>,</span></span>
 <span class="r-in"><span>                   pairwise <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">dif.posthoc</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     item groups converged     AIC   SABIC      HQ     BIC     X2 df     p adj_p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Item_1  g1,g2      TRUE -32.484 -26.826 -28.163 -20.471 36.484  2     0 0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Item_2  g1,g2      TRUE -18.997 -13.339 -14.676  -6.985 22.997  2     0 0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Item_1  g1,g3      TRUE -19.546 -13.888 -15.225  -7.533 23.546  2     0 0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 Item_2  g1,g3      TRUE   1.725   7.383   6.046  13.738  2.275  2 0.321 0.321</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 Item_1  g2,g3      TRUE -90.297 -84.639 -85.976 -78.284 94.297  2     0 0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 Item_2  g2,g3      TRUE -36.753 -31.095 -32.432 -24.741 40.753  2     0 0.000</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># further probing for df = 1 tests, this time with Wald tests</span></span></span>
 <span class="r-in"><span><span class="fu">DIF</span><span class="op">(</span><span class="va">model</span>, which.par <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'a1'</span><span class="op">)</span>, items2test<span class="op">=</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, pairwise <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
 <span class="r-in"><span>    Wald<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     item groups      W df     p adj_p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Item_1  g1,g2 29.899  1     0 0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Item_2  g1,g2 22.022  1     0 0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Item_1  g1,g3  0.076  1 0.783 0.783</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 Item_2  g1,g3  1.939  1 0.164 0.328</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 Item_1  g2,g3 27.615  1     0 0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 Item_2  g2,g3 30.586  1     0 0.000</span>
 <span class="r-in"><span><span class="fu">DIF</span><span class="op">(</span><span class="va">model</span>, which.par <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'d'</span><span class="op">)</span>, items2test<span class="op">=</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, pairwise <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
 <span class="r-in"><span>    Wald<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     item groups      W df     p adj_p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Item_1  g1,g2  0.592  1 0.442 0.884</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Item_2  g1,g2  0.419  1 0.518 0.884</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Item_1  g1,g3 21.130  1     0 0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 Item_2  g1,g3  0.025  1 0.874 0.874</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 Item_1  g2,g3 29.742  1     0 0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 Item_2  g2,g3  0.182  1 0.669 0.669</span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#################</span></span></span>
 <span class="r-in"><span><span class="co"># Restricted DIF tests when categories missing across groups</span></span></span>
@@ -946,7 +817,7 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="va">difmod</span> <span class="op">&lt;-</span> <span class="fu">DIF</span><span class="op">(</span><span class="va">mod</span>, which.par <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'a1'</span>, <span class="st">'d2'</span>, <span class="st">'d3'</span>, <span class="st">'d4'</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>              items2test<span class="op">=</span><span class="fl">1</span>, scheme <span class="op">=</span> <span class="st">'drop'</span>, return_models <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="itemplot.html">itemplot</a></span><span class="op">(</span><span class="va">difmod</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="DIF-3.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="DIF-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="fu"><a href="DRF.html">DRF</a></span><span class="op">(</span><span class="va">difmod</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, DIF<span class="op">=</span><span class="cn">TRUE</span>, DIF.cats<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span>, <span class="va">item</span> <span class="op">==</span> <span class="st">'Item_1'</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   groups   item cat   sDIF  uDIF  dDIF</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  D1,D2 Item_1   1  0.000 0.000 0.000</span>
@@ -956,7 +827,7 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5  D1,D2 Item_1   5 -0.051 0.051 0.056</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="itemplot.html">itemplot</a></span><span class="op">(</span><span class="va">difmod</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, <span class="fl">1</span>, type <span class="op">=</span> <span class="st">'score'</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="DIF-4.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="DIF-3.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="fu"><a href="DRF.html">DRF</a></span><span class="op">(</span><span class="va">difmod</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, DIF<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span>, <span class="va">item</span> <span class="op">==</span> <span class="st">'Item_1'</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   groups   item   sDIF  uDIF  dDIF  sDIF* uDIF* dDIF*</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  D1,D2 Item_1 -0.118 0.118 0.135 -0.401 0.401 0.456</span>

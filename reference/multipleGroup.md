@@ -317,7 +317,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group,
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.182  0.033  0.048  0.085  0.000  0.000 
+#>  0.180  0.035  0.057  0.069  0.000  0.001 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the
 #  M-step's, though occasionally less stable
@@ -325,7 +325,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group, optimizer = 'NR',
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.138  0.030  0.052  0.040  0.000  0.001 
+#>  0.173  0.057  0.058  0.039  0.000  0.001 
 
 summary(mod_scalar2)
 #> 
@@ -1833,6 +1833,9 @@ wald(mod, "0 + MEAN_1.247 = MEAN_1.185 + MEAN_1.371") # D1 vs D3
 wald(mod, "MEAN_1.123 + MEAN_1.309 = MEAN_1.185 + MEAN_1.371") # D2 vs D3
 } # }
 
+# }
+
+if (FALSE) { # \dontrun{
 #############
 # multiple factors
 
@@ -1865,13 +1868,7 @@ mod_fullconstrain <- multipleGroup(dat, model, group = group, #equal means, slop
                              invariance=c('slopes', 'intercepts'))
 
 anova(mod_metric, mod_configural)
-#>                     AIC    SABIC       HQ      BIC    logLik    X2 df     p
-#> mod_metric     36900.55 37016.90 36999.27 37169.40 -18402.28               
-#> mod_configural 36916.10 37061.53 37039.49 37252.15 -18398.05 8.458 12 0.748
 anova(mod_fullconstrain, mod_metric)
-#>                        AIC    SABIC       HQ     BIC    logLik      X2 df p
-#> mod_fullconstrain 37020.58 37093.29 37082.27 37188.6 -18480.29             
-#> mod_metric        36900.55 37016.90 36999.27 37169.4 -18402.28 156.024 18 0
 
 # same as above, but with MHRM (generally  more accurate with 3+ factors, but slower)
 mod_configural <- multipleGroup(dat, model, group = group, method = 'MHRM')
@@ -1881,13 +1878,10 @@ mod_fullconstrain <- multipleGroup(dat, model, group = group, method = 'MHRM',
                              invariance=c('slopes', 'intercepts'))
 
 anova(mod_metric, mod_configural)
-#>                     AIC    SABIC       HQ      BIC    logLik     X2 df     p
-#> mod_metric     36906.68 37023.03 37005.40 37175.53 -18405.34                
-#> mod_configural 36918.04 37063.47 37041.43 37254.10 -18399.02 12.643 12 0.395
 anova(mod_fullconstrain, mod_metric)
-#>                        AIC    SABIC       HQ      BIC    logLik      X2 df p
-#> mod_fullconstrain 37023.82 37096.54 37085.52 37191.85 -18481.91             
-#> mod_metric        36906.68 37023.03 37005.40 37175.53 -18405.34 153.141 18 0
+} # }
+
+# \donttest{
 
 ############
 # polytomous item example

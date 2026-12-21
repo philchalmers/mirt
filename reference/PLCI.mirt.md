@@ -140,59 +140,18 @@ result
 #> 10       TRUE
 
 
+# }
+
+if (FALSE) { # \dontrun{
 mod2 <- mirt(Science, 1)
 result2 <- PLCI.mirt(mod2)
 result2
-#>       Item  class parname parnum      value  lower_2.5 upper_97.5 lower_conv
-#> 1  Comfort graded      a1      1  1.0407954  0.7008453   1.453032       TRUE
-#> 2  Comfort graded      d1      2  4.8628793  4.0112251   5.966765       TRUE
-#> 3  Comfort graded      d2      3  2.6392720  2.2332746   3.115839       TRUE
-#> 4  Comfort graded      d3      4 -1.4655210 -1.7996353  -1.171328       TRUE
-#> 5     Work graded      a1      5  1.2258398  0.8942257   1.620986       TRUE
-#> 6     Work graded      d1      6  2.9240132  2.4851446   3.430744       TRUE
-#> 7     Work graded      d2      7  0.9011381  0.6308016   1.195234       TRUE
-#> 8     Work graded      d3      8 -2.2664362 -2.6975878  -1.893558       TRUE
-#> 9   Future graded      a1      9  2.2997030  1.5687509   3.986884       TRUE
-#> 10  Future graded      d1     10  5.2439422  4.1280245   7.822208       TRUE
-#> 11  Future graded      d2     11  2.2180719  1.6589574   3.416473       TRUE
-#> 12  Future graded      d3     12 -1.9670083 -3.0256376  -1.453925       TRUE
-#> 13 Benefit graded      a1     13  1.0939625  0.7658977   1.501984       TRUE
-#> 14 Benefit graded      d1     14  3.3470277  2.8453829   3.940585       TRUE
-#> 15 Benefit graded      d2     15  0.9914663  0.7267304   1.282504       TRUE
-#> 16 Benefit graded      d3     16 -1.6876151 -2.0443838  -1.375838       TRUE
-#>    upper_conv
-#> 1        TRUE
-#> 2        TRUE
-#> 3        TRUE
-#> 4        TRUE
-#> 5        TRUE
-#> 6        TRUE
-#> 7        TRUE
-#> 8        TRUE
-#> 9        TRUE
-#> 10       TRUE
-#> 11       TRUE
-#> 12       TRUE
-#> 13       TRUE
-#> 14       TRUE
-#> 15       TRUE
-#> 16       TRUE
 
 # only estimate CI's slopes
 sv <- m2v(mod2)
 parnum <- sv$parnum[sv$parname == 'a1']
 result3 <- PLCI.mirt(mod2, parnum)
 result3
-#>      Item  class parname parnum    value lower_2.5 upper_97.5 lower_conv
-#> 1 Comfort graded      a1      1 1.040795 0.7008453   1.453032       TRUE
-#> 2    Work graded      a1      5 1.225840 0.8942257   1.620986       TRUE
-#> 3  Future graded      a1      9 2.299703 1.5687509   3.986884       TRUE
-#> 4 Benefit graded      a1     13 1.093962 0.7658977   1.501984       TRUE
-#>   upper_conv
-#> 1       TRUE
-#> 2       TRUE
-#> 3       TRUE
-#> 4       TRUE
 
-# }
+} # }
 ```

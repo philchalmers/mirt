@@ -713,11 +713,15 @@ Applied Psychological Measurement, 37(1), 41-57.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [6,]       0       0       1       1       0 -1.454879 0.4853888</span>
 <span class="r-in"><span><span class="va">fs</span> <span class="op">&lt;-</span> <span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">pmod</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="co"># compare to bifactor scores (marginal vs conditional)</span></span></span>
 <span class="r-in"><span><span class="va">bfs</span> <span class="op">&lt;-</span> <span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">mod</span>, method <span class="op">=</span> <span class="st">'MAP'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">bfs</span><span class="op">[</span>,<span class="fl">1</span><span class="op">]</span>, <span class="va">fs</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            F1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.980896</span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># item fit (silly, but possible)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="itemfit.html">itemfit</a></span><span class="op">(</span><span class="va">pmod</span><span class="op">)</span></span></span>
@@ -1248,12 +1252,12 @@ Applied Psychological Measurement, 37(1), 41-57.</p>
 <span class="r-in"><span><span class="co"># EAP scores from full response data</span></span></span>
 <span class="r-in"><span><span class="va">fs</span> <span class="op">&lt;-</span> <span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">pmod</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="co"># compare to bifactor scores (marginal vs conditional)</span></span></span>
 <span class="r-in"><span><span class="va">bfs</span> <span class="op">&lt;-</span> <span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">mod</span>, method <span class="op">=</span> <span class="st">'MAP'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">bfs</span><span class="op">[</span>,<span class="fl">1</span><span class="op">]</span>, <span class="va">fs</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             F1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.9800551</span>
-<span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">###########################</span></span></span>
 <span class="r-in"><span><span class="co"># Two tier example projected to simple structure</span></span></span>
@@ -1285,29 +1289,6 @@ Applied Psychological Measurement, 37(1), 41-57.</p>
 <span class="r-in"><span><span class="va">sigma</span><span class="op">[</span><span class="fl">1</span>,<span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">sigma</span><span class="op">[</span><span class="fl">2</span>,<span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">.4</span></span></span>
 <span class="r-in"><span><span class="va">dataset</span> <span class="op">&lt;-</span> <span class="fu"><a href="simdata.html">simdata</a></span><span class="op">(</span><span class="va">a</span>,<span class="va">d</span>,<span class="fl">2000</span>,itemtype<span class="op">=</span><span class="va">items</span>,sigma<span class="op">=</span><span class="va">sigma</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="itemstats.html">itemstats</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $overall</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     N mean.total sd.total std.alpha alpha SEM.alpha mean.r  sd.r</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2000      7.086    3.077      0.66 0.662      1.79  0.108 0.058</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $itemstats</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            N K  mean    sd cor_if_rm   smc alpha_if_rm</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  2000 2 0.288 0.453     0.241 0.093       0.650</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  2000 2 0.571 0.495     0.276 0.124       0.646</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  2000 2 0.705 0.456     0.245 0.097       0.650</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  2000 2 0.133 0.340     0.183 0.061       0.656</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  2000 2 0.601 0.490     0.246 0.106       0.650</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  2000 2 0.587 0.492     0.274 0.103       0.646</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  2000 2 0.379 0.485     0.304 0.119       0.642</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  2000 2 0.378 0.485     0.256 0.099       0.649</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  2000 2 0.386 0.487     0.246 0.090       0.650</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 2000 2 0.322 0.467     0.261 0.097       0.648</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 2000 2 0.402 0.490     0.315 0.125       0.640</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 2000 2 0.318 0.466     0.278 0.112       0.646</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 2000 2 0.368 0.482     0.281 0.127       0.645</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 2000 2 0.498 0.500     0.277 0.117       0.646</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 2000 2 0.669 0.471     0.254 0.106       0.649</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 2000 2 0.482 0.500     0.300 0.127       0.642</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">specific</span> <span class="op">&lt;-</span> <span class="st">"</span></span></span>
 <span class="r-in"><span><span class="st">S1 = 1-5</span></span></span>
@@ -1321,74 +1302,11 @@ Applied Psychological Measurement, 37(1), 41-57.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># quadpts dropped for faster estimation, but not as precise</span></span></span>
 <span class="r-in"><span><span class="va">simmod</span> <span class="op">&lt;-</span> <span class="fu"><a href="bfactor.html">bfactor</a></span><span class="op">(</span><span class="va">dataset</span>, <span class="va">specific</span>, <span class="va">model</span>, quadpts <span class="op">=</span> <span class="fl">15</span>, TOL <span class="op">=</span> <span class="fl">1e-3</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Observed log-likelihood/log-posterior may still be increasing.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Final values were: </span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   -19406.703, -19406.701, -19406.694</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">simmod</span>, simplify<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            a1    a2    a3    a4    a5      d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  0.986 0.000 0.337 0.000 0.000 -1.104 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  1.084 0.000 0.500 0.000 0.000  0.363 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  0.927 0.000 0.536 0.000 0.000  1.068 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  0.928 0.000 0.652 0.000 0.000 -2.289 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  0.920 0.000 0.830 0.000 0.000  0.528 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  0.965 0.000 0.000 0.462 0.000  0.433 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  1.114 0.000 0.000 0.490 0.000 -0.639 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  0.917 0.000 0.000 0.592 0.000 -0.619 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  0.000 0.775 0.000 0.463 0.000 -0.542 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 0.000 0.870 0.000 0.673 0.000 -0.924 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 0.000 1.049 0.000 0.597 0.000 -0.512 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 0.000 1.081 0.000 0.000 0.348 -0.954 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 0.000 1.190 0.000 0.000 0.164 -0.698 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 0.000 1.108 0.000 0.000 0.006 -0.011 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 0.000 1.026 0.000 0.000 0.739  0.921 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 0.000 1.098 0.000 0.000 0.560 -0.095 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $means</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> G1 G2 S1 S2 S3 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0  0  0  0  0 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $cov</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       G1    G2 S1 S2 S3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> G1 1.000 0.391  0  0  0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> G2 0.391 1.000  0  0  0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> S1 0.000 0.000  1  0  0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> S2 0.000 0.000  0  1  0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> S3 0.000 0.000  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># simple structure projection</span></span></span>
 <span class="r-in"><span><span class="va">pirt2</span> <span class="op">&lt;-</span> <span class="fu">pirt</span><span class="op">(</span><span class="va">simmod</span>, model<span class="op">=</span><span class="va">model</span>, project<span class="op">=</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">pirt2</span>, simplify<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            a1    a2      d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  0.964 0.000 -1.079 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  1.032 0.000  0.345 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  0.879 0.000  1.010 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  0.875 0.000 -2.133 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  0.810 0.000  0.465 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  0.926 0.000  0.415 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  1.063 0.000 -0.609 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  0.857 0.000 -0.577 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  0.000 0.742 -0.519 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 0.000 0.801 -0.847 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 0.000 0.980 -0.478 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 0.000 1.055 -0.931 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 0.000 1.183 -0.694 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 0.000 1.109 -0.011 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 0.000 0.931  0.833 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 0.000 1.031 -0.089 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $means</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> G1 G2 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0  0 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $cov</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      G1   G2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> G1 1.00 0.39</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> G2 0.39 1.00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">##################################</span></span></span>
 <span class="r-in"><span><span class="co"># simple structure estimates using mirt()</span></span></span>
@@ -1419,29 +1337,6 @@ Applied Psychological Measurement, 37(1), 41-57.</p>
 <span class="r-in"><span><span class="va">sigma</span><span class="op">[</span><span class="fl">1</span>,<span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">sigma</span><span class="op">[</span><span class="fl">2</span>,<span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">.8</span></span></span>
 <span class="r-in"><span><span class="va">dataset</span> <span class="op">&lt;-</span> <span class="fu"><a href="simdata.html">simdata</a></span><span class="op">(</span><span class="va">a</span>,<span class="va">d</span>,<span class="fl">2000</span>,itemtype<span class="op">=</span><span class="va">items</span>,sigma<span class="op">=</span><span class="va">sigma</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="itemstats.html">itemstats</a></span><span class="op">(</span><span class="va">dataset</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $overall</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     N mean.total sd.total std.alpha alpha SEM.alpha mean.r  sd.r</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2000      7.096    3.055     0.653 0.653       1.8  0.105 0.112</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $itemstats</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            N K  mean    sd cor_if_rm   smc alpha_if_rm</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  2000 2 0.297 0.457     0.299 0.160       0.633</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  2000 2 0.544 0.498     0.315 0.173       0.630</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  2000 2 0.685 0.464     0.307 0.148       0.632</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  2000 2 0.144 0.352     0.223 0.113       0.643</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  2000 2 0.589 0.492     0.317 0.180       0.630</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  2000 2 0.615 0.487     0.265 0.106       0.637</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  2000 2 0.380 0.486     0.282 0.122       0.635</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  2000 2 0.404 0.491     0.262 0.120       0.638</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  2000 2 0.392 0.488     0.257 0.095       0.638</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 2000 2 0.304 0.460     0.273 0.099       0.636</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 2000 2 0.386 0.487     0.268 0.107       0.637</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 2000 2 0.338 0.473     0.204 0.222       0.645</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 2000 2 0.363 0.481     0.210 0.208       0.645</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 2000 2 0.508 0.500     0.230 0.229       0.642</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 2000 2 0.650 0.477     0.211 0.204       0.644</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 2000 2 0.496 0.500     0.228 0.255       0.642</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="st">"</span></span></span>
 <span class="r-in"><span><span class="st">S1 = 1-5</span></span></span>
@@ -1452,273 +1347,43 @@ Applied Psychological Measurement, 37(1), 41-57.</p>
 <span class="r-in"><span><span class="co"># quadrature increased to help with estimation stability (less stable due to</span></span></span>
 <span class="r-in"><span><span class="co"># higher trait correlations)</span></span></span>
 <span class="r-in"><span><span class="va">simmod</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">dataset</span>, <span class="va">model</span>, quadpts<span class="op">=</span><span class="fl">26</span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Observed log-likelihood/log-posterior may still be increasing.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Final values were: </span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   -18921.847, -18921.845, -18921.843</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">simmod</span>, simplify<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            a1    a2    a3      d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  1.421 0.000 0.000 -1.181 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  1.385 0.000 0.000  0.235 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  1.363 0.000 0.000  1.044 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  1.458 0.000 0.000 -2.394 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  1.483 0.000 0.000  0.497 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  0.000 0.980 0.000  0.558 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  0.000 1.119 0.000 -0.616 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  0.000 1.036 0.000 -0.480 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  0.000 0.917 0.000 -0.522 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 0.000 0.955 0.000 -0.982 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 0.000 0.991 0.000 -0.559 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 0.000 0.000 1.830 -1.054 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 0.000 0.000 1.615 -0.824 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 0.000 0.000 1.695  0.047 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 0.000 0.000 1.719  0.934 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 0.000 0.000 1.925 -0.031 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $means</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> S1 S2 S3 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0  0  0 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $cov</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       S1    S2 S3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> S1 1.000 0.819  0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> S2 0.819 1.000  0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> S3 0.000 0.000  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">simmod</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            S1    S2    S3    h2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  0.641             0.411</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  0.631             0.398</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  0.625             0.391</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  0.651             0.423</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  0.657             0.431</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6        0.499       0.249</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7        0.549       0.302</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8        0.520       0.271</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9        0.474       0.225</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10       0.489       0.240</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11       0.503       0.253</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12             0.732 0.536</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13             0.688 0.474</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14             0.706 0.498</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15             0.711 0.505</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16             0.749 0.561</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> SS loadings:  2.054 1.539 2.574 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Proportion Var:  0.128 0.096 0.161 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Factor correlations: </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       S1 S2 S3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> S1 1.000      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> S2 0.819  1   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> S3 0.000  0  1</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># project to first dimension</span></span></span>
 <span class="r-in"><span><span class="co">#  correlation structure makes it seem as though 2nd dimension</span></span></span>
 <span class="r-in"><span><span class="co">#  could be measured by first dimension (but this is only partially true)</span></span></span>
 <span class="r-in"><span><span class="va">pirt</span> <span class="op">&lt;-</span> <span class="fu">pirt</span><span class="op">(</span><span class="va">simmod</span>, project<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">pirt</span>, simplify<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             a1      d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1   1.421 -1.181 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2   1.385  0.235 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3   1.363  1.044 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4   1.458 -2.394 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5   1.483  0.497 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6   0.763  0.525 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7   0.837 -0.565 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8   0.789 -0.446 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9   0.716 -0.492 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10  0.731 -0.922 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11  0.764 -0.523 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 -0.048 -0.675 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 -0.025 -0.562 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14  0.010  0.034 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 -0.014  0.621 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 -0.024 -0.016 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $means</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> F1 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $cov</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    F1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> F1  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">simmod</span>, method <span class="op">=</span> <span class="st">'EAPsum'</span>, full.scores<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    Sum.Scores     S1     S2     S3 SE_S1 SE_S2 SE_S3 observed expected std.res</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0           0 -1.609 -1.598 -1.232 0.671 0.692 0.648       12   12.336   0.096</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1           1 -1.338 -1.325 -1.022 0.678 0.693 0.681       46   39.595   1.018</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2           2 -1.092 -1.084 -0.826 0.694 0.702 0.721       76   78.417   0.273</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3           3 -0.870 -0.867 -0.636 0.718 0.719 0.772      111  123.935   1.162</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4           4 -0.667 -0.670 -0.443 0.746 0.742 0.835      177  170.930   0.464</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5           5 -0.477 -0.483 -0.242 0.774 0.767 0.915      217  213.386   0.247</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6           6 -0.256 -0.264 -0.092 0.771 0.763 0.950      226  238.461   0.807</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7           7 -0.024 -0.031  0.027 0.759 0.753 0.962      243  243.336   0.022</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8           8  0.209  0.203  0.136 0.750 0.747 0.961      244  229.764   0.939</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9           9  0.436  0.435  0.247 0.745 0.743 0.949      189  201.345   0.870</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10         10  0.655  0.659  0.373 0.742 0.739 0.923      179  162.975   1.255</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11         11  0.861  0.872  0.523 0.734 0.729 0.876      123  120.567   0.222</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12         12  1.052  1.071  0.697 0.711 0.703 0.803       79   80.432   0.160</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13         13  1.255  1.280  0.864 0.691 0.680 0.745       40   47.991   1.154</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14         14  1.478  1.506  1.025 0.674 0.665 0.699       26   24.502   0.303</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15         15  1.725  1.753  1.187 0.661 0.657 0.661       10    9.719   0.090</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16         16  2.003  2.027  1.355 0.651 0.658 0.631        2    2.308   0.203</span>
 <span class="r-in"><span><span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">pirt</span>, method <span class="op">=</span> <span class="st">'EAPsum'</span>, full.scores<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    Sum.Scores     F1 SE_F1 observed expected std.res</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0           0 -1.648 0.658       12    2.142   6.736</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1           1 -1.525 0.675       46   15.927   7.536</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2           2 -1.358 0.689       76   53.846   3.019</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3           3 -1.141 0.696      111  114.517   0.329</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4           4 -0.882 0.692      177  180.027   0.226</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5           5 -0.598 0.678      217  232.351   1.007</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6           6 -0.306 0.662      226  262.909   2.276</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7           7 -0.017 0.651      243  269.586   1.619</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8           8  0.265 0.645      244  253.216   0.579</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9           9  0.541 0.647      189  217.345   1.923</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10         10  0.814 0.654      179  168.596   0.801</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11         11  1.084 0.665      123  115.781   0.671</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12         12  1.344 0.674       79   67.927   1.344</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13         13  1.583 0.676       40   32.078   1.399</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14         14  1.788 0.668       26   11.096   4.474</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15         15  1.950 0.652       10    2.416   4.879</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16         16  2.072 0.634        2    0.241   3.581</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#####################</span></span></span>
 <span class="r-in"><span><span class="co">## Using non-quadrature estimators</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">simmod.MHRM</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">dataset</span>, <span class="va">model</span>, method<span class="op">=</span><span class="st">'MHRM'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">simmod.MHRM</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Call:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt(data = dataset, model = model, method = "MHRM")</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 3 factor(s).</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 0.001 tolerance after 55 MHRM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.4 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: NR1 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Latent density type: Gaussian </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Average MH acceptance ratio(s): 0.324 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood = -18922.72, SE = 0.024</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Estimated parameters: 33 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> AIC = 37911.43</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> BIC = 38096.26; SABIC = 37991.42</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> G2 (65502) = 8570.33, p = 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> RMSEA = 0, CFI = NaN, TLI = NaN</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">simmod.MHRM</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            S1    S2    S3    h2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  0.635             0.403</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  0.627             0.393</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  0.626             0.392</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  0.650             0.423</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  0.664             0.440</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6        0.501       0.251</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7        0.550       0.302</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8        0.521       0.272</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9        0.481       0.231</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10       0.480       0.231</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11       0.506       0.256</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12             0.732 0.536</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13             0.694 0.481</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14             0.707 0.500</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15             0.713 0.508</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16             0.749 0.561</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> SS loadings:  2.052 1.542 2.586 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Proportion Var:  0.128 0.096 0.162 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Factor correlations: </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       S1 S2 S3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> S1 1.000      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> S2 0.802  1   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> S3 0.000  0  1</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">simmod</span>, <span class="va">simmod.MHRM</span><span class="op">)</span> <span class="co"># similar</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  AIC    SABIC       HQ      BIC    logLik     X2 df   p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> simmod      37909.69 37989.67 37977.55 38094.51 -18921.84              </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> simmod.MHRM 37911.43 37991.42 37979.30 38096.26 -18922.72 -1.745  0 NaN</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 1) Must build a suitable grid to integrate over, with focus on the</span></span></span>
 <span class="r-in"><span><span class="co"># projected dimensions</span></span></span>
 <span class="r-in"><span><span class="va">customTheta</span> <span class="op">&lt;-</span> <span class="fu">pirt_customTheta</span><span class="op">(</span><span class="va">simmod.MHRM</span>, project<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">customTheta</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      [,1]       [,2]       [,3]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]   -6 -1.9198144 -0.7136974</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]   -6  2.8028419  2.5620228</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]   -6 -0.6834862 -2.5189100</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]   -6  0.6846778  0.8473452</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]   -6 -2.8016503  2.1203218</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]   -6  1.9210060 -1.6245341</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/pairs.html" class="external-link">pairs</a></span><span class="op">(</span><span class="va">customTheta</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="pirt-11.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 2) compute model with filled-in E-table, using previous parameter estimates</span></span></span>
 <span class="r-in"><span><span class="va">simmod.fill</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">dataset</span>, <span class="va">model</span>, TOL<span class="op">=</span><span class="cn">NaN</span>, pars<span class="op">=</span><span class="fu"><a href="mod2values.html">m2v</a></span><span class="op">(</span><span class="va">simmod.MHRM</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  technical<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>customTheta<span class="op">=</span><span class="va">customTheta</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">simmod.fill</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Call:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt(data = dataset, model = model, pars = m2v(simmod.MHRM), </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     TOL = NaN, technical = list(customTheta = customTheta))</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 3 factor(s).</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Converged within NaN tolerance after 1 EM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.4 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: BFGS </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: Ramsay </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 30500</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Latent density type: Gaussian </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood = -18927.86</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Estimated parameters: 33 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> AIC = 37921.71</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> BIC = 38106.54; SABIC = 38001.7</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> G2 (65502) = 8581.22, p = 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> RMSEA = 0, CFI = NaN, TLI = NaN</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 3) Use model with filled-in E-table</span></span></span>
 <span class="r-in"><span><span class="va">pirt2</span> <span class="op">&lt;-</span> <span class="fu">pirt</span><span class="op">(</span><span class="va">simmod.fill</span>, project<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">pirt2</span>, simplify<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  a1           d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1   1.41324675 -1.17022432 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2   1.38063564  0.24320323 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3   1.36924614  1.05388488 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4   1.46441036 -2.39059722 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5   1.50175946  0.50847148 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6   0.75060643  0.52703329 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7   0.82064750 -0.55763688 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8   0.77567867 -0.43953756 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9   0.70742192 -0.48723088 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10  0.71362512 -0.91346041 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11  0.75179937 -0.51649687 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 -0.04726063 -0.67505309 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 -0.02517624 -0.56257980 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14  0.01133621  0.03406220 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 -0.01385127  0.62119669 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 -0.02406279 -0.01612285 0 1</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">pirt</span>, simplify<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  a1           d g u</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1   1.42067252 -1.18099846 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2   1.38458733  0.23526930 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3   1.36294673  1.04413201 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4   1.45804513 -2.39435934 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5   1.48262381  0.49656447 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6   0.76312140  0.52487176 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7   0.83660584 -0.56487240 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8   0.78934274 -0.44561735 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9   0.71607774 -0.49233697 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10  0.73105045 -0.92173336 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11  0.76417860 -0.52251629 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 -0.04764054 -0.67482363 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 -0.02452659 -0.56244928 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14  0.01046151  0.03400438 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 -0.01377456  0.62126636 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 -0.02381552 -0.01600235 0 1</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>

@@ -629,11 +629,15 @@ fscores(pmod, full.scores=FALSE) |> head()
 #> [6,]       0       0       1       1       0 -1.454879 0.4853888
 fs <- fscores(pmod)
 
+# }
+
+if (FALSE) { # \dontrun{
 # compare to bifactor scores (marginal vs conditional)
 bfs <- fscores(mod, method = 'MAP')
 cor(bfs[,1], fs)
-#>            F1
-#> [1,] 0.980896
+} # }
+
+# \donttest{
 
 # item fit (silly, but possible)
 itemfit(pmod)
@@ -1164,12 +1168,12 @@ fscores(pmod, method = 'EAPsum', full.scores=FALSE) # EAPs for sum-scores
 # EAP scores from full response data
 fs <- fscores(pmod)
 
+# }
+
+if (FALSE) { # \dontrun{
 # compare to bifactor scores (marginal vs conditional)
 bfs <- fscores(mod, method = 'MAP')
 cor(bfs[,1], fs)
-#>             F1
-#> [1,] 0.9800551
-
 
 ###########################
 # Two tier example projected to simple structure
@@ -1201,29 +1205,6 @@ sigma <- diag(5)
 sigma[1,2] <- sigma[2,1] <- .4
 dataset <- simdata(a,d,2000,itemtype=items,sigma=sigma)
 itemstats(dataset)
-#> $overall
-#>     N mean.total sd.total std.alpha alpha SEM.alpha mean.r  sd.r
-#>  2000      7.086    3.077      0.66 0.662      1.79  0.108 0.058
-#> 
-#> $itemstats
-#>            N K  mean    sd cor_if_rm   smc alpha_if_rm
-#> Item_1  2000 2 0.288 0.453     0.241 0.093       0.650
-#> Item_2  2000 2 0.571 0.495     0.276 0.124       0.646
-#> Item_3  2000 2 0.705 0.456     0.245 0.097       0.650
-#> Item_4  2000 2 0.133 0.340     0.183 0.061       0.656
-#> Item_5  2000 2 0.601 0.490     0.246 0.106       0.650
-#> Item_6  2000 2 0.587 0.492     0.274 0.103       0.646
-#> Item_7  2000 2 0.379 0.485     0.304 0.119       0.642
-#> Item_8  2000 2 0.378 0.485     0.256 0.099       0.649
-#> Item_9  2000 2 0.386 0.487     0.246 0.090       0.650
-#> Item_10 2000 2 0.322 0.467     0.261 0.097       0.648
-#> Item_11 2000 2 0.402 0.490     0.315 0.125       0.640
-#> Item_12 2000 2 0.318 0.466     0.278 0.112       0.646
-#> Item_13 2000 2 0.368 0.482     0.281 0.127       0.645
-#> Item_14 2000 2 0.498 0.500     0.277 0.117       0.646
-#> Item_15 2000 2 0.669 0.471     0.254 0.106       0.649
-#> Item_16 2000 2 0.482 0.500     0.300 0.127       0.642
-#> 
 
 specific <- "
 S1 = 1-5
@@ -1237,74 +1218,11 @@ model <- '
 
 # quadpts dropped for faster estimation, but not as precise
 simmod <- bfactor(dataset, specific, model, quadpts = 15, TOL = 1e-3)
-#> 
-#> Warning: Observed log-likelihood/log-posterior may still be increasing.
-#>   Final values were: 
-#>   -19406.703, -19406.701, -19406.694
 coef(simmod, simplify=TRUE)
-#> $items
-#>            a1    a2    a3    a4    a5      d g u
-#> Item_1  0.986 0.000 0.337 0.000 0.000 -1.104 0 1
-#> Item_2  1.084 0.000 0.500 0.000 0.000  0.363 0 1
-#> Item_3  0.927 0.000 0.536 0.000 0.000  1.068 0 1
-#> Item_4  0.928 0.000 0.652 0.000 0.000 -2.289 0 1
-#> Item_5  0.920 0.000 0.830 0.000 0.000  0.528 0 1
-#> Item_6  0.965 0.000 0.000 0.462 0.000  0.433 0 1
-#> Item_7  1.114 0.000 0.000 0.490 0.000 -0.639 0 1
-#> Item_8  0.917 0.000 0.000 0.592 0.000 -0.619 0 1
-#> Item_9  0.000 0.775 0.000 0.463 0.000 -0.542 0 1
-#> Item_10 0.000 0.870 0.000 0.673 0.000 -0.924 0 1
-#> Item_11 0.000 1.049 0.000 0.597 0.000 -0.512 0 1
-#> Item_12 0.000 1.081 0.000 0.000 0.348 -0.954 0 1
-#> Item_13 0.000 1.190 0.000 0.000 0.164 -0.698 0 1
-#> Item_14 0.000 1.108 0.000 0.000 0.006 -0.011 0 1
-#> Item_15 0.000 1.026 0.000 0.000 0.739  0.921 0 1
-#> Item_16 0.000 1.098 0.000 0.000 0.560 -0.095 0 1
-#> 
-#> $means
-#> G1 G2 S1 S2 S3 
-#>  0  0  0  0  0 
-#> 
-#> $cov
-#>       G1    G2 S1 S2 S3
-#> G1 1.000 0.391  0  0  0
-#> G2 0.391 1.000  0  0  0
-#> S1 0.000 0.000  1  0  0
-#> S2 0.000 0.000  0  1  0
-#> S3 0.000 0.000  0  0  1
-#> 
 
 # simple structure projection
 pirt2 <- pirt(simmod, model=model, project=1:2)
 coef(pirt2, simplify=TRUE)
-#> $items
-#>            a1    a2      d g u
-#> Item_1  0.964 0.000 -1.079 0 1
-#> Item_2  1.032 0.000  0.345 0 1
-#> Item_3  0.879 0.000  1.010 0 1
-#> Item_4  0.875 0.000 -2.133 0 1
-#> Item_5  0.810 0.000  0.465 0 1
-#> Item_6  0.926 0.000  0.415 0 1
-#> Item_7  1.063 0.000 -0.609 0 1
-#> Item_8  0.857 0.000 -0.577 0 1
-#> Item_9  0.000 0.742 -0.519 0 1
-#> Item_10 0.000 0.801 -0.847 0 1
-#> Item_11 0.000 0.980 -0.478 0 1
-#> Item_12 0.000 1.055 -0.931 0 1
-#> Item_13 0.000 1.183 -0.694 0 1
-#> Item_14 0.000 1.109 -0.011 0 1
-#> Item_15 0.000 0.931  0.833 0 1
-#> Item_16 0.000 1.031 -0.089 0 1
-#> 
-#> $means
-#> G1 G2 
-#>  0  0 
-#> 
-#> $cov
-#>      G1   G2
-#> G1 1.00 0.39
-#> G2 0.39 1.00
-#> 
 
 ##################################
 # simple structure estimates using mirt()
@@ -1335,29 +1253,6 @@ sigma <- diag(3)
 sigma[1,2] <- sigma[2,1] <- .8
 dataset <- simdata(a,d,2000,itemtype=items,sigma=sigma)
 itemstats(dataset)
-#> $overall
-#>     N mean.total sd.total std.alpha alpha SEM.alpha mean.r  sd.r
-#>  2000      7.096    3.055     0.653 0.653       1.8  0.105 0.112
-#> 
-#> $itemstats
-#>            N K  mean    sd cor_if_rm   smc alpha_if_rm
-#> Item_1  2000 2 0.297 0.457     0.299 0.160       0.633
-#> Item_2  2000 2 0.544 0.498     0.315 0.173       0.630
-#> Item_3  2000 2 0.685 0.464     0.307 0.148       0.632
-#> Item_4  2000 2 0.144 0.352     0.223 0.113       0.643
-#> Item_5  2000 2 0.589 0.492     0.317 0.180       0.630
-#> Item_6  2000 2 0.615 0.487     0.265 0.106       0.637
-#> Item_7  2000 2 0.380 0.486     0.282 0.122       0.635
-#> Item_8  2000 2 0.404 0.491     0.262 0.120       0.638
-#> Item_9  2000 2 0.392 0.488     0.257 0.095       0.638
-#> Item_10 2000 2 0.304 0.460     0.273 0.099       0.636
-#> Item_11 2000 2 0.386 0.487     0.268 0.107       0.637
-#> Item_12 2000 2 0.338 0.473     0.204 0.222       0.645
-#> Item_13 2000 2 0.363 0.481     0.210 0.208       0.645
-#> Item_14 2000 2 0.508 0.500     0.230 0.229       0.642
-#> Item_15 2000 2 0.650 0.477     0.211 0.204       0.644
-#> Item_16 2000 2 0.496 0.500     0.228 0.255       0.642
-#> 
 
 model <- "
 S1 = 1-5
@@ -1368,273 +1263,43 @@ COV = S1*S2"
 # quadrature increased to help with estimation stability (less stable due to
 # higher trait correlations)
 simmod <- mirt(dataset, model, quadpts=26)
-#> Warning: Observed log-likelihood/log-posterior may still be increasing.
-#>   Final values were: 
-#>   -18921.847, -18921.845, -18921.843
 coef(simmod, simplify=TRUE)
-#> $items
-#>            a1    a2    a3      d g u
-#> Item_1  1.421 0.000 0.000 -1.181 0 1
-#> Item_2  1.385 0.000 0.000  0.235 0 1
-#> Item_3  1.363 0.000 0.000  1.044 0 1
-#> Item_4  1.458 0.000 0.000 -2.394 0 1
-#> Item_5  1.483 0.000 0.000  0.497 0 1
-#> Item_6  0.000 0.980 0.000  0.558 0 1
-#> Item_7  0.000 1.119 0.000 -0.616 0 1
-#> Item_8  0.000 1.036 0.000 -0.480 0 1
-#> Item_9  0.000 0.917 0.000 -0.522 0 1
-#> Item_10 0.000 0.955 0.000 -0.982 0 1
-#> Item_11 0.000 0.991 0.000 -0.559 0 1
-#> Item_12 0.000 0.000 1.830 -1.054 0 1
-#> Item_13 0.000 0.000 1.615 -0.824 0 1
-#> Item_14 0.000 0.000 1.695  0.047 0 1
-#> Item_15 0.000 0.000 1.719  0.934 0 1
-#> Item_16 0.000 0.000 1.925 -0.031 0 1
-#> 
-#> $means
-#> S1 S2 S3 
-#>  0  0  0 
-#> 
-#> $cov
-#>       S1    S2 S3
-#> S1 1.000 0.819  0
-#> S2 0.819 1.000  0
-#> S3 0.000 0.000  1
-#> 
 summary(simmod)
-#>            S1    S2    S3    h2
-#> Item_1  0.641             0.411
-#> Item_2  0.631             0.398
-#> Item_3  0.625             0.391
-#> Item_4  0.651             0.423
-#> Item_5  0.657             0.431
-#> Item_6        0.499       0.249
-#> Item_7        0.549       0.302
-#> Item_8        0.520       0.271
-#> Item_9        0.474       0.225
-#> Item_10       0.489       0.240
-#> Item_11       0.503       0.253
-#> Item_12             0.732 0.536
-#> Item_13             0.688 0.474
-#> Item_14             0.706 0.498
-#> Item_15             0.711 0.505
-#> Item_16             0.749 0.561
-#> 
-#> SS loadings:  2.054 1.539 2.574 
-#> Proportion Var:  0.128 0.096 0.161 
-#> 
-#> Factor correlations: 
-#> 
-#>       S1 S2 S3
-#> S1 1.000      
-#> S2 0.819  1   
-#> S3 0.000  0  1
 
 # project to first dimension
 #  correlation structure makes it seem as though 2nd dimension
 #  could be measured by first dimension (but this is only partially true)
 pirt <- pirt(simmod, project=1)
 coef(pirt, simplify=TRUE)
-#> $items
-#>             a1      d g u
-#> Item_1   1.421 -1.181 0 1
-#> Item_2   1.385  0.235 0 1
-#> Item_3   1.363  1.044 0 1
-#> Item_4   1.458 -2.394 0 1
-#> Item_5   1.483  0.497 0 1
-#> Item_6   0.763  0.525 0 1
-#> Item_7   0.837 -0.565 0 1
-#> Item_8   0.789 -0.446 0 1
-#> Item_9   0.716 -0.492 0 1
-#> Item_10  0.731 -0.922 0 1
-#> Item_11  0.764 -0.523 0 1
-#> Item_12 -0.048 -0.675 0 1
-#> Item_13 -0.025 -0.562 0 1
-#> Item_14  0.010  0.034 0 1
-#> Item_15 -0.014  0.621 0 1
-#> Item_16 -0.024 -0.016 0 1
-#> 
-#> $means
-#> F1 
-#>  0 
-#> 
-#> $cov
-#>    F1
-#> F1  1
-#> 
 
 fscores(simmod, method = 'EAPsum', full.scores=FALSE)
-#>    Sum.Scores     S1     S2     S3 SE_S1 SE_S2 SE_S3 observed expected std.res
-#> 0           0 -1.609 -1.598 -1.232 0.671 0.692 0.648       12   12.336   0.096
-#> 1           1 -1.338 -1.325 -1.022 0.678 0.693 0.681       46   39.595   1.018
-#> 2           2 -1.092 -1.084 -0.826 0.694 0.702 0.721       76   78.417   0.273
-#> 3           3 -0.870 -0.867 -0.636 0.718 0.719 0.772      111  123.935   1.162
-#> 4           4 -0.667 -0.670 -0.443 0.746 0.742 0.835      177  170.930   0.464
-#> 5           5 -0.477 -0.483 -0.242 0.774 0.767 0.915      217  213.386   0.247
-#> 6           6 -0.256 -0.264 -0.092 0.771 0.763 0.950      226  238.461   0.807
-#> 7           7 -0.024 -0.031  0.027 0.759 0.753 0.962      243  243.336   0.022
-#> 8           8  0.209  0.203  0.136 0.750 0.747 0.961      244  229.764   0.939
-#> 9           9  0.436  0.435  0.247 0.745 0.743 0.949      189  201.345   0.870
-#> 10         10  0.655  0.659  0.373 0.742 0.739 0.923      179  162.975   1.255
-#> 11         11  0.861  0.872  0.523 0.734 0.729 0.876      123  120.567   0.222
-#> 12         12  1.052  1.071  0.697 0.711 0.703 0.803       79   80.432   0.160
-#> 13         13  1.255  1.280  0.864 0.691 0.680 0.745       40   47.991   1.154
-#> 14         14  1.478  1.506  1.025 0.674 0.665 0.699       26   24.502   0.303
-#> 15         15  1.725  1.753  1.187 0.661 0.657 0.661       10    9.719   0.090
-#> 16         16  2.003  2.027  1.355 0.651 0.658 0.631        2    2.308   0.203
 fscores(pirt, method = 'EAPsum', full.scores=FALSE)
-#>    Sum.Scores     F1 SE_F1 observed expected std.res
-#> 0           0 -1.648 0.658       12    2.142   6.736
-#> 1           1 -1.525 0.675       46   15.927   7.536
-#> 2           2 -1.358 0.689       76   53.846   3.019
-#> 3           3 -1.141 0.696      111  114.517   0.329
-#> 4           4 -0.882 0.692      177  180.027   0.226
-#> 5           5 -0.598 0.678      217  232.351   1.007
-#> 6           6 -0.306 0.662      226  262.909   2.276
-#> 7           7 -0.017 0.651      243  269.586   1.619
-#> 8           8  0.265 0.645      244  253.216   0.579
-#> 9           9  0.541 0.647      189  217.345   1.923
-#> 10         10  0.814 0.654      179  168.596   0.801
-#> 11         11  1.084 0.665      123  115.781   0.671
-#> 12         12  1.344 0.674       79   67.927   1.344
-#> 13         13  1.583 0.676       40   32.078   1.399
-#> 14         14  1.788 0.668       26   11.096   4.474
-#> 15         15  1.950 0.652       10    2.416   4.879
-#> 16         16  2.072 0.634        2    0.241   3.581
 
 #####################
 ## Using non-quadrature estimators
 
 simmod.MHRM <- mirt(dataset, model, method='MHRM')
 simmod.MHRM
-#> 
-#> Call:
-#> mirt(data = dataset, model = model, method = "MHRM")
-#> 
-#> Full-information item factor analysis with 3 factor(s).
-#> Converged within 0.001 tolerance after 55 MHRM iterations.
-#> mirt version: 1.49.4 
-#> M-step optimizer: NR1 
-#> Latent density type: Gaussian 
-#> Average MH acceptance ratio(s): 0.324 
-#> 
-#> Log-likelihood = -18922.72, SE = 0.024
-#> Estimated parameters: 33 
-#> AIC = 37911.43
-#> BIC = 38096.26; SABIC = 37991.42
-#> G2 (65502) = 8570.33, p = 1
-#> RMSEA = 0, CFI = NaN, TLI = NaN
 summary(simmod.MHRM)
-#>            S1    S2    S3    h2
-#> Item_1  0.635             0.403
-#> Item_2  0.627             0.393
-#> Item_3  0.626             0.392
-#> Item_4  0.650             0.423
-#> Item_5  0.664             0.440
-#> Item_6        0.501       0.251
-#> Item_7        0.550       0.302
-#> Item_8        0.521       0.272
-#> Item_9        0.481       0.231
-#> Item_10       0.480       0.231
-#> Item_11       0.506       0.256
-#> Item_12             0.732 0.536
-#> Item_13             0.694 0.481
-#> Item_14             0.707 0.500
-#> Item_15             0.713 0.508
-#> Item_16             0.749 0.561
-#> 
-#> SS loadings:  2.052 1.542 2.586 
-#> Proportion Var:  0.128 0.096 0.162 
-#> 
-#> Factor correlations: 
-#> 
-#>       S1 S2 S3
-#> S1 1.000      
-#> S2 0.802  1   
-#> S3 0.000  0  1
 anova(simmod, simmod.MHRM) # similar
-#>                  AIC    SABIC       HQ      BIC    logLik     X2 df   p
-#> simmod      37909.69 37989.67 37977.55 38094.51 -18921.84              
-#> simmod.MHRM 37911.43 37991.42 37979.30 38096.26 -18922.72 -1.745  0 NaN
 
 # 1) Must build a suitable grid to integrate over, with focus on the
 # projected dimensions
 customTheta <- pirt_customTheta(simmod.MHRM, project=1)
 head(customTheta)
-#>      [,1]       [,2]       [,3]
-#> [1,]   -6 -1.9198144 -0.7136974
-#> [2,]   -6  2.8028419  2.5620228
-#> [3,]   -6 -0.6834862 -2.5189100
-#> [4,]   -6  0.6846778  0.8473452
-#> [5,]   -6 -2.8016503  2.1203218
-#> [6,]   -6  1.9210060 -1.6245341
 pairs(customTheta)
-
 
 # 2) compute model with filled-in E-table, using previous parameter estimates
 simmod.fill <- mirt(dataset, model, TOL=NaN, pars=m2v(simmod.MHRM),
   technical=list(customTheta=customTheta))
 simmod.fill
-#> 
-#> Call:
-#> mirt(data = dataset, model = model, pars = m2v(simmod.MHRM), 
-#>     TOL = NaN, technical = list(customTheta = customTheta))
-#> 
-#> Full-information item factor analysis with 3 factor(s).
-#> Converged within NaN tolerance after 1 EM iterations.
-#> mirt version: 1.49.4 
-#> M-step optimizer: BFGS 
-#> EM acceleration: Ramsay 
-#> Number of rectangular quadrature: 30500
-#> Latent density type: Gaussian 
-#> 
-#> Log-likelihood = -18927.86
-#> Estimated parameters: 33 
-#> AIC = 37921.71
-#> BIC = 38106.54; SABIC = 38001.7
-#> G2 (65502) = 8581.22, p = 1
-#> RMSEA = 0, CFI = NaN, TLI = NaN
 
 # 3) Use model with filled-in E-table
 pirt2 <- pirt(simmod.fill, project=1)
 coef(pirt2, simplify=TRUE)$items
-#>                  a1           d g u
-#> Item_1   1.41324675 -1.17022432 0 1
-#> Item_2   1.38063564  0.24320323 0 1
-#> Item_3   1.36924614  1.05388488 0 1
-#> Item_4   1.46441036 -2.39059722 0 1
-#> Item_5   1.50175946  0.50847148 0 1
-#> Item_6   0.75060643  0.52703329 0 1
-#> Item_7   0.82064750 -0.55763688 0 1
-#> Item_8   0.77567867 -0.43953756 0 1
-#> Item_9   0.70742192 -0.48723088 0 1
-#> Item_10  0.71362512 -0.91346041 0 1
-#> Item_11  0.75179937 -0.51649687 0 1
-#> Item_12 -0.04726063 -0.67505309 0 1
-#> Item_13 -0.02517624 -0.56257980 0 1
-#> Item_14  0.01133621  0.03406220 0 1
-#> Item_15 -0.01385127  0.62119669 0 1
-#> Item_16 -0.02406279 -0.01612285 0 1
 coef(pirt, simplify=TRUE)$items
-#>                  a1           d g u
-#> Item_1   1.42067252 -1.18099846 0 1
-#> Item_2   1.38458733  0.23526930 0 1
-#> Item_3   1.36294673  1.04413201 0 1
-#> Item_4   1.45804513 -2.39435934 0 1
-#> Item_5   1.48262381  0.49656447 0 1
-#> Item_6   0.76312140  0.52487176 0 1
-#> Item_7   0.83660584 -0.56487240 0 1
-#> Item_8   0.78934274 -0.44561735 0 1
-#> Item_9   0.71607774 -0.49233697 0 1
-#> Item_10  0.73105045 -0.92173336 0 1
-#> Item_11  0.76417860 -0.52251629 0 1
-#> Item_12 -0.04764054 -0.67482363 0 1
-#> Item_13 -0.02452659 -0.56244928 0 1
-#> Item_14  0.01046151  0.03400438 0 1
-#> Item_15 -0.01377456  0.62126636 0 1
-#> Item_16 -0.02381552 -0.01600235 0 1
 
-# }
+} # }
 
 
 if (FALSE) { # \dontrun{

@@ -207,61 +207,20 @@ models. <em>Behavior Genetics, 27</em>, 113-120.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 10       TRUE</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="va">mod2</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">Science</span>, <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">result2</span> <span class="op">&lt;-</span> <span class="fu">PLCI.mirt</span><span class="op">(</span><span class="va">mod2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">result2</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       Item  class parname parnum      value  lower_2.5 upper_97.5 lower_conv</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  Comfort graded      a1      1  1.0407954  0.7008453   1.453032       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  Comfort graded      d1      2  4.8628793  4.0112251   5.966765       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  Comfort graded      d2      3  2.6392720  2.2332746   3.115839       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  Comfort graded      d3      4 -1.4655210 -1.7996353  -1.171328       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5     Work graded      a1      5  1.2258398  0.8942257   1.620986       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6     Work graded      d1      6  2.9240132  2.4851446   3.430744       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7     Work graded      d2      7  0.9011381  0.6308016   1.195234       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8     Work graded      d3      8 -2.2664362 -2.6975878  -1.893558       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9   Future graded      a1      9  2.2997030  1.5687509   3.986884       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10  Future graded      d1     10  5.2439422  4.1280245   7.822208       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11  Future graded      d2     11  2.2180719  1.6589574   3.416473       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12  Future graded      d3     12 -1.9670083 -3.0256376  -1.453925       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13 Benefit graded      a1     13  1.0939625  0.7658977   1.501984       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14 Benefit graded      d1     14  3.3470277  2.8453829   3.940585       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15 Benefit graded      d2     15  0.9914663  0.7267304   1.282504       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16 Benefit graded      d3     16 -1.6876151 -2.0443838  -1.375838       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    upper_conv</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1        TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2        TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3        TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4        TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5        TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6        TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7        TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8        TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9        TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16       TRUE</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># only estimate CI's slopes</span></span></span>
 <span class="r-in"><span><span class="va">sv</span> <span class="op">&lt;-</span> <span class="fu"><a href="mod2values.html">m2v</a></span><span class="op">(</span><span class="va">mod2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">parnum</span> <span class="op">&lt;-</span> <span class="va">sv</span><span class="op">$</span><span class="va">parnum</span><span class="op">[</span><span class="va">sv</span><span class="op">$</span><span class="va">parname</span> <span class="op">==</span> <span class="st">'a1'</span><span class="op">]</span></span></span>
 <span class="r-in"><span><span class="va">result3</span> <span class="op">&lt;-</span> <span class="fu">PLCI.mirt</span><span class="op">(</span><span class="va">mod2</span>, <span class="va">parnum</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">result3</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      Item  class parname parnum    value lower_2.5 upper_97.5 lower_conv</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Comfort graded      a1      1 1.040795 0.7008453   1.453032       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    Work graded      a1      5 1.225840 0.8942257   1.620986       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  Future graded      a1      9 2.299703 1.5687509   3.986884       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 Benefit graded      a1     13 1.093962 0.7658977   1.501984       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   upper_conv</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3       TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4       TRUE</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

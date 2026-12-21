@@ -527,6 +527,9 @@ extract.mirt(dropdown, "DIF_coefficients")
 #> D2 0.7771832 -0.06827000 0 1
 #> 
 
+# }
+
+if (FALSE) { # \dontrun{
 ### sequential schemes (add constraints)
 
 ### sequential searches using SABIC as the selection criteria
@@ -534,26 +537,23 @@ extract.mirt(dropdown, "DIF_coefficients")
 stepup <- DIF(model, c('a1', 'd'), scheme = 'add_sequential',
               items2test=1:10)
 stepup
-#>        groups converged     AIC   SABIC      HQ     BIC     X2 df     p adj_p
-#> Item_1  D1,D2      TRUE -43.160 -38.313 -39.047 -31.958  47.16  2     0 0.000
-#> Item_2  D1,D2      TRUE -34.223 -29.375 -30.110 -23.021 38.223  2     0 0.000
-#> Item_3  D1,D2      TRUE  -7.368  -2.521  -3.255   3.833 11.368  2 0.003 0.003
 
 # step down procedure for highly constrained model
 stepdown <- DIF(model_constrained, c('a1', 'd'), scheme = 'drop_sequential')
 stepdown
-#>        groups converged     AIC   SABIC      HQ     BIC     X2 df     p adj_p
-#> Item_1  D1,D2      TRUE -43.160 -38.313 -39.047 -31.958  47.16  2     0 0.000
-#> Item_2  D1,D2      TRUE -34.223 -29.375 -30.110 -23.021 38.223  2     0 0.000
-#> Item_3  D1,D2      TRUE  -7.368  -2.521  -3.255   3.833 11.368  2 0.003 0.003
 
 # view final MG model (only useful when scheme is 'add_sequential')
 updated_mod <- DIF(model, c('a1', 'd'), scheme = 'add_sequential',
                return_seq_model=TRUE)
 plot(updated_mod, type='trace')
+} # }
+
+# \donttest{
 
 
+# }
 
+if (FALSE) { # \dontrun{
 ###################################
 # Multi-group example
 
@@ -563,13 +563,6 @@ a2[1:2, ] <- a1[1:2, ]/3
 d3[c(1,3), ] <- d2[c(1,3), ]/4
 head(data.frame(a.group1 = a1, a.group2 = a2, a.group3 = a3,
                 d.group1 = d1, d.group2 = d2, d.group3 = d3))
-#>    a.group1  a.group2  a.group3   d.group1   d.group2   d.group3
-#> 1 0.9921262 0.3307087 0.9921262 -0.6923662 -0.6923662 -0.1730916
-#> 2 0.6115843 0.2038614 0.6115843 -0.4398444 -0.4398444 -0.4398444
-#> 3 1.0571399 1.0571399 1.0571399  0.5243734  0.5243734  0.1310934
-#> 4 1.1508422 1.1508422 1.1508422 -1.0133952 -1.0133952 -1.0133952
-#> 5 1.2447020 1.2447020 1.2447020 -0.4542548 -0.4542548 -0.4542548
-#> 6 0.6518627 0.6518627 0.6518627  0.7766470  0.7766470  0.7766470
 itemtype <- rep('2PL', nrow(a1))
 N <- 1000
 dataset1 <- simdata(a1, d1, N, itemtype)
@@ -583,146 +576,24 @@ itemnames <- colnames(dat)
 model <- multipleGroup(dat, group=group, SE=TRUE,
    invariance = c(itemnames[11:ncol(dat)], 'free_means', 'free_var'))
 coef(model, simplify=TRUE)
-#> $g1
-#> $items
-#>            a1      d g u
-#> Item_1  0.982 -0.707 0 1
-#> Item_2  0.571 -0.458 0 1
-#> Item_3  0.991  0.557 0 1
-#> Item_4  1.240 -1.133 0 1
-#> Item_5  1.095 -0.475 0 1
-#> Item_6  0.711  0.712 0 1
-#> Item_7  0.952 -1.641 0 1
-#> Item_8  0.709 -0.568 0 1
-#> Item_9  1.131  0.736 0 1
-#> Item_10 1.211  0.397 0 1
-#> Item_11 1.089 -0.384 0 1
-#> Item_12 0.523 -1.044 0 1
-#> Item_13 0.983  0.345 0 1
-#> Item_14 0.950  0.330 0 1
-#> Item_15 1.292 -0.246 0 1
-#> 
-#> $means
-#> F1 
-#>  0 
-#> 
-#> $cov
-#>    F1
-#> F1  1
-#> 
-#> 
-#> $g2
-#> $items
-#>            a1      d g u
-#> Item_1  0.286 -0.788 0 1
-#> Item_2  0.080 -0.397 0 1
-#> Item_3  0.898  0.505 0 1
-#> Item_4  1.025 -0.994 0 1
-#> Item_5  1.023 -0.364 0 1
-#> Item_6  0.717  0.832 0 1
-#> Item_7  1.100 -1.903 0 1
-#> Item_8  0.783 -0.487 0 1
-#> Item_9  0.956  0.820 0 1
-#> Item_10 1.095  0.428 0 1
-#> Item_11 1.089 -0.384 0 1
-#> Item_12 0.523 -1.044 0 1
-#> Item_13 0.983  0.345 0 1
-#> Item_14 0.950  0.330 0 1
-#> Item_15 1.292 -0.246 0 1
-#> 
-#> $means
-#>    F1 
-#> 0.038 
-#> 
-#> $cov
-#>       F1
-#> F1 1.653
-#> 
-#> 
-#> $g3
-#> $items
-#>            a1      d g u
-#> Item_1  1.029 -0.180 0 1
-#> Item_2  0.766 -0.442 0 1
-#> Item_3  1.175  0.171 0 1
-#> Item_4  1.319 -1.101 0 1
-#> Item_5  1.345 -0.567 0 1
-#> Item_6  0.620  0.694 0 1
-#> Item_7  1.073 -1.699 0 1
-#> Item_8  0.842 -0.678 0 1
-#> Item_9  1.227  0.945 0 1
-#> Item_10 1.344  0.540 0 1
-#> Item_11 1.089 -0.384 0 1
-#> Item_12 0.523 -1.044 0 1
-#> Item_13 0.983  0.345 0 1
-#> Item_14 0.950  0.330 0 1
-#> Item_15 1.292 -0.246 0 1
-#> 
-#> $means
-#>    F1 
-#> 0.189 
-#> 
-#> $cov
-#>       F1
-#> F1 0.893
-#> 
-#> 
 
 # omnibus tests
 dif <- DIF(model, which.par = c('a1', 'd'), items2test=1:9)
 dif
-#>          groups converged      AIC   SABIC      HQ     BIC      X2 df     p
-#> Item_1 g1,g2,g3      TRUE -100.308 -88.992 -91.666 -76.282 108.308  4     0
-#> Item_2 g1,g2,g3      TRUE  -39.692 -28.376 -31.051 -15.667  47.692  4     0
-#> Item_3 g1,g2,g3      TRUE   -8.642   2.673  -0.001  15.383  16.642  4 0.002
-#> Item_4 g1,g2,g3      TRUE    4.561  15.877  13.203  28.586   3.439  4 0.487
-#> Item_5 g1,g2,g3      TRUE    3.087  14.403  11.729  27.113   4.913  4 0.296
-#> Item_6 g1,g2,g3      TRUE    5.556  16.872  14.198  29.582   2.444  4 0.655
-#> Item_7 g1,g2,g3      TRUE    4.844  16.160  13.486  28.869   3.156  4 0.532
-#> Item_8 g1,g2,g3      TRUE    4.502  15.817  13.143  28.527   3.498  4 0.478
-#> Item_9 g1,g2,g3      TRUE    2.265  13.581  10.907  26.290   5.735  4  0.22
-#>        adj_p
-#> Item_1 0.000
-#> Item_2 0.000
-#> Item_3 0.016
-#> Item_4 1.000
-#> Item_5 1.000
-#> Item_6 1.000
-#> Item_7 1.000
-#> Item_8 1.000
-#> Item_9 1.000
 
 # pairwise post-hoc tests for items flagged via omnibus tests
 dif.posthoc <- DIF(model, which.par = c('a1', 'd'), items2test=1:2,
                    pairwise = TRUE)
 dif.posthoc
-#>     item groups converged     AIC   SABIC      HQ     BIC     X2 df     p adj_p
-#> 1 Item_1  g1,g2      TRUE -32.484 -26.826 -28.163 -20.471 36.484  2     0 0.000
-#> 2 Item_2  g1,g2      TRUE -18.997 -13.339 -14.676  -6.985 22.997  2     0 0.000
-#> 3 Item_1  g1,g3      TRUE -19.546 -13.888 -15.225  -7.533 23.546  2     0 0.000
-#> 4 Item_2  g1,g3      TRUE   1.725   7.383   6.046  13.738  2.275  2 0.321 0.321
-#> 5 Item_1  g2,g3      TRUE -90.297 -84.639 -85.976 -78.284 94.297  2     0 0.000
-#> 6 Item_2  g2,g3      TRUE -36.753 -31.095 -32.432 -24.741 40.753  2     0 0.000
 
 # further probing for df = 1 tests, this time with Wald tests
 DIF(model, which.par = c('a1'), items2test=1:2, pairwise = TRUE,
     Wald=TRUE)
-#>     item groups      W df     p adj_p
-#> 1 Item_1  g1,g2 29.899  1     0 0.000
-#> 2 Item_2  g1,g2 22.022  1     0 0.000
-#> 3 Item_1  g1,g3  0.076  1 0.783 0.783
-#> 4 Item_2  g1,g3  1.939  1 0.164 0.328
-#> 5 Item_1  g2,g3 27.615  1     0 0.000
-#> 6 Item_2  g2,g3 30.586  1     0 0.000
 DIF(model, which.par = c('d'), items2test=1:2, pairwise = TRUE,
     Wald=TRUE)
-#>     item groups      W df     p adj_p
-#> 1 Item_1  g1,g2  0.592  1 0.442 0.884
-#> 2 Item_2  g1,g2  0.419  1 0.518 0.884
-#> 3 Item_1  g1,g3 21.130  1     0 0.000
-#> 4 Item_2  g1,g3  0.025  1 0.874 0.874
-#> 5 Item_1  g2,g3 29.742  1     0 0.000
-#> 6 Item_2  g2,g3  0.182  1 0.669 0.669
+} # }
+
+# \donttest{
 
 #################
 # Restricted DIF tests when categories missing across groups

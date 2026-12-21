@@ -367,300 +367,43 @@ DRF(mod, DIF=TRUE, plot = TRUE)
 DRF(mod, DIF=TRUE, focal_items = 10:15, plot = TRUE)
 
 
-if(interactive()) mirtCluster()
-DRF(mod, draws = 500)
-#>               groups n_focal_items   stat CI_2.5 CI_97.5    X2 df     p
-#> sDRF Group_1,Group_2            30 -0.326 -0.957   0.360 0.982  1 0.322
-#> uDRF Group_1,Group_2            30  0.326  0.102   0.957 2.643  2 0.267
-#> dDRF Group_1,Group_2            30  0.328  0.125   1.043               
 DRF(mod, draws = 500, best_fitting=TRUE)
 #>               groups n_focal_items   stat CI_2.5 CI_97.5    X2 df     p
-#> sDRF Group_1,Group_2            30 -0.326 -0.977   0.339 0.939  1 0.333
-#> uDRF Group_1,Group_2            30  0.326  0.095   0.977 2.614  2 0.271
-#> dDRF Group_1,Group_2            30  0.328  0.108   1.086               
+#> sDRF Group_1,Group_2            30 -0.326 -0.958   0.353 0.989  1  0.32
+#> uDRF Group_1,Group_2            30  0.326  0.104   0.960  2.66  2 0.264
+#> dDRF Group_1,Group_2            30  0.328  0.127   1.049               
 DRF(mod, draws = 500, plot=TRUE)
 
+# }
+
+if (FALSE) { # \dontrun{
+if(interactive()) mirtCluster()
+DRF(mod, draws = 500)
 
 # pre-draw parameter set to save computations
 #  (more useful when using non-parametric bootstrap)
 param_set <- draw_parameters(mod, draws = 500)
 DRF(mod, focal_items = 6, param_set=param_set) #DIF test
-#>               groups n_focal_items  stat CI_2.5 CI_97.5    X2 df     p
-#> sDRF Group_1,Group_2             1 0.000 -0.058   0.066     0  1 0.998
-#> uDRF Group_1,Group_2             1 0.016  0.007   0.085 0.766  2 0.682
-#> dDRF Group_1,Group_2             1 0.018  0.008   0.098               
 DRF(mod, DIF=TRUE, param_set=param_set) #DIF test
-#> $sDIF
-#>             groups    item   sDIF CI_2.5 CI_97.5    X2 df     p
-#> 1  Group_1,Group_2  Item_1  0.000  0.000   0.000               
-#> 2  Group_1,Group_2  Item_2  0.000  0.000   0.000               
-#> 3  Group_1,Group_2  Item_3  0.000  0.000   0.000               
-#> 4  Group_1,Group_2  Item_4  0.000  0.000   0.000               
-#> 5  Group_1,Group_2  Item_5  0.000  0.000   0.000               
-#> 6  Group_1,Group_2  Item_6  0.000 -0.058   0.066     0  1 0.998
-#> 7  Group_1,Group_2  Item_7 -0.026 -0.087   0.040 0.653  1 0.419
-#> 8  Group_1,Group_2  Item_8 -0.008 -0.060   0.058 0.065  1 0.798
-#> 9  Group_1,Group_2  Item_9 -0.026 -0.091   0.031 0.648  1 0.421
-#> 10 Group_1,Group_2 Item_10 -0.010 -0.072   0.048 0.101  1 0.751
-#> 11 Group_1,Group_2 Item_11 -0.056 -0.116   0.003 3.556  1 0.059
-#> 12 Group_1,Group_2 Item_12 -0.016 -0.074   0.038 0.305  1 0.581
-#> 13 Group_1,Group_2 Item_13 -0.015 -0.075   0.042 0.233  1 0.629
-#> 14 Group_1,Group_2 Item_14 -0.033 -0.096   0.027 1.029  1  0.31
-#> 15 Group_1,Group_2 Item_15 -0.045 -0.103   0.012  2.48  1 0.115
-#> 16 Group_1,Group_2 Item_16 -0.030 -0.098   0.036 0.882  1 0.348
-#> 17 Group_1,Group_2 Item_17  0.018 -0.042   0.079  0.31  1 0.578
-#> 18 Group_1,Group_2 Item_18  0.011 -0.051   0.072 0.126  1 0.723
-#> 19 Group_1,Group_2 Item_19 -0.045 -0.103   0.011 2.293  1  0.13
-#> 20 Group_1,Group_2 Item_20 -0.008 -0.045   0.034  0.16  1 0.689
-#> 21 Group_1,Group_2 Item_21 -0.070 -0.133  -0.006 4.678  1 0.031
-#> 22 Group_1,Group_2 Item_22  0.017 -0.048   0.071 0.312  1 0.576
-#> 23 Group_1,Group_2 Item_23  0.036 -0.031   0.098 1.292  1 0.256
-#> 24 Group_1,Group_2 Item_24  0.040 -0.021   0.097 1.787  1 0.181
-#> 25 Group_1,Group_2 Item_25  0.002 -0.062   0.061 0.004  1 0.949
-#> 26 Group_1,Group_2 Item_26 -0.019 -0.075   0.037  0.47  1 0.493
-#> 27 Group_1,Group_2 Item_27 -0.049 -0.111   0.014 2.298  1  0.13
-#> 28 Group_1,Group_2 Item_28  0.027 -0.036   0.090 0.681  1 0.409
-#> 29 Group_1,Group_2 Item_29  0.007 -0.057   0.073  0.05  1 0.823
-#> 30 Group_1,Group_2 Item_30 -0.029 -0.092   0.022 1.001  1 0.317
-#> 
-#> $uDIF
-#>             groups    item  uDIF CI_2.5 CI_97.5     X2 df     p
-#> 1  Group_1,Group_2  Item_1 0.000  0.000   0.000                
-#> 2  Group_1,Group_2  Item_2 0.000  0.000   0.000                
-#> 3  Group_1,Group_2  Item_3 0.000  0.000   0.000                
-#> 4  Group_1,Group_2  Item_4 0.000  0.000   0.000                
-#> 5  Group_1,Group_2  Item_5 0.000  0.000   0.000                
-#> 6  Group_1,Group_2  Item_6 0.016  0.007   0.085  0.766  2 0.682
-#> 7  Group_1,Group_2  Item_7 0.026  0.008   0.090  1.944  2 0.378
-#> 8  Group_1,Group_2  Item_8 0.008  0.005   0.073  0.225  2 0.894
-#> 9  Group_1,Group_2  Item_9 0.026  0.009   0.093  2.093  2 0.351
-#> 10 Group_1,Group_2 Item_10 0.036  0.008   0.107  3.278  2 0.194
-#> 11 Group_1,Group_2 Item_11 0.059  0.015   0.113 10.148  2 0.006
-#> 12 Group_1,Group_2 Item_12 0.016  0.005   0.074  0.848  2 0.654
-#> 13 Group_1,Group_2 Item_13 0.022  0.007   0.084  1.691  2 0.429
-#> 14 Group_1,Group_2 Item_14 0.046  0.012   0.108  5.686  2 0.058
-#> 15 Group_1,Group_2 Item_15 0.045  0.013   0.103  6.043  2 0.049
-#> 16 Group_1,Group_2 Item_16 0.030  0.008   0.100  2.553  2 0.279
-#> 17 Group_1,Group_2 Item_17 0.019  0.006   0.087  0.994  2 0.608
-#> 18 Group_1,Group_2 Item_18 0.013  0.005   0.081  0.397  2  0.82
-#> 19 Group_1,Group_2 Item_19 0.094  0.046   0.145 24.258  2     0
-#> 20 Group_1,Group_2 Item_20 0.010  0.004   0.051  0.567  2 0.753
-#> 21 Group_1,Group_2 Item_21 0.070  0.016   0.132 10.313  2 0.006
-#> 22 Group_1,Group_2 Item_22 0.020  0.007   0.087  1.065  2 0.587
-#> 23 Group_1,Group_2 Item_23 0.064  0.022   0.119  8.047  2 0.018
-#> 24 Group_1,Group_2 Item_24 0.040  0.011   0.100  2.796  2 0.247
-#> 25 Group_1,Group_2 Item_25 0.018  0.009   0.094  0.867  2 0.648
-#> 26 Group_1,Group_2 Item_26 0.047  0.012   0.098  6.431  2  0.04
-#> 27 Group_1,Group_2 Item_27 0.049  0.010   0.111  5.455  2 0.065
-#> 28 Group_1,Group_2 Item_28 0.029  0.008   0.098  1.636  2 0.441
-#> 29 Group_1,Group_2 Item_29 0.025  0.008   0.086  1.643  2  0.44
-#> 30 Group_1,Group_2 Item_30 0.031  0.010   0.094  3.233  2 0.199
-#> 
-#> $dDIF
-#>             groups    item  dDIF CI_2.5 CI_97.5
-#> 1  Group_1,Group_2  Item_1 0.000  0.000   0.000
-#> 2  Group_1,Group_2  Item_2 0.000  0.000   0.000
-#> 3  Group_1,Group_2  Item_3 0.000  0.000   0.000
-#> 4  Group_1,Group_2  Item_4 0.000  0.000   0.000
-#> 5  Group_1,Group_2  Item_5 0.000  0.000   0.000
-#> 6  Group_1,Group_2  Item_6 0.018  0.008   0.098
-#> 7  Group_1,Group_2  Item_7 0.028  0.009   0.101
-#> 8  Group_1,Group_2  Item_8 0.008  0.006   0.084
-#> 9  Group_1,Group_2  Item_9 0.028  0.011   0.102
-#> 10 Group_1,Group_2 Item_10 0.044  0.010   0.127
-#> 11 Group_1,Group_2 Item_11 0.065  0.015   0.123
-#> 12 Group_1,Group_2 Item_12 0.017  0.007   0.091
-#> 13 Group_1,Group_2 Item_13 0.025  0.009   0.094
-#> 14 Group_1,Group_2 Item_14 0.054  0.014   0.124
-#> 15 Group_1,Group_2 Item_15 0.047  0.015   0.112
-#> 16 Group_1,Group_2 Item_16 0.032  0.009   0.109
-#> 17 Group_1,Group_2 Item_17 0.023  0.007   0.101
-#> 18 Group_1,Group_2 Item_18 0.014  0.006   0.091
-#> 19 Group_1,Group_2 Item_19 0.117  0.058   0.179
-#> 20 Group_1,Group_2 Item_20 0.010  0.005   0.079
-#> 21 Group_1,Group_2 Item_21 0.073  0.017   0.140
-#> 22 Group_1,Group_2 Item_22 0.024  0.008   0.097
-#> 23 Group_1,Group_2 Item_23 0.078  0.025   0.140
-#> 24 Group_1,Group_2 Item_24 0.042  0.012   0.108
-#> 25 Group_1,Group_2 Item_25 0.021  0.010   0.102
-#> 26 Group_1,Group_2 Item_26 0.065  0.015   0.130
-#> 27 Group_1,Group_2 Item_27 0.052  0.012   0.122
-#> 28 Group_1,Group_2 Item_28 0.031  0.010   0.106
-#> 29 Group_1,Group_2 Item_29 0.029  0.009   0.096
-#> 30 Group_1,Group_2 Item_30 0.033  0.011   0.100
-#> 
 DRF(mod, focal_items = 6:10, param_set=param_set) #DBF test
-#>               groups n_focal_items   stat CI_2.5 CI_97.5    X2 df     p
-#> sDRF Group_1,Group_2             5 -0.069 -0.242   0.119 0.569  1 0.451
-#> uDRF Group_1,Group_2             5  0.071  0.018   0.249 2.027  2 0.363
-#> dDRF Group_1,Group_2             5  0.084  0.023   0.285               
 DRF(mod, param_set=param_set) #DTF test
-#>               groups n_focal_items   stat CI_2.5 CI_97.5    X2 df     p
-#> sDRF Group_1,Group_2            30 -0.326 -1.036   0.404 0.876  1 0.349
-#> uDRF Group_1,Group_2            30  0.326  0.099   1.047 2.483  2 0.289
-#> dDRF Group_1,Group_2            30  0.328  0.128   1.130               
 
 DRF(mod, focal_items = 6:10, draws=500) #DBF test
-#>               groups n_focal_items   stat CI_2.5 CI_97.5    X2 df     p
-#> sDRF Group_1,Group_2             5 -0.069 -0.239   0.094 0.658  1 0.417
-#> uDRF Group_1,Group_2             5  0.071  0.020   0.254 2.142  2 0.343
-#> dDRF Group_1,Group_2             5  0.084  0.023   0.295               
 DRF(mod, focal_items = 10:15, draws=500) #DBF test
-#>               groups n_focal_items   stat CI_2.5 CI_97.5    X2 df     p
-#> sDRF Group_1,Group_2             6 -0.175 -0.382   0.024 2.989  1 0.084
-#> uDRF Group_1,Group_2             6  0.175  0.047   0.392 7.228  2 0.027
-#> dDRF Group_1,Group_2             6  0.185  0.054   0.415               
 
 DIFs <- DRF(mod, draws = 500, DIF=TRUE)
 print(DIFs)
-#> $sDIF
-#>             groups    item   sDIF CI_2.5 CI_97.5    X2 df     p
-#> 1  Group_1,Group_2  Item_1  0.000  0.000   0.000               
-#> 2  Group_1,Group_2  Item_2  0.000  0.000   0.000               
-#> 3  Group_1,Group_2  Item_3  0.000  0.000   0.000               
-#> 4  Group_1,Group_2  Item_4  0.000  0.000   0.000               
-#> 5  Group_1,Group_2  Item_5  0.000  0.000   0.000               
-#> 6  Group_1,Group_2  Item_6  0.000 -0.058   0.062     0  1 0.998
-#> 7  Group_1,Group_2  Item_7 -0.026 -0.087   0.035 0.717  1 0.397
-#> 8  Group_1,Group_2  Item_8 -0.008 -0.074   0.053 0.058  1 0.809
-#> 9  Group_1,Group_2  Item_9 -0.026 -0.084   0.044 0.717  1 0.397
-#> 10 Group_1,Group_2 Item_10 -0.010 -0.063   0.041 0.119  1  0.73
-#> 11 Group_1,Group_2 Item_11 -0.056 -0.118   0.003 3.205  1 0.073
-#> 12 Group_1,Group_2 Item_12 -0.016 -0.078   0.041 0.288  1 0.591
-#> 13 Group_1,Group_2 Item_13 -0.015 -0.073   0.042 0.261  1 0.609
-#> 14 Group_1,Group_2 Item_14 -0.033 -0.097   0.036 1.077  1 0.299
-#> 15 Group_1,Group_2 Item_15 -0.045 -0.101   0.013 2.454  1 0.117
-#> 16 Group_1,Group_2 Item_16 -0.030 -0.096   0.033  0.87  1 0.351
-#> 17 Group_1,Group_2 Item_17  0.018 -0.041   0.076 0.317  1 0.573
-#> 18 Group_1,Group_2 Item_18  0.011 -0.051   0.068 0.131  1 0.717
-#> 19 Group_1,Group_2 Item_19 -0.045 -0.105   0.012 2.273  1 0.132
-#> 20 Group_1,Group_2 Item_20 -0.008 -0.044   0.039  0.15  1 0.699
-#> 21 Group_1,Group_2 Item_21 -0.070 -0.128  -0.007 5.598  1 0.018
-#> 22 Group_1,Group_2 Item_22  0.017 -0.044   0.084 0.294  1 0.588
-#> 23 Group_1,Group_2 Item_23  0.036 -0.027   0.100 1.299  1 0.254
-#> 24 Group_1,Group_2 Item_24  0.040 -0.026   0.112 1.451  1 0.228
-#> 25 Group_1,Group_2 Item_25  0.002 -0.064   0.061 0.004  1 0.948
-#> 26 Group_1,Group_2 Item_26 -0.019 -0.069   0.032 0.457  1 0.499
-#> 27 Group_1,Group_2 Item_27 -0.049 -0.108   0.015 2.687  1 0.101
-#> 28 Group_1,Group_2 Item_28  0.027 -0.028   0.087 0.835  1 0.361
-#> 29 Group_1,Group_2 Item_29  0.007 -0.058   0.072 0.053  1 0.819
-#> 30 Group_1,Group_2 Item_30 -0.029 -0.088   0.029 0.946  1 0.331
-#> 
-#> $uDIF
-#>             groups    item  uDIF CI_2.5 CI_97.5     X2 df     p
-#> 1  Group_1,Group_2  Item_1 0.000  0.000   0.000                
-#> 2  Group_1,Group_2  Item_2 0.000  0.000   0.000                
-#> 3  Group_1,Group_2  Item_3 0.000  0.000   0.000                
-#> 4  Group_1,Group_2  Item_4 0.000  0.000   0.000                
-#> 5  Group_1,Group_2  Item_5 0.000  0.000   0.000                
-#> 6  Group_1,Group_2  Item_6 0.016  0.005   0.083  0.761  2 0.684
-#> 7  Group_1,Group_2  Item_7 0.026  0.007   0.087  2.145  2 0.342
-#> 8  Group_1,Group_2  Item_8 0.008  0.007   0.083  0.189  2  0.91
-#> 9  Group_1,Group_2  Item_9 0.026  0.009   0.090  2.362  2 0.307
-#> 10 Group_1,Group_2 Item_10 0.036  0.008   0.094  3.754  2 0.153
-#> 11 Group_1,Group_2 Item_11 0.059  0.018   0.119  9.247  2  0.01
-#> 12 Group_1,Group_2 Item_12 0.016  0.008   0.081  0.892  2  0.64
-#> 13 Group_1,Group_2 Item_13 0.022  0.007   0.079  1.965  2 0.374
-#> 14 Group_1,Group_2 Item_14 0.046  0.011   0.109  5.688  2 0.058
-#> 15 Group_1,Group_2 Item_15 0.045  0.012   0.101  5.996  2  0.05
-#> 16 Group_1,Group_2 Item_16 0.030  0.008   0.096  2.457  2 0.293
-#> 17 Group_1,Group_2 Item_17 0.019  0.007   0.084  1.061  2 0.588
-#> 18 Group_1,Group_2 Item_18 0.013  0.007   0.078  0.439  2 0.803
-#> 19 Group_1,Group_2 Item_19 0.094  0.047   0.148 22.428  2     0
-#> 20 Group_1,Group_2 Item_20 0.010  0.004   0.052  0.533  2 0.766
-#> 21 Group_1,Group_2 Item_21 0.070  0.022   0.129 12.429  2 0.002
-#> 22 Group_1,Group_2 Item_22 0.020  0.006   0.089  1.018  2 0.601
-#> 23 Group_1,Group_2 Item_23 0.064  0.018   0.121  7.168  2 0.028
-#> 24 Group_1,Group_2 Item_24 0.040  0.008   0.112  2.247  2 0.325
-#> 25 Group_1,Group_2 Item_25 0.018  0.006   0.086  0.917  2 0.632
-#> 26 Group_1,Group_2 Item_26 0.047  0.013   0.096  6.622  2 0.036
-#> 27 Group_1,Group_2 Item_27 0.049  0.013   0.108  6.467  2 0.039
-#> 28 Group_1,Group_2 Item_28 0.029  0.010   0.088  1.805  2 0.405
-#> 29 Group_1,Group_2 Item_29 0.025  0.009   0.085  1.808  2 0.405
-#> 30 Group_1,Group_2 Item_30 0.031  0.008   0.093  3.105  2 0.212
-#> 
-#> $dDIF
-#>             groups    item  dDIF CI_2.5 CI_97.5
-#> 1  Group_1,Group_2  Item_1 0.000  0.000   0.000
-#> 2  Group_1,Group_2  Item_2 0.000  0.000   0.000
-#> 3  Group_1,Group_2  Item_3 0.000  0.000   0.000
-#> 4  Group_1,Group_2  Item_4 0.000  0.000   0.000
-#> 5  Group_1,Group_2  Item_5 0.000  0.000   0.000
-#> 6  Group_1,Group_2  Item_6 0.018  0.006   0.092
-#> 7  Group_1,Group_2  Item_7 0.028  0.008   0.095
-#> 8  Group_1,Group_2  Item_8 0.008  0.007   0.094
-#> 9  Group_1,Group_2  Item_9 0.028  0.011   0.097
-#> 10 Group_1,Group_2 Item_10 0.044  0.010   0.114
-#> 11 Group_1,Group_2 Item_11 0.065  0.021   0.131
-#> 12 Group_1,Group_2 Item_12 0.017  0.009   0.088
-#> 13 Group_1,Group_2 Item_13 0.025  0.008   0.088
-#> 14 Group_1,Group_2 Item_14 0.054  0.013   0.126
-#> 15 Group_1,Group_2 Item_15 0.047  0.014   0.111
-#> 16 Group_1,Group_2 Item_16 0.032  0.009   0.103
-#> 17 Group_1,Group_2 Item_17 0.023  0.008   0.096
-#> 18 Group_1,Group_2 Item_18 0.014  0.008   0.091
-#> 19 Group_1,Group_2 Item_19 0.117  0.056   0.183
-#> 20 Group_1,Group_2 Item_20 0.010  0.006   0.079
-#> 21 Group_1,Group_2 Item_21 0.073  0.025   0.138
-#> 22 Group_1,Group_2 Item_22 0.024  0.007   0.099
-#> 23 Group_1,Group_2 Item_23 0.078  0.019   0.144
-#> 24 Group_1,Group_2 Item_24 0.042  0.009   0.118
-#> 25 Group_1,Group_2 Item_25 0.021  0.007   0.104
-#> 26 Group_1,Group_2 Item_26 0.065  0.017   0.135
-#> 27 Group_1,Group_2 Item_27 0.052  0.014   0.118
-#> 28 Group_1,Group_2 Item_28 0.031  0.011   0.099
-#> 29 Group_1,Group_2 Item_29 0.029  0.010   0.095
-#> 30 Group_1,Group_2 Item_30 0.033  0.009   0.101
-#> 
 DRF(mod, draws = 500, DIF=TRUE, plot=TRUE)
-
 
 DIFs <- DRF(mod, draws = 500, DIF=TRUE, focal_items = 6:10)
 print(DIFs)
-#> $sDIF
-#>            groups    item   sDIF CI_2.5 CI_97.5    X2 df     p
-#> 1 Group_1,Group_2  Item_6  0.000 -0.066   0.064     0  1 0.998
-#> 2 Group_1,Group_2  Item_7 -0.026 -0.083   0.040 0.696  1 0.404
-#> 3 Group_1,Group_2  Item_8 -0.008 -0.074   0.045 0.062  1 0.804
-#> 4 Group_1,Group_2  Item_9 -0.026 -0.089   0.037 0.739  1  0.39
-#> 5 Group_1,Group_2 Item_10 -0.010 -0.070   0.045 0.113  1 0.737
-#> 
-#> $uDIF
-#>            groups    item  uDIF CI_2.5 CI_97.5    X2 df     p
-#> 1 Group_1,Group_2  Item_6 0.016  0.006   0.081 0.786  2 0.675
-#> 2 Group_1,Group_2  Item_7 0.026  0.007   0.090 2.051  2 0.359
-#> 3 Group_1,Group_2  Item_8 0.008  0.007   0.080 0.215  2 0.898
-#> 4 Group_1,Group_2  Item_9 0.026  0.007   0.089 2.358  2 0.308
-#> 5 Group_1,Group_2 Item_10 0.036  0.008   0.093  3.28  2 0.194
-#> 
-#> $dDIF
-#>            groups    item  dDIF CI_2.5 CI_97.5
-#> 1 Group_1,Group_2  Item_6 0.018  0.007   0.092
-#> 2 Group_1,Group_2  Item_7 0.028  0.008   0.100
-#> 3 Group_1,Group_2  Item_8 0.008  0.008   0.090
-#> 4 Group_1,Group_2  Item_9 0.028  0.009   0.096
-#> 5 Group_1,Group_2 Item_10 0.044  0.009   0.121
-#> 
 DRF(mod, draws = 500, DIF=TRUE, focal_items = 6:10, plot = TRUE)
 
-
 DRF(mod, DIF=TRUE, focal_items = 6)
-#>            groups   item sDIF  uDIF  dDIF sDIF* uDIF* dDIF*
-#> 1 Group_1,Group_2 Item_6    0 0.016 0.018     0  0.11 0.107
 DRF(mod, draws=500, DIF=TRUE, focal_items = 6)
-#> $sDIF
-#>            groups   item sDIF CI_2.5 CI_97.5 X2 df     p
-#> 1 Group_1,Group_2 Item_6    0 -0.059   0.058  0  1 0.998
-#> 
-#> $uDIF
-#>            groups   item  uDIF CI_2.5 CI_97.5    X2 df     p
-#> 1 Group_1,Group_2 Item_6 0.016  0.006   0.076 0.823  2 0.663
-#> 
-#> $dDIF
-#>            groups   item  dDIF CI_2.5 CI_97.5
-#> 1 Group_1,Group_2 Item_6 0.018  0.006   0.088
-#> 
+} # }
 
+# \donttest{
 # evaluate specific values for sDRF
 Theta_nodes <- matrix(seq(-6,6,length.out = 100))
 
@@ -676,12 +419,12 @@ head(sDTF)
 sDTF <- DRF(mod, Theta_nodes=Theta_nodes, draws=200)
 head(sDTF)
 #>         Theta  sDRF CI_2.5 CI_97.5
-#> sDRF.1 -6.000 0.006 -0.076   0.185
-#> sDRF.2 -5.879 0.006 -0.083   0.199
-#> sDRF.3 -5.758 0.006 -0.090   0.214
-#> sDRF.4 -5.636 0.007 -0.098   0.230
-#> sDRF.5 -5.515 0.007 -0.107   0.242
-#> sDRF.6 -5.394 0.008 -0.117   0.256
+#> sDRF.1 -6.000 0.006 -0.076   0.213
+#> sDRF.2 -5.879 0.006 -0.082   0.224
+#> sDRF.3 -5.758 0.006 -0.088   0.236
+#> sDRF.4 -5.636 0.007 -0.095   0.248
+#> sDRF.5 -5.515 0.007 -0.103   0.260
+#> sDRF.6 -5.394 0.008 -0.112   0.273
 
 # sDIF (isolate single item)
 sDIF <- DRF(mod, Theta_nodes=Theta_nodes, focal_items=6)
@@ -696,12 +439,12 @@ head(sDIF)
 sDIF <- DRF(mod, Theta_nodes=Theta_nodes, focal_items = 6, draws=200)
 head(sDIF)
 #>         Theta  sDRF CI_2.5 CI_97.5
-#> sDRF.1 -6.000 0.001 -0.005   0.013
-#> sDRF.2 -5.879 0.001 -0.005   0.014
-#> sDRF.3 -5.758 0.001 -0.006   0.015
-#> sDRF.4 -5.636 0.002 -0.006   0.017
-#> sDRF.5 -5.515 0.002 -0.007   0.018
-#> sDRF.6 -5.394 0.002 -0.008   0.020
+#> sDRF.1 -6.000 0.001 -0.003   0.012
+#> sDRF.2 -5.879 0.001 -0.003   0.014
+#> sDRF.3 -5.758 0.001 -0.004   0.015
+#> sDRF.4 -5.636 0.002 -0.004   0.016
+#> sDRF.5 -5.515 0.002 -0.005   0.018
+#> sDRF.6 -5.394 0.002 -0.005   0.020
 
 ## -------------
 ## random slopes and intercepts for 15 items, and latent mean difference
@@ -730,11 +473,13 @@ plot(mod2)
 DRF(mod2)
 #>            groups n_focal_items   sDRF  uDRF dDRF  sDRF* uDRF* dDRF*
 #> 1 Group_1,Group_2            30 -0.421 0.421 0.51 -0.069 0.069 0.084
+# }
+
+if (FALSE) { # \dontrun{
 DRF(mod2, draws=500) #non-sig DTF due to item cancellation
-#>               groups n_focal_items   stat CI_2.5 CI_97.5    X2 df     p
-#> sDRF Group_1,Group_2            30 -0.421 -1.085   0.273 1.529  1 0.216
-#> uDRF Group_1,Group_2            30  0.421  0.135   1.093 4.803  2 0.091
-#> dDRF Group_1,Group_2            30  0.510  0.188   1.244               
+} # }
+
+# \donttest{
 
 ## -------------
 ## systematic differing slopes and intercepts (clear DTF)
@@ -753,11 +498,13 @@ plot(mod3) #visable DTF happening
 DRF(mod3) #unsigned bias. Signed bias (group 2 scores higher on average)
 #>            groups n_focal_items  sDRF  uDRF  dDRF sDRF* uDRF* dDRF*
 #> 1 Group_1,Group_2            30 1.983 2.192 2.471 0.292 0.322 0.363
+# }
+
+if (FALSE) { # \dontrun{
 DRF(mod3, draws=500)
-#>               groups n_focal_items  stat CI_2.5 CI_97.5     X2 df p
-#> sDRF Group_1,Group_2            30 1.983  1.275   2.659 29.991  1 0
-#> uDRF Group_1,Group_2            30 2.192  1.638   2.836 54.333  2 0
-#> dDRF Group_1,Group_2            30 2.471  1.856   3.172            
+} # }
+
+# \donttest{
 DRF(mod3, draws=500, plot=TRUE) #multiple DRF areas along Theta
 
 
@@ -770,22 +517,22 @@ Theta_nodes <- matrix(seq(-6,6,length.out = 100))
 sDTF <- DRF(mod3, Theta_nodes=Theta_nodes, draws=200)
 head(sDTF)
 #>         Theta   sDRF CI_2.5 CI_97.5
-#> sDRF.1 -6.000 -0.012 -0.087   0.010
-#> sDRF.2 -5.879 -0.014 -0.098   0.010
-#> sDRF.3 -5.758 -0.016 -0.109   0.010
-#> sDRF.4 -5.636 -0.019 -0.122   0.011
-#> sDRF.5 -5.515 -0.022 -0.136   0.012
-#> sDRF.6 -5.394 -0.026 -0.151   0.013
+#> sDRF.1 -6.000 -0.012 -0.102   0.007
+#> sDRF.2 -5.879 -0.014 -0.112   0.007
+#> sDRF.3 -5.758 -0.016 -0.123   0.008
+#> sDRF.4 -5.636 -0.019 -0.134   0.008
+#> sDRF.5 -5.515 -0.022 -0.147   0.008
+#> sDRF.6 -5.394 -0.026 -0.161   0.008
 
 # DIF
 sDIF <- DRF(mod3, Theta_nodes=Theta_nodes, focal_items = 30, draws=200)
 head(sDIF)
 #>         Theta   sDRF CI_2.5 CI_97.5
-#> sDRF.1 -6.000  0.000 -0.001       0
+#> sDRF.1 -6.000  0.000 -0.002       0
 #> sDRF.2 -5.879  0.000 -0.002       0
 #> sDRF.3 -5.758  0.000 -0.002       0
-#> sDRF.4 -5.636  0.000 -0.002       0
-#> sDRF.5 -5.515  0.000 -0.002       0
+#> sDRF.4 -5.636  0.000 -0.003       0
+#> sDRF.5 -5.515  0.000 -0.003       0
 #> sDRF.6 -5.394 -0.001 -0.003       0
 
 ## ----------------------------------------------------------------
@@ -1001,6 +748,9 @@ DRF(mod, DIF.cats=TRUE, focal_items=11:20)
 #> 49  D1,D2 Item_20   4  0.000 0.011 0.015
 #> 50  D1,D2 Item_20   5  0.095 0.102 0.146
 
+# }
+
+if (FALSE) { # \dontrun{
 ## ----------------------------------------------------------------
 ### multidimensional DTF
 
@@ -1027,139 +777,8 @@ dat <- rbind(dat1, dat2)
 mod <- multipleGroup(dat, model, group=group, SE=TRUE,
                      invariance=c('free_means', 'free_var'))
 coef(mod, simplify=TRUE)
-#> $Group_1
-#> $items
-#>            a1    a2      d g u
-#> Item_1  1.006 0.000 -1.208 0 1
-#> Item_2  1.080 0.000  0.301 0 1
-#> Item_3  0.833 0.000  1.126 0 1
-#> Item_4  0.977 0.000 -2.342 0 1
-#> Item_5  1.005 0.000  0.410 0 1
-#> Item_6  0.864 0.000  0.428 0 1
-#> Item_7  1.014 0.000 -0.495 0 1
-#> Item_8  1.133 0.000 -0.472 0 1
-#> Item_9  0.945 0.000 -0.585 0 1
-#> Item_10 1.001 0.000 -0.787 0 1
-#> Item_11 1.009 0.000 -0.390 0 1
-#> Item_12 0.920 0.000 -1.061 0 1
-#> Item_13 1.189 0.000 -0.711 0 1
-#> Item_14 1.125 0.000  0.067 0 1
-#> Item_15 1.122 0.000  0.896 0 1
-#> Item_16 1.094 0.000 -0.203 0 1
-#> Item_17 1.041 0.000 -0.479 0 1
-#> Item_18 1.011 0.000 -0.849 0 1
-#> Item_19 0.962 0.000 -0.768 0 1
-#> Item_20 0.937 0.000  2.372 0 1
-#> Item_21 0.935 0.000  0.082 0 1
-#> Item_22 0.886 0.000 -0.482 0 1
-#> Item_23 0.921 0.000 -0.443 0 1
-#> Item_24 0.937 0.000  0.521 0 1
-#> Item_25 0.959 0.000 -0.674 0 1
-#> Item_26 0.000 0.999 -1.498 0 1
-#> Item_27 0.000 0.978  0.590 0 1
-#> Item_28 0.000 0.997 -1.035 0 1
-#> Item_29 0.000 0.917 -0.055 0 1
-#> Item_30 0.000 0.982 -0.970 0 1
-#> Item_31 0.000 0.891  0.931 0 1
-#> Item_32 0.000 0.863 -0.453 0 1
-#> Item_33 0.000 1.140 -0.759 0 1
-#> Item_34 0.000 0.943 -0.469 0 1
-#> Item_35 0.000 1.289 -1.852 0 1
-#> Item_36 0.000 0.791 -1.064 0 1
-#> Item_37 0.000 0.980 -2.323 0 1
-#> Item_38 0.000 1.051 -1.367 0 1
-#> Item_39 0.000 1.097 -0.113 0 1
-#> Item_40 0.000 0.908 -0.522 0 1
-#> Item_41 0.000 1.059  1.708 0 1
-#> Item_42 0.000 1.146 -1.078 0 1
-#> Item_43 0.000 1.086 -0.967 0 1
-#> Item_44 0.000 1.095 -0.415 0 1
-#> Item_45 0.000 0.984 -1.066 0 1
-#> Item_46 0.000 0.996 -0.726 0 1
-#> Item_47 0.000 1.330 -1.037 0 1
-#> Item_48 0.000 1.072 -1.148 0 1
-#> Item_49 0.000 0.898 -0.429 0 1
-#> Item_50 0.000 1.078 -0.525 0 1
-#> 
-#> $means
-#> F1 F2 
-#>  0  0 
-#> 
-#> $cov
-#>       F1    F2
-#> F1 1.000 0.453
-#> F2 0.453 1.000
-#> 
-#> 
-#> $Group_2
-#> $items
-#>            a1    a2      d g u
-#> Item_1  1.006 0.000 -1.208 0 1
-#> Item_2  1.080 0.000  0.301 0 1
-#> Item_3  0.833 0.000  1.126 0 1
-#> Item_4  0.977 0.000 -2.342 0 1
-#> Item_5  1.005 0.000  0.410 0 1
-#> Item_6  0.886 0.000  0.558 0 1
-#> Item_7  0.967 0.000 -0.583 0 1
-#> Item_8  0.988 0.000 -0.613 0 1
-#> Item_9  0.962 0.000 -0.467 0 1
-#> Item_10 0.865 0.000 -0.999 0 1
-#> Item_11 1.076 0.000 -0.448 0 1
-#> Item_12 1.145 0.000 -1.198 0 1
-#> Item_13 0.991 0.000 -0.789 0 1
-#> Item_14 1.039 0.000  0.070 0 1
-#> Item_15 1.200 0.000  1.070 0 1
-#> Item_16 0.989 0.000 -0.084 0 1
-#> Item_17 0.995 0.000 -0.569 0 1
-#> Item_18 0.932 0.000 -0.925 0 1
-#> Item_19 0.866 0.000 -0.790 0 1
-#> Item_20 1.122 0.000  2.463 0 1
-#> Item_21 1.055 0.000  0.200 0 1
-#> Item_22 1.107 0.000 -0.610 0 1
-#> Item_23 0.992 0.000 -0.513 0 1
-#> Item_24 0.992 0.000  0.388 0 1
-#> Item_25 0.934 0.000 -0.794 0 1
-#> Item_26 0.000 0.999 -1.498 0 1
-#> Item_27 0.000 0.978  0.590 0 1
-#> Item_28 0.000 0.997 -1.035 0 1
-#> Item_29 0.000 0.917 -0.055 0 1
-#> Item_30 0.000 0.982 -0.970 0 1
-#> Item_31 0.000 1.015  0.962 0 1
-#> Item_32 0.000 1.115 -0.595 0 1
-#> Item_33 0.000 1.095 -0.874 0 1
-#> Item_34 0.000 0.856 -0.486 0 1
-#> Item_35 0.000 1.138 -1.636 0 1
-#> Item_36 0.000 1.085 -1.353 0 1
-#> Item_37 0.000 1.115 -2.169 0 1
-#> Item_38 0.000 1.146 -1.450 0 1
-#> Item_39 0.000 1.130 -0.441 0 1
-#> Item_40 0.000 0.978 -0.632 0 1
-#> Item_41 0.000 1.202  1.439 0 1
-#> Item_42 0.000 0.942 -0.943 0 1
-#> Item_43 0.000 1.033 -0.899 0 1
-#> Item_44 0.000 1.144 -0.339 0 1
-#> Item_45 0.000 0.844 -0.728 0 1
-#> Item_46 0.000 1.068 -1.045 0 1
-#> Item_47 0.000 0.952 -1.123 0 1
-#> Item_48 0.000 1.018 -1.317 0 1
-#> Item_49 0.000 0.881 -0.381 0 1
-#> Item_50 0.000 1.092 -0.605 0 1
-#> 
-#> $means
-#>    F1    F2 
-#> 0.072 0.505 
-#> 
-#> $cov
-#>       F1    F2
-#> F1 1.068 0.518
-#> F2 0.518 1.415
-#> 
-#> 
 plot(mod, degrees = c(45,45))
-
 DRF(mod)
-#>            groups n_focal_items   sDRF  uDRF  dDRF
-#> 1 Group_1,Group_2            50 -0.347 0.347 0.353
 
 # some intercepts slightly higher in Group 2
 d2 <- d
@@ -1170,145 +789,10 @@ dat <- rbind(dat1, dat2)
 mod <- multipleGroup(dat, model, group=group, SE=TRUE,
                      invariance=c('free_means', 'free_var'))
 coef(mod, simplify=TRUE)
-#> $Group_1
-#> $items
-#>            a1    a2      d g u
-#> Item_1  0.942 0.000 -1.195 0 1
-#> Item_2  0.973 0.000  0.294 0 1
-#> Item_3  0.833 0.000  1.131 0 1
-#> Item_4  1.049 0.000 -2.575 0 1
-#> Item_5  1.078 0.000  0.517 0 1
-#> Item_6  0.919 0.000  0.456 0 1
-#> Item_7  0.929 0.000 -0.473 0 1
-#> Item_8  0.918 0.000 -0.554 0 1
-#> Item_9  0.907 0.000 -0.582 0 1
-#> Item_10 1.096 0.000 -0.821 0 1
-#> Item_11 1.000 0.000 -0.483 0 1
-#> Item_12 0.986 0.000 -1.016 0 1
-#> Item_13 1.013 0.000 -0.870 0 1
-#> Item_14 0.861 0.000  0.104 0 1
-#> Item_15 1.097 0.000  0.908 0 1
-#> Item_16 0.871 0.000 -0.119 0 1
-#> Item_17 0.949 0.000 -0.417 0 1
-#> Item_18 1.019 0.000 -0.987 0 1
-#> Item_19 1.031 0.000 -0.962 0 1
-#> Item_20 0.904 0.000  2.378 0 1
-#> Item_21 1.177 0.000  0.061 0 1
-#> Item_22 1.044 0.000 -0.551 0 1
-#> Item_23 0.948 0.000 -0.510 0 1
-#> Item_24 0.915 0.000  0.387 0 1
-#> Item_25 0.901 0.000 -0.778 0 1
-#> Item_26 0.000 0.979 -1.450 0 1
-#> Item_27 0.000 0.999  0.603 0 1
-#> Item_28 0.000 1.105 -1.108 0 1
-#> Item_29 0.000 1.034  0.043 0 1
-#> Item_30 0.000 0.974 -0.925 0 1
-#> Item_31 0.000 0.982  1.258 0 1
-#> Item_32 0.000 1.012 -0.407 0 1
-#> Item_33 0.000 0.957 -0.619 0 1
-#> Item_34 0.000 1.076 -0.548 0 1
-#> Item_35 0.000 0.761 -1.608 0 1
-#> Item_36 0.000 0.962 -1.091 0 1
-#> Item_37 0.000 0.891 -2.076 0 1
-#> Item_38 0.000 0.895 -1.162 0 1
-#> Item_39 0.000 1.023 -0.260 0 1
-#> Item_40 0.000 0.949 -0.394 0 1
-#> Item_41 0.000 1.145  1.451 0 1
-#> Item_42 0.000 1.037 -1.063 0 1
-#> Item_43 0.000 0.891 -0.937 0 1
-#> Item_44 0.000 0.929 -0.397 0 1
-#> Item_45 0.000 0.987 -0.887 0 1
-#> Item_46 0.000 0.955 -1.032 0 1
-#> Item_47 0.000 0.888 -1.063 0 1
-#> Item_48 0.000 1.058 -1.267 0 1
-#> Item_49 0.000 0.969 -0.486 0 1
-#> Item_50 0.000 1.086 -0.442 0 1
-#> 
-#> $means
-#> F1 F2 
-#>  0  0 
-#> 
-#> $cov
-#>       F1    F2
-#> F1 1.000 0.409
-#> F2 0.409 1.000
-#> 
-#> 
-#> $Group_2
-#> $items
-#>            a1    a2      d g u
-#> Item_1  0.942 0.000 -1.195 0 1
-#> Item_2  0.973 0.000  0.294 0 1
-#> Item_3  0.833 0.000  1.131 0 1
-#> Item_4  1.049 0.000 -2.575 0 1
-#> Item_5  1.078 0.000  0.517 0 1
-#> Item_6  0.903 0.000  0.610 0 1
-#> Item_7  1.006 0.000 -0.476 0 1
-#> Item_8  0.889 0.000 -0.501 0 1
-#> Item_9  0.855 0.000 -0.604 0 1
-#> Item_10 0.892 0.000  0.069 0 1
-#> Item_11 0.931 0.000  0.498 0 1
-#> Item_12 0.962 0.000  0.065 0 1
-#> Item_13 0.845 0.000  0.311 0 1
-#> Item_14 0.893 0.000  1.036 0 1
-#> Item_15 0.998 0.000  1.919 0 1
-#> Item_16 0.949 0.000 -0.155 0 1
-#> Item_17 0.989 0.000 -0.545 0 1
-#> Item_18 0.866 0.000 -0.945 0 1
-#> Item_19 0.893 0.000 -0.872 0 1
-#> Item_20 0.732 0.000  2.195 0 1
-#> Item_21 0.854 0.000  0.059 0 1
-#> Item_22 0.783 0.000 -0.498 0 1
-#> Item_23 0.966 0.000 -0.561 0 1
-#> Item_24 0.944 0.000  0.384 0 1
-#> Item_25 0.940 0.000 -0.794 0 1
-#> Item_26 0.000 0.979 -1.450 0 1
-#> Item_27 0.000 0.999  0.603 0 1
-#> Item_28 0.000 1.105 -1.108 0 1
-#> Item_29 0.000 1.034  0.043 0 1
-#> Item_30 0.000 0.974 -0.925 0 1
-#> Item_31 0.000 0.998  1.989 0 1
-#> Item_32 0.000 1.190  0.252 0 1
-#> Item_33 0.000 1.064  0.076 0 1
-#> Item_34 0.000 0.885  0.444 0 1
-#> Item_35 0.000 1.065 -0.597 0 1
-#> Item_36 0.000 1.080 -1.273 0 1
-#> Item_37 0.000 1.034 -2.217 0 1
-#> Item_38 0.000 1.040 -1.451 0 1
-#> Item_39 0.000 1.160 -0.496 0 1
-#> Item_40 0.000 1.015 -0.711 0 1
-#> Item_41 0.000 0.946  1.416 0 1
-#> Item_42 0.000 1.006 -1.144 0 1
-#> Item_43 0.000 0.969 -0.818 0 1
-#> Item_44 0.000 1.099 -0.322 0 1
-#> Item_45 0.000 1.062 -1.103 0 1
-#> Item_46 0.000 1.064 -0.951 0 1
-#> Item_47 0.000 1.025 -1.122 0 1
-#> Item_48 0.000 0.975 -1.194 0 1
-#> Item_49 0.000 1.083 -0.461 0 1
-#> Item_50 0.000 0.935 -0.512 0 1
-#> 
-#> $means
-#>    F1    F2 
-#> 0.003 0.578 
-#> 
-#> $cov
-#>       F1    F2
-#> F1 1.165 0.459
-#> F2 0.459 1.340
-#> 
-#> 
 plot(mod, degrees = c(45,45))
 
-
 DRF(mod)
-#>            groups n_focal_items  sDRF  uDRF  dDRF
-#> 1 Group_1,Group_2            50 1.803 1.803 1.831
 DRF(mod, draws = 500)
-#>               groups n_focal_items  stat CI_2.5 CI_97.5     X2 df p
-#> sDRF Group_1,Group_2            50 1.803  1.232   2.303 44.609  1 0
-#> uDRF Group_1,Group_2            50 1.803  1.232   2.303 47.431  2 0
-#> dDRF Group_1,Group_2            50 1.831  1.278   2.354            
 
-# }
+} # }
 ```
