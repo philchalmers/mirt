@@ -8,6 +8,35 @@
   still works for prior script files, but now throws a deprecated
   warning
 
+  - Entries of the bracketed
+    [`mirt.model()`](https://philchalmers.github.io/mirt/reference/mirt.model.md)
+    keywords now accept named arguments, matched the way R matches
+    function arguments. For example,
+    `PRIOR = (items=1-10, parname=a1, prior=norm, mean=0, sd=1)` is
+    equivalent to `PRIOR = (1-10, a1, norm, 0, 1)`, and the arguments
+    may be given in any order
+
+- The parameter name column of
+  [`mod2values()`](https://philchalmers.github.io/mirt/reference/mod2values.md)
+  and `pars = 'values'` objects is renamed from `name` to `parname`.
+  Code that uses `values$name`, `values[['name']]`, or
+  `values[, 'name']` keeps working for now but gives a deprecation
+  warning (once per session), and `pars` inputs saved with the old
+  column name are still accepted. Relatedly, the `parnam` column of
+  [`PLCI.mirt()`](https://philchalmers.github.io/mirt/reference/PLCI.mirt.md)
+  output is renamed to `parname`
+
+- Added support for hierarchical priors for marginal MAP estimation.
+  Specifically, the mean and SD values of `norm` and `lnorm` `PRIOR`
+  entries in
+  [`mirt.model()`](https://philchalmers.github.io/mirt/reference/mirt.model.md)
+  may now be names of hyperparameters, which are declared with their
+  hyperpriors in the new `HYPER` keyword and estimated with the model;
+  for example,
+  `PRIOR = (items=1-20, parname=a1, prior=lnorm, meanlog=mu_a, sdlog=sd_a)`
+  with
+  `HYPER = (name=mu_a, prior=norm, mean=0, sd=1), (name=sd_a, prior=none)`
+
 - [`simdata()`](https://philchalmers.github.io/mirt/reference/simdata.md)
   now supports every `itemtype` available in
   [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.md), and

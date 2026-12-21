@@ -971,6 +971,19 @@ positive infinity, such as the normally distributed prior via the
 `'norm'` input (see
 [`mirt.model`](https://philchalmers.github.io/mirt/reference/mirt.model.md)).
 
+## Hierarchical priors
+
+With the EM-based methods the means and SDs of `norm` and `lnorm` priors
+may be estimated rather than fixed, by naming them in `PRIOR` and
+declaring the names in `HYPER` (see
+[`mirt.model`](https://philchalmers.github.io/mirt/reference/mirt.model.md)).
+For example, `PRIOR = (1-20, a1, lnorm, mu_a, sd_a)` with
+`HYPER = (mu_a, none), (sd_a, none)` shrinks the 20 slopes toward a
+common estimated centre by an amount estimated from the data. The prior
+means are updated to their conditional posterior mode and the SDs by a
+marginal (empirical Bayes) EM step after each M-step; item standard
+errors treat the final hyperparameter values as fixed.
+
 ## Convergence for quadrature methods
 
 Unrestricted full-information factor analysis is known to have problems
@@ -2673,13 +2686,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.174  0.036  0.042  0.079  0.000  0.000 
+#>  0.158  0.024  0.042  0.076  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.120  0.022  0.042  0.040  0.000  0.001 
+#>  0.131  0.041  0.038  0.039  0.000  0.000 
 
 mod2 <- mirt(data, 2, optimizer = 'NR')
 # difficulty converging with reduced quadpts, reduce TOL

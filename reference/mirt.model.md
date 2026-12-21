@@ -131,10 +131,10 @@ variance parameter (`COV_11`) to 1.5:
 `START = (GROUP, COV_11, 1.5)`
 
 **Named arguments.** Each entry of the bracketed keywords
-(`CONSTRAIN, CONSTRAINB, START, LBOUND, UBOUND, FIXED, FREE, PRIOR`) may
-also be written with named arguments, which are matched the same way R
-matches the arguments of a function call. For example, the following are
-equivalent:
+(`CONSTRAIN, CONSTRAINB, START, LBOUND, UBOUND, FIXED, FREE, PRIOR, HYPER`)
+may also be written with named arguments, which are matched the same way
+R matches the arguments of a function call. For example, the following
+are equivalent:
 
 `PRIOR = (1-10, a1, norm, 0, 1)`
 
@@ -161,6 +161,12 @@ The arguments of each keyword, in positional order, are
   `prior=lnorm`, and `alpha, beta` for `prior=beta` and `prior=expbeta`
   (`alpha` and `beta` are the `shape1` and `shape2` arguments of
   [`dbeta`](https://rdrr.io/r/stats/Beta.html))
+
+- `HYPER`:
+
+  `name, prior`, followed by the arguments of the chosen hyperprior:
+  none for `prior=none`, `mean, sd` for `prior=norm`, and `shape, scale`
+  for `prior=invgamma`
 
 Arguments are matched by exact name first, then by unique partial name
 (e.g., `par=a1` or `s=1` for `sd`), and any remaining unnamed values
@@ -242,7 +248,70 @@ form.
   applying the function
   [`plogis`](https://rdrr.io/r/stats/Logistic.html) to the input value
   (note, this is specifically for applying a beta prior to the
-  lower-bound parameters in 3/4PL models)
+  lower-bound parameters in 3/4PL models). Note that the beta prior
+  specification focuses on the mode of the beta distribution centered
+  around the value \\\frac{\alpha}{(\alpha + \beta)}\\ rather than the
+  mean; for the mean of the beta distribution specify `alpha + 1` and
+  `beta + 1` instead
+
+  For the `norm` and `lnorm` priors the mean and SD values may also be
+  names (beginning with a letter), such as
+  `PRIOR = (1-20, a1, lnorm, mu_a, sd_a)`. Each name is a hyperparameter
+  that is estimated with the model, and must be declared in `HYPER` (see
+  below). The same name used in several entries, items, or groups refers
+  to one shared hyperparameter
+
+- HYPER:
+
+  A bracketed, comma separated list declaring the hyperparameters used
+  by hierarchical priors in `PRIOR`, along with their hyperpriors. The
+  input format is `HYPER = (name, priorType, val1, val2)` or, with named
+  arguments, `HYPER = (name=..., prior=..., ...)`. Supported hyperpriors
+  are `none` (flat; no values), `norm` with arguments `mean, sd` (for
+  hyperparameters used as prior means), and `invgamma` with arguments
+  `shape, scale`, an inverse-gamma distribution on the squared SD (for
+  hyperparameters used as prior SDs). For example,
+
+  `PRIOR = (items=1-20, parname=a1, prior=lnorm, meanlog=mu_a, sdlog=sd_a)`
+
+  `HYPER = (name=mu_a, prior=norm, mean=0, sd=1), (name=sd_a, prior=none)`
+
+  shrinks the log-slopes toward a common estimated mean, with an
+  estimated spread. `HYPER` applies to all groups, and cannot be given
+  group brackets; group-specific hyperparameters are obtained by using
+  different names in group-specific `PRIOR [group] = ...` entries.
+
+  Hierarchical priors are available with the EM-based estimation methods
+  (`method = 'EM', 'QMCEM', 'MCEM', 'AQEM'`). Within each EM cycle the
+  items use the current hyperparameter values as fixed priors. After
+  each M-step the prior means are updated to their conditional posterior
+  mode (the precision-weighted average of the linked parameters, on the
+  log scale for `lnorm`), and the prior SDs with the marginal (empirical
+  Bayes) EM update \$\$\hat\sigma^2 = \frac{\sum_k \[(z_k - \mu_k)^2 +
+  V_k\] + 2\beta}{K + 2\alpha + 2},\$\$ where \\z_k\\ are the \\K\\
+  linked parameters, \\V_k\\ their posterior variances obtained from the
+  item Hessians, and \\\alpha, \beta\\ the shape and scale of an
+  inverse-gamma hyperprior (\\\alpha = -1, \beta = 0\\ for `none`). The
+  joint posterior mode is not used for the SDs because it is at 0. When
+  the linked parameters vary no more than their sampling error suggests,
+  the marginal estimate of an SD is itself 0; a warning is then given,
+  and fixing the SD or using an `invgamma` hyperprior is recommended.
+  Standard errors of the item parameters treat the final hyperparameter
+  values as fixed (empirical Bayes plug-in), and are therefore slightly
+  optimistic; standard errors of the hyperparameters are not computed.
+  Estimated hyperparameters count as estimated parameters in the degrees
+  of freedom and information criteria, and the log-density of the
+  hyperpriors is included in the reported log-posterior.
+
+  The hyperparameters appear in `pars = 'values'` and
+  [`mod2values`](https://philchalmers.github.io/mirt/reference/mod2values.md)
+  as rows with `item = 'HYPER'` and `class = 'HyperPars'`, where the
+  starting values, `est`, and hyperpriors may be edited; the item rows
+  gain the columns `prior_1_hyper` and `prior_2_hyper` naming the linked
+  hyperparameters (the links themselves are always taken from the model
+  syntax). The estimates are returned in `coef(mod)$HYPER` and
+  `extract.mirt(mod, 'HYPER')`. Parameters with hierarchical priors
+  cannot also be in `CONSTRAIN`
 
 - LBOUND:
 
@@ -398,6 +467,17 @@ model$entries   # matched arguments as a list
 #> 
 #> 
 #> 
+
+## hierarchical priors: slopes shrink toward an estimated mean with an estimated SD,
+#  and the intercepts likewise
+s <- 'F = 1-10
+      PRIOR = (items=1-10, parname=a1, prior=lnorm, meanlog=mu_a, sdlog=sd_a),
+              (items=1-10, parname=d,  prior=norm,  mean=mu_d,    sd=sd_d)
+      HYPER = (name=mu_a, prior=norm, mean=0, sd=1),
+              (name=sd_a, prior=none), (name=mu_d, prior=none), (name=sd_d, prior=none)'
+model <- mirt.model(s)
+# mod <- mirt(dat, model)
+# coef(mod)$HYPER
 
 
 ## constrain various items slopes and intercepts across groups for use in multipleGroup(),

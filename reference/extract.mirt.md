@@ -184,6 +184,13 @@ Objects which can be extracted from mirt objects include:
 
   number of freely estimated parameters
 
+- HYPER:
+
+  named vector of the hyperparameter values of hierarchical priors
+  (`HYPER` in
+  [`mirt.model`](https://philchalmers.github.io/mirt/reference/mirt.model.md)),
+  or `NULL` when none were used
+
 - parvec:
 
   vector containing uniquely estimated parameters

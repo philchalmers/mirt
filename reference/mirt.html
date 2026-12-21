@@ -837,6 +837,20 @@ that ranges from negative infinity to positive infinity, such as the normally di
 prior via the <code>'norm'</code> input (see <code><a href="mirt.model.html">mirt.model</a></code>).</p>
     </div>
     <div class="section level2">
+    <h2 id="hierarchical-priors">Hierarchical priors<a class="anchor" aria-label="anchor" href="#hierarchical-priors"></a></h2>
+
+
+
+<p>With the EM-based methods the means and SDs of <code>norm</code> and <code>lnorm</code> priors may be
+estimated rather than fixed, by naming them in <code>PRIOR</code> and declaring the names in
+<code>HYPER</code> (see <code><a href="mirt.model.html">mirt.model</a></code>). For example,
+<code>PRIOR = (1-20, a1, lnorm, mu_a, sd_a)</code> with <code>HYPER = (mu_a, none), (sd_a, none)</code>
+shrinks the 20 slopes toward a common estimated centre by an amount estimated from the data.
+The prior means are updated to their conditional posterior mode and the SDs by a marginal
+(empirical Bayes) EM step after each M-step; item standard errors treat the final
+hyperparameter values as fixed.</p>
+    </div>
+    <div class="section level2">
     <h2 id="convergence-for-quadrature-methods">Convergence for quadrature methods<a class="anchor" aria-label="anchor" href="#convergence-for-quadrature-methods"></a></h2>
 
 
@@ -2369,13 +2383,13 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod1</span>, <span class="st">'time'</span><span class="op">)</span> <span class="co">#time elapsed for each estimation component</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.174  0.036  0.042  0.079  0.000  0.000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.158  0.024  0.042  0.076  0.000  0.000 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># optionally use Newton-Raphson for (generally) faster convergence in the M-step's</span></span></span>
 <span class="r-in"><span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, optimizer <span class="op">=</span> <span class="st">'NR'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod1</span>, <span class="st">'time'</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.120  0.022  0.042  0.040  0.000  0.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.131  0.041  0.038  0.039  0.000  0.000 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">mod2</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">2</span>, optimizer <span class="op">=</span> <span class="st">'NR'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># difficulty converging with reduced quadpts, reduce TOL</span></span></span>

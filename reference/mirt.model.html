@@ -181,7 +181,7 @@ distribution. For example, to set the starting value of the variance
 parameter (<code>COV_11</code>) to 1.5:</p>
 <p><code>START = (GROUP, COV_11, 1.5)</code></p>
 <p><strong>Named arguments.</strong> Each entry of the bracketed keywords
-(<code>CONSTRAIN, CONSTRAINB, START, LBOUND, UBOUND, FIXED, FREE, PRIOR</code>)
+(<code>CONSTRAIN, CONSTRAINB, START, LBOUND, UBOUND, FIXED, FREE, PRIOR, HYPER</code>)
 may also be written with named arguments, which are matched the same way R
 matches the arguments of a function call. For example, the following are equivalent:</p>
 <p><code>PRIOR = (1-10, a1, norm, 0, 1)</code></p>
@@ -201,6 +201,11 @@ matches the arguments of a function call. For example, the following are equival
     <code>alpha, beta</code> for <code>prior=beta</code> and <code>prior=expbeta</code>
     (<code>alpha</code> and <code>beta</code> are the <code>shape1</code> and <code>shape2</code> arguments of
     <code><a href="https://rdrr.io/r/stats/Beta.html" class="external-link">dbeta</a></code>)</p></dd>
+
+  <dt><code>HYPER</code></dt>
+<dd><p><code>name, prior</code>, followed by the arguments of the chosen hyperprior:
+    none for <code>prior=none</code>, <code>mean, sd</code> for <code>prior=norm</code>, and
+    <code>shape, scale</code> for <code>prior=invgamma</code></p></dd>
 
 
 </dl><p>Arguments are matched by exact name first, then by unique partial name (e.g., <code>par=a1</code> or
@@ -268,11 +273,59 @@ can be used as item specifications in either form.</p>
   <code>(items, beta, alpha, beta)</code> for beta, and <code>(items, expbeta, alpha, beta)</code>
   for the beta distribution after applying the
   function <code><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></code> to the input value (note, this is specifically for applying a beta
-  prior to the lower-bound parameters in 3/4PL models)</p></dd>
-. Note that the beta prior
+  prior to the lower-bound parameters in 3/4PL models). Note that the beta prior
   specification focuses on the mode of the beta distribution centered around
-  the value \frac{\alpha}{(\alpha + \beta)} rather than the mean; for the
-  mean of the beta distribution specify alpha + 1 and beta + 1 instead
+  the value \(\frac{\alpha}{(\alpha + \beta)}\) rather than the mean; for the
+  mean of the beta distribution specify <code>alpha + 1</code> and <code>beta + 1</code> instead</p>
+<p>For the <code>norm</code> and <code>lnorm</code> priors the mean and SD values may also be names
+  (beginning with a letter), such as <code>PRIOR = (1-20, a1, lnorm, mu_a, sd_a)</code>. Each name is a
+  hyperparameter that is estimated with the model, and must be declared in <code>HYPER</code> (see
+  below). The same name used in several entries, items, or groups refers to one shared
+  hyperparameter</p></dd>
+
+
+<dt>HYPER</dt>
+<dd><p>A bracketed, comma separated list declaring the hyperparameters used by
+  hierarchical priors in <code>PRIOR</code>, along with their hyperpriors. The input format is
+  <code>HYPER = (name, priorType, val1, val2)</code> or, with named arguments,
+  <code>HYPER = (name=..., prior=..., ...)</code>. Supported hyperpriors are <code>none</code>
+  (flat; no values), <code>norm</code> with arguments <code>mean, sd</code> (for hyperparameters used as
+  prior means), and <code>invgamma</code> with arguments <code>shape, scale</code>, an inverse-gamma
+  distribution on the squared SD (for hyperparameters used as prior SDs).
+  For example,</p>
+<p><code>PRIOR = (items=1-20, parname=a1, prior=lnorm, meanlog=mu_a, sdlog=sd_a)</code></p>
+<p><code>HYPER = (name=mu_a, prior=norm, mean=0, sd=1), (name=sd_a, prior=none)</code></p>
+<p>shrinks the log-slopes toward a common estimated mean, with an estimated spread.
+  <code>HYPER</code> applies to all groups, and cannot be given group brackets; group-specific
+  hyperparameters are obtained by using different names in group-specific
+  <code>PRIOR [group] = ...</code> entries.</p>
+<p>Hierarchical priors are available with the EM-based estimation methods
+  (<code>method = 'EM', 'QMCEM', 'MCEM', 'AQEM'</code>).
+  Within each EM cycle the items use the current hyperparameter values as fixed priors.
+  After each M-step the prior means are updated to their conditional posterior mode (the
+  precision-weighted average of the linked parameters, on the log scale for <code>lnorm</code>),
+  and the prior SDs with the marginal (empirical Bayes) EM update
+  $$\hat\sigma^2 = \frac{\sum_k [(z_k - \mu_k)^2 + V_k] + 2\beta}{K + 2\alpha + 2},$$
+  where \(z_k\) are the \(K\) linked parameters, \(V_k\) their posterior
+  variances obtained from the item Hessians, and \(\alpha, \beta\) the shape and scale
+  of an inverse-gamma hyperprior (\(\alpha = -1, \beta = 0\) for <code>none</code>). The joint
+  posterior mode is not used for the SDs because it is at 0. When the linked parameters vary
+  no more than their sampling error suggests, the marginal estimate of an SD is itself 0;
+  a warning is then given, and fixing the SD or using an <code>invgamma</code> hyperprior is
+  recommended. Standard errors of the
+  item parameters treat the final hyperparameter values as fixed (empirical Bayes plug-in),
+  and are therefore slightly optimistic; standard errors of the hyperparameters are not
+  computed. Estimated hyperparameters count as estimated parameters in the degrees of freedom
+  and information criteria, and the log-density of the hyperpriors is included in the
+  reported log-posterior.</p>
+<p>The hyperparameters appear in <code>pars = 'values'</code> and <code><a href="mod2values.html">mod2values</a></code> as rows
+  with <code>item = 'HYPER'</code> and <code>class = 'HyperPars'</code>, where the starting values,
+  <code>est</code>, and hyperpriors may be edited; the item rows gain the columns
+  <code>prior_1_hyper</code> and <code>prior_2_hyper</code> naming the linked hyperparameters (the links
+  themselves are always taken from the model syntax). The estimates are returned in
+  <code>coef(mod)$HYPER</code> and <code>extract.mirt(mod, 'HYPER')</code>.
+  Parameters with hierarchical priors cannot also be in <code>CONSTRAIN</code></p></dd>
+
 
 <dt>LBOUND</dt>
 <dd><p>A bracketed, comma separate list specifying lower bounds for estimated
@@ -423,6 +476,17 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co">## hierarchical priors: slopes shrink toward an estimated mean with an estimated SD,</span></span></span>
+<span class="r-in"><span><span class="co">#  and the intercepts likewise</span></span></span>
+<span class="r-in"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="st">'F = 1-10</span></span></span>
+<span class="r-in"><span><span class="st">      PRIOR = (items=1-10, parname=a1, prior=lnorm, meanlog=mu_a, sdlog=sd_a),</span></span></span>
+<span class="r-in"><span><span class="st">              (items=1-10, parname=d,  prior=norm,  mean=mu_d,    sd=sd_d)</span></span></span>
+<span class="r-in"><span><span class="st">      HYPER = (name=mu_a, prior=norm, mean=0, sd=1),</span></span></span>
+<span class="r-in"><span><span class="st">              (name=sd_a, prior=none), (name=mu_d, prior=none), (name=sd_d, prior=none)'</span></span></span>
+<span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">mirt.model</span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># mod &lt;- mirt(dat, model)</span></span></span>
+<span class="r-in"><span><span class="co"># coef(mod)$HYPER</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## constrain various items slopes and intercepts across groups for use in multipleGroup(),</span></span></span>
