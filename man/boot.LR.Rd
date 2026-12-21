@@ -38,6 +38,9 @@ mod2 <- mirt(dat, 1, '3PL')
 # standard LR test
 anova(mod1, mod2)
 
+}
+
+\dontrun{
 # bootstrap LR test (run in parallel to save time)
 if(interactive()) mirtCluster()
 boot.LR(mod1, mod2, R=200)

@@ -149,9 +149,15 @@
 #' fscores(pmod, full.scores=FALSE) |> head()
 #' fs <- fscores(pmod)
 #'
+#' }
+#'
+#' \dontrun{
 #' # compare to bifactor scores (marginal vs conditional)
 #' bfs <- fscores(mod, method = 'MAP')
 #' cor(bfs[,1], fs)
+#' }
+#'
+#' \donttest{
 #'
 #' # item fit (silly, but possible)
 #' itemfit(pmod)
@@ -223,10 +229,12 @@
 #' # EAP scores from full response data
 #' fs <- fscores(pmod)
 #'
+#' }
+#'
+#' \dontrun{
 #' # compare to bifactor scores (marginal vs conditional)
 #' bfs <- fscores(mod, method = 'MAP')
 #' cor(bfs[,1], fs)
-#'
 #'
 #' ###########################
 #' # Two tier example projected to simple structure

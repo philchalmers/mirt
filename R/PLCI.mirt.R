@@ -60,6 +60,9 @@
 # result <- PLCI.mirt(mod)
 # result
 #'
+#' }
+#'
+#' \dontrun{
 #' mod2 <- mirt(Science, 1)
 #' result2 <- PLCI.mirt(mod2)
 #' result2

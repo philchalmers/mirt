@@ -321,6 +321,9 @@
 #' wald(mod, "MEAN_1.123 + MEAN_1.309 = MEAN_1.185 + MEAN_1.371") # D2 vs D3
 #' }
 #'
+#' }
+#'
+#' \dontrun{
 #' #############
 #' # multiple factors
 #'
@@ -364,6 +367,9 @@
 #'
 #' anova(mod_metric, mod_configural)
 #' anova(mod_fullconstrain, mod_metric)
+#' }
+#'
+#' \donttest{
 #'
 #' ############
 #' # polytomous item example

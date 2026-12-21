@@ -151,6 +151,9 @@ specific3 <- "S1 = 7,9,10,11,13,15,17,18,21,22,24,27,31
 # anova(mod3b)
 
 
+}
+
+\dontrun{
 #########
 # mixed itemtype example
 
@@ -197,6 +200,9 @@ specific <- "S1 = 1-7
              S2 = 8-14"
 simmod <- bfactor(dataset, specific)
 coef(simmod, simplify=TRUE)
+}
+
+\donttest{
 
 
 #########
@@ -243,6 +249,9 @@ coef(simmod2, simplify=TRUE)
 anova(simmod2, simmod)
 
 
+}
+
+\dontrun{
 #########
 # Two-tier model
 

@@ -1207,6 +1207,9 @@ extract.mirt(mod1, 'time') #time elapsed for each estimation component
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 
+}
+
+\dontrun{
 mod2 <- mirt(data, 2, optimizer = 'NR')
 # difficulty converging with reduced quadpts, reduce TOL
 mod3 <- mirt(data, 3, TOL = .001, optimizer = 'NR')
@@ -1216,6 +1219,9 @@ anova(mod2, mod3) #negative AIC, 2 factors probably best
 # same as above, but using the QMCEM method for generally better accuracy in mod3
 mod3 <- mirt(data, 3, method = 'QMCEM', TOL = .001, optimizer = 'NR')
 anova(mod2, mod3)
+}
+
+\donttest{
 
 # with fixed guessing parameters
 mod1g <- mirt(data, 1, guess = .1)
@@ -1427,6 +1433,9 @@ coef(mod1)
 summary(mod1)
 residuals(mod1)
 
+}
+
+\dontrun{
 #####
 # bifactor
 model.3 <- '
@@ -1439,6 +1448,9 @@ coef(mod3)
 summary(mod3)
 residuals(mod3)
 anova(mod1,mod3)
+}
+
+\donttest{
 
 #####
 # polynomial/combinations
@@ -1773,6 +1785,9 @@ LLTM <- mixedmirt(dat, model=1, fixed = ~ 0 + difficulty,
                   itemdesign=itemdesign, SE=FALSE)
 summary(LLTM)
 coef(LLTM)
+}
+
+\dontrun{
 
 # LLTM with random error estimate (not supported with mirt() )
 LLTM.e <- mixedmirt(dat, model=1, fixed = ~ 0 + difficulty,

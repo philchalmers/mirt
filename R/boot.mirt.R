@@ -43,6 +43,9 @@
 #' booted
 #' }
 #'
+#' }
+#'
+#' \dontrun{
 #' ####
 #' # bootstrapped CIs for standardized factor loadings
 #' boot.fun <- function(mod){

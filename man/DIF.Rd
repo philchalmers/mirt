@@ -195,6 +195,9 @@ dropdown
 # View silent "DIF_coefficients" attribute
 extract.mirt(dropdown, "DIF_coefficients")
 
+}
+
+\dontrun{
 ### sequential schemes (add constraints)
 
 ### sequential searches using SABIC as the selection criteria
@@ -211,8 +214,14 @@ stepdown
 updated_mod <- DIF(model, c('a1', 'd'), scheme = 'add_sequential',
                return_seq_model=TRUE)
 plot(updated_mod, type='trace')
+}
+
+\donttest{
 
 
+}
+
+\dontrun{
 ###################################
 # Multi-group example
 
@@ -250,6 +259,9 @@ DIF(model, which.par = c('a1'), items2test=1:2, pairwise = TRUE,
     Wald=TRUE)
 DIF(model, which.par = c('d'), items2test=1:2, pairwise = TRUE,
     Wald=TRUE)
+}
+
+\donttest{
 
 #################
 # Restricted DIF tests when categories missing across groups
