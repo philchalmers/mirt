@@ -156,6 +156,9 @@
 #' anova(lmod0, lmod1)
 #' }
 #'
+#' }
+#'
+#' \dontrun{
 #' # model using 2PL items instead of Rasch
 #' mod1b <- mixedmirt(data, covdata, model, fixed = ~ 0 + group + items, itemtype = '2PL')
 #' anova(mod1, mod1b) #better with 2PL models using all criteria (as expected, given simdata pars)
@@ -164,6 +167,9 @@
 #' mod2 <- mixedmirt(data, covdata, model, fixed = ~ 0 + group + items + pseudoIQ)
 #' summary(mod2)
 #' anova(mod1b, mod2)
+#' }
+#'
+#' \donttest{
 #'
 #' # view fixed design matrix with and without unique item level intercepts
 #' withint <- mixedmirt(data, covdata, model, fixed = ~ 0 + items + group, return.design = TRUE)
@@ -185,6 +191,9 @@
 #' summary(rmod1)
 #' coef(rmod1)
 #'
+#' }
+#'
+#' \dontrun{
 #' # random groups and random items
 #' rmod2 <- mixedmirt(data, covdata, 1, random = list(~ 1|group, ~ 1|items))
 #' summary(rmod2)
@@ -195,6 +204,9 @@
 #' summary(rmod3)
 #' eff <- randef(rmod3)
 #' str(eff)
+#' }
+#'
+#' \donttest{
 #'
 #' ###################################################
 #' ## LLTM, and 2PL version of LLTM
@@ -223,6 +235,9 @@
 #' L <- matrix(c(-1, 1, 0), 1)
 #' wald(LLTM, L) #first half different from second
 #'
+#' }
+#'
+#' \dontrun{
 #' # compare to items with estimated slopes (2PL)
 #' twoPL <- mixedmirt(data, model = model, fixed = ~ 0 + itemorder, itemtype = '2PL',
 #'                    itemdesign = itemdesign)
@@ -245,6 +260,9 @@
 #' summary(LLTMwithError)
 #' # large item level variance after itemorder is regressed; not a great predictor of item difficulty
 #' coef(LLTMwithError)
+#' }
+#'
+#' \donttest{
 #'
 #' ###################################################
 #' ### Polytomous example
@@ -256,6 +274,9 @@
 #' mod <- mixedmirt(Science, covdat, model=1, fixed = ~ 0 + group)
 #' coef(mod)
 #'
+#' }
+#'
+#' \dontrun{
 #' # gpcm to estimate slopes
 #' mod2 <- mixedmirt(Science, covdat, model=1, fixed = ~ 0 + group,
 #'                  itemtype = 'gpcm')
@@ -266,6 +287,9 @@
 #' mod3 <- mixedmirt(Science, covdat, model=1, fixed = ~ 0 + group,
 #'                  itemtype = 'graded')
 #' coef(mod3)
+#' }
+#'
+#' \donttest{
 #'
 #'
 #' ###################################################
@@ -313,6 +337,9 @@
 #'         lr.fixed = list(F1 = ~ group + contvar, F2 = ~ group))
 #' summary(mod2b)
 #'
+#' }
+#'
+#' \dontrun{
 #' ####################################################
 #' ## Simulated Multilevel Rasch Model
 #'

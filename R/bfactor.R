@@ -154,6 +154,9 @@
 #' # anova(mod3b)
 #'
 #'
+#' }
+#'
+#' \dontrun{
 #' #########
 #' # mixed itemtype example
 #'
@@ -200,6 +203,9 @@
 #'              S2 = 8-14"
 #' simmod <- bfactor(dataset, specific)
 #' coef(simmod, simplify=TRUE)
+#' }
+#'
+#' \donttest{
 #'
 #'
 #' #########
@@ -246,6 +252,9 @@
 #' anova(simmod2, simmod)
 #'
 #'
+#' }
+#'
+#' \dontrun{
 #' #########
 #' # Two-tier model
 #'

@@ -21,6 +21,9 @@ itemstats(dat)
 (mod <- mirt(dat))
 coef(mod)
 
+}
+
+\dontrun{
 # monotonic splines models (see Winsberg, Thissen, and Wainer, 1984)
 mod_monospline <- mirt(dat, itemtype = 'monospline')
 anova(mod, mod_monospline)

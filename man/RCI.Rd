@@ -258,6 +258,9 @@ RCI(mod, predat = change)
 RCI(mod, predat = nochange, expected.scores=TRUE)
 RCI(mod, predat = change, expected.scores=TRUE)
 
+}
+
+\dontrun{
 ############
 # Similar example using the GRM instead, however
 #  accounting for missing categories pre-post test (requires

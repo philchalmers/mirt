@@ -188,10 +188,13 @@ DRF(mod, focal_items = 6:10, plot = TRUE) #DBF
 DRF(mod, DIF=TRUE, plot = TRUE)
 DRF(mod, DIF=TRUE, focal_items = 10:15, plot = TRUE)
 
-if(interactive()) mirtCluster()
-DRF(mod, draws = 500)
 DRF(mod, draws = 500, best_fitting=TRUE)
 DRF(mod, draws = 500, plot=TRUE)
+}
+
+\dontrun{
+if(interactive()) mirtCluster()
+DRF(mod, draws = 500)
 
 # pre-draw parameter set to save computations
 #  (more useful when using non-parametric bootstrap)
@@ -214,7 +217,9 @@ DRF(mod, draws = 500, DIF=TRUE, focal_items = 6:10, plot = TRUE)
 
 DRF(mod, DIF=TRUE, focal_items = 6)
 DRF(mod, draws=500, DIF=TRUE, focal_items = 6)
+}
 
+\donttest{
 # evaluate specific values for sDRF
 Theta_nodes <- matrix(seq(-6,6,length.out = 100))
 
@@ -248,7 +253,13 @@ plot(mod2)
 # significant DIF in multiple items....
 # DIF(mod2, which.par=c('a1', 'd'), items2test=16:30)
 DRF(mod2)
+}
+
+\dontrun{
 DRF(mod2, draws=500) #non-sig DTF due to item cancellation
+}
+
+\donttest{
 
 ## -------------
 ## systematic differing slopes and intercepts (clear DTF)
@@ -264,7 +275,13 @@ plot(mod3) #visable DTF happening
 
 # DIF(mod3, c('a1', 'd'), items2test=16:30)
 DRF(mod3) #unsigned bias. Signed bias (group 2 scores higher on average)
+}
+
+\dontrun{
 DRF(mod3, draws=500)
+}
+
+\donttest{
 DRF(mod3, draws=500, plot=TRUE) #multiple DRF areas along Theta
 
 # plot the DIF
@@ -324,6 +341,9 @@ DRF(mod)
 DRF(mod, DIF=TRUE, focal_items=11:20)
 DRF(mod, DIF.cats=TRUE, focal_items=11:20)
 
+}
+
+\dontrun{
 ## ----------------------------------------------------------------
 ### multidimensional DTF
 

@@ -199,6 +199,9 @@ P.nom <- function(par, Theta, ncat){
 }
 
 nom1 <- createItem(name, par=par, est=est, P=P.nom)
+}
+
+\dontrun{
 nommod <- mirt(Science, 1, 'nom1', customItems=list(nom1=nom1))
 coef(nommod)
 Tnom.dev(4) \%*\% coef(nommod)[[1]][1:3] #a

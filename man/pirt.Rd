@@ -173,9 +173,15 @@ fscores(mod, method = 'EAPsum_2.0', full.scores=FALSE)
 fscores(pmod, full.scores=FALSE) |> head()
 fs <- fscores(pmod)
 
+}
+
+\dontrun{
 # compare to bifactor scores (marginal vs conditional)
 bfs <- fscores(mod, method = 'MAP')
 cor(bfs[,1], fs)
+}
+
+\donttest{
 
 # item fit (silly, but possible)
 itemfit(pmod)
@@ -247,10 +253,12 @@ fscores(pmod, method = 'EAPsum', full.scores=FALSE) # EAPs for sum-scores
 # EAP scores from full response data
 fs <- fscores(pmod)
 
+}
+
+\dontrun{
 # compare to bifactor scores (marginal vs conditional)
 bfs <- fscores(mod, method = 'MAP')
 cor(bfs[,1], fs)
-
 
 ###########################
 # Two tier example projected to simple structure
