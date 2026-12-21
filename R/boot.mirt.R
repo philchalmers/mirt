@@ -153,7 +153,7 @@ boot.mirt <- function(x, R = 100, boot.fun = NULL, technical = NULL, ...){
     boots$call <- match.call()
     if(!is.null(DTF)) return(boots)
     names(boots$t0) <- paste(paste(structure$item[structure$est],
-                             structure$name[structure$est], sep='.'),
+                             structure$parname[structure$est], sep='.'),
                              structure$parnum[structure$est], sep='_')
     return(boots)
 }

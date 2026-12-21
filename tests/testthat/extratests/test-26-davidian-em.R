@@ -13,7 +13,7 @@ test_that('Davidian EM is monotone and ends at a stationary point', {
         expect_true(extract.mirt(mod, 'logLik') > extract.mirt(mirt(dat, 1, verbose = FALSE), 'logLik') + 5)
         # the observed log-likelihood is stationary in the density parameters
         sv <- mod2values(mod)
-        est <- which(sv$est & grepl('PHI_', sv$name))
+        est <- which(sv$est & grepl('PHI_', sv$parname))
         ll <- function(p){
             sv2 <- sv; sv2$value[est] <- p
             extract.mirt(mirt(dat, 1, dentype = dentype, pars = sv2, TOL = NaN,

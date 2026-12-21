@@ -21,8 +21,8 @@ test_that('E-step likelihood underflow (long tests)', {
     dat <- simdata(matrix(rep(4, J)), matrix(d), 100, itemtype='dich')
     dat[1L, ] <- as.integer(d < 0)
     sv <- mirt(dat, 1, pars='values')
-    sv$value[sv$name == 'a1'] <- 4
-    sv$value[sv$name == 'd'] <- d
+    sv$value[sv$parname == 'a1'] <- 4
+    sv$value[sv$parname == 'd'] <- d
     sv$est <- FALSE
 
     mod <- mirt(dat, 1, pars=sv, verbose=FALSE)
@@ -47,8 +47,8 @@ test_that('E-step likelihood underflow (long tests)', {
     covdata <- data.frame(X=rep(0:1, 50))
     sv2 <- mirt(dat, 1, pars='values', covdata=covdata, formula=~X)
     pick <- sv2$item %in% colnames(dat)
-    sv2$value[pick & sv2$name == 'a1'] <- 4
-    sv2$value[pick & sv2$name == 'd'] <- d
+    sv2$value[pick & sv2$parname == 'a1'] <- 4
+    sv2$value[pick & sv2$parname == 'd'] <- d
     sv2$est <- FALSE
     mod2 <- mirt(dat, 1, pars=sv2, covdata=covdata, formula=~X, verbose=FALSE)
     expect_true(is.finite(logLik(mod2)))

@@ -1221,7 +1221,7 @@
 #' # Constrain all slopes to be equal with the constrain = list() input or mirt.model() syntax
 #' # first obtain parameter index
 #' values <- mirt(Science,1, pars = 'values')
-#' values #note that slopes are numbered 1,5,9,13, or index with values$parnum[values$name == 'a1']
+#' values #note that slopes are numbered 1,5,9,13, or index with values$parnum[values$parname == 'a1']
 #' (pmod1_equalslopes <- mirt(Science, 1, constrain = list(c(1,5,9,13))))
 #' coef(pmod1_equalslopes)
 #'
@@ -1380,10 +1380,10 @@
 #' subset(sv, item == 'Item.1') # item.1 parameters
 #'
 #' # put weak priors on t and d parameters in whole test
-#' pick <- sv$class == 'mcm' & sv$est & grepl('^[td][0-9]', sv$name)
+#' pick <- sv$class == 'mcm' & sv$est & grepl('^[td][0-9]', sv$parname)
 #' sv$prior.type[pick] <- 'norm'
 #' sv$prior_1[pick] <- 0
-#' sv$prior_2[pick] <- ifelse(substr(sv$name[pick], 1, 1) == 't', 1, 2)
+#' sv$prior_2[pick] <- ifelse(substr(sv$parname[pick], 1, 1) == 't', 1, 2)
 #'
 #' mcmmod <- mirt(scoredSAT12, 1, itemtype, key=key, pars=sv)
 #' coef(mcmmod, simplify=TRUE)

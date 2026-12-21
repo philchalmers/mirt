@@ -9,8 +9,8 @@ test_that('lagrange() DIF score tests match an independent computation', {
     mod <- multipleGroup(dat, 1, group, verbose=FALSE, TOL=1e-8,
                          invariance=c(colnames(dat), 'free_means', 'free_var'))
     v <- mod2values(mod)
-    pd <- v$parnum[v$item == 'Item_1' & v$name == 'd' & v$group == 'G2']
-    pa <- v$parnum[v$item == 'Item_1' & v$name == 'a1' & v$group == 'G2']
+    pd <- v$parnum[v$item == 'Item_1' & v$parname == 'd' & v$group == 'G2']
+    pa <- v$parnum[v$item == 'Item_1' & v$parname == 'a1' & v$group == 'G2']
 
     # each element of a parnum list is its own hypothesis
     joint <- lagrange(mod, list(pa, pd))

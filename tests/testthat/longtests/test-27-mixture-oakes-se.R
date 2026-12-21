@@ -32,7 +32,7 @@ test_that('supplied latent mean starts are kept with free_means', {
     group <- rep(c('a', 'b'), each = 500)
     inv <- c(colnames(dat), 'free_means', 'free_var')
     sv <- multipleGroup(dat, 1, group = group, invariance = inv, pars = 'values')
-    sv$value[sv$group == 'b' & sv$name == 'MEAN_1'] <- 0.37
+    sv$value[sv$group == 'b' & sv$parname == 'MEAN_1'] <- 0.37
     mod <- multipleGroup(dat, 1, group = group, invariance = inv, pars = sv, TOL = NaN,
                          verbose = FALSE)
     expect_equal(unname(coef(mod)$b$GroupPars[1L]), 0.37)

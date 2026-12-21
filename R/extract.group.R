@@ -47,7 +47,7 @@ extract.group <- function(x, group){
     }
     vals <- mod2values(x)
     vals <- vals[vals$group == groupNames[group], ]
-    vals <- vals[vals$name != 'PI',]
+    vals <- vals[vals$parname != 'PI',]
     dat <- extract.mirt(x, 'data')
     nfact <- extract.mirt(x, 'nfact')
     K <- extract.mirt(x, 'K')

@@ -71,7 +71,7 @@ result2
 
 # only estimate CI's slopes
 sv <- m2v(mod2)
-parnum <- sv$parnum[sv$name == 'a1']
+parnum <- sv$parnum[sv$parname == 'a1']
 result3 <- PLCI.mirt(mod2, parnum)
 result3
 

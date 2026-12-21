@@ -515,7 +515,7 @@ DRF <- function(mod, draws = NULL, focal_items = 1L:extract.mirt(mod, 'nitems'),
     if(length(type) > 1L && (plot || !is.null(Theta_nodes)))
         stop('Multiple type arguments cannot be combined with plot or Theta_nodes arguments', call.=FALSE)
     m2v <- mod2values(mod)
-    is_logit <- m2v$name %in% c('g', 'u')
+    is_logit <- m2v$parname %in% c('g', 'u')
     longpars <- do.call(c, lapply(1L:length(groupNames), function(ind)
         do.call(c, lapply(mod@ParObjects$pars[[ind]]@ParObjects$pars, function(x) x@par))))
     whc_grp <- which(groupNames %in% groups2test)
@@ -819,7 +819,7 @@ draw_parameters <- function(mod, draws, method = c('parametric', 'boostrap'),
     shortpars <- mod@Internals$shortpars
     m2v <- mod2values(mod)
     longpars <- m2v$value
-    logits <- m2v$name %in% c('g', 'u')
+    logits <- m2v$parname %in% c('g', 'u')
     lbound <- m2v$lbound
     ubound <- m2v$ubound
     longpars[logits] <- logit(longpars[logits])

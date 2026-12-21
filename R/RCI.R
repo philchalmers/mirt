@@ -142,7 +142,7 @@
 #'
 #' # (optional) setup mod_post to have medium effect size change (d = 0.5)
 #' sv <- m2v(mod_pre)
-#' sv$value[sv$name == 'MEAN_1'] <- 0.5
+#' sv$value[sv$parname == 'MEAN_1'] <- 0.5
 #' mod_post <- mirt(Science, pars=sv, TOL=NA)
 #'
 #' # only use pre-test model for scoring

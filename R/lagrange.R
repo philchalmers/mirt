@@ -29,7 +29,7 @@
 #' (values <- m2v(mod))
 #'
 #' # test all fixed slopes individually
-#' parnum <- values$parnum[values$name == 'a1']
+#' parnum <- values$parnum[values$parname == 'a1']
 #' lagrange(mod, parnum)
 #'
 #' # compare to LR test for first two slopes
@@ -82,8 +82,8 @@
 #' values <- m2v(mod_baseline)
 #' (i1 <- values[values$item == 'Item_1', ])     # inspect parnum for this item
 #'
-#' parnum_a1 <- i1$parnum[i1$name == 'a1' & i1$group == 'Focal']
-#' parnum_d  <- i1$parnum[i1$name == 'd'& i1$group == 'Focal']
+#' parnum_a1 <- i1$parnum[i1$parname == 'a1' & i1$group == 'Focal']
+#' parnum_d  <- i1$parnum[i1$parname == 'd'& i1$group == 'Focal']
 #'
 #' # joint 2-df score test: does freeing both a1 and d for Item_1 in the
 #' # focal group improve fit relative to the constrained baseline?
@@ -164,7 +164,7 @@ lagrange <- function(mod, parnum, SE.type = 'Oakes', type = 'Richardson', ...){
         sv$const[sv$const %in% names(ctab)[ctab == 1L]] <- 'none'
         sv2 <- sv
         sv2$est[pn] <- TRUE
-        nms <- paste0(as.character(sv2$name[pn]), '.', pn)
+        nms <- paste0(as.character(sv2$parname[pn]), '.', pn)
         info_args <- c(list(data=dat, model=model, pars=sv2, TOL=NaN, SE=TRUE, SE.type=SE.type,
                             large=large, technical=list(infoAsVcov=TRUE, warn=FALSE),
                             verbose=FALSE), settings)

@@ -12,6 +12,13 @@ m2v(x)
 \arguments{
 \item{x}{an estimated model x from the mirt package}
 }
+\value{
+a \code{data.frame} (of class \code{'mirt_values'}) with one row per parameter. The
+  parameter names are in the \code{parname} column, which was called \code{name} in earlier
+  versions of \code{mirt}; \code{name} still works as a deprecated alias
+  (e.g., \code{values$name}), with a warning, and \code{pars} inputs saved with the old
+  column name are still accepted
+}
 \description{
 Given an estimated model from any of mirt's model fitting functions this function will convert
 the model parameters into the design data frame of starting values and other parameter

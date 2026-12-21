@@ -22,9 +22,9 @@ test_that('nominal model with default anchors reaches the ML solution', {
 
     # same model with a1 = 1 and the last ak free (slopes estimated directly)
     sv <- mirt(dat, 1, 'nominal', pars='values')
-    sv$value[sv$name == 'a1'] <- 1
-    sv$est[sv$name == 'a1'] <- FALSE
-    sv$est[sv$name == paste0('ak', K - 1)] <- TRUE
+    sv$value[sv$parname == 'a1'] <- 1
+    sv$est[sv$parname == 'a1'] <- FALSE
+    sv$est[sv$parname == paste0('ak', K - 1)] <- TRUE
     mod2 <- mirt(dat, 1, 'nominal', pars=sv, verbose=FALSE)
     expect_true(abs(logLik(mod) - logLik(mod2)) < 1e-3)
     expect_true(abs(logLik(mod) - logLik(mod3)) < 1e-2)

@@ -741,32 +741,13 @@ UpdateConstrain <- function(pars, constrain, invariance, nfact, nLambdas, J, ngr
             groupsPicked <- which(groupNames %in% groupsPicked)
             input <- model$x[row,2L]
             if(model$x[row,1L] == 'CONSTRAIN'){
-                elements <- strsplit(input, '\\),\\(')[[1L]]
-                elements <- gsub('\\(', replacement='', x=elements)
-                elements <- gsub('\\)', replacement='', x=elements)
-                esplit <- strsplit(elements, ',')
-                esplit <- lapply(esplit, function(x){
-                                newx <- c()
-                                if(length(x) < 2L)
-                                    stop('CONTRAIN = ... has not been supplied enough arguments', call.=FALSE)
-                                for(i in seq_len(length(x)-1L)){
-                                    if(grepl('-', x[i])){
-                                        tmp <- as.numeric(strsplit(x[i], '-')[[1L]])
-                                        newx <- c(newx, tmp[1L]:tmp[2L])
-                                    } else newx <- c(newx, x[i])
-                                }
-                                x <- c(newx, x[length(x)])
-                                if(x[1L] == 'GROUP') x[1L] <- J + 1L
-                                x
-                            })
+                esplit <- syntax_parse_keyword('CONSTRAIN', input)
                 for(i in seq_len(length(esplit))){
                     for(g in groupsPicked){
                         constr <- c()
                         p <- pars[[g]]
-                        sel <- suppressWarnings(
-                            as.numeric(esplit[[i]][seq_len(length(esplit[[i]]))]))
-                        picknames <- esplit[[i]][is.na(sel)]
-                        sel <- na.omit(sel)
+                        sel <- syntax_expand_items(esplit[[i]]$items, J, 'CONSTRAIN')
+                        picknames <- esplit[[i]]$parname
                         if(length(picknames) > 1L){
                             constr <- numeric(length(sel))
                             if(length(sel) == 1L){
@@ -792,27 +773,10 @@ UpdateConstrain <- function(pars, constrain, invariance, nfact, nLambdas, J, ngr
             } else if(model$x[row,1L] == 'CONSTRAINB'){
                 if(length(unique(groupNames)) == 1L)
                     stop('CONSTRAINB model argument not valid for single group models', call.=FALSE)
-                elements <- strsplit(input, '\\),\\(')[[1L]]
-                elements <- gsub('\\(', replacement='', x=elements)
-                elements <- gsub('\\)', replacement='', x=elements)
-                esplit <- strsplit(elements, ',')
-                esplit <- lapply(esplit, function(x){
-                    newx <- c()
-                    if(length(x) < 2L)
-                        stop('CONSTRAINB = ... has not been supplied enough arguments', call.=FALSE)
-                    for(i in seq_len(length(x)-1L)){
-                        if(grepl('-', x[i])){
-                            tmp <- as.numeric(strsplit(x[i], '-')[[1L]])
-                            newx <- c(newx, tmp[1L]:tmp[2L])
-                        } else newx <- c(newx, x[i])
-                    }
-                    x <- c(newx, x[length(x)])
-                    if(x[1L] == 'GROUP') x[1L] <- J + 1L
-                    x
-                })
+                esplit <- syntax_parse_keyword('CONSTRAINB', input)
                 for(i in seq_len(length(esplit))){
-                    pickname <- esplit[[i]][length(esplit[[i]])]
-                    sel <- as.numeric(esplit[[i]][seq_len(length(esplit[[i]])-1L)])
+                    pickname <- esplit[[i]]$parname
+                    sel <- syntax_expand_items(esplit[[i]]$items, J, 'CONSTRAINB')
                     for(j in sel){
                         constr <- c()
                         for(g in groupsPicked){
@@ -1003,192 +967,46 @@ UpdateParameters <- function(PrepList, model, groupNames){
             groupsPicked <- strsplit(model$x[row,'OptionalGroups'], split=',')[[1L]]
             groupsPicked <- which(groupNames %in% groupsPicked)
             input <- model$x[row,2L]
-            if(model$x[row,1L] == 'START'){
-                elements <- strsplit(input, '\\),\\(')[[1L]]
-                elements <- gsub('\\(', replacement='', x=elements)
-                elements <- gsub('\\)', replacement='', x=elements)
-                esplit <- strsplit(elements, ',')
-                esplit <- lapply(esplit, function(x){
-                    newx <- c()
-                    if(length(x) < 3L)
-                        stop('START = ... has not been supplied enough arguments', call.=FALSE)
-                    for(i in seq_len(length(x)-2L)){
-                        if(grepl('-', x[i])){
-                            tmp <- as.numeric(strsplit(x[i], '-')[[1L]])
-                            newx <- c(newx, tmp[1L]:tmp[2L])
-                        } else newx <- c(newx, x[i])
-                    }
-                    x <- c(newx, x[length(x)-1L], x[length(x)])
-                    x
-                })
-                esplit <- lapply(esplit, function(x){
-                    if(x[1] %in% groupNames){
-                        x[1] <- nitems + 1
-                    }
-                    x
-                })
-                picks <- lapply(esplit, function(x) as.integer(x[1L:(length(x)-2)]))
-                for(i in seq_len(length(picks))){
-                    for(gpick in groupsPicked){
-                        tmp <- pars[[gpick]][picks[[i]]]
-                        len <- length(esplit[[i]])
+            keyword <- model$x[row,1L]
+            if(!(keyword %in% c('START', 'FIXED', 'FREE', 'LBOUND', 'UBOUND', 'PRIOR'))) next
+            esplit <- syntax_parse_keyword(keyword, input)
+            for(i in seq_len(length(esplit))){
+                e <- esplit[[i]]
+                pick <- syntax_expand_items(e$items, nitems, keyword,
+                                            groupNames = if(keyword == 'START') groupNames)
+                for(gpick in groupsPicked){
+                    tmp <- pars[[gpick]][pick]
+                    if(keyword == 'START'){
                         tmp <- lapply(tmp, function(x, which, val){
                             if(which %in% c('g', 'u')) val <- qlogis(val)
                             x@par[names(x@est) == which] <- val
                             x
-                        }, which=esplit[[i]][len-1L], val = as.numeric(esplit[[i]][len]))
-                        pars[[gpick]][picks[[i]]] <- tmp
-                    }
-                }
-            } else if(model$x[row,1L] == 'FIXED'){
-                elements <- strsplit(input, '\\),\\(')[[1L]]
-                elements <- gsub('\\(', replacement='', x=elements)
-                elements <- gsub('\\)', replacement='', x=elements)
-                esplit <- strsplit(elements, ',')
-                esplit <- lapply(esplit, function(x){
-                    newx <- c()
-                    if(length(x) < 2L)
-                        stop('FIXED = ... has not been supplied enough arguments', call.=FALSE)
-                    for(i in seq_len(length(x)-1L)){
-                        if(grepl('-', x[i])){
-                            tmp <- as.numeric(strsplit(x[i], '-')[[1L]])
-                            newx <- c(newx, tmp[1L]:tmp[2L])
-                        } else newx <- c(newx, x[i])
-                    }
-                    x <- c(newx, x[length(x)])
-                    x
-                })
-                picks <- lapply(esplit, function(x) as.integer(x[1L:(length(x)-1L)]))
-                for(i in seq_len(length(picks))){
-                    for(gpick in groupsPicked){
-                        tmp <- pars[[gpick]][picks[[i]]]
-                        len <- length(esplit[[i]])
+                        }, which=e$parname, val = as.numeric(e$value))
+                    } else if(keyword == 'FIXED'){
                         tmp <- lapply(tmp, function(x, which){
                             x@est[names(x@est) == which] <- FALSE
                             x
-                        }, which=esplit[[i]][len])
-                        pars[[gpick]][picks[[i]]] <- tmp
-                    }
-                }
-            } else if(model$x[row,1L] == 'FREE'){
-                elements <- strsplit(input, '\\),\\(')[[1L]]
-                elements <- gsub('\\(', replacement='', x=elements)
-                elements <- gsub('\\)', replacement='', x=elements)
-                esplit <- strsplit(elements, ',')
-                esplit <- lapply(esplit, function(x){
-                    newx <- c()
-                    if(length(x) < 2L)
-                        stop('FREE = ... has not been supplied enough arguments', call.=FALSE)
-                    for(i in seq_len(length(x)-1L)){
-                        if(grepl('-', x[i])){
-                            tmp <- as.numeric(strsplit(x[i], '-')[[1L]])
-                            newx <- c(newx, tmp[1L]:tmp[2L])
-                        } else newx <- c(newx, x[i])
-                    }
-                    x <- c(newx, x[length(x)])
-                    x
-                })
-                picks <- lapply(esplit, function(x) as.integer(x[seq_len(length(x)-1L)]))
-                for(i in seq_len(length(picks))){
-                    for(gpick in groupsPicked){
-                        tmp <- pars[[gpick]][picks[[i]]]
-                        len <- length(esplit[[i]])
+                        }, which=e$parname)
+                    } else if(keyword == 'FREE'){
                         tmp <- lapply(tmp, function(x, which){
                             x@est[names(x@est) == which] <- TRUE
                             x
-                        }, which=esplit[[i]][len])
-                        pars[[gpick]][picks[[i]]] <- tmp
-                    }
-                }
-            } else if(model$x[row,1L] == 'LBOUND'){
-                elements <- strsplit(input, '\\),\\(')[[1L]]
-                elements <- gsub('\\(', replacement='', x=elements)
-                elements <- gsub('\\)', replacement='', x=elements)
-                esplit <- strsplit(elements, ',')
-                esplit <- lapply(esplit, function(x){
-                    newx <- c()
-                    if(length(x) < 3L)
-                        stop('LBOUND = ... has not been supplied enough arguments', call.=FALSE)
-                    for(i in seq_len(length(x)-2L)){
-                        if(grepl('-', x[i])){
-                            tmp <- as.numeric(strsplit(x[i], '-')[[1L]])
-                            newx <- c(newx, tmp[1L]:tmp[2L])
-                        } else newx <- c(newx, x[i])
-                    }
-                    x <- c(newx, x[length(x)-1L], x[length(x)])
-                    x
-                })
-                picks <- lapply(esplit, function(x) as.integer(x[1L:(length(x)-2)]))
-                for(i in seq_len(length(picks))){
-                    for(gpick in groupsPicked){
-                        tmp <- pars[[gpick]][picks[[i]]]
-                        len <- length(esplit[[i]])
+                        }, which=e$parname)
+                    } else if(keyword == 'LBOUND'){
                         tmp <- lapply(tmp, function(x, which, val){
                             if(which %in% c('g', 'u')) val <- qlogis(val)
                             x@lbound[names(x@est) == which] <- val
                             x
-                        }, which=esplit[[i]][len-1L], val = as.numeric(esplit[[i]][len]))
-                        pars[[gpick]][picks[[i]]] <- tmp
-                    }
-                }
-            } else if(model$x[row,1L] == 'UBOUND'){
-                elements <- strsplit(input, '\\),\\(')[[1L]]
-                elements <- gsub('\\(', replacement='', x=elements)
-                elements <- gsub('\\)', replacement='', x=elements)
-                esplit <- strsplit(elements, ',')
-                esplit <- lapply(esplit, function(x){
-                    newx <- c()
-                    if(length(x) < 3L)
-                        stop('UBOUND = ... has not been supplied enough arguments', call.=FALSE)
-                    for(i in seq_len(length(x)-2L)){
-                        if(grepl('-', x[i])){
-                            tmp <- as.numeric(strsplit(x[i], '-')[[1L]])
-                            newx <- c(newx, tmp[1L]:tmp[2L])
-                        } else newx <- c(newx, x[i])
-                    }
-                    x <- c(newx, x[length(x)-1L], x[length(x)])
-                    x
-                })
-                picks <- lapply(esplit, function(x) as.integer(x[1L:(length(x)-2)]))
-                for(i in seq_len(length(picks))){
-                    for(gpick in groupsPicked){
-                        tmp <- pars[[gpick]][picks[[i]]]
-                        len <- length(esplit[[i]])
+                        }, which=e$parname, val = as.numeric(e$value))
+                    } else if(keyword == 'UBOUND'){
                         tmp <- lapply(tmp, function(x, which, val){
                             if(which %in% c('g', 'u')) val <- qlogis(val)
                             x@ubound[names(x@est) == which] <- val
                             x
-                        }, which=esplit[[i]][len-1L], val = as.numeric(esplit[[i]][len]))
-                        pars[[gpick]][picks[[i]]] <- tmp
-                    }
-                }
-            } else if(model$x[row,1L] == 'PRIOR'){
-                input <- gsub(' ', replacement='', x=input)
-                elements <- strsplit(input, '\\),\\(')[[1L]]
-                elements <- gsub('\\(', replacement='', x=elements)
-                elements <- gsub('\\)', replacement='', x=elements)
-                esplit <- strsplit(elements, ',')
-                esplit <- lapply(esplit, function(x){
-                    newx <- c()
-                    if(length(x) < 5L)
-                        stop('PRIOR = ... has not been supplied enough arguments', call.=FALSE)
-                    for(i in seq_len(length(x)-2L)){
-                        if(grepl('-', x[i])){
-                            tmp <- as.numeric(strsplit(x[i], '-')[[1L]])
-                            newx <- c(newx, tmp[1L]:tmp[2L])
-                        } else newx <- c(newx, x[i])
-                    }
-                    x <- c(newx, x[length(x)-1L], x[length(x)])
-                    x
-                })
-                picks <- lapply(esplit, function(x) as.integer(x[1L:(length(x)-4L)]))
-                for(i in seq_len(length(picks))){
-                    for(gpick in groupsPicked){
-                        tmp <- pars[[gpick]][picks[[i]]]
-                        len <- length(esplit[[i]])
+                        }, which=e$parname, val = as.numeric(e$value))
+                    } else if(keyword == 'PRIOR'){
+                        pf <- mirt.model_prior_formals()[[e$prior]]
                         tmp <- lapply(tmp, function(x, name, type, val1, val2){
-                            if(!(type %in% c('norm', 'beta', 'lnorm', 'expbeta')))
-                                stop('Prior type specified in PRIOR = ... not available', call.=FALSE)
                             type <- switch(type, norm=1L, lnorm=2L, beta=3L, expbeta=4L, 0L)
                             which <- names(x@est) == name
                             if(!any(which)) stop('Parameter \'', name, '\' does not exist for respective item',
@@ -1209,12 +1027,12 @@ UpdateParameters <- function(PrepList, model, groupNames){
                                 x@ubound[which] <- 1
                             }
                             x
-                        }, name = esplit[[i]][len-3L],
-                        type = esplit[[i]][len-2L],
-                        val1 = as.numeric(esplit[[i]][len-1L]),
-                        val2 = as.numeric(esplit[[i]][len]))
-                        pars[[gpick]][picks[[i]]] <- tmp
+                        }, name = e$parname,
+                        type = e$prior,
+                        val1 = as.numeric(e[[pf[1L]]]),
+                        val2 = as.numeric(e[[pf[2L]]]))
                     }
+                    pars[[gpick]][pick] <- tmp
                 }
             }
         }
@@ -1382,10 +1200,10 @@ ReturnPars <- function(PrepList, itemnames, random, lrPars, clist, nclist,
         for(i in seq_len(length(nclist)))
             nconstrain[nclist[[i]]] <- i
     }
-    ret <- data.frame(group=gnames, item=item, class=class, name=parname, parnum=parnum,
+    ret <- data.frame(group=gnames, item=item, class=class, parname=parname, parnum=parnum,
                       value=par, lbound=lbound, ubound=ubound, est=est, const=constrain, nconst=nconstrain,
                       prior.type=prior.type, prior_1=prior_1, prior_2=prior_2, stringsAsFactors = FALSE)
-    ret <- as.mirt_df(ret)
+    ret <- as.mirt_values(ret)
     attr(ret, 'itemtype') <- itemtype
     ret
 }
@@ -1395,11 +1213,12 @@ UpdatePrepList <- function(PrepList, pars, random, lr.random, clist, nclist,
     currentDesign <- ReturnPars(PrepList, PrepList[[1L]]$itemnames, random=random,
                                 clist=clist, nclist=nclist, itemtype=itemtype,
                                 lrPars=lrPars, lr.random=lr.random, MG = TRUE)
+    pars <- mirt_values_compat(pars)
     if(nrow(currentDesign) != nrow(pars))
         stop('Rows in supplied and starting value data.frame objects do not match. Were the
              data or itemtype input arguments modified?', call.=FALSE)
-    if(!all(as.matrix(currentDesign[,c('group', 'class', 'name', 'parnum')]) ==
-                as.matrix(pars[,c('group', 'class', 'name', 'parnum')])))
+    if(!all(as.matrix(currentDesign[,c('group', 'class', 'parname', 'parnum')]) ==
+                as.matrix(pars[,c('group', 'class', 'parname', 'parnum')])))
         stop('Critical internal parameter labels do not match those returned from pars = \'values\'',
              call.=FALSE)
     if(!all(sapply(currentDesign, class) == sapply(pars, class)))
@@ -1408,11 +1227,11 @@ UpdatePrepList <- function(PrepList, pars, random, lr.random, clist, nclist,
     if(!all(unique(pars$prior.type) %in% c('none', 'norm', 'beta', 'lnorm', 'expbeta')))
         stop('prior.type input in pars contains invalid prior types', call.=FALSE)
     if(!MG) PrepList <- list(PrepList)
-    pars$value[pars$name %in% c('g', 'u')] <- logit(pars$value[pars$name %in% c('g', 'u')])
-    pars$lbound[pars$name %in% c('g', 'u')] <- logit(pars$lbound[pars$name %in% c('g', 'u')])
-    pars$ubound[pars$name %in% c('g', 'u')] <- logit(pars$ubound[pars$name %in% c('g', 'u')])
+    pars$value[pars$parname %in% c('g', 'u')] <- logit(pars$value[pars$parname %in% c('g', 'u')])
+    pars$lbound[pars$parname %in% c('g', 'u')] <- logit(pars$lbound[pars$parname %in% c('g', 'u')])
+    pars$ubound[pars$parname %in% c('g', 'u')] <- logit(pars$ubound[pars$parname %in% c('g', 'u')])
     if(PrepList[[1L]]$nfact > 1L){
-        mat <- matrix(pars$est[pars$name %in% paste0('a', seq_len(PrepList[[1L]]$nfact))],
+        mat <- matrix(pars$est[pars$parname %in% paste0('a', seq_len(PrepList[[1L]]$nfact))],
                       ncol = PrepList[[1L]]$nfact, byrow=TRUE)
         PrepList[[1L]]$exploratory <- all(sort(colSums(!mat)) == seq(0L, PrepList[[1L]]$nfact - 1L))
     }

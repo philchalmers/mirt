@@ -287,7 +287,7 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
         whcgroup <- which(extract.mirt(model, 'groupNames') %in% groups2test)
         parnum <- list()
         for(i in seq_len(length(which.par))){
-            tmp <- values$parnum[values$name == which.par[i] &
+            tmp <- values$parnum[values$parname == which.par[i] &
                                              values$item == itemnames[item]]
             if(all(is.na(tmp))) next
             parnum[[i]] <- tmp[whcgroup]
@@ -509,7 +509,7 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
             for(j in seq_len(length(keep))){
                 parnum <- list()
                 for(i in seq_len(length(which.par)))
-                    parnum[[i]] <- values$parnum[values$name == which.par[i] &
+                    parnum[[i]] <- values$parnum[values$parname == which.par[i] &
                                                      values$item == itemnames[j]]
                 for(i in length(parnum):1L)
                     if(!length(parnum[[i]])) parnum[[i]] <- NULL

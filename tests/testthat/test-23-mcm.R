@@ -15,10 +15,10 @@ simMCM <- function(N, key, seed){
 }
 
 add_mcm_priors <- function(sv){
-    pick <- grepl('^[td][0-9]+$', sv$name) & sv$est
+    pick <- grepl('^[td][0-9]+$', sv$parname) & sv$est
     sv$prior.type[pick] <- 'norm'
     sv$prior_1[pick] <- 0
-    sv$prior_2[pick] <- ifelse(substr(sv$name[pick], 1, 1) == 't', 1, 2)
+    sv$prior_2[pick] <- ifelse(substr(sv$parname[pick], 1, 1) == 't', 1, 2)
     sv
 }
 
@@ -58,8 +58,8 @@ test_that('mcm fits, recovers trace lines, and converts to IRTpars', {
     s <- simMCM(N=2000, key=key, seed=10)
     sv <- add_mcm_priors(mirt(s$dat, 1, itemtype='mcm', key=key, pars='values'))
     expect_equal(sum(sv$prior.type == 'norm'), length(key) * 7)
-    expect_equal(sv$value[sv$item == 'X2' & sv$name == 'ak4'], 4)
-    expect_false(sv$est[sv$item == 'X2' & sv$name == 'ak4'])
+    expect_equal(sv$value[sv$item == 'X2' & sv$parname == 'ak4'], 4)
+    expect_false(sv$est[sv$item == 'X2' & sv$parname == 'ak4'])
     mod <- mirt(s$dat, 1, itemtype='mcm', key=key, pars=sv, verbose=FALSE)
     expect_true(extract.mirt(mod, 'converged'))
     expect_equal(extract.mirt(mod, 'nest'), length(key) * 11)
@@ -120,9 +120,9 @@ test_that('mcm uses the modal option as anchor when no key is given', {
     dat <- data.frame(X1=c(rep(1, 10), rep(2, 30), rep(3, 20)),
                       X2=rep(c(1, 2, 3), 20), X3=rep(c(3, 3, 1, 2), 15))
     sv <- mirt(dat, 1, itemtype='mcm', pars='values')
-    fixed_ak <- subset(sv, grepl('^ak[1-9]', name) & !est)
-    expect_equal(fixed_ak$name, c('ak2', 'ak1', 'ak3'))
+    fixed_ak <- subset(sv, grepl('^ak[1-9]', parname) & !est)
+    expect_equal(fixed_ak$parname, c('ak2', 'ak1', 'ak3'))
     sv2 <- mirt(dat, 1, itemtype='mcm', key=c(3, 3, NA), pars='values')
-    fixed_ak <- subset(sv2, grepl('^ak[1-9]', name) & !est)
-    expect_equal(fixed_ak$name, c('ak3', 'ak3', 'ak3'))
+    fixed_ak <- subset(sv2, grepl('^ak[1-9]', parname) & !est)
+    expect_equal(fixed_ak$parname, c('ak3', 'ak3', 'ak3'))
 })

@@ -60,6 +60,48 @@
 #'
 #' \code{START = (GROUP, COV_11, 1.5)}
 #'
+#' \strong{Named arguments.} Each entry of the bracketed keywords
+#' (\code{CONSTRAIN, CONSTRAINB, START, LBOUND, UBOUND, FIXED, FREE, PRIOR})
+#' may also be written with named arguments, which are matched the same way R
+#' matches the arguments of a function call. For example, the following are equivalent:
+#'
+#' \code{PRIOR = (1-10, a1, norm, 0, 1)}
+#'
+#' \code{PRIOR = (items=1-10, parname=a1, prior=norm, mean=0, sd=1)}
+#'
+#' \code{PRIOR = (prior=norm, sd=1, mean=0, items=1-10, parname=a1)}
+#'
+#' \code{PRIOR = (1-10, a1, norm, sd=1, mean=0)}
+#'
+#' The arguments of each keyword, in positional order, are
+#'
+#' \describe{
+#'   \item{\code{CONSTRAIN}, \code{CONSTRAINB}, \code{FIXED}, \code{FREE}}{\code{items, parname}}
+#'   \item{\code{START}, \code{LBOUND}, \code{UBOUND}}{\code{items, parname, value}}
+#'   \item{\code{PRIOR}}{\code{items, parname, prior}, followed by the arguments of the chosen prior:
+#'     \code{mean, sd} for \code{prior=norm}, \code{meanlog, sdlog} for \code{prior=lnorm}, and
+#'     \code{alpha, beta} for \code{prior=beta} and \code{prior=expbeta}
+#'     (\code{alpha} and \code{beta} are the \code{shape1} and \code{shape2} arguments of
+#'     \code{\link{dbeta}})}
+#' }
+#'
+#' Arguments are matched by exact name first, then by unique partial name (e.g., \code{par=a1} or
+#' \code{s=1} for \code{sd}), and any remaining unnamed values fill the unmatched arguments
+#' from left to right. An exact name is never treated as a partial match of a different argument
+#' (\code{sd} never matches \code{sdlog}), and a partial name that could refer to more than
+#' one argument (e.g., \code{p}, which could be \code{parname} or \code{prior}) is an error.
+#' Unknown, repeated, missing, or surplus arguments are also errors, which are reported when
+#' \code{mirt.model()} is called.
+#'
+#' When an entry contains no named arguments the original positional form is used, in which
+#' the leading values form a list of any length of items (e.g., \code{(1-3, 5, 6, a1)}).
+#' When names are used, \code{items} is a single value, so several item
+#' specifications must be combined with \code{c()}, as in
+#' \code{CONSTRAIN = (items=c(1-3, 5, 6), parname=a1)}. Likewise,
+#' \code{CONSTRAIN = (items=c(1, 3), parname=c(a1, a2))} constrains the first slope of item 1
+#' to equal the second slope of item 3. Item names, ranges, and the \code{GROUP} keyword
+#' can be used as item specifications in either form.
+#'
 #' \describe{
 #'   \item{COV}{Specify the relationship between the latent factors.
 #'   Estimating a correlation between factors is declared by joining the two
@@ -96,7 +138,8 @@
 #' \item{PRIOR}{A bracketed, comma separate list specifying prior parameter distributions.
 #'   The input format is
 #'   \code{PRIOR = (items, ..., parameterName, priorType, val1, val2),
-#'   (items, ..., parameterName, priorType, val1, val2)}.
+#'   (items, ..., parameterName, priorType, val1, val2)}, or with named arguments
+#'   \code{PRIOR = (items=..., parname=..., prior=norm, mean=..., sd=...)}.
 #'   For example, in a single group 10-item dichotomous tests, using the default 2PL model,
 #'   defining a normal prior of N(0,2) for the first 5 item intercepts (d) can be defined by
 #'   \code{PRIOR = (1-5, d, norm, 0, 2)}
@@ -161,7 +204,9 @@
 #' @param ... additional arguments for \code{scan()}
 #' @return Returns a model specification object to be used in
 #'   \code{\link{mirt}}, \code{\link{bfactor}}, \code{\link{multipleGroup}}, or
-#'   \code{\link{mixedmirt}}
+#'   \code{\link{mixedmirt}}. The \code{x} element contains the syntax, one row per
+#'   declaration, and the \code{entries} element contains, for each bracketed keyword row, a
+#'   list with the matched arguments of every entry (\code{NULL} for the other rows)
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com} and Alexander Robitzsch
 #' @references
 #' Chalmers, R. P. (2012). mirt: A Multidimensional Item Response Theory
@@ -203,6 +248,14 @@
 #'       CONSTRAIN = (1-3, 5, 6, a1), (1-10, d)
 #'       PRIOR = (1-10, a1, lnorm, .2, .2)'
 #' model <- mirt.model(s)
+#'
+#' # equivalent specification using named arguments
+#' s <- 'F = 1-10
+#'       CONSTRAIN = (items=c(1-3, 5, 6), parname=a1), (items=1-10, parname=d)
+#'       PRIOR = (items=1-10, parname=a1, prior=lnorm, meanlog=.2, sdlog=.2)'
+#' model <- mirt.model(s)
+#' model           # syntax and the matched arguments of each entry
+#' model$entries   # matched arguments as a list
 #'
 #'
 #' ## constrain various items slopes and intercepts across groups for use in multipleGroup(),
@@ -289,7 +342,6 @@ mirt.model <- function(input = NULL, itemnames = NULL, file = "", COV = NULL, qu
         return(vec)
     }
 
-    remove_temp <- FALSE
     if(!is.null(itemnames)){
         # the following block of code and above functions were largely contributed by Alexander
 
@@ -322,6 +374,8 @@ mirt.model <- function(input = NULL, itemnames = NULL, file = "", COV = NULL, qu
         useditems <- NULL
         for (vv in 1:VV){
             ind <- which( syn == items[vv] )
+            # argument names (followed by '=') and c() calls are not item names
+            ind <- ind[!(syn[ind + 1L] %in% c("=", "("))]
             if (length(ind) > 0 ){
                 syn[ ind ] <- vv
                 useditems <- c( useditems , items[vv] )
@@ -361,24 +415,13 @@ mirt.model <- function(input = NULL, itemnames = NULL, file = "", COV = NULL, qu
             input <- paste(string, collapse='')
         }
         if(!is.null(input)){
-            minput <- strsplit(input, '\\n')
-            for(j in length(minput[[1L]]):1L){
-                if(!grepl(pattern='=', minput[[1L]][j])){
-                    minput[[1L]][j-1L] <- paste(minput[[1L]][j-1L], minput[[1L]][j])
-                    minput[[1L]] <- minput[[1L]][-j]
-                }
-            }
-            file <- tempfile()
-            remove_temp <- TRUE
-            write.table(minput, file=file, row.names=FALSE, col.names=FALSE, quote=FALSE)
+            lines <- strsplit(input, '\\n')[[1L]]
+        } else {
+            lines <- scan(file = file, what = "", sep = "\n", strip.white = TRUE,
+                          comment.char = "#", quiet = quiet, ...)
         }
-        mod <- scan(file = file, what = list(type = "", pars = ""),
-    		sep = "=", strip.white = TRUE, comment.char = "#", fill = TRUE, quiet=quiet, ...)
-        mod$pars <- gsub(' ', '', mod$pars)
-        if(remove_temp) unlink(file)
-      	mod <- cbind(mod$type, mod$pars)
-      	colnames(mod) <- c("Type","Parameters")
-      	mod <- list(x = mod)
+        mod <- list(x = mirt.model_statements(lines))
+        mod$entries <- mirt.model_entries(mod$x)
       	class(mod) <- 'mirt.model'
       	return(mod)
     }

@@ -7,6 +7,11 @@
 #'
 #' @aliases mod2values
 #' @param x an estimated model x from the mirt package
+#' @return a \code{data.frame} (of class \code{'mirt_values'}) with one row per parameter. The
+#'   parameter names are in the \code{parname} column, which was called \code{name} in earlier
+#'   versions of \code{mirt}; \code{name} still works as a deprecated alias
+#'   (e.g., \code{values$name}), with a warning, and \code{pars} inputs saved with the old
+#'   column name are still accepted
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
 #' @references
@@ -146,10 +151,10 @@ mod2values <- function(x){
         for(i in seq_len(length(nclist)))
             nconstrain[nclist[[i]]] <- i
     }
-    ret <- data.frame(group=gnames, item=item, class=class, name=parname, parnum=parnum,
+    ret <- data.frame(group=gnames, item=item, class=class, parname=parname, parnum=parnum,
                       value=par, lbound=lbound, ubound=ubound, est=est, const=constrain, nconst=nconstrain,
                       prior.type=prior.type, prior_1=prior_1, prior_2=prior_2, stringsAsFactors = FALSE)
-    ret <- as.mirt_df(ret)
+    ret <- as.mirt_values(ret)
     attr(ret, 'itemtype') <- extract.mirt(x, 'itemtype')
     ret
 }

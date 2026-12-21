@@ -472,7 +472,7 @@ mixedmirt <- function(data, covdata = NULL, model = 1, fixed = ~ 1, random = NUL
         sv <- count_fixed_starts(sv, mm, nitems=ncol(data), mmnames=mmnames)
     if(ncol(mm) > 0L){
         for(i in 1L:ncol(mm)){
-            mmparnum <- sv$parnum[sv$name == mmnames[i]]
+            mmparnum <- sv$parnum[sv$parname == mmnames[i]]
             constrain[[length(constrain) + 1L]] <- mmparnum
         }
     }
@@ -480,16 +480,16 @@ mixedmirt <- function(data, covdata = NULL, model = 1, fixed = ~ 1, random = NUL
         itemindex <- colnames(data)[which(paste0('items', 1L:ncol(data)) %in% colnames(mmitems))]
         for(i in itemindex){
             tmp <- sv[i == sv$item, ]
-            tmp$est[tmp$name %in% paste0('d', 1L:50L)] <- TRUE
-            tmp$est[tmp$name == 'd'] <- TRUE
+            tmp$est[tmp$parname %in% paste0('d', 1L:50L)] <- TRUE
+            tmp$est[tmp$parname == 'd'] <- TRUE
             sv[i == sv$item, ] <- tmp
         }
         attr(sv, 'values') <- pars
         pars <- sv
     } else {
-        if(sum(sv$name == 'd') == ncol(data)){
-            sv$value[sv$name == 'd'] <- 0
-            sv$est[sv$name == 'd'] <- FALSE
+        if(sum(sv$parname == 'd') == ncol(data)){
+            sv$value[sv$parname == 'd'] <- 0
+            sv$est[sv$parname == 'd'] <- FALSE
         }
         pars <- sv
     }

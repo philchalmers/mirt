@@ -252,7 +252,7 @@ test_that('multipleGroup propagates within-group constraints for grsm/grsmIRT/rs
 
     # 2. pars = 'values' round-trip preserves within-group constraints in focal groups
     sv <- multipleGroup(Science, 1, group = group2, itemtype = 'grsm', pars = 'values')
-    expect_true(all(sv$const[sv$group == 'G2' & sv$name %in% c('b1', 'b2', 'b3')] != 'none'))
+    expect_true(all(sv$const[sv$group == 'G2' & sv$parname %in% c('b1', 'b2', 'b3')] != 'none'))
     mg_grsm_sv <- multipleGroup(Science, 1, group = group2, itemtype = 'grsm',
                                 pars = sv, verbose = FALSE)
     expect_equal(as.numeric(logLik(mg_grsm_sv)), as.numeric(logLik(mg_grsm)), tolerance = 1e-4)

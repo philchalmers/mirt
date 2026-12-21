@@ -1,5 +1,15 @@
 # Changes in mirt 1.50
 
+- Internal `name` column (e.g., returned from `mod2values()`) renamed `parname` as this was 
+  a less clear storage name. Using `$name` still works for prior script files, but now
+  throws a deprecated warning
+  
+- `simdata()` now supports every `itemtype` available in `mirt()`, and gains a `par.list` input 
+  to define items from full parameter vectors (ordered and
+  scaled as in `coef(mod)`), along with `spline_args`, `monopoly.k`, and `customItems` inputs
+  that behave as in `mirt()`. Also now draws log-normal latent traits for `'ULL'` items 
+  (including `simdata(model = )` for fitted `'ULL'` models)
+
 - New `method = 'AQEM'` in `mirt()` and `multipleGroup()`: the EM algorithm with adaptive
   Gauss-Hermite quadrature (Schilling and Bock, 2005). Grids are adapted to the posterior
   mean and covariance (Naylor and Smith, 1982; Rabe-Hesketh, Skrondal, and Pickles, 2005) or
@@ -13,38 +23,32 @@
   `'negbin'` (negative binomial counts model with dispersion `alpha >= 0`; Hung, 2012), and
   `'cmp'` (mean-parameterized Conway-Maxwell-Poisson counts model for over- and
   underdispersion; Forthmann, Guhne, and Doebler, 2020; Beisemann, 2022) 
-
-- New `itemtype = 'btm'` and `'btmspline'` for the binomial trials model of Spray (1990), where
-  responses are the number of successes in `n` independent attempts (e.g., repeated psychomotor
-  trials). The success probability is logistic (`'btm'`, with `coef(mod, IRTpars = TRUE)`
-  returning `b = -d/a`) or a spline function of theta (`'btmspline'`, set up via `spline_args`).
-  The counts of successes are kept as the response categories, and the number of attempts can be
-  declared with `technical = list(customK = ...)` when the largest count is not observed
-  
-- The previous `'sequential'` and `'Tutz'` itemtypes now cover the continuation ratio (CR) model family.
-  A new `item_args` input (a named list of per-item option lists) sets the step `link`
-  (`'logit'`, the default, `'probit'`, or `'cloglog'`) and `direction` (`'forward'`, the
-  default, or `'backward'` continuation ratios). Default results are unchanged. Relatedly, 
-  `itemtype = 'gsequential'` added for the generalized continuation ratio model with
-  step-specific slopes (labelled `a1_1`, `a1_2`, ...)
-  
-- `simdata()` now supports every `itemtype` available in `mirt()`, and gains a `par.list` input 
-  to define items from full parameter vectors (ordered and
-  scaled as in `coef(mod)`), along with `spline_args`, `monopoly.k`, and `customItems` inputs
-  that behave as in `mirt()`. Also now draws log-normal latent traits for `'ULL'` items 
-  (including `simdata(model = )` for fitted `'ULL'` models)
-
-- New `itemtype = 'mcm'` for the multiple-choice model of Thissen and Steinberg (1984),
-  which augments the nominal response model with a latent "don't know" category whose
-  members guess among the options. The keyed option (or the modal option when no `key` is
-  supplied) anchors the slope metric, and `coef(mod, IRTpars = TRUE)` returns the
-  original Thissen-Steinberg parameterization with delta-method standard errors
   
 - New `itemtype = 'ibm'` for Spray's (1990) inverse binomial model: the number of failures
   before a fixed number of successes, with logit success probability `a'theta + d`. The
   number of required successes is set per item with `item_args = list(item = list(size = r))`,
   and counts above `cap` (default 100) are treated as right-censored. Supported by
   `coef(IRTpars = TRUE)` (`b = -d/a`) and `simdata()`
+
+- `itemtype = 'btm'` and `'btmspline'` added for binomial trials model of Spray (1990), where
+  responses are the number of successes in `n` independent attempts (e.g., repeated psychomotor
+  trials). The success probability is logistic or a spline function of theta 
+  (`'btmspline'`, set up via `spline_args`). The counts of successes are kept as the 
+  response categories, and the number of attempts can be
+  declared with `technical = list(customK = ...)` when the largest count is not observed
+  
+- Previous `'sequential'` and `'Tutz'` itemtypes now cover the continuation ratio (CR) model family.
+  A new `item_args` input (a named list of per-item option lists) sets the step `link`
+  (`'logit'`, the default, `'probit'`, or `'cloglog'`) and `direction` (`'forward'`, the
+  default, or `'backward'` continuation ratios). Relatedly, `itemtype = 'gsequential'` added 
+  for the generalized continuation ratio model with
+  step-specific slopes (labelled `a1_1`, `a1_2`, ...)
+
+- New `itemtype = 'mcm'` for the multiple-choice model of Thissen and Steinberg (1984),
+  which augments the nominal response model with a latent "don't know" category whose
+  members guess among the options. The keyed option (or the modal option when no `key` is
+  supplied) anchors the slope metric, and `coef(mod, IRTpars = TRUE)` returns the
+  original Thissen-Steinberg parameterization with delta-method standard errors
 
 # Changes in mirt 1.49
 

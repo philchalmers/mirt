@@ -66,7 +66,7 @@
 #'
 #' # only estimate CI's slopes
 #' sv <- m2v(mod2)
-#' parnum <- sv$parnum[sv$name == 'a1']
+#' parnum <- sv$parnum[sv$parname == 'a1']
 #' result3 <- PLCI.mirt(mod2, parnum)
 #' result3
 #'
@@ -110,10 +110,10 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
             }
         }
         if(sv$class[which] == 'graded'){
-            if(!(sv$name[which] %in% paste0('a', 1L:30L))){
+            if(!(sv$parname[which] %in% paste0('a', 1L:30L))){
                 itemname <- sv$item[which]
                 itemnum <- sv$parnum[which]
-                itemsv <- sv[sv$item == itemname & !(sv$name %in% paste0('a', 1L:30L)), ]
+                itemsv <- sv[sv$item == itemname & !(sv$parname %in% paste0('a', 1L:30L)), ]
                 ds <- dsnew <- itemsv$value
                 srtds <- sort(ds, decreasing = TRUE)
                 if(!all(ds == srtds)){
@@ -131,7 +131,7 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
                                  PrepList=PrepList, constrain=constrain, ...), silent=TRUE)
         sv2 <- got.LL$vals
         got.LL <- got.LL$LL
-        as <- matrix(sv2$value[sv2$name %in% paste0('a', 1L:30L)], ncol(dat))
+        as <- matrix(sv2$value[sv2$parname %in% paste0('a', 1L:30L)], ncol(dat))
         if(sum(asigns * sign(as)) < 0L) return(-1e10)
         ret <- (got.LL - get.LL)
         if(print_debug) cat('parnum = ', which, '; value = ', round(value, 3),
@@ -259,7 +259,7 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
     PrepList <- mirt(mod@Data$data, mod@Model$model, itemtype=itemtype,
                      Return_PrepList=TRUE, ...)
     large <- mirt(mod@Data$data, mod@Model$model, large = 'return')
-    as <- matrix(sv$value[sv$name %in% paste0('a', 1L:30L)], ncol(dat))
+    as <- matrix(sv$value[sv$parname %in% paste0('a', 1L:30L)], ncol(dat))
     asigns <- sign(as)
     if(!is.null(parnum)){
         tmp <- sv$parnum %in% parnum
@@ -306,7 +306,7 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
                          upper_conv=upperconv)
     colnames(result) <- c(paste0('lower_', alpha/2*100), paste0('upper_', (1-alpha/2)*100),
                                  'lower_conv', 'upper_conv')
-    ret <- data.frame(Item=sv$item[parnumsold], class=sv$class[parnumsold], parnam=sv$name[parnumsold],
+    ret <- data.frame(Item=sv$item[parnumsold], class=sv$class[parnumsold], parname=sv$parname[parnumsold],
                       parnum=parnumsold, value=sv$value[parnumsold], result, row.names=NULL)
     if(!lower) ret <- ret[,!grepl('lower', colnames(ret)), drop=FALSE]
     if(!upper) ret <- ret[,!grepl('upper', colnames(ret)), drop=FALSE]

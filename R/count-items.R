@@ -411,14 +411,14 @@ rpcm_start_variance <- function(fulldata, itemloc){
 }
 
 count_fixed_starts <- function(sv, mm, nitems, mmnames){
-    dstart <- sv$value[sv$name == 'd']
+    dstart <- sv$value[sv$parname == 'd']
     if(length(dstart) != nitems) return(sv)
     Xbar <- rowsum(mm, rep(seq_len(nitems), each=nrow(mm) / nitems)) / (nrow(mm) / nitems)
     beta <- try(qr.coef(qr(Xbar), dstart), silent=TRUE)
     if(is(beta, 'try-error')) return(sv)
     beta[is.na(beta)] <- 0
     for(i in seq_along(mmnames))
-        sv$value[sv$name == mmnames[i]] <- beta[i]
+        sv$value[sv$parname == mmnames[i]] <- beta[i]
     sv
 }
 

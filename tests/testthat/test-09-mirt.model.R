@@ -82,8 +82,8 @@ test_that('syntax', {
     expect_equal(as.numeric(coef(mod9, simplify=TRUE)$items), c(1.09262,1.819549,2.095646,0.8938963,0.8182848,1.587373,0.1118206,1.542427,0.0396478,1.595971,0.2,0.2901414,0.2,0.2,0.2,1,1,1,1,1),
                  tolerance = 1e-2)
     mod10 <- mirt(data, model10, '3PL', pars = 'values')
-    expect_equal(mod10$value[mod10$name == 'a1'], c(1, 0.851, 1, 1, .851), tolerance = 1e-4)
-    expect_equal(mod10$est[mod10$name == 'a1'], c(FALSE, FALSE, FALSE, TRUE, TRUE))
+    expect_equal(mod10$value[mod10$parname == 'a1'], c(1, 0.851, 1, 1, .851), tolerance = 1e-4)
+    expect_equal(mod10$est[mod10$parname == 'a1'], c(FALSE, FALSE, FALSE, TRUE, TRUE))
     mod11 <- mirt(data, model11, '3PL', verbose=FALSE)
     expect_equal(as.vector(unname(coef(mod11)[[1]])),
                  c(1.0767651, 1.6027628, 0.1871268, 1.0000000), tolerance = 1e-2)
