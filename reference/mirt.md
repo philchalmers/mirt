@@ -1733,7 +1733,7 @@ itemstats(data)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 16 EM iterations.
-#> mirt version: 1.49.3 
+#> mirt version: 1.49.4 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -1798,7 +1798,7 @@ plot(mod1, type = 'trace')
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 16 EM iterations.
-#> mirt version: 1.49.3 
+#> mirt version: 1.49.4 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -1821,7 +1821,7 @@ plot(mod1, type = 'trace')
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-05 tolerance after 69 EM iterations.
-#> mirt version: 1.49.3 
+#> mirt version: 1.49.4 
 #> M-step optimizer: BFGS 
 #> EM acceleration: none 
 #> Number of rectangular quadrature: 61
@@ -1881,7 +1881,7 @@ coef(mod2)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 16 EM iterations.
-#> mirt version: 1.49.3 
+#> mirt version: 1.49.4 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -1928,7 +1928,7 @@ plot(mod2, MI=200) #expected total score with 95% confidence intervals
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 20 EM iterations.
-#> mirt version: 1.49.3 
+#> mirt version: 1.49.4 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2154,7 +2154,7 @@ anova(cmod, mod2)
 #> 
 #> Full-information item factor analysis with 2 factor(s).
 #> Converged within 1e-04 tolerance after 55 EM iterations.
-#> mirt version: 1.49.3 
+#> mirt version: 1.49.4 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 31
@@ -2210,26 +2210,26 @@ summary(pmod1)
 # Constrain all slopes to be equal with the constrain = list() input or mirt.model() syntax
 # first obtain parameter index
 values <- mirt(Science,1, pars = 'values')
-values #note that slopes are numbered 1,5,9,13, or index with values$parnum[values$name == 'a1']
-#>    group    item     class   name parnum  value lbound ubound   est const
-#> 1    all Comfort    graded     a1      1  0.851   -Inf    Inf  TRUE  none
-#> 2    all Comfort    graded     d1      2  4.390   -Inf    Inf  TRUE  none
-#> 3    all Comfort    graded     d2      3  2.583   -Inf    Inf  TRUE  none
-#> 4    all Comfort    graded     d3      4 -1.471   -Inf    Inf  TRUE  none
-#> 5    all    Work    graded     a1      5  0.851   -Inf    Inf  TRUE  none
-#> 6    all    Work    graded     d1      6  2.707   -Inf    Inf  TRUE  none
-#> 7    all    Work    graded     d2      7  0.842   -Inf    Inf  TRUE  none
-#> 8    all    Work    graded     d3      8 -2.120   -Inf    Inf  TRUE  none
-#> 9    all  Future    graded     a1      9  0.851   -Inf    Inf  TRUE  none
-#> 10   all  Future    graded     d1     10  3.543   -Inf    Inf  TRUE  none
-#> 11   all  Future    graded     d2     11  1.522   -Inf    Inf  TRUE  none
-#> 12   all  Future    graded     d3     12 -1.357   -Inf    Inf  TRUE  none
-#> 13   all Benefit    graded     a1     13  0.851   -Inf    Inf  TRUE  none
-#> 14   all Benefit    graded     d1     14  3.166   -Inf    Inf  TRUE  none
-#> 15   all Benefit    graded     d2     15  0.982   -Inf    Inf  TRUE  none
-#> 16   all Benefit    graded     d3     16 -1.661   -Inf    Inf  TRUE  none
-#> 17   all   GROUP GroupPars MEAN_1     17  0.000   -Inf    Inf FALSE  none
-#> 18   all   GROUP GroupPars COV_11     18  1.000      0    Inf FALSE  none
+values #note that slopes are numbered 1,5,9,13, or index with values$parnum[values$parname == 'a1']
+#>    group    item     class parname parnum  value lbound ubound   est const
+#> 1    all Comfort    graded      a1      1  0.851   -Inf    Inf  TRUE  none
+#> 2    all Comfort    graded      d1      2  4.390   -Inf    Inf  TRUE  none
+#> 3    all Comfort    graded      d2      3  2.583   -Inf    Inf  TRUE  none
+#> 4    all Comfort    graded      d3      4 -1.471   -Inf    Inf  TRUE  none
+#> 5    all    Work    graded      a1      5  0.851   -Inf    Inf  TRUE  none
+#> 6    all    Work    graded      d1      6  2.707   -Inf    Inf  TRUE  none
+#> 7    all    Work    graded      d2      7  0.842   -Inf    Inf  TRUE  none
+#> 8    all    Work    graded      d3      8 -2.120   -Inf    Inf  TRUE  none
+#> 9    all  Future    graded      a1      9  0.851   -Inf    Inf  TRUE  none
+#> 10   all  Future    graded      d1     10  3.543   -Inf    Inf  TRUE  none
+#> 11   all  Future    graded      d2     11  1.522   -Inf    Inf  TRUE  none
+#> 12   all  Future    graded      d3     12 -1.357   -Inf    Inf  TRUE  none
+#> 13   all Benefit    graded      a1     13  0.851   -Inf    Inf  TRUE  none
+#> 14   all Benefit    graded      d1     14  3.166   -Inf    Inf  TRUE  none
+#> 15   all Benefit    graded      d2     15  0.982   -Inf    Inf  TRUE  none
+#> 16   all Benefit    graded      d3     16 -1.661   -Inf    Inf  TRUE  none
+#> 17   all   GROUP GroupPars  MEAN_1     17  0.000   -Inf    Inf FALSE  none
+#> 18   all   GROUP GroupPars  COV_11     18  1.000      0    Inf FALSE  none
 #>    nconst prior.type prior_1 prior_2
 #> 1    none       none     NaN     NaN
 #> 2    none       none     NaN     NaN
@@ -2256,7 +2256,7 @@ values #note that slopes are numbered 1,5,9,13, or index with values$parnum[valu
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 13 EM iterations.
-#> mirt version: 1.49.3 
+#> mirt version: 1.49.4 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2300,7 +2300,7 @@ model <- 'F = 1-4
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 13 EM iterations.
-#> mirt version: 1.49.3 
+#> mirt version: 1.49.4 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2397,7 +2397,7 @@ anova(pmod1, pmod2)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 33 EM iterations.
-#> mirt version: 1.49.3 
+#> mirt version: 1.49.4 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2440,7 +2440,7 @@ coef(gpcmod)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 57 EM iterations.
-#> mirt version: 1.49.3 
+#> mirt version: 1.49.4 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2488,7 +2488,7 @@ itemplot(nomod, 3)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 118 EM iterations.
-#> mirt version: 1.49.3 
+#> mirt version: 1.49.4 
 #> M-step optimizer: nlminb 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2531,7 +2531,7 @@ plot(ggum, type = 'itemscore')
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 69 EM iterations.
-#> mirt version: 1.49.3 
+#> mirt version: 1.49.4 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2673,13 +2673,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.262  0.042  0.058  0.139  0.000  0.000 
+#>  0.257  0.068  0.059  0.104  0.000  0.001 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.193  0.029  0.072  0.069  0.000  0.000 
+#>  0.195  0.028  0.071  0.070  0.000  0.000 
 
 mod2 <- mirt(data, 2, optimizer = 'NR')
 # difficulty converging with reduced quadpts, reduce TOL
@@ -3015,25 +3015,25 @@ lines(Theta, testinfo(mod0, Theta), col = 'red')
 itemtype <- c(rep('mcm', 5), rep('2PL', 27))
 sv <- mirt(scoredSAT12, 1, itemtype, key=key, pars='values')
 subset(sv, item == 'Item.1') # item.1 parameters
-#>    group   item class name parnum  value lbound ubound   est const nconst
-#> 1    all Item.1   mcm   a1      1  0.365   -Inf    Inf  TRUE  none   none
-#> 2    all Item.1   mcm  ak0      2  0.000   -Inf    Inf FALSE  none   none
-#> 3    all Item.1   mcm  ak1      3  5.000   -Inf    Inf FALSE  none   none
-#> 4    all Item.1   mcm  ak2      4  4.161   -Inf    Inf  TRUE  none   none
-#> 5    all Item.1   mcm  ak3      5  3.007   -Inf    Inf  TRUE  none   none
-#> 6    all Item.1   mcm  ak4      6  2.930   -Inf    Inf  TRUE  none   none
-#> 7    all Item.1   mcm  ak5      7  1.370   -Inf    Inf  TRUE  none   none
-#> 8    all Item.1   mcm   d0      8  0.000   -Inf    Inf FALSE  none   none
-#> 9    all Item.1   mcm   d1      9  0.726   -Inf    Inf  TRUE  none   none
-#> 10   all Item.1   mcm   d2     10  0.474   -Inf    Inf  TRUE  none   none
-#> 11   all Item.1   mcm   d3     11  0.709   -Inf    Inf  TRUE  none   none
-#> 12   all Item.1   mcm   d4     12  0.574   -Inf    Inf  TRUE  none   none
-#> 13   all Item.1   mcm   d5     13 -2.482   -Inf    Inf  TRUE  none   none
-#> 14   all Item.1   mcm   t1     14  0.000   -Inf    Inf FALSE  none   none
-#> 15   all Item.1   mcm   t2     15  0.040   -Inf    Inf  TRUE  none   none
-#> 16   all Item.1   mcm   t3     16  0.818   -Inf    Inf  TRUE  none   none
-#> 17   all Item.1   mcm   t4     17  0.723   -Inf    Inf  TRUE  none   none
-#> 18   all Item.1   mcm   t5     18 -1.327   -Inf    Inf  TRUE  none   none
+#>    group   item class parname parnum  value lbound ubound   est const nconst
+#> 1    all Item.1   mcm      a1      1  0.365   -Inf    Inf  TRUE  none   none
+#> 2    all Item.1   mcm     ak0      2  0.000   -Inf    Inf FALSE  none   none
+#> 3    all Item.1   mcm     ak1      3  5.000   -Inf    Inf FALSE  none   none
+#> 4    all Item.1   mcm     ak2      4  4.161   -Inf    Inf  TRUE  none   none
+#> 5    all Item.1   mcm     ak3      5  3.007   -Inf    Inf  TRUE  none   none
+#> 6    all Item.1   mcm     ak4      6  2.930   -Inf    Inf  TRUE  none   none
+#> 7    all Item.1   mcm     ak5      7  1.370   -Inf    Inf  TRUE  none   none
+#> 8    all Item.1   mcm      d0      8  0.000   -Inf    Inf FALSE  none   none
+#> 9    all Item.1   mcm      d1      9  0.726   -Inf    Inf  TRUE  none   none
+#> 10   all Item.1   mcm      d2     10  0.474   -Inf    Inf  TRUE  none   none
+#> 11   all Item.1   mcm      d3     11  0.709   -Inf    Inf  TRUE  none   none
+#> 12   all Item.1   mcm      d4     12  0.574   -Inf    Inf  TRUE  none   none
+#> 13   all Item.1   mcm      d5     13 -2.482   -Inf    Inf  TRUE  none   none
+#> 14   all Item.1   mcm      t1     14  0.000   -Inf    Inf FALSE  none   none
+#> 15   all Item.1   mcm      t2     15  0.040   -Inf    Inf  TRUE  none   none
+#> 16   all Item.1   mcm      t3     16  0.818   -Inf    Inf  TRUE  none   none
+#> 17   all Item.1   mcm      t4     17  0.723   -Inf    Inf  TRUE  none   none
+#> 18   all Item.1   mcm      t5     18 -1.327   -Inf    Inf  TRUE  none   none
 #>    prior.type prior_1 prior_2
 #> 1        none     NaN     NaN
 #> 2        none     NaN     NaN
@@ -3055,10 +3055,10 @@ subset(sv, item == 'Item.1') # item.1 parameters
 #> 18       none     NaN     NaN
 
 # put weak priors on t and d parameters in whole test
-pick <- sv$class == 'mcm' & sv$est & grepl('^[td][0-9]', sv$name)
+pick <- sv$class == 'mcm' & sv$est & grepl('^[td][0-9]', sv$parname)
 sv$prior.type[pick] <- 'norm'
 sv$prior_1[pick] <- 0
-sv$prior_2[pick] <- ifelse(substr(sv$name[pick], 1, 1) == 't', 1, 2)
+sv$prior_2[pick] <- ifelse(substr(sv$parname[pick], 1, 1) == 't', 1, 2)
 
 mcmmod <- mirt(scoredSAT12, 1, itemtype, key=key, pars=sv)
 coef(mcmmod, simplify=TRUE)
@@ -3390,7 +3390,7 @@ fulldata <- expand.table(LSAT7)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 0.001 tolerance after 73 MHRM iterations.
-#> mirt version: 1.49.3 
+#> mirt version: 1.49.4 
 #> M-step optimizer: NR1 
 #> Latent density type: Gaussian 
 #> Average MH acceptance ratio(s): 0.4 
@@ -3623,7 +3623,7 @@ model.combo <- '
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> FAILED TO CONVERGE within 1e-04 tolerance after 500 EM iterations.
-#> mirt version: 1.49.3 
+#> mirt version: 1.49.4 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -3683,7 +3683,7 @@ summary(mod.quad)
 #> 
 #> Full-information item factor analysis with 2 factor(s).
 #> Converged within 1e-04 tolerance after 19 EM iterations.
-#> mirt version: 1.49.3 
+#> mirt version: 1.49.4 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 31
@@ -3777,14 +3777,14 @@ model <- 'Theta = 1-5
 # view how vector of parameters is organized internally
 sv <- mirt(dat, model, itemtype = 'Rasch', pars = 'values')
 sv[sv$est, ]
-#>    group   item     class   name parnum value lbound ubound  est const nconst
-#> 2    all Item_1      dich      d      2 2.815   -Inf    Inf TRUE  none   none
-#> 6    all Item_2      dich      d      6 1.082   -Inf    Inf TRUE  none   none
-#> 10   all Item_3      dich      d     10 0.262   -Inf    Inf TRUE  none   none
-#> 14   all Item_4      dich      d     14 1.407   -Inf    Inf TRUE  none   none
-#> 18   all Item_5      dich      d     18 2.214   -Inf    Inf TRUE  none   none
-#> 21   all  GROUP GroupPars MEAN_1     21 0.000   -Inf    Inf TRUE  none   none
-#> 22   all  GROUP GroupPars COV_11     22 1.000      0    Inf TRUE  none   none
+#>    group   item     class parname parnum value lbound ubound  est const nconst
+#> 2    all Item_1      dich       d      2 2.815   -Inf    Inf TRUE  none   none
+#> 6    all Item_2      dich       d      6 1.082   -Inf    Inf TRUE  none   none
+#> 10   all Item_3      dich       d     10 0.262   -Inf    Inf TRUE  none   none
+#> 14   all Item_4      dich       d     14 1.407   -Inf    Inf TRUE  none   none
+#> 18   all Item_5      dich       d     18 2.214   -Inf    Inf TRUE  none   none
+#> 21   all  GROUP GroupPars  MEAN_1     21 0.000   -Inf    Inf TRUE  none   none
+#> 22   all  GROUP GroupPars  COV_11     22 1.000      0    Inf TRUE  none   none
 #>    prior.type prior_1 prior_2
 #> 2        none     NaN     NaN
 #> 6        none     NaN     NaN
@@ -3808,7 +3808,7 @@ print(mod)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 34 EM iterations.
-#> mirt version: 1.49.3 
+#> mirt version: 1.49.4 
 #> M-step optimizer: solnp 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -4584,7 +4584,7 @@ mod2PL
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 16 EM iterations.
-#> mirt version: 1.49.3 
+#> mirt version: 1.49.4 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -4613,7 +4613,7 @@ mod2PL_asym
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 71 EM iterations.
-#> mirt version: 1.49.3 
+#> mirt version: 1.49.4 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61

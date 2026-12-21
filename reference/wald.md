@@ -117,17 +117,17 @@ coef(mod)
 #> 0.988 1.856 1.081 0.808 1.707 1.805 0.765 0.486 0.736 1.854 
 index <- m2v(mod)
 index[index$est, ]
-#>    group   item class name parnum value lbound ubound  est const nconst
-#> 1    all Item.1  dich   a1      1 0.988   -Inf    Inf TRUE  none   none
-#> 2    all Item.1  dich    d      2 1.856   -Inf    Inf TRUE  none   none
-#> 5    all Item.2  dich   a1      5 1.081   -Inf    Inf TRUE  none   none
-#> 6    all Item.2  dich    d      6 0.808   -Inf    Inf TRUE  none   none
-#> 9    all Item.3  dich   a1      9 1.707   -Inf    Inf TRUE  none   none
-#> 10   all Item.3  dich    d     10 1.805   -Inf    Inf TRUE  none   none
-#> 13   all Item.4  dich   a1     13 0.765   -Inf    Inf TRUE  none   none
-#> 14   all Item.4  dich    d     14 0.486   -Inf    Inf TRUE  none   none
-#> 17   all Item.5  dich   a1     17 0.736   -Inf    Inf TRUE  none   none
-#> 18   all Item.5  dich    d     18 1.854   -Inf    Inf TRUE  none   none
+#>    group   item class parname parnum value lbound ubound  est const nconst
+#> 1    all Item.1  dich      a1      1 0.988   -Inf    Inf TRUE  none   none
+#> 2    all Item.1  dich       d      2 1.856   -Inf    Inf TRUE  none   none
+#> 5    all Item.2  dich      a1      5 1.081   -Inf    Inf TRUE  none   none
+#> 6    all Item.2  dich       d      6 0.808   -Inf    Inf TRUE  none   none
+#> 9    all Item.3  dich      a1      9 1.707   -Inf    Inf TRUE  none   none
+#> 10   all Item.3  dich       d     10 1.805   -Inf    Inf TRUE  none   none
+#> 13   all Item.4  dich      a1     13 0.765   -Inf    Inf TRUE  none   none
+#> 14   all Item.4  dich       d     14 0.486   -Inf    Inf TRUE  none   none
+#> 17   all Item.5  dich      a1     17 0.736   -Inf    Inf TRUE  none   none
+#> 18   all Item.5  dich       d     18 1.854   -Inf    Inf TRUE  none   none
 #>    prior.type prior_1 prior_2
 #> 1        none     NaN     NaN
 #> 2        none     NaN     NaN

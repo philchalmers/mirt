@@ -17,7 +17,7 @@ a user input matrix of \(\theta\)'s."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -817,6 +817,7 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6 1.1479152  1.3522255 0.1990177</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirtCAT/reference/generate.mirt_object.html">generate.mirt_object</a></span><span class="op">(</span><span class="va">pars</span>, <span class="st">'3PL'</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>The 'name' column of mod2values() and pars = 'values' objects has been renamed to 'parname'. Please use 'parname' instead; the 'name' alias will be removed in a future version of mirt. This warning is shown once per session.</span>
 <span class="r-in"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">simdata</span><span class="op">(</span>N<span class="op">=</span><span class="fl">200</span>, model<span class="op">=</span><span class="va">obj</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#### 10 item GGUMs test with 4 categories each</span></span></span>

@@ -17,7 +17,7 @@ characteristics (similar to using the pars = 'values' for obtaining starting val
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -96,6 +96,14 @@ characteristics (similar to using the <code>pars = 'values'</code> for obtaining
 
 </dl></div>
     <div class="section level2">
+    <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
+    <p>a <code>data.frame</code> (of class <code>'mirt_values'</code>) with one row per parameter. The
+  parameter names are in the <code>parname</code> column, which was called <code>name</code> in earlier
+  versions of <code>mirt</code>; <code>name</code> still works as a deprecated alias
+  (e.g., <code>values$name</code>), with a warning, and <code>pars</code> inputs saved with the old
+  column name are still accepted</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Chalmers, R. P. (2012). mirt: A Multidimensional Item Response Theory
 Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 1-29.
@@ -119,13 +127,13 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="st">                  CONSTRAIN=(1-5, a1)"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">values</span> <span class="op">&lt;-</span> <span class="fu">m2v</span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">values</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   group   item class name parnum value lbound ubound   est const nconst</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   all Item.1  dich   a1      1 1.011   -Inf    Inf  TRUE     1   none</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   all Item.1  dich    d      2 1.868   -Inf    Inf  TRUE  none   none</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   all Item.1  dich    g      3 0.000      0      1 FALSE  none   none</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   all Item.1  dich    u      4 1.000      0      1 FALSE  none   none</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5   all Item.2  dich   a1      5 1.011   -Inf    Inf  TRUE     1   none</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6   all Item.2  dich    d      6 0.791   -Inf    Inf  TRUE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   group   item class parname parnum value lbound ubound   est const nconst</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   all Item.1  dich      a1      1 1.011   -Inf    Inf  TRUE     1   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   all Item.1  dich       d      2 1.868   -Inf    Inf  TRUE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   all Item.1  dich       g      3 0.000      0      1 FALSE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   all Item.1  dich       u      4 1.000      0      1 FALSE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   all Item.2  dich      a1      5 1.011   -Inf    Inf  TRUE     1   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6   all Item.2  dich       d      6 0.791   -Inf    Inf  TRUE  none   none</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   prior.type prior_1 prior_2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1       none     NaN     NaN</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2       none     NaN     NaN</span>
@@ -137,13 +145,13 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="co"># alias</span></span></span>
 <span class="r-in"><span><span class="va">values</span> <span class="op">&lt;-</span> <span class="fu">m2v</span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">values</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   group   item class name parnum value lbound ubound   est const nconst</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   all Item.1  dich   a1      1 1.011   -Inf    Inf  TRUE     1   none</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   all Item.1  dich    d      2 1.868   -Inf    Inf  TRUE  none   none</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   all Item.1  dich    g      3 0.000      0      1 FALSE  none   none</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   all Item.1  dich    u      4 1.000      0      1 FALSE  none   none</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5   all Item.2  dich   a1      5 1.011   -Inf    Inf  TRUE     1   none</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6   all Item.2  dich    d      6 0.791   -Inf    Inf  TRUE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   group   item class parname parnum value lbound ubound   est const nconst</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   all Item.1  dich      a1      1 1.011   -Inf    Inf  TRUE     1   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   all Item.1  dich       d      2 1.868   -Inf    Inf  TRUE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   all Item.1  dich       g      3 0.000      0      1 FALSE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   all Item.1  dich       u      4 1.000      0      1 FALSE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   all Item.2  dich      a1      5 1.011   -Inf    Inf  TRUE     1   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6   all Item.2  dich       d      6 0.791   -Inf    Inf  TRUE  none   none</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   prior.type prior_1 prior_2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1       none     NaN     NaN</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2       none     NaN     NaN</span>

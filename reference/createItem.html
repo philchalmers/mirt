@@ -31,7 +31,7 @@ used for fitting unfolding-type models see Liu and Chalmers (2018)."></head><bod
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -247,13 +247,13 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="expand.table.html">expand.table</a></span><span class="op">(</span><span class="va">LSAT7</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">sv</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">dat</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">'2PL'</span>,<span class="fl">4</span><span class="op">)</span>, <span class="st">'old2PL'</span><span class="op">)</span>, customItems<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>old2PL<span class="op">=</span><span class="va">x</span><span class="op">)</span>, pars <span class="op">=</span> <span class="st">'values'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">sv</span><span class="op">)</span> <span class="co">#looks good</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    group   item     class   name parnum value lbound ubound   est const nconst</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15   all Item.4      dich      g     15   0.0      0      1 FALSE  none   none</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16   all Item.4      dich      u     16   1.0      0      1 FALSE  none   none</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17   all Item.5    custom      a     17   0.5   -Inf    Inf  TRUE  none   none</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18   all Item.5    custom      b     18  -2.0   -Inf    Inf  TRUE  none   none</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19   all  GROUP GroupPars MEAN_1     19   0.0   -Inf    Inf FALSE  none   none</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20   all  GROUP GroupPars COV_11     20   1.0      0    Inf FALSE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    group   item     class parname parnum value lbound ubound   est const nconst</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15   all Item.4      dich       g     15   0.0      0      1 FALSE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16   all Item.4      dich       u     16   1.0      0      1 FALSE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17   all Item.5    custom       a     17   0.5   -Inf    Inf  TRUE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18   all Item.5    custom       b     18  -2.0   -Inf    Inf  TRUE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19   all  GROUP GroupPars  MEAN_1     19   0.0   -Inf    Inf FALSE  none   none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20   all  GROUP GroupPars  COV_11     20   1.0      0    Inf FALSE  none   none</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    prior.type prior_1 prior_2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 15       none     NaN     NaN</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 16       none     NaN     NaN</span>

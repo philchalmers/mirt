@@ -31,7 +31,7 @@ test administrations."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -6319,7 +6319,7 @@ Classical Test Theory and Item Response Theory in Individual Change Assessment.
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># (optional) setup mod_post to have medium effect size change (d = 0.5)</span></span></span>
 <span class="r-in"><span><span class="va">sv</span> <span class="op">&lt;-</span> <span class="fu"><a href="mod2values.html">m2v</a></span><span class="op">(</span><span class="va">mod_pre</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">sv</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">sv</span><span class="op">$</span><span class="va">name</span> <span class="op">==</span> <span class="st">'MEAN_1'</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0.5</span></span></span>
+<span class="r-in"><span><span class="va">sv</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">sv</span><span class="op">$</span><span class="va">parname</span> <span class="op">==</span> <span class="st">'MEAN_1'</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0.5</span></span></span>
 <span class="r-in"><span><span class="va">mod_post</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">Science</span>, pars<span class="op">=</span><span class="va">sv</span>, TOL<span class="op">=</span><span class="cn">NA</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># only use pre-test model for scoring</span></span></span>

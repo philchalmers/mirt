@@ -787,6 +787,7 @@ head(pars)
 #> 6 1.1479152  1.3522255 0.1990177
 
 obj <- generate.mirt_object(pars, '3PL')
+#> Warning: The 'name' column of mod2values() and pars = 'values' objects has been renamed to 'parname'. Please use 'parname' instead; the 'name' alias will be removed in a future version of mirt. This warning is shown once per session.
 dat <- simdata(N=200, model=obj)
 
 #### 10 item GGUMs test with 4 categories each

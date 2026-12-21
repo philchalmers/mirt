@@ -61,7 +61,10 @@ Returns a model specification object to be used in
 [`bfactor`](https://philchalmers.github.io/mirt/reference/bfactor.md),
 [`multipleGroup`](https://philchalmers.github.io/mirt/reference/multipleGroup.md),
 or
-[`mixedmirt`](https://philchalmers.github.io/mirt/reference/mixedmirt.md)
+[`mixedmirt`](https://philchalmers.github.io/mirt/reference/mixedmirt.md).
+The `x` element contains the syntax, one row per declaration, and the
+`entries` element contains, for each bracketed keyword row, a list with
+the matched arguments of every entry (`NULL` for the other rows)
 
 ## Details
 
@@ -127,6 +130,58 @@ variance parameter (`COV_11`) to 1.5:
 
 `START = (GROUP, COV_11, 1.5)`
 
+**Named arguments.** Each entry of the bracketed keywords
+(`CONSTRAIN, CONSTRAINB, START, LBOUND, UBOUND, FIXED, FREE, PRIOR`) may
+also be written with named arguments, which are matched the same way R
+matches the arguments of a function call. For example, the following are
+equivalent:
+
+`PRIOR = (1-10, a1, norm, 0, 1)`
+
+`PRIOR = (items=1-10, parname=a1, prior=norm, mean=0, sd=1)`
+
+`PRIOR = (prior=norm, sd=1, mean=0, items=1-10, parname=a1)`
+
+`PRIOR = (1-10, a1, norm, sd=1, mean=0)`
+
+The arguments of each keyword, in positional order, are
+
+- `CONSTRAIN`, `CONSTRAINB`, `FIXED`, `FREE`:
+
+  `items, parname`
+
+- `START`, `LBOUND`, `UBOUND`:
+
+  `items, parname, value`
+
+- `PRIOR`:
+
+  `items, parname, prior`, followed by the arguments of the chosen
+  prior: `mean, sd` for `prior=norm`, `meanlog, sdlog` for
+  `prior=lnorm`, and `alpha, beta` for `prior=beta` and `prior=expbeta`
+  (`alpha` and `beta` are the `shape1` and `shape2` arguments of
+  [`dbeta`](https://rdrr.io/r/stats/Beta.html))
+
+Arguments are matched by exact name first, then by unique partial name
+(e.g., `par=a1` or `s=1` for `sd`), and any remaining unnamed values
+fill the unmatched arguments from left to right. An exact name is never
+treated as a partial match of a different argument (`sd` never matches
+`sdlog`), and a partial name that could refer to more than one argument
+(e.g., `p`, which could be `parname` or `prior`) is an error. Unknown,
+repeated, missing, or surplus arguments are also errors, which are
+reported when `mirt.model()` is called.
+
+When an entry contains no named arguments the original positional form
+is used, in which the leading values form a list of any length of items
+(e.g., `(1-3, 5, 6, a1)`). When names are used, `items` is a single
+value, so several item specifications must be combined with
+[`c()`](https://rdrr.io/r/base/c.html), as in
+`CONSTRAIN = (items=c(1-3, 5, 6), parname=a1)`. Likewise,
+`CONSTRAIN = (items=c(1, 3), parname=c(a1, a2))` constrains the first
+slope of item 1 to equal the second slope of item 3. Item names, ranges,
+and the `GROUP` keyword can be used as item specifications in either
+form.
+
 - COV:
 
   Specify the relationship between the latent factors. Estimating a
@@ -173,8 +228,10 @@ variance parameter (`COV_11`) to 1.5:
 
   A bracketed, comma separate list specifying prior parameter
   distributions. The input format is
-  `PRIOR = (items, ..., parameterName, priorType, val1, val2), (items, ..., parameterName, priorType, val1, val2)`.
-  For example, in a single group 10-item dichotomous tests, using the
+  `PRIOR = (items, ..., parameterName, priorType, val1, val2), (items, ..., parameterName, priorType, val1, val2)`,
+  or with named arguments
+  `PRIOR = (items=..., parname=..., prior=norm, mean=..., sd=...)`. For
+  example, in a single group 10-item dichotomous tests, using the
   default 2PL model, defining a normal prior of N(0,2) for the first 5
   item intercepts (d) can be defined by `PRIOR = (1-5, d, norm, 0, 2)`
 
@@ -284,6 +341,63 @@ s <- 'F = 1-10
       CONSTRAIN = (1-3, 5, 6, a1), (1-10, d)
       PRIOR = (1-10, a1, lnorm, .2, .2)'
 model <- mirt.model(s)
+
+# equivalent specification using named arguments
+s <- 'F = 1-10
+      CONSTRAIN = (items=c(1-3, 5, 6), parname=a1), (items=1-10, parname=d)
+      PRIOR = (items=1-10, parname=a1, prior=lnorm, meanlog=.2, sdlog=.2)'
+model <- mirt.model(s)
+model           # syntax and the matched arguments of each entry
+#>      Type        Parameters                                               
+#> [1,] "F"         "1-10"                                                   
+#> [2,] "CONSTRAIN" "(items=c(1-3,5,6),parname=a1),(items=1-10,parname=d)"   
+#> [3,] "PRIOR"     "(items=1-10,parname=a1,prior=lnorm,meanlog=.2,sdlog=.2)"
+#> 
+#> Parsed keyword entries:
+#>   CONSTRAIN: (items=c(1-3, 5, 6), parname=a1)
+#>   CONSTRAIN: (items=1-10, parname=d)
+#>   PRIOR: (items=1-10, parname=a1, prior=lnorm, meanlog=.2, sdlog=.2)
+model$entries   # matched arguments as a list
+#> $F
+#> NULL
+#> 
+#> $CONSTRAIN
+#> $CONSTRAIN[[1]]
+#> $CONSTRAIN[[1]]$items
+#> [1] "1-3" "5"   "6"  
+#> 
+#> $CONSTRAIN[[1]]$parname
+#> [1] "a1"
+#> 
+#> 
+#> $CONSTRAIN[[2]]
+#> $CONSTRAIN[[2]]$items
+#> [1] "1-10"
+#> 
+#> $CONSTRAIN[[2]]$parname
+#> [1] "d"
+#> 
+#> 
+#> 
+#> $PRIOR
+#> $PRIOR[[1]]
+#> $PRIOR[[1]]$items
+#> [1] "1-10"
+#> 
+#> $PRIOR[[1]]$parname
+#> [1] "a1"
+#> 
+#> $PRIOR[[1]]$prior
+#> [1] "lnorm"
+#> 
+#> $PRIOR[[1]]$meanlog
+#> [1] ".2"
+#> 
+#> $PRIOR[[1]]$sdlog
+#> [1] ".2"
+#> 
+#> 
+#> 
 
 
 ## constrain various items slopes and intercepts across groups for use in multipleGroup(),

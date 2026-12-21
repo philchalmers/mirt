@@ -317,7 +317,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group,
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.260  0.067  0.070  0.097  0.000  0.000 
+#>  0.239  0.045  0.077  0.092  0.000  0.001 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the
 #  M-step's, though occasionally less stable
@@ -325,7 +325,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group, optimizer = 'NR',
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.189  0.045  0.065  0.058  0.000  0.000 
+#>  0.199  0.045  0.073  0.057  0.000  0.000 
 
 summary(mod_scalar2)
 #> 
@@ -549,131 +549,131 @@ anova(mod_fullconstrain, mod_scalar2, mod_configural)
 # test whether first 6 slopes should be equal across groups
 values <- multipleGroup(dat, 1, group = group, pars = 'values')
 values
-#>     group    item     class   name parnum  value lbound ubound   est const
-#> 1      D1  Item_1      dich     a1      1  0.851   -Inf    Inf  TRUE  none
-#> 2      D1  Item_1      dich      d      2  0.541   -Inf    Inf  TRUE  none
-#> 3      D1  Item_1      dich      g      3  0.000      0      1 FALSE  none
-#> 4      D1  Item_1      dich      u      4  1.000      0      1 FALSE  none
-#> 5      D1  Item_2      dich     a1      5  0.851   -Inf    Inf  TRUE  none
-#> 6      D1  Item_2      dich      d      6 -0.536   -Inf    Inf  TRUE  none
-#> 7      D1  Item_2      dich      g      7  0.000      0      1 FALSE  none
-#> 8      D1  Item_2      dich      u      8  1.000      0      1 FALSE  none
-#> 9      D1  Item_3      dich     a1      9  0.851   -Inf    Inf  TRUE  none
-#> 10     D1  Item_3      dich      d     10 -0.220   -Inf    Inf  TRUE  none
-#> 11     D1  Item_3      dich      g     11  0.000      0      1 FALSE  none
-#> 12     D1  Item_3      dich      u     12  1.000      0      1 FALSE  none
-#> 13     D1  Item_4      dich     a1     13  0.851   -Inf    Inf  TRUE  none
-#> 14     D1  Item_4      dich      d     14  0.941   -Inf    Inf  TRUE  none
-#> 15     D1  Item_4      dich      g     15  0.000      0      1 FALSE  none
-#> 16     D1  Item_4      dich      u     16  1.000      0      1 FALSE  none
-#> 17     D1  Item_5      dich     a1     17  0.851   -Inf    Inf  TRUE  none
-#> 18     D1  Item_5      dich      d     18  0.190   -Inf    Inf  TRUE  none
-#> 19     D1  Item_5      dich      g     19  0.000      0      1 FALSE  none
-#> 20     D1  Item_5      dich      u     20  1.000      0      1 FALSE  none
-#> 21     D1  Item_6      dich     a1     21  0.851   -Inf    Inf  TRUE  none
-#> 22     D1  Item_6      dich      d     22  0.752   -Inf    Inf  TRUE  none
-#> 23     D1  Item_6      dich      g     23  0.000      0      1 FALSE  none
-#> 24     D1  Item_6      dich      u     24  1.000      0      1 FALSE  none
-#> 25     D1  Item_7      dich     a1     25  0.851   -Inf    Inf  TRUE  none
-#> 26     D1  Item_7      dich      d     26  0.927   -Inf    Inf  TRUE  none
-#> 27     D1  Item_7      dich      g     27  0.000      0      1 FALSE  none
-#> 28     D1  Item_7      dich      u     28  1.000      0      1 FALSE  none
-#> 29     D1  Item_8      dich     a1     29  0.851   -Inf    Inf  TRUE  none
-#> 30     D1  Item_8      dich      d     30 -0.339   -Inf    Inf  TRUE  none
-#> 31     D1  Item_8      dich      g     31  0.000      0      1 FALSE  none
-#> 32     D1  Item_8      dich      u     32  1.000      0      1 FALSE  none
-#> 33     D1  Item_9      dich     a1     33  0.851   -Inf    Inf  TRUE  none
-#> 34     D1  Item_9      dich      d     34 -1.019   -Inf    Inf  TRUE  none
-#> 35     D1  Item_9      dich      g     35  0.000      0      1 FALSE  none
-#> 36     D1  Item_9      dich      u     36  1.000      0      1 FALSE  none
-#> 37     D1 Item_10      dich     a1     37  0.851   -Inf    Inf  TRUE  none
-#> 38     D1 Item_10      dich      d     38 -1.178   -Inf    Inf  TRUE  none
-#> 39     D1 Item_10      dich      g     39  0.000      0      1 FALSE  none
-#> 40     D1 Item_10      dich      u     40  1.000      0      1 FALSE  none
-#> 41     D1 Item_11      dich     a1     41  0.851   -Inf    Inf  TRUE  none
-#> 42     D1 Item_11      dich      d     42  1.228   -Inf    Inf  TRUE  none
-#> 43     D1 Item_11      dich      g     43  0.000      0      1 FALSE  none
-#> 44     D1 Item_11      dich      u     44  1.000      0      1 FALSE  none
-#> 45     D1 Item_12      dich     a1     45  0.851   -Inf    Inf  TRUE  none
-#> 46     D1 Item_12      dich      d     46 -0.150   -Inf    Inf  TRUE  none
-#> 47     D1 Item_12      dich      g     47  0.000      0      1 FALSE  none
-#> 48     D1 Item_12      dich      u     48  1.000      0      1 FALSE  none
-#> 49     D1 Item_13      dich     a1     49  0.851   -Inf    Inf  TRUE  none
-#> 50     D1 Item_13      dich      d     50  0.419   -Inf    Inf  TRUE  none
-#> 51     D1 Item_13      dich      g     51  0.000      0      1 FALSE  none
-#> 52     D1 Item_13      dich      u     52  1.000      0      1 FALSE  none
-#> 53     D1 Item_14      dich     a1     53  0.851   -Inf    Inf  TRUE  none
-#> 54     D1 Item_14      dich      d     54  0.455   -Inf    Inf  TRUE  none
-#> 55     D1 Item_14      dich      g     55  0.000      0      1 FALSE  none
-#> 56     D1 Item_14      dich      u     56  1.000      0      1 FALSE  none
-#> 57     D1 Item_15      dich     a1     57  0.851   -Inf    Inf  TRUE  none
-#> 58     D1 Item_15      dich      d     58 -0.047   -Inf    Inf  TRUE  none
-#> 59     D1 Item_15      dich      g     59  0.000      0      1 FALSE  none
-#> 60     D1 Item_15      dich      u     60  1.000      0      1 FALSE  none
-#> 61     D1   GROUP GroupPars MEAN_1     61  0.000   -Inf    Inf FALSE  none
-#> 62     D1   GROUP GroupPars COV_11     62  1.000      0    Inf FALSE  none
-#> 63     D2  Item_1      dich     a1     63  0.851   -Inf    Inf  TRUE  none
-#> 64     D2  Item_1      dich      d     64  0.541   -Inf    Inf  TRUE  none
-#> 65     D2  Item_1      dich      g     65  0.000      0      1 FALSE  none
-#> 66     D2  Item_1      dich      u     66  1.000      0      1 FALSE  none
-#> 67     D2  Item_2      dich     a1     67  0.851   -Inf    Inf  TRUE  none
-#> 68     D2  Item_2      dich      d     68 -0.536   -Inf    Inf  TRUE  none
-#> 69     D2  Item_2      dich      g     69  0.000      0      1 FALSE  none
-#> 70     D2  Item_2      dich      u     70  1.000      0      1 FALSE  none
-#> 71     D2  Item_3      dich     a1     71  0.851   -Inf    Inf  TRUE  none
-#> 72     D2  Item_3      dich      d     72 -0.220   -Inf    Inf  TRUE  none
-#> 73     D2  Item_3      dich      g     73  0.000      0      1 FALSE  none
-#> 74     D2  Item_3      dich      u     74  1.000      0      1 FALSE  none
-#> 75     D2  Item_4      dich     a1     75  0.851   -Inf    Inf  TRUE  none
-#> 76     D2  Item_4      dich      d     76  0.941   -Inf    Inf  TRUE  none
-#> 77     D2  Item_4      dich      g     77  0.000      0      1 FALSE  none
-#> 78     D2  Item_4      dich      u     78  1.000      0      1 FALSE  none
-#> 79     D2  Item_5      dich     a1     79  0.851   -Inf    Inf  TRUE  none
-#> 80     D2  Item_5      dich      d     80  0.190   -Inf    Inf  TRUE  none
-#> 81     D2  Item_5      dich      g     81  0.000      0      1 FALSE  none
-#> 82     D2  Item_5      dich      u     82  1.000      0      1 FALSE  none
-#> 83     D2  Item_6      dich     a1     83  0.851   -Inf    Inf  TRUE  none
-#> 84     D2  Item_6      dich      d     84  0.752   -Inf    Inf  TRUE  none
-#> 85     D2  Item_6      dich      g     85  0.000      0      1 FALSE  none
-#> 86     D2  Item_6      dich      u     86  1.000      0      1 FALSE  none
-#> 87     D2  Item_7      dich     a1     87  0.851   -Inf    Inf  TRUE  none
-#> 88     D2  Item_7      dich      d     88  0.927   -Inf    Inf  TRUE  none
-#> 89     D2  Item_7      dich      g     89  0.000      0      1 FALSE  none
-#> 90     D2  Item_7      dich      u     90  1.000      0      1 FALSE  none
-#> 91     D2  Item_8      dich     a1     91  0.851   -Inf    Inf  TRUE  none
-#> 92     D2  Item_8      dich      d     92 -0.339   -Inf    Inf  TRUE  none
-#> 93     D2  Item_8      dich      g     93  0.000      0      1 FALSE  none
-#> 94     D2  Item_8      dich      u     94  1.000      0      1 FALSE  none
-#> 95     D2  Item_9      dich     a1     95  0.851   -Inf    Inf  TRUE  none
-#> 96     D2  Item_9      dich      d     96 -1.019   -Inf    Inf  TRUE  none
-#> 97     D2  Item_9      dich      g     97  0.000      0      1 FALSE  none
-#> 98     D2  Item_9      dich      u     98  1.000      0      1 FALSE  none
-#> 99     D2 Item_10      dich     a1     99  0.851   -Inf    Inf  TRUE  none
-#> 100    D2 Item_10      dich      d    100 -1.178   -Inf    Inf  TRUE  none
-#> 101    D2 Item_10      dich      g    101  0.000      0      1 FALSE  none
-#> 102    D2 Item_10      dich      u    102  1.000      0      1 FALSE  none
-#> 103    D2 Item_11      dich     a1    103  0.851   -Inf    Inf  TRUE  none
-#> 104    D2 Item_11      dich      d    104  1.228   -Inf    Inf  TRUE  none
-#> 105    D2 Item_11      dich      g    105  0.000      0      1 FALSE  none
-#> 106    D2 Item_11      dich      u    106  1.000      0      1 FALSE  none
-#> 107    D2 Item_12      dich     a1    107  0.851   -Inf    Inf  TRUE  none
-#> 108    D2 Item_12      dich      d    108 -0.150   -Inf    Inf  TRUE  none
-#> 109    D2 Item_12      dich      g    109  0.000      0      1 FALSE  none
-#> 110    D2 Item_12      dich      u    110  1.000      0      1 FALSE  none
-#> 111    D2 Item_13      dich     a1    111  0.851   -Inf    Inf  TRUE  none
-#> 112    D2 Item_13      dich      d    112  0.419   -Inf    Inf  TRUE  none
-#> 113    D2 Item_13      dich      g    113  0.000      0      1 FALSE  none
-#> 114    D2 Item_13      dich      u    114  1.000      0      1 FALSE  none
-#> 115    D2 Item_14      dich     a1    115  0.851   -Inf    Inf  TRUE  none
-#> 116    D2 Item_14      dich      d    116  0.455   -Inf    Inf  TRUE  none
-#> 117    D2 Item_14      dich      g    117  0.000      0      1 FALSE  none
-#> 118    D2 Item_14      dich      u    118  1.000      0      1 FALSE  none
-#> 119    D2 Item_15      dich     a1    119  0.851   -Inf    Inf  TRUE  none
-#> 120    D2 Item_15      dich      d    120 -0.047   -Inf    Inf  TRUE  none
-#> 121    D2 Item_15      dich      g    121  0.000      0      1 FALSE  none
-#> 122    D2 Item_15      dich      u    122  1.000      0      1 FALSE  none
-#> 123    D2   GROUP GroupPars MEAN_1    123  0.000   -Inf    Inf FALSE  none
-#> 124    D2   GROUP GroupPars COV_11    124  1.000      0    Inf FALSE  none
+#>     group    item     class parname parnum  value lbound ubound   est const
+#> 1      D1  Item_1      dich      a1      1  0.851   -Inf    Inf  TRUE  none
+#> 2      D1  Item_1      dich       d      2  0.541   -Inf    Inf  TRUE  none
+#> 3      D1  Item_1      dich       g      3  0.000      0      1 FALSE  none
+#> 4      D1  Item_1      dich       u      4  1.000      0      1 FALSE  none
+#> 5      D1  Item_2      dich      a1      5  0.851   -Inf    Inf  TRUE  none
+#> 6      D1  Item_2      dich       d      6 -0.536   -Inf    Inf  TRUE  none
+#> 7      D1  Item_2      dich       g      7  0.000      0      1 FALSE  none
+#> 8      D1  Item_2      dich       u      8  1.000      0      1 FALSE  none
+#> 9      D1  Item_3      dich      a1      9  0.851   -Inf    Inf  TRUE  none
+#> 10     D1  Item_3      dich       d     10 -0.220   -Inf    Inf  TRUE  none
+#> 11     D1  Item_3      dich       g     11  0.000      0      1 FALSE  none
+#> 12     D1  Item_3      dich       u     12  1.000      0      1 FALSE  none
+#> 13     D1  Item_4      dich      a1     13  0.851   -Inf    Inf  TRUE  none
+#> 14     D1  Item_4      dich       d     14  0.941   -Inf    Inf  TRUE  none
+#> 15     D1  Item_4      dich       g     15  0.000      0      1 FALSE  none
+#> 16     D1  Item_4      dich       u     16  1.000      0      1 FALSE  none
+#> 17     D1  Item_5      dich      a1     17  0.851   -Inf    Inf  TRUE  none
+#> 18     D1  Item_5      dich       d     18  0.190   -Inf    Inf  TRUE  none
+#> 19     D1  Item_5      dich       g     19  0.000      0      1 FALSE  none
+#> 20     D1  Item_5      dich       u     20  1.000      0      1 FALSE  none
+#> 21     D1  Item_6      dich      a1     21  0.851   -Inf    Inf  TRUE  none
+#> 22     D1  Item_6      dich       d     22  0.752   -Inf    Inf  TRUE  none
+#> 23     D1  Item_6      dich       g     23  0.000      0      1 FALSE  none
+#> 24     D1  Item_6      dich       u     24  1.000      0      1 FALSE  none
+#> 25     D1  Item_7      dich      a1     25  0.851   -Inf    Inf  TRUE  none
+#> 26     D1  Item_7      dich       d     26  0.927   -Inf    Inf  TRUE  none
+#> 27     D1  Item_7      dich       g     27  0.000      0      1 FALSE  none
+#> 28     D1  Item_7      dich       u     28  1.000      0      1 FALSE  none
+#> 29     D1  Item_8      dich      a1     29  0.851   -Inf    Inf  TRUE  none
+#> 30     D1  Item_8      dich       d     30 -0.339   -Inf    Inf  TRUE  none
+#> 31     D1  Item_8      dich       g     31  0.000      0      1 FALSE  none
+#> 32     D1  Item_8      dich       u     32  1.000      0      1 FALSE  none
+#> 33     D1  Item_9      dich      a1     33  0.851   -Inf    Inf  TRUE  none
+#> 34     D1  Item_9      dich       d     34 -1.019   -Inf    Inf  TRUE  none
+#> 35     D1  Item_9      dich       g     35  0.000      0      1 FALSE  none
+#> 36     D1  Item_9      dich       u     36  1.000      0      1 FALSE  none
+#> 37     D1 Item_10      dich      a1     37  0.851   -Inf    Inf  TRUE  none
+#> 38     D1 Item_10      dich       d     38 -1.178   -Inf    Inf  TRUE  none
+#> 39     D1 Item_10      dich       g     39  0.000      0      1 FALSE  none
+#> 40     D1 Item_10      dich       u     40  1.000      0      1 FALSE  none
+#> 41     D1 Item_11      dich      a1     41  0.851   -Inf    Inf  TRUE  none
+#> 42     D1 Item_11      dich       d     42  1.228   -Inf    Inf  TRUE  none
+#> 43     D1 Item_11      dich       g     43  0.000      0      1 FALSE  none
+#> 44     D1 Item_11      dich       u     44  1.000      0      1 FALSE  none
+#> 45     D1 Item_12      dich      a1     45  0.851   -Inf    Inf  TRUE  none
+#> 46     D1 Item_12      dich       d     46 -0.150   -Inf    Inf  TRUE  none
+#> 47     D1 Item_12      dich       g     47  0.000      0      1 FALSE  none
+#> 48     D1 Item_12      dich       u     48  1.000      0      1 FALSE  none
+#> 49     D1 Item_13      dich      a1     49  0.851   -Inf    Inf  TRUE  none
+#> 50     D1 Item_13      dich       d     50  0.419   -Inf    Inf  TRUE  none
+#> 51     D1 Item_13      dich       g     51  0.000      0      1 FALSE  none
+#> 52     D1 Item_13      dich       u     52  1.000      0      1 FALSE  none
+#> 53     D1 Item_14      dich      a1     53  0.851   -Inf    Inf  TRUE  none
+#> 54     D1 Item_14      dich       d     54  0.455   -Inf    Inf  TRUE  none
+#> 55     D1 Item_14      dich       g     55  0.000      0      1 FALSE  none
+#> 56     D1 Item_14      dich       u     56  1.000      0      1 FALSE  none
+#> 57     D1 Item_15      dich      a1     57  0.851   -Inf    Inf  TRUE  none
+#> 58     D1 Item_15      dich       d     58 -0.047   -Inf    Inf  TRUE  none
+#> 59     D1 Item_15      dich       g     59  0.000      0      1 FALSE  none
+#> 60     D1 Item_15      dich       u     60  1.000      0      1 FALSE  none
+#> 61     D1   GROUP GroupPars  MEAN_1     61  0.000   -Inf    Inf FALSE  none
+#> 62     D1   GROUP GroupPars  COV_11     62  1.000      0    Inf FALSE  none
+#> 63     D2  Item_1      dich      a1     63  0.851   -Inf    Inf  TRUE  none
+#> 64     D2  Item_1      dich       d     64  0.541   -Inf    Inf  TRUE  none
+#> 65     D2  Item_1      dich       g     65  0.000      0      1 FALSE  none
+#> 66     D2  Item_1      dich       u     66  1.000      0      1 FALSE  none
+#> 67     D2  Item_2      dich      a1     67  0.851   -Inf    Inf  TRUE  none
+#> 68     D2  Item_2      dich       d     68 -0.536   -Inf    Inf  TRUE  none
+#> 69     D2  Item_2      dich       g     69  0.000      0      1 FALSE  none
+#> 70     D2  Item_2      dich       u     70  1.000      0      1 FALSE  none
+#> 71     D2  Item_3      dich      a1     71  0.851   -Inf    Inf  TRUE  none
+#> 72     D2  Item_3      dich       d     72 -0.220   -Inf    Inf  TRUE  none
+#> 73     D2  Item_3      dich       g     73  0.000      0      1 FALSE  none
+#> 74     D2  Item_3      dich       u     74  1.000      0      1 FALSE  none
+#> 75     D2  Item_4      dich      a1     75  0.851   -Inf    Inf  TRUE  none
+#> 76     D2  Item_4      dich       d     76  0.941   -Inf    Inf  TRUE  none
+#> 77     D2  Item_4      dich       g     77  0.000      0      1 FALSE  none
+#> 78     D2  Item_4      dich       u     78  1.000      0      1 FALSE  none
+#> 79     D2  Item_5      dich      a1     79  0.851   -Inf    Inf  TRUE  none
+#> 80     D2  Item_5      dich       d     80  0.190   -Inf    Inf  TRUE  none
+#> 81     D2  Item_5      dich       g     81  0.000      0      1 FALSE  none
+#> 82     D2  Item_5      dich       u     82  1.000      0      1 FALSE  none
+#> 83     D2  Item_6      dich      a1     83  0.851   -Inf    Inf  TRUE  none
+#> 84     D2  Item_6      dich       d     84  0.752   -Inf    Inf  TRUE  none
+#> 85     D2  Item_6      dich       g     85  0.000      0      1 FALSE  none
+#> 86     D2  Item_6      dich       u     86  1.000      0      1 FALSE  none
+#> 87     D2  Item_7      dich      a1     87  0.851   -Inf    Inf  TRUE  none
+#> 88     D2  Item_7      dich       d     88  0.927   -Inf    Inf  TRUE  none
+#> 89     D2  Item_7      dich       g     89  0.000      0      1 FALSE  none
+#> 90     D2  Item_7      dich       u     90  1.000      0      1 FALSE  none
+#> 91     D2  Item_8      dich      a1     91  0.851   -Inf    Inf  TRUE  none
+#> 92     D2  Item_8      dich       d     92 -0.339   -Inf    Inf  TRUE  none
+#> 93     D2  Item_8      dich       g     93  0.000      0      1 FALSE  none
+#> 94     D2  Item_8      dich       u     94  1.000      0      1 FALSE  none
+#> 95     D2  Item_9      dich      a1     95  0.851   -Inf    Inf  TRUE  none
+#> 96     D2  Item_9      dich       d     96 -1.019   -Inf    Inf  TRUE  none
+#> 97     D2  Item_9      dich       g     97  0.000      0      1 FALSE  none
+#> 98     D2  Item_9      dich       u     98  1.000      0      1 FALSE  none
+#> 99     D2 Item_10      dich      a1     99  0.851   -Inf    Inf  TRUE  none
+#> 100    D2 Item_10      dich       d    100 -1.178   -Inf    Inf  TRUE  none
+#> 101    D2 Item_10      dich       g    101  0.000      0      1 FALSE  none
+#> 102    D2 Item_10      dich       u    102  1.000      0      1 FALSE  none
+#> 103    D2 Item_11      dich      a1    103  0.851   -Inf    Inf  TRUE  none
+#> 104    D2 Item_11      dich       d    104  1.228   -Inf    Inf  TRUE  none
+#> 105    D2 Item_11      dich       g    105  0.000      0      1 FALSE  none
+#> 106    D2 Item_11      dich       u    106  1.000      0      1 FALSE  none
+#> 107    D2 Item_12      dich      a1    107  0.851   -Inf    Inf  TRUE  none
+#> 108    D2 Item_12      dich       d    108 -0.150   -Inf    Inf  TRUE  none
+#> 109    D2 Item_12      dich       g    109  0.000      0      1 FALSE  none
+#> 110    D2 Item_12      dich       u    110  1.000      0      1 FALSE  none
+#> 111    D2 Item_13      dich      a1    111  0.851   -Inf    Inf  TRUE  none
+#> 112    D2 Item_13      dich       d    112  0.419   -Inf    Inf  TRUE  none
+#> 113    D2 Item_13      dich       g    113  0.000      0      1 FALSE  none
+#> 114    D2 Item_13      dich       u    114  1.000      0      1 FALSE  none
+#> 115    D2 Item_14      dich      a1    115  0.851   -Inf    Inf  TRUE  none
+#> 116    D2 Item_14      dich       d    116  0.455   -Inf    Inf  TRUE  none
+#> 117    D2 Item_14      dich       g    117  0.000      0      1 FALSE  none
+#> 118    D2 Item_14      dich       u    118  1.000      0      1 FALSE  none
+#> 119    D2 Item_15      dich      a1    119  0.851   -Inf    Inf  TRUE  none
+#> 120    D2 Item_15      dich       d    120 -0.047   -Inf    Inf  TRUE  none
+#> 121    D2 Item_15      dich       g    121  0.000      0      1 FALSE  none
+#> 122    D2 Item_15      dich       u    122  1.000      0      1 FALSE  none
+#> 123    D2   GROUP GroupPars  MEAN_1    123  0.000   -Inf    Inf FALSE  none
+#> 124    D2   GROUP GroupPars  COV_11    124  1.000      0    Inf FALSE  none
 #>     nconst prior.type prior_1 prior_2
 #> 1     none       none     NaN     NaN
 #> 2     none       none     NaN     NaN
@@ -984,7 +984,7 @@ mod_anchor
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within NaN tolerance after 1 EM iterations.
-#> mirt version: 1.49.3 
+#> mirt version: 1.49.4 
 #> M-step optimizer: nlminb 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2428,7 +2428,7 @@ mod_mix
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 32 EM iterations.
-#> mirt version: 1.49.3 
+#> mirt version: 1.49.4 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61

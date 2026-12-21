@@ -61,29 +61,29 @@ Phil Chalmers <rphilip.chalmers@gmail.com>
 dat <- expand.table(LSAT7)
 mod <- mirt(dat, 1, 'Rasch')
 (values <- m2v(mod))
-#>    group   item     class   name parnum value lbound ubound   est const nconst
-#> 1    all Item.1      dich     a1      1 1.000   -Inf    Inf FALSE  none   none
-#> 2    all Item.1      dich      d      2 1.868   -Inf    Inf  TRUE  none   none
-#> 3    all Item.1      dich      g      3 0.000      0      1 FALSE  none   none
-#> 4    all Item.1      dich      u      4 1.000      0      1 FALSE  none   none
-#> 5    all Item.2      dich     a1      5 1.000   -Inf    Inf FALSE  none   none
-#> 6    all Item.2      dich      d      6 0.791   -Inf    Inf  TRUE  none   none
-#> 7    all Item.2      dich      g      7 0.000      0      1 FALSE  none   none
-#> 8    all Item.2      dich      u      8 1.000      0      1 FALSE  none   none
-#> 9    all Item.3      dich     a1      9 1.000   -Inf    Inf FALSE  none   none
-#> 10   all Item.3      dich      d     10 1.461   -Inf    Inf  TRUE  none   none
-#> 11   all Item.3      dich      g     11 0.000      0      1 FALSE  none   none
-#> 12   all Item.3      dich      u     12 1.000      0      1 FALSE  none   none
-#> 13   all Item.4      dich     a1     13 1.000   -Inf    Inf FALSE  none   none
-#> 14   all Item.4      dich      d     14 0.521   -Inf    Inf  TRUE  none   none
-#> 15   all Item.4      dich      g     15 0.000      0      1 FALSE  none   none
-#> 16   all Item.4      dich      u     16 1.000      0      1 FALSE  none   none
-#> 17   all Item.5      dich     a1     17 1.000   -Inf    Inf FALSE  none   none
-#> 18   all Item.5      dich      d     18 1.993   -Inf    Inf  TRUE  none   none
-#> 19   all Item.5      dich      g     19 0.000      0      1 FALSE  none   none
-#> 20   all Item.5      dich      u     20 1.000      0      1 FALSE  none   none
-#> 21   all  GROUP GroupPars MEAN_1     21 0.000   -Inf    Inf FALSE  none   none
-#> 22   all  GROUP GroupPars COV_11     22 1.022      0    Inf  TRUE  none   none
+#>    group   item     class parname parnum value lbound ubound   est const nconst
+#> 1    all Item.1      dich      a1      1 1.000   -Inf    Inf FALSE  none   none
+#> 2    all Item.1      dich       d      2 1.868   -Inf    Inf  TRUE  none   none
+#> 3    all Item.1      dich       g      3 0.000      0      1 FALSE  none   none
+#> 4    all Item.1      dich       u      4 1.000      0      1 FALSE  none   none
+#> 5    all Item.2      dich      a1      5 1.000   -Inf    Inf FALSE  none   none
+#> 6    all Item.2      dich       d      6 0.791   -Inf    Inf  TRUE  none   none
+#> 7    all Item.2      dich       g      7 0.000      0      1 FALSE  none   none
+#> 8    all Item.2      dich       u      8 1.000      0      1 FALSE  none   none
+#> 9    all Item.3      dich      a1      9 1.000   -Inf    Inf FALSE  none   none
+#> 10   all Item.3      dich       d     10 1.461   -Inf    Inf  TRUE  none   none
+#> 11   all Item.3      dich       g     11 0.000      0      1 FALSE  none   none
+#> 12   all Item.3      dich       u     12 1.000      0      1 FALSE  none   none
+#> 13   all Item.4      dich      a1     13 1.000   -Inf    Inf FALSE  none   none
+#> 14   all Item.4      dich       d     14 0.521   -Inf    Inf  TRUE  none   none
+#> 15   all Item.4      dich       g     15 0.000      0      1 FALSE  none   none
+#> 16   all Item.4      dich       u     16 1.000      0      1 FALSE  none   none
+#> 17   all Item.5      dich      a1     17 1.000   -Inf    Inf FALSE  none   none
+#> 18   all Item.5      dich       d     18 1.993   -Inf    Inf  TRUE  none   none
+#> 19   all Item.5      dich       g     19 0.000      0      1 FALSE  none   none
+#> 20   all Item.5      dich       u     20 1.000      0      1 FALSE  none   none
+#> 21   all  GROUP GroupPars  MEAN_1     21 0.000   -Inf    Inf FALSE  none   none
+#> 22   all  GROUP GroupPars  COV_11     22 1.022      0    Inf  TRUE  none   none
 #>    prior.type prior_1 prior_2
 #> 1        none     NaN     NaN
 #> 2        none     NaN     NaN
@@ -109,7 +109,7 @@ mod <- mirt(dat, 1, 'Rasch')
 #> 22       none     NaN     NaN
 
 # test all fixed slopes individually
-parnum <- values$parnum[values$name == 'a1']
+parnum <- values$parnum[values$parname == 'a1']
 lagrange(mod, parnum)
 #>       X2 df     p
 #> 1  0.481  1 0.488
@@ -200,15 +200,15 @@ mod_baseline <- multipleGroup(dat, model = 1, itemtype = '2PL', group = group,
 
 values <- m2v(mod_baseline)
 (i1 <- values[values$item == 'Item_1', ])     # inspect parnum for this item
-#>        group   item class name parnum value lbound ubound   est const nconst
-#> 1      Focal Item_1  dich   a1      1 0.845   -Inf    Inf  TRUE     1   none
-#> 2      Focal Item_1  dich    d      2 0.920   -Inf    Inf  TRUE     2   none
-#> 3      Focal Item_1  dich    g      3 0.000      0      1 FALSE  none   none
-#> 4      Focal Item_1  dich    u      4 1.000      0      1 FALSE  none   none
-#> 43 Reference Item_1  dich   a1     43 0.845   -Inf    Inf  TRUE     1   none
-#> 44 Reference Item_1  dich    d     44 0.920   -Inf    Inf  TRUE     2   none
-#> 45 Reference Item_1  dich    g     45 0.000      0      1 FALSE  none   none
-#> 46 Reference Item_1  dich    u     46 1.000      0      1 FALSE  none   none
+#>        group   item class parname parnum value lbound ubound   est const nconst
+#> 1      Focal Item_1  dich      a1      1 0.845   -Inf    Inf  TRUE     1   none
+#> 2      Focal Item_1  dich       d      2 0.920   -Inf    Inf  TRUE     2   none
+#> 3      Focal Item_1  dich       g      3 0.000      0      1 FALSE  none   none
+#> 4      Focal Item_1  dich       u      4 1.000      0      1 FALSE  none   none
+#> 43 Reference Item_1  dich      a1     43 0.845   -Inf    Inf  TRUE     1   none
+#> 44 Reference Item_1  dich       d     44 0.920   -Inf    Inf  TRUE     2   none
+#> 45 Reference Item_1  dich       g     45 0.000      0      1 FALSE  none   none
+#> 46 Reference Item_1  dich       u     46 1.000      0      1 FALSE  none   none
 #>    prior.type prior_1 prior_2
 #> 1        none     NaN     NaN
 #> 2        none     NaN     NaN
@@ -219,8 +219,8 @@ values <- m2v(mod_baseline)
 #> 45       none     NaN     NaN
 #> 46       none     NaN     NaN
 
-parnum_a1 <- i1$parnum[i1$name == 'a1' & i1$group == 'Focal']
-parnum_d  <- i1$parnum[i1$name == 'd'& i1$group == 'Focal']
+parnum_a1 <- i1$parnum[i1$parname == 'a1' & i1$group == 'Focal']
+parnum_d  <- i1$parnum[i1$parname == 'd'& i1$group == 'Focal']
 
 # joint 2-df score test: does freeing both a1 and d for Item_1 in the
 # focal group improve fit relative to the constrained baseline?

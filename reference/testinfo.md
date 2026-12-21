@@ -62,52 +62,52 @@ Phil Chalmers <rphilip.chalmers@gmail.com>
 
 dat <- expand.table(deAyala)
 (mirt(dat, 1, '2PL', pars = 'values'))
-#>    group   item     class   name parnum  value lbound ubound   est const nconst
-#> 1    all Item.1      dich     a1      1  0.851   -Inf    Inf  TRUE  none   none
-#> 2    all Item.1      dich      d      2  2.384   -Inf    Inf  TRUE  none   none
-#> 3    all Item.1      dich      g      3  0.000      0      1 FALSE  none   none
-#> 4    all Item.1      dich      u      4  1.000      0      1 FALSE  none   none
-#> 5    all Item.2      dich     a1      5  0.851   -Inf    Inf  TRUE  none   none
-#> 6    all Item.2      dich      d      6  0.726   -Inf    Inf  TRUE  none   none
-#> 7    all Item.2      dich      g      7  0.000      0      1 FALSE  none   none
-#> 8    all Item.2      dich      u      8  1.000      0      1 FALSE  none   none
-#> 9    all Item.3      dich     a1      9  0.851   -Inf    Inf  TRUE  none   none
-#> 10   all Item.3      dich      d     10  0.327   -Inf    Inf  TRUE  none   none
-#> 11   all Item.3      dich      g     11  0.000      0      1 FALSE  none   none
-#> 12   all Item.3      dich      u     12  1.000      0      1 FALSE  none   none
-#> 13   all Item.4      dich     a1     13  0.851   -Inf    Inf  TRUE  none   none
-#> 14   all Item.4      dich      d     14 -0.362   -Inf    Inf  TRUE  none   none
-#> 15   all Item.4      dich      g     15  0.000      0      1 FALSE  none   none
-#> 16   all Item.4      dich      u     16  1.000      0      1 FALSE  none   none
-#> 17   all Item.5      dich     a1     17  0.851   -Inf    Inf  TRUE  none   none
-#> 18   all Item.5      dich      d     18 -0.563   -Inf    Inf  TRUE  none   none
-#> 19   all Item.5      dich      g     19  0.000      0      1 FALSE  none   none
-#> 20   all Item.5      dich      u     20  1.000      0      1 FALSE  none   none
-#> 21   all  GROUP GroupPars MEAN_1     21  0.000   -Inf    Inf FALSE  none   none
-#> 22   all  GROUP GroupPars COV_11     22  1.000      0    Inf FALSE  none   none
-#>    prior.type prior_1 prior_2
-#> 1        none     NaN     NaN
-#> 2        none     NaN     NaN
-#> 3        none     NaN     NaN
-#> 4        none     NaN     NaN
-#> 5        none     NaN     NaN
-#> 6        none     NaN     NaN
-#> 7        none     NaN     NaN
-#> 8        none     NaN     NaN
-#> 9        none     NaN     NaN
-#> 10       none     NaN     NaN
-#> 11       none     NaN     NaN
-#> 12       none     NaN     NaN
-#> 13       none     NaN     NaN
-#> 14       none     NaN     NaN
-#> 15       none     NaN     NaN
-#> 16       none     NaN     NaN
-#> 17       none     NaN     NaN
-#> 18       none     NaN     NaN
-#> 19       none     NaN     NaN
-#> 20       none     NaN     NaN
-#> 21       none     NaN     NaN
-#> 22       none     NaN     NaN
+#>    group   item     class parname parnum  value lbound ubound   est const
+#> 1    all Item.1      dich      a1      1  0.851   -Inf    Inf  TRUE  none
+#> 2    all Item.1      dich       d      2  2.384   -Inf    Inf  TRUE  none
+#> 3    all Item.1      dich       g      3  0.000      0      1 FALSE  none
+#> 4    all Item.1      dich       u      4  1.000      0      1 FALSE  none
+#> 5    all Item.2      dich      a1      5  0.851   -Inf    Inf  TRUE  none
+#> 6    all Item.2      dich       d      6  0.726   -Inf    Inf  TRUE  none
+#> 7    all Item.2      dich       g      7  0.000      0      1 FALSE  none
+#> 8    all Item.2      dich       u      8  1.000      0      1 FALSE  none
+#> 9    all Item.3      dich      a1      9  0.851   -Inf    Inf  TRUE  none
+#> 10   all Item.3      dich       d     10  0.327   -Inf    Inf  TRUE  none
+#> 11   all Item.3      dich       g     11  0.000      0      1 FALSE  none
+#> 12   all Item.3      dich       u     12  1.000      0      1 FALSE  none
+#> 13   all Item.4      dich      a1     13  0.851   -Inf    Inf  TRUE  none
+#> 14   all Item.4      dich       d     14 -0.362   -Inf    Inf  TRUE  none
+#> 15   all Item.4      dich       g     15  0.000      0      1 FALSE  none
+#> 16   all Item.4      dich       u     16  1.000      0      1 FALSE  none
+#> 17   all Item.5      dich      a1     17  0.851   -Inf    Inf  TRUE  none
+#> 18   all Item.5      dich       d     18 -0.563   -Inf    Inf  TRUE  none
+#> 19   all Item.5      dich       g     19  0.000      0      1 FALSE  none
+#> 20   all Item.5      dich       u     20  1.000      0      1 FALSE  none
+#> 21   all  GROUP GroupPars  MEAN_1     21  0.000   -Inf    Inf FALSE  none
+#> 22   all  GROUP GroupPars  COV_11     22  1.000      0    Inf FALSE  none
+#>    nconst prior.type prior_1 prior_2
+#> 1    none       none     NaN     NaN
+#> 2    none       none     NaN     NaN
+#> 3    none       none     NaN     NaN
+#> 4    none       none     NaN     NaN
+#> 5    none       none     NaN     NaN
+#> 6    none       none     NaN     NaN
+#> 7    none       none     NaN     NaN
+#> 8    none       none     NaN     NaN
+#> 9    none       none     NaN     NaN
+#> 10   none       none     NaN     NaN
+#> 11   none       none     NaN     NaN
+#> 12   none       none     NaN     NaN
+#> 13   none       none     NaN     NaN
+#> 14   none       none     NaN     NaN
+#> 15   none       none     NaN     NaN
+#> 16   none       none     NaN     NaN
+#> 17   none       none     NaN     NaN
+#> 18   none       none     NaN     NaN
+#> 19   none       none     NaN     NaN
+#> 20   none       none     NaN     NaN
+#> 21   none       none     NaN     NaN
+#> 22   none       none     NaN     NaN
 mod <- mirt(dat, 1, '2PL', constrain = list(c(1,5,9,13,17)))
 
 Theta <- matrix(seq(-4,4,.01))

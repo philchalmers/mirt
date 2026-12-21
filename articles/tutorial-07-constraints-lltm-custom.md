@@ -76,7 +76,7 @@ For example, fixing the intercept of the first item at 1:
 ``` r
 
 sv2 <- sv
-row <- sv2$item == "add_one_1" & sv2$name == "d"
+row <- sv2$item == "add_one_1" & sv2$parname == "d"
 sv2$value[row] <- 1
 sv2$est[row]   <- FALSE
 mod_fixed <- mirt(dat, 1, pars = sv2, verbose = FALSE)

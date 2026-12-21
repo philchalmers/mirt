@@ -175,13 +175,13 @@ x <- createItem(name, par=par, est=est, P=P.old2PL)
 dat <- expand.table(LSAT7)
 sv <- mirt(dat, 1, c(rep('2PL',4), 'old2PL'), customItems=list(old2PL=x), pars = 'values')
 tail(sv) #looks good
-#>    group   item     class   name parnum value lbound ubound   est const nconst
-#> 15   all Item.4      dich      g     15   0.0      0      1 FALSE  none   none
-#> 16   all Item.4      dich      u     16   1.0      0      1 FALSE  none   none
-#> 17   all Item.5    custom      a     17   0.5   -Inf    Inf  TRUE  none   none
-#> 18   all Item.5    custom      b     18  -2.0   -Inf    Inf  TRUE  none   none
-#> 19   all  GROUP GroupPars MEAN_1     19   0.0   -Inf    Inf FALSE  none   none
-#> 20   all  GROUP GroupPars COV_11     20   1.0      0    Inf FALSE  none   none
+#>    group   item     class parname parnum value lbound ubound   est const nconst
+#> 15   all Item.4      dich       g     15   0.0      0      1 FALSE  none   none
+#> 16   all Item.4      dich       u     16   1.0      0      1 FALSE  none   none
+#> 17   all Item.5    custom       a     17   0.5   -Inf    Inf  TRUE  none   none
+#> 18   all Item.5    custom       b     18  -2.0   -Inf    Inf  TRUE  none   none
+#> 19   all  GROUP GroupPars  MEAN_1     19   0.0   -Inf    Inf FALSE  none   none
+#> 20   all  GROUP GroupPars  COV_11     20   1.0      0    Inf FALSE  none   none
 #>    prior.type prior_1 prior_2
 #> 15       none     NaN     NaN
 #> 16       none     NaN     NaN

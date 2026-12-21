@@ -2,6 +2,22 @@
 
 ## Changes in mirt 1.50
 
+- Internal `name` column (e.g., returned from
+  [`mod2values()`](https://philchalmers.github.io/mirt/reference/mod2values.md))
+  renamed `parname` as this was a less clear storage name. Using `$name`
+  still works for prior script files, but now throws a deprecated
+  warning
+
+- [`simdata()`](https://philchalmers.github.io/mirt/reference/simdata.md)
+  now supports every `itemtype` available in
+  [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.md), and
+  gains a `par.list` input to define items from full parameter vectors
+  (ordered and scaled as in `coef(mod)`), along with `spline_args`,
+  `monopoly.k`, and `customItems` inputs that behave as in
+  [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.md).
+  Also now draws log-normal latent traits for `'ULL'` items (including
+  `simdata(model = )` for fitted `'ULL'` models)
+
 - New `method = 'AQEM'` in
   [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.md) and
   [`multipleGroup()`](https://philchalmers.github.io/mirt/reference/multipleGroup.md):
@@ -23,34 +39,30 @@
   model for over- and underdispersion; Forthmann, Guhne, and Doebler,
   2020; Beisemann, 2022)
 
-- New `itemtype = 'btm'` and `'btmspline'` for the binomial trials model
+- New `itemtype = 'ibm'` for Spray’s (1990) inverse binomial model: the
+  number of failures before a fixed number of successes, with logit
+  success probability `a'theta + d`. The number of required successes is
+  set per item with `item_args = list(item = list(size = r))`, and
+  counts above `cap` (default 100) are treated as right-censored.
+  Supported by `coef(IRTpars = TRUE)` (`b = -d/a`) and
+  [`simdata()`](https://philchalmers.github.io/mirt/reference/simdata.md)
+
+- `itemtype = 'btm'` and `'btmspline'` added for binomial trials model
   of Spray (1990), where responses are the number of successes in `n`
   independent attempts (e.g., repeated psychomotor trials). The success
-  probability is logistic (`'btm'`, with `coef(mod, IRTpars = TRUE)`
-  returning `b = -d/a`) or a spline function of theta (`'btmspline'`,
+  probability is logistic or a spline function of theta (`'btmspline'`,
   set up via `spline_args`). The counts of successes are kept as the
   response categories, and the number of attempts can be declared with
   `technical = list(customK = ...)` when the largest count is not
   observed
 
-- The previous `'sequential'` and `'Tutz'` itemtypes now cover the
+- Previous `'sequential'` and `'Tutz'` itemtypes now cover the
   continuation ratio (CR) model family. A new `item_args` input (a named
   list of per-item option lists) sets the step `link` (`'logit'`, the
   default, `'probit'`, or `'cloglog'`) and `direction` (`'forward'`, the
-  default, or `'backward'` continuation ratios). Default results are
-  unchanged. Relatedly, `itemtype = 'gsequential'` added for the
-  generalized continuation ratio model with step-specific slopes
-  (labelled `a1_1`, `a1_2`, …)
-
-- [`simdata()`](https://philchalmers.github.io/mirt/reference/simdata.md)
-  now supports every `itemtype` available in
-  [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.md), and
-  gains a `par.list` input to define items from full parameter vectors
-  (ordered and scaled as in `coef(mod)`), along with `spline_args`,
-  `monopoly.k`, and `customItems` inputs that behave as in
-  [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.md).
-  Also now draws log-normal latent traits for `'ULL'` items (including
-  `simdata(model = )` for fitted `'ULL'` models)
+  default, or `'backward'` continuation ratios). Relatedly,
+  `itemtype = 'gsequential'` added for the generalized continuation
+  ratio model with step-specific slopes (labelled `a1_1`, `a1_2`, …)
 
 - New `itemtype = 'mcm'` for the multiple-choice model of Thissen and
   Steinberg (1984), which augments the nominal response model with a
@@ -59,14 +71,6 @@
   anchors the slope metric, and `coef(mod, IRTpars = TRUE)` returns the
   original Thissen-Steinberg parameterization with delta-method standard
   errors
-
-- New `itemtype = 'ibm'` for Spray’s (1990) inverse binomial model: the
-  number of failures before a fixed number of successes, with logit
-  success probability `a'theta + d`. The number of required successes is
-  set per item with `item_args = list(item = list(size = r))`, and
-  counts above `cap` (default 100) are treated as right-censored.
-  Supported by `coef(IRTpars = TRUE)` (`b = -d/a`) and
-  [`simdata()`](https://philchalmers.github.io/mirt/reference/simdata.md)
 
 ## Changes in mirt 1.49
 

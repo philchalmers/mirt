@@ -19,6 +19,14 @@ m2v(x)
 
   an estimated model x from the mirt package
 
+## Value
+
+a `data.frame` (of class `'mirt_values'`) with one row per parameter.
+The parameter names are in the `parname` column, which was called `name`
+in earlier versions of `mirt`; `name` still works as a deprecated alias
+(e.g., `values$name`), with a warning, and `pars` inputs saved with the
+old column name are still accepted
+
 ## References
 
 Chalmers, R. P. (2012). mirt: A Multidimensional Item Response Theory
@@ -43,13 +51,13 @@ mod <- mirt(dat, "F=1-5
                   CONSTRAIN=(1-5, a1)")
 values <- m2v(mod)
 head(values)
-#>   group   item class name parnum value lbound ubound   est const nconst
-#> 1   all Item.1  dich   a1      1 1.011   -Inf    Inf  TRUE     1   none
-#> 2   all Item.1  dich    d      2 1.868   -Inf    Inf  TRUE  none   none
-#> 3   all Item.1  dich    g      3 0.000      0      1 FALSE  none   none
-#> 4   all Item.1  dich    u      4 1.000      0      1 FALSE  none   none
-#> 5   all Item.2  dich   a1      5 1.011   -Inf    Inf  TRUE     1   none
-#> 6   all Item.2  dich    d      6 0.791   -Inf    Inf  TRUE  none   none
+#>   group   item class parname parnum value lbound ubound   est const nconst
+#> 1   all Item.1  dich      a1      1 1.011   -Inf    Inf  TRUE     1   none
+#> 2   all Item.1  dich       d      2 1.868   -Inf    Inf  TRUE  none   none
+#> 3   all Item.1  dich       g      3 0.000      0      1 FALSE  none   none
+#> 4   all Item.1  dich       u      4 1.000      0      1 FALSE  none   none
+#> 5   all Item.2  dich      a1      5 1.011   -Inf    Inf  TRUE     1   none
+#> 6   all Item.2  dich       d      6 0.791   -Inf    Inf  TRUE  none   none
 #>   prior.type prior_1 prior_2
 #> 1       none     NaN     NaN
 #> 2       none     NaN     NaN
@@ -61,13 +69,13 @@ head(values)
 # alias
 values <- m2v(mod)
 head(values)
-#>   group   item class name parnum value lbound ubound   est const nconst
-#> 1   all Item.1  dich   a1      1 1.011   -Inf    Inf  TRUE     1   none
-#> 2   all Item.1  dich    d      2 1.868   -Inf    Inf  TRUE  none   none
-#> 3   all Item.1  dich    g      3 0.000      0      1 FALSE  none   none
-#> 4   all Item.1  dich    u      4 1.000      0      1 FALSE  none   none
-#> 5   all Item.2  dich   a1      5 1.011   -Inf    Inf  TRUE     1   none
-#> 6   all Item.2  dich    d      6 0.791   -Inf    Inf  TRUE  none   none
+#>   group   item class parname parnum value lbound ubound   est const nconst
+#> 1   all Item.1  dich      a1      1 1.011   -Inf    Inf  TRUE     1   none
+#> 2   all Item.1  dich       d      2 1.868   -Inf    Inf  TRUE  none   none
+#> 3   all Item.1  dich       g      3 0.000      0      1 FALSE  none   none
+#> 4   all Item.1  dich       u      4 1.000      0      1 FALSE  none   none
+#> 5   all Item.2  dich      a1      5 1.011   -Inf    Inf  TRUE     1   none
+#> 6   all Item.2  dich       d      6 0.791   -Inf    Inf  TRUE  none   none
 #>   prior.type prior_1 prior_2
 #> 1       none     NaN     NaN
 #> 2       none     NaN     NaN
