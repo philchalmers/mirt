@@ -1,6 +1,6 @@
 # Changes in mirt 1.50
 
-- Entries of the bracketed `mirt.model()` keywords now accept named arguments, matched the way R
+- Bracketed `mirt.model()` keywords now accept named arguments, matched the way R
   matches function arguments. For example, 
   `PRIOR = (items=1-10, parname=a1, prior=norm, mean=0, sd=1)` is equivalent to
   `PRIOR = (1-10, a1, norm, 0, 1)`, and the arguments may be given in any order
@@ -131,6 +131,10 @@ in the package.
 
 - Mixture models Oakes SEs for the class means, variances and proportions 
   were too small
+  
+- `fscores(..., response.pattern = )` now scores a single response pattern for exploratory
+  models (previously an error), giving the same result as when the pattern is supplied with
+  other patterns, so the rotation is unaffected by missing responses
   
 - `probtrace()` now accepts multiple-group, mixture and `mdirt()` models (returning one set of
   trace lines per group or class) instead of failing with "no slot of name "nfact"", and gives

@@ -110,6 +110,9 @@ setMethod(
                                                           ncol(response.pattern), byrow=TRUE)
             colnames(response.pattern) <- colnames(object@Data$data)
             newmod <- object
+            single_exploratory <- nrow(response.pattern) == 1L && object@Options$exploratory
+            if(single_exploratory)
+                response.pattern <- response.pattern[c(1L, 1L), , drop=FALSE]
             if(nrow(response.pattern) > 1L){
                 obs_K <- apply(response.pattern, 2L,
                                function(x) length(na.omit(unique(x))))
@@ -146,6 +149,14 @@ setMethod(
                                plausible.type=plausible.type, start=start, pis=pis,
                                use_dentype_estimate=use_dentype_estimate, expected.info=expected.info,
                                item_weights=item_weights, ...)
+                if(single_exploratory){
+                    response.pattern <- response.pattern[1L, , drop=FALSE]
+                    if(return.acov){
+                        ret <- ret[1L]
+                    } else if(plausible.draws > 1L){
+                        ret <- lapply(ret, function(x) x[1L, , drop=FALSE])
+                    } else ret <- ret[1L, , drop=FALSE]
+                }
                 if(plausible.draws > 0) return(ret)
                 if(return.acov) return(ret)
                 if(append_response.pattern) ret <- cbind(response.pattern, ret)
@@ -177,8 +188,6 @@ setMethod(
                     newmod@ParObjects$pars <- newmod@ParObjects$pars[c(pick, length(newmod@ParObjects$pars))]
                 }
                 newmod@Model$itemloc <- c(1L, 1L + cumsum(object@Data$K[pick]))
-                if(newmod@Options$exploratory)
-                    stop('exploratory models not supported for single response pattern inputs', call.=FALSE)
                 ret <- fscores(newmod, rotate=rotate, Target=Target, full.scores=TRUE, mixture=mixture,
                                method=method, quadpts=quadpts, verbose=FALSE, full.scores.SE=TRUE,
                                response.pattern=NULL, return.acov=return.acov, theta_lim=theta_lim,
