@@ -1,19 +1,9 @@
 # Changes in mirt 1.50
 
-- Internal `name` column (e.g., returned from `mod2values()`) renamed `parname` as this was 
-  a less clear storage name. Using `$name` still works for prior script files, but now
-  throws a deprecated warning
-
-  - Entries of the bracketed `mirt.model()` keywords now accept named arguments, matched the way R
+- Entries of the bracketed `mirt.model()` keywords now accept named arguments, matched the way R
   matches function arguments. For example, 
   `PRIOR = (items=1-10, parname=a1, prior=norm, mean=0, sd=1)` is equivalent to
   `PRIOR = (1-10, a1, norm, 0, 1)`, and the arguments may be given in any order
-
-- The parameter name column of `mod2values()` and `pars = 'values'` objects is renamed from
-  `name` to `parname`. Code that uses `values$name`, `values[['name']]`, or
-  `values[, 'name']` keeps working for now but gives a deprecation warning (once per session),
-  and `pars` inputs saved with the old column name are still accepted. Relatedly, the `parnam`
-  column of `PLCI.mirt()` output is renamed to `parname`
 
 - Added support for hierarchical priors for marginal MAP estimation. 
   Specifically, the mean and SD values of `norm` and `lnorm`
@@ -67,6 +57,12 @@
   members guess among the options. The keyed option (or the modal option when no `key` is
   supplied) anchors the slope metric, and `coef(mod, IRTpars = TRUE)` returns the
   original Thissen-Steinberg parameterization with delta-method standard errors
+  
+### Potential breaking changes
+
+- Internal `name` column (e.g., returned from `mod2values()`) renamed `parname` as this was 
+  a less clear storage name. Using `$name` still works for prior script files, but now
+  throws a deprecated warning
 
 # Changes in mirt 1.49
 
