@@ -2,7 +2,7 @@
 
 ## Changes in mirt 1.50
 
-- Entries of the bracketed
+- Bracketed
   [`mirt.model()`](https://philchalmers.github.io/mirt/reference/mirt.model.md)
   keywords now accept named arguments, matched the way R matches
   function arguments. For example,
@@ -191,6 +191,11 @@ inconsistencies (the first 6 below) in the package.
 
 - Mixture models Oakes SEs for the class means, variances and
   proportions were too small
+
+- `fscores(..., response.pattern = )` now scores a single response
+  pattern for exploratory models (previously an error), giving the same
+  result as when the pattern is supplied with other patterns, so the
+  rotation is unaffected by missing responses
 
 - [`probtrace()`](https://philchalmers.github.io/mirt/reference/probtrace.md)
   now accepts multiple-group, mixture and
