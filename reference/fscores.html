@@ -229,7 +229,9 @@ samples from the posterior (silently passes object to <code><a href="mirt.html">
 <code>technical</code> can be supplied to increase the number of burn-in draws and discarded samples).
 For mixture models (<code>dentype = 'mixture-k'</code>) only <code>'normal'</code> is available: each
 draw first samples the latent class from its posterior class probabilities, and then
-samples from a normal approximation to the class-conditional posterior</p></dd>
+samples from a normal approximation to the class-conditional posterior. For models with
+continuous <code>'crm'</code> items, <code>'MH'</code> instead draws exactly from the (unidimensional)
+posterior by inverse-CDF sampling on the quadrature grid</p></dd>
 
 
 <dt id="arg-quadpts">quadpts<a class="anchor" aria-label="anchor" href="#arg-quadpts"></a></dt>

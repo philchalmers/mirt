@@ -163,7 +163,9 @@ fscores(
   (`dentype = 'mixture-k'`) only `'normal'` is available: each draw
   first samples the latent class from its posterior class probabilities,
   and then samples from a normal approximation to the class-conditional
-  posterior
+  posterior. For models with continuous `'crm'` items, `'MH'` instead
+  draws exactly from the (unidimensional) posterior by inverse-CDF
+  sampling on the quadrature grid
 
 - quadpts:
 

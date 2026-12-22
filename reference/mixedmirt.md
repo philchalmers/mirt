@@ -85,7 +85,12 @@ mixedmirt(
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md),
   except when the `fixed` or `random` inputs are used does not support
   the following item types:
-  `c('PC2PL', 'PC3PL', '2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM')`
+  `c('PC2PL', 'PC3PL', '2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM')` For
+  continuous `'crm'` items the fixed and random effects shift the mean
+  of the logit-transformed responses, and, as with polytomous items, the
+  item intercepts (`b`) are always estimated, so the `items` variable
+  cannot be used in `fixed` and the fixed formula should include an
+  intercept (e.g., `fixed = ~ X`)
 
 - lr.fixed:
 

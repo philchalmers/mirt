@@ -101,6 +101,14 @@ simdata(
       `size` element of `item_args`. Responses are the (unbounded)
       number of failures
 
+  `'crm'`
+
+  :   requires `par.list`, with elements `c(a, b, alpha)` in the
+      parameterization of
+      [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md).
+      Responses are continuous values between the `bounds` given in
+      `item_args` (default `c(0, 1)`), and `mins` is not applied to them
+
   `'gsequential'`
 
   :   requires `par.list`, with the step-specific slopes followed by the
@@ -348,7 +356,7 @@ simdata(
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) (e.g.,
   `list(link = 'cloglog', direction = 'backward')` for `'sequential'`,
   `'Tutz'`, and `'gsequential'` items, or `list(size = 5)` for `'ibm'`
-  items)
+  items, or `list(bounds = c(0, 100))` for `'crm'` items)
 
 ## Details
 

@@ -156,7 +156,11 @@ including the <code>~ -1 + ...</code> or 0 constant. <code>G</code> may contain 
 <dt id="arg-itemtype">itemtype<a class="anchor" aria-label="anchor" href="#arg-itemtype"></a></dt>
 <dd><p>same as itemtype in <code><a href="mirt.html">mirt</a></code>, except when the <code>fixed</code>
 or <code>random</code> inputs are used does not support the following
-item types: <code>c('PC2PL', 'PC3PL', '2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM')</code></p></dd>
+item types: <code>c('PC2PL', 'PC3PL', '2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM')</code>
+For continuous <code>'crm'</code> items the fixed and random effects shift the mean of the
+logit-transformed responses, and, as with polytomous items, the item intercepts
+(<code>b</code>) are always estimated, so the <code>items</code> variable cannot be used in
+<code>fixed</code> and the fixed formula should include an intercept (e.g., <code>fixed = ~ X</code>)</p></dd>
 
 
 <dt id="arg-lr-fixed">lr.fixed<a class="anchor" aria-label="anchor" href="#arg-lr-fixed"></a></dt>

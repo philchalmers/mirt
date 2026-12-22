@@ -128,6 +128,9 @@
 - [`expected.item()`](https://philchalmers.github.io/mirt/reference/expected.item.md)
   : Function to calculate expected value of item
 
+- [`expected.responses()`](https://philchalmers.github.io/mirt/reference/expected.responses.md)
+  : Expected item responses given latent trait estimates
+
 - [`expected.test()`](https://philchalmers.github.io/mirt/reference/expected.test.md)
   : Function to calculate expected test score
 

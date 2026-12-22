@@ -166,6 +166,12 @@ be used</p></dd>
       success probability, with the number of required successes given by the <code>size</code>
       element of <code>item_args</code>. Responses are the (unbounded) number of failures</p></dd>
 
+    <dt><code>'crm'</code></dt>
+<dd><p>requires <code>par.list</code>, with elements <code>c(a, b, alpha)</code> in the
+      parameterization of <code><a href="mirt.html">mirt</a></code>. Responses are continuous values between the
+      <code>bounds</code> given in <code>item_args</code> (default <code>c(0, 1)</code>), and <code>mins</code> is
+      not applied to them</p></dd>
+
     <dt><code>'gsequential'</code></dt>
 <dd><p>requires <code>par.list</code>, with the step-specific slopes
       followed by the \(K-1\) intercepts (<code>c(a1_1, ..., a1_K-1, d1, ..., dK-1)</code> for
@@ -379,7 +385,7 @@ parameters stored in the objects are used unless an element in <code>par.list</c
 with one element per item, containing the <code>item_args</code> options used by
 <code><a href="mirt.html">mirt</a></code> (e.g., <code>list(link = 'cloglog', direction = 'backward')</code> for
 <code>'sequential'</code>, <code>'Tutz'</code>, and <code>'gsequential'</code> items, or <code>list(size = 5)</code>
-for <code>'ibm'</code> items)</p></dd>
+for <code>'ibm'</code> items, or <code>list(bounds = c(0, 100))</code> for <code>'crm'</code> items)</p></dd>
 
 </dl></div>
     <div class="section level2">

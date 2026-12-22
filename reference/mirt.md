@@ -1442,16 +1442,35 @@ category instances).
   responses. The parameters are labelled `a1`, `b`, and `alpha` (`a`,
   `b`, and `alpha` with `coef(mod, IRTpars = TRUE)`). Currently limited
   to unidimensional models estimated with `method = 'EM'` or `'MHRM'`
-  (which may include discrete items and multiple groups). With `'MHRM'`
-  the log-likelihood is computed by quadrature, and `SE.type = 'FMHRM'`
-  is recommended as the information matrix accumulated during the (often
-  short) MH-RM run can underestimate the information matrix elements and
-  resulting standard errors. The post-estimation functions such as
-  [`fscores()`](https://philchalmers.github.io/mirt/reference/fscores.md),
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html), and
-  [`itemfit()`](https://philchalmers.github.io/mirt/reference/itemfit.md)
-  are not yet supported, and the goodness-of-fit statistics based on the
-  response patterns (`G2`, `RMSEA`, etc) are not defined
+  (which may include discrete items, multiple groups, and latent
+  regression predictors), or with
+  [`mixedmirt`](https://philchalmers.github.io/mirt/reference/mixedmirt.md),
+  where item-level fixed and random effects shift the mean of \\z\\.
+  With `'MHRM'` the log-likelihood is computed by quadrature, and
+  `SE.type = 'FMHRM'` is recommended as the information matrix
+  accumulated during the (often short) MH-RM run can underestimate the
+  information matrix elements and resulting standard errors.
+
+  The Fisher information for \\\theta\\ is the constant \\a^2\\.
+  [`fscores()`](https://philchalmers.github.io/mirt/reference/fscores.md)
+  (EAP, MAP, ML, WLE, and plausible values),
+  [`iteminfo()`](https://philchalmers.github.io/mirt/reference/iteminfo.md),
+  [`testinfo()`](https://philchalmers.github.io/mirt/reference/testinfo.md),
+  [`expected.item()`](https://philchalmers.github.io/mirt/reference/expected.item.md)
+  and
+  [`expected.test()`](https://philchalmers.github.io/mirt/reference/expected.test.md)
+  (expected responses on the scale of the supplied responses),
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html),
+  [`itemplot()`](https://philchalmers.github.io/mirt/reference/itemplot.md)
+  (where `type = 'trace'` shows conditional quantiles of the responses),
+  [`simdata()`](https://philchalmers.github.io/mirt/reference/simdata.md),
+  and
+  [`imputeMissing()`](https://philchalmers.github.io/mirt/reference/imputeMissing.md)
+  support these items. Item fit,
+  [`M2()`](https://philchalmers.github.io/mirt/reference/M2.md),
+  [`residuals()`](https://rdrr.io/r/stats/residuals.html), the DIF/DRF
+  functions, and the goodness-of-fit statistics based on the response
+  patterns (`G2`, `RMSEA`, etc) are not defined
 
 - ggum:
 
@@ -2743,13 +2762,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.337  0.075  0.055  0.180  0.000  0.000 
+#>  0.339  0.043  0.060  0.212  0.000  0.001 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.206  0.029  0.079  0.072  0.000  0.001 
+#>  0.208  0.030  0.079  0.074  0.001  0.000 
 
 # }
 
@@ -3369,6 +3388,18 @@ coef(mixmod, simplify = TRUE)
 #>    F1
 #> F1  1
 #> 
+head(fscores(mixmod, full.scores.SE = TRUE))
+#>               F1     SE_F1
+#> [1,] -0.59257272 0.3067197
+#> [2,]  0.03526988 0.3042815
+#> [3,] -0.34006587 0.3053146
+#> [4,]  1.20143998 0.3103224
+#> [5,] -0.13434443 0.3045739
+#> [6,] -0.48170637 0.3060425
+itemplot(mixmod, 1)  # conditional quantiles of the responses
+
+plot(mixmod, type = 'infoSE')
+
 
 ###########
 # Continuation ratio (CR) models via the sequential itemtypes
