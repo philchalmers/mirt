@@ -2,7 +2,7 @@
 % Please edit documentation in R/extract.group.R
 \name{extract.group}
 \alias{extract.group}
-\title{Extract a group from a multiple group mirt object}
+\title{Extract a single group from a multiple-group model}
 \usage{
 extract.group(x, group)
 }
@@ -12,8 +12,9 @@ extract.group(x, group)
 \item{group}{the name of the group to extract}
 }
 \description{
-Extract a single group from an object defined by \code{\link{multipleGroup}},
-or as a mixture model from \code{\link{mirt}}.
+Extracts one group from a model fitted with \code{\link{multipleGroup}}, or one latent class
+from a mixture model, and returns it as a single-group model. This allows
+functions that only support single-group models to be used on the group of interest.
 }
 \examples{
 

@@ -1,88 +1,89 @@
-#' Differential Response Functioning statistics
+#' Measure the size and impact of differential functioning
 #'
-#' Function performs various omnibus differential item (DIF), bundle (DBF), and test (DTF)
-#' functioning procedures on an object
-#' estimated with \code{multipleGroup()}. The compensatory and non-compensatory statistics provided
-#' are described in Chalmers (2018), which generally can be interpreted as IRT generalizations
-#' of the SIBTEST and CSIBTEST statistics. For hypothesis tests, these measures
-#' require the ACOV matrix to be computed in the
-#' fitted multiple-group model (otherwise, sets of plausible draws from the posterior are explicitly
-#' required).
+#' Describes how much the expected scores of an item (DIF), a bundle of items (DBF), or a whole test
+#' (DTF) differ between two groups of people with the same latent trait values. Whereas
+#' \code{\link{DIF}} tests whether differences between groups exist, this function focuses on how
+#' large and practically important they are. The input is a model fitted with
+#' \code{multipleGroup()}.
 #'
-#' The effect sizes estimates by the DRF function are
-#' \deqn{sDRF = \int [S(C|\bm{\Psi}^{(R)},\theta) S(C|\bm{\Psi}^{(F)},\theta)] f(\theta)d\theta,}
-#' \deqn{uDRF = \int |S(C|\bm{\Psi}^{(R)},\theta) S(C|\bm{\Psi}^{(F)},\theta)| f(\theta)d\theta,}
+#' Three effect sizes are returned (Chalmers, 2018). The signed statistic (sDRF)
+#' is the average difference between the groups, where differences in opposite directions can cancel
+#' out; it reflects the overall bias in favor of one group. The unsigned statistic
+#' (uDRF) is the average absolute difference, so nothing cancels out. The dDRF statistic is similar
+#' to uDRF, but gives more weight to larger differences. These can be viewed as IRT
+#' versions of the SIBTEST and CSIBTEST statistics (see \code{\link{SIBTEST}}).
+#'
+#' Hypothesis tests and confidence intervals are available with the \code{draws} input. These require
+#' that the multiple-group model was fitted with \code{SE = TRUE}, or that a set of plausible
+#' parameter values is supplied (see \code{param_set}).
+#'
+#' @section Technical details:
+#'
+#' The effect sizes are defined as
+#' \deqn{sDRF = \int [S(C|\bm{\Psi}^{(F)},\theta) - S(C|\bm{\Psi}^{(R)},\theta)] f(\theta)d\theta,}
+#' \deqn{uDRF = \int |S(C|\bm{\Psi}^{(F)},\theta) - S(C|\bm{\Psi}^{(R)},\theta)| f(\theta)d\theta,}
 #' and
-#' \deqn{dDRF = \sqrt{\int [S(C|\bm{\Psi}^{(R)},\theta) S(C|\bm{\Psi}^{(F)},\theta)]^2 f(\theta)d\theta}}
-#' where \eqn{S(.)} are the scoring equations used to evaluate the model-implied
-#' difference between the focal and reference group. The \eqn{f(\theta)}
-#' terms can either be estimated from the posterior via an empirical
-#' histogram approach (default), or can use the best
-#' fitting prior distribution that is obtain post-convergence (default is a Gaussian
-#' distribution). Note that, in comparison to Chalmers (2018), the focal group is
-#' the leftmost scoring function while the reference group is the rightmost
-#' scoring function. This is largely to keep consistent with similar effect
+#' \deqn{dDRF = \sqrt{\int [S(C|\bm{\Psi}^{(F)},\theta) - S(C|\bm{\Psi}^{(R)},\theta)]^2 f(\theta)d\theta}}
+#' where \eqn{S(.)} are the expected scores implied by the model for the focal (\eqn{F}) and reference
+#' (\eqn{R}) groups. The latent trait density, \eqn{f(\theta)}, is either estimated from the data
+#' using an empirical histogram (default), or is the distribution assumed when the model was
+#' fitted (typically Gaussian; see \code{best_fitting}). Note that, unlike in Chalmers (2018), the
+#' reference group is subtracted from the focal group. This is consistent with similar effect
 #' size statistics, such as SIBTEST, DFIT, Wainer's measures of impact, etc,
 #' which in general can be seen as special-case estimators of this family.
 #'
-#' Finally, for unidimensional models the
-#' standardized versions of the above effect sizes are also reported, which are obtained by dividing by the
-#' associated (pooled) standard deviation of the item/bundle/test scoring functions given a  Gaussian density function
-#' with the associated group mean-variance estimates (see \code{\link{marginal_moments}}). These are reported as
-#' \code{DRF*} values in the output to reflect the standardization (in a Cohen's d type metric). Note that
-#' this standardization approach reflects a model-based analogues of the \code{ESSD} and \code{ETSSD} statistics found
-#' in \code{\link{empirical_ES}} (see Meade, 2010).
+#' For unidimensional models, standardized versions of the effect sizes are also reported
+#' as \code{DRF*} values, which are in a Cohen's d type metric. These are obtained by dividing by the
+#' (pooled) standard deviation of the expected scores, assuming a normally distributed trait
+#' with each group's estimated mean and variance (see \code{\link{marginal_moments}}). They are
+#' model-based versions of the \code{ESSD} and \code{ETSSD} statistics in
+#' \code{\link{empirical_ES}} (see Meade, 2010).
 #'
 #' @aliases DRF
 #' @param mod a multipleGroup object which estimated only 2 groups
-#' @param draws a number indicating how many draws to take to form a suitable multiple imputation
-#'   or bootstrap estimate of the expected test scores (100 or more). If \code{boot = FALSE},
-#'   requires an estimated parameter information matrix. Returns a list containing the
-#'   bootstrap/imputation distribution and null hypothesis test for the sDRF statistics
+#' @param draws number of plausible parameter sets to draw when computing hypothesis tests and
+#'   confidence intervals (100 or more). Requires that the model was fitted with standard errors,
+#'   unless \code{param_set} is supplied
 #' @param focal_items a character/numeric vector indicating which items to include in the DRF tests. The
 #'   default uses all of the items (note that including anchors in the focal items has no effect
 #'   because they are exactly equal across groups). Selecting fewer items will result in tests of
 #'   'differential bundle functioning'
-#' @param param_set an N x p matrix of parameter values drawn from the posterior (e.g., using the
-#'   parametric sampling approach, bootstrap, of MCMC). If supplied, then these will be used to compute
-#'   the DRF measures. Can be much more efficient to pre-compute these values if DIF, DBF, or DTF are
-#'   being evaluated within the same model (especially when using the bootstrap method).
-#'   See \code{\link{draw_parameters}}
+#' @param param_set an N x p matrix of plausible parameter values (e.g., obtained from
+#'   \code{\link{draw_parameters}}, the bootstrap, or MCMC). If supplied, these are used
+#'   instead of drawing new values. Computing these once in advance saves time when
+#'   DIF, DBF, and DTF are all evaluated for the same model (especially when using the bootstrap)
 #' @param CI range of confidence interval when using draws input
 #' @param npts number of points to use for plotting. Default is 1000
 #' @param quadpts number of quadrature nodes to use when constructing DRF statistics. Default is extracted from
 #'   the input model object
 #' @param theta_lim lower and upper limits of the latent trait (theta) to be evaluated, and is
 #'   used in conjunction with \code{quadpts} and \code{npts}
-#' @param Theta_nodes an optional matrix of Theta values to be evaluated in the draws for the
-#'   sDRF statistics. However, these values are not averaged across, and instead give the bootstrap
-#'   confidence intervals at the respective Theta nodes. Useful when following up a large
-#'   sDRF or uDRF statistic, for example, to determine where the difference between the test curves are large
-#'   (while still accounting for sampling variability). Returns a matrix with observed
-#'   variability
-#' @param plot logical; plot the 'sDRF' functions for the evaluated sDBF or sDTF values across the
-#'    integration grid or, if \code{DIF = TRUE}, the selected items as a faceted plot of individual items?
-#'    If plausible parameter sets were obtained/supplied then imputed confidence intervals will be included
+#' @param Theta_nodes an optional matrix of Theta values at which to evaluate the difference between
+#'   the groups, instead of averaging across the latent trait. Useful when following up a large
+#'   sDRF or uDRF statistic to determine where the groups differ the most. Confidence intervals
+#'   are included when \code{draws} are used
+#' @param plot logical; plot the difference between the groups across the latent trait
+#'    or, if \code{DIF = TRUE}, the selected items as a faceted plot of individual items?
+#'    If plausible parameter sets were obtained/supplied then confidence intervals will be included
 # @param type character indicating the type of test scoring function use. Can be 'score' or 'info'
-#' @param DIF logical; return a list of item-level imputation properties using the DRF statistics?
-#'   These can generally be used as a DIF detection method and as a graphical display for
-#'   understanding DIF within each item
-#' @param DIF.cats logical; same as \code{DIF = TRUE}, however computations will
-#'   be performed on each item category probability functions rather than the score functions.
+#' @param DIF logical; compute the statistics separately for each item? This can be used as a DIF
+#'   detection method, and the associated plots help to understand the DIF within each item
+#' @param DIF.cats logical; same as \code{DIF = TRUE}, however the computations are
+#'   performed on the probability of each response category rather than the item scores.
 #'   Only useful for understanding DIF in polytomous items
-#' @param best_fitting logical; use the best fitting parametric distribution (Gaussian by default)
-#'  that was used at the time of model estimation? This will result in much fast computations, however
-#'  the results are more dependent upon the underlying modelling assumptions. Default is FALSE, which
+#' @param best_fitting logical; use the latent trait distribution that was assumed when fitting the
+#'  model (Gaussian by default)? This is much faster, however
+#'  the results depend more on this assumption being correct. Default is FALSE, which
 #'  uses the empirical histogram approach
-#' @param p.adjust string to be passed to the \code{\link{p.adjust}} function to adjust p-values.
-#'   Adjustments are located in the \code{adj_pvals} element in the returned list. Only applicable when
-#'   \code{DIF = TRUE}
+#' @param p.adjust how to adjust the p-values for multiple testing, passed to the
+#'   \code{\link{p.adjust}} function. Adjusted values are located in the \code{adj_pvals} element of
+#'   the output. Only applicable when \code{DIF = TRUE}
 #' @param den.type character specifying how the density of the latent traits is computed.
-#'   Default is \code{'marginal'} to include the proportional information from both groups,
+#'   Default is \code{'marginal'} to combine the information from both groups,
 #'   \code{'focal'} for just the focal group, and \code{'reference'} for the reference group
 #' @param groups2test when more than 2 groups are being investigated which two groups
-#'   should be used in the effect size comparisons?
-#' @param pairwise logical; perform pairwise computations when the applying to multi-group settings
+#'   should be compared?
+#' @param pairwise logical; perform all pairwise comparisons when there are more than two groups?
 #' @param simplify logical; attempt to simplify the output rather than returning larger lists?
 #' @param auto.key plotting argument passed to \code{\link[lattice]{lattice}}
 #' @param par.strip.text plotting argument passed to \code{\link[lattice]{lattice}}
@@ -766,22 +767,24 @@ calc_DRFs <- function(mod, Theta, DIF, DIF.cats, plot, max_score, focal_items, d
     ret
 }
 
-#' Draw plausible parameter instantiations from a given model
+#' Draw plausible parameter values from a model
 #'
-#' Draws plausible parameters from a model using parametric sampling (if the information matrix
-#' was computed) or via bootstrap sampling. Primarily for use with the \code{\link{DRF}} function.
+#' Randomly draws sets of parameter values that are plausible given a fitted model, reflecting the
+#' uncertainty in the estimates. Primarily for use with the \code{param_set} input in the
+#' \code{\link{DRF}} function.
 #'
 #' @param mod estimated single or multiple-group model
 #' @param draws number of draws to obtain
-#' @param method type of plausible values to obtain. Can be 'parametric', for the parametric sampling
-#'   scheme which uses the estimated information matrix, or 'boostrap' to obtain values from the
-#'   \code{\link[boot]{boot}} function. Default is 'parametric'
-#' @param redraws number of redraws to perform when the given parameteric sample does not satisfy the
+#' @param method how to obtain the draws. Can be 'parametric' (default) to sample from a normal
+#'   distribution based on the estimates and their covariance matrix (requires that the
+#'   model was fitted with \code{SE = TRUE}), or 'boostrap' to refit the model to
+#'   resampled data using the \code{\link[boot]{boot}} function
+#' @param redraws number of times to redraw a parametric sample that does not satisfy the
 #'   upper and lower parameter bounds. If a valid set cannot be found within this number of draws then
 #'   an error will be thrown
 #' @param verbose logical; include additional information in the console?
 #' @param ... additional arguments to be passed
-#' @return returns a draws x p matrix of plausible parameters, where each row correspeonds to a single
+#' @return a draws x p matrix of plausible parameters, where each row corresponds to a single
 #'   set
 #'
 #' @export

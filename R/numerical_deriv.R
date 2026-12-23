@@ -1,19 +1,21 @@
 #' Compute numerical derivatives
 #'
-#' Compute numerical derivatives using forward/backward difference,
-#' central difference, or Richardson extrapolation.
+#' Approximates the first derivatives (gradient) or second derivatives (Hessian) of a function
+#' by evaluating it at slightly different parameter values. Three methods are available:
+#' forward/backward difference, central difference, and Richardson extrapolation, which is the slowest
+#' but most accurate.
 #'
-#' @param par a vector of parameters to find partial derivative at
-#' @param f the objective function being evaluated
+#' @param par a vector of parameters at which the derivatives are computed
+#' @param f the function of interest
 #' @param ... additional arguments to be passed to \code{f}
-#' @param delta the term used to perturb the \code{f} function. Default is 1e-5
+#' @param delta the size of the change made to the parameters. Default is 1e-5
 #' @param gradient logical; compute the gradient terms? If FALSE then the Hessian is computed instead
 #' @param type type of difference to compute. Can be either \code{'forward'} for the forward difference,
 #'   \code{'central'} for the central difference, or \code{'Richardson'} for the Richardson extrapolation (default).
 #'   Backward difference is achieved by supplying a negative \code{delta} value with \code{'forward'}.
 #'   When \code{type = 'Richardson'}, the default value of \code{delta} is increased to \code{delta * 1000} for the
-#'   Hessian and \code{delta * 10} for the gradient to provide a reasonable perturbation starting
-#'   location (each \code{delta} is halved at each iteration).
+#'   Hessian and \code{delta * 10} for the gradient to provide a reasonable starting
+#'   value (each \code{delta} is halved at each iteration)
 #' @export numerical_deriv
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
 #' @keywords numerical derivatives

@@ -2,30 +2,28 @@
 % Please edit documentation in R/utils.R
 \name{secondOrderTest}
 \alias{secondOrderTest}
-\title{Second-order test of convergence}
+\title{Check whether a model has properly converged (second-order test)}
 \usage{
 secondOrderTest(mat, ..., method = "eigen")
 }
 \arguments{
-\item{mat}{symmetric matrix to test for positive definiteness (typically the Hessian at the
-highest point of model estimator, such as MLE or MAP)}
+\item{mat}{symmetric matrix to test for positive definiteness (typically the information matrix
+evaluated at the parameter estimates, such as the inverse of \code{vcov()})}
 
 \item{...}{arguments passed to either \code{\link{eigen}}, \code{\link{chol}}, or
-\code{'det'} for the positiveness of the eigen values, positiveness of leading minors
-via the Cholesky decomposition, or evaluation of whether the determinant
-is greater than 0}
+\code{\link{det}}, depending on the \code{method}}
 
-\item{method}{method to use to test positive definiteness. Default is \code{'eigen'}}
+\item{method}{how to test for positive definiteness. Can be \code{'eigen'} (default) to check that
+all eigenvalues are positive, \code{'chol'} to check that a Cholesky
+decomposition can be computed, or \code{'det'} to check that the determinant is greater than 0}
 }
 \value{
-a matrix with all possible combinations
+\code{TRUE} if the matrix is positive definite, and \code{FALSE} otherwise
 }
 \description{
-Test whether terminated estimation criteria for a given model passes
-the second order test by checking the positive definiteness of the resulting
-Hessian matrix. This function, which accepts the symmetric Hessian/information
-matrix as the input, returns \code{TRUE} if the matrix is positive definite
-and \code{FALSE} otherwise.
+Tests whether the solution that was found is a (possibly local) maximum of the likelihood, as
+opposed to a point where the estimation merely stopped. This is done by checking that the Hessian,
+or information matrix, is positive definite.
 }
 \examples{
 

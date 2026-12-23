@@ -2,7 +2,7 @@
 % Please edit documentation in R/fscores.R
 \name{fscores}
 \alias{fscores}
-\title{Compute factor score estimates (a.k.a, ability estimates, latent trait estimates, etc)}
+\title{Estimate latent trait scores (factor scores, ability estimates)}
 \usage{
 fscores(
   object,
@@ -45,84 +45,85 @@ fscores(
 \item{object}{a computed model object of class \code{SingleGroupClass},
 \code{MultipleGroupClass}, or \code{DiscreteClass}}
 
-\item{method}{type of factor score estimation method. Can be:
+\item{method}{how the scores are estimated. Can be:
 \itemize{
-    \item \code{"EAP"} for the expected a-posteriori (default). For models fit using
+    \item \code{"EAP"} for the expected a-posteriori (default), which is the average of the trait
+      values that are plausible given the responses. For models fit using
       \code{\link{mdirt}} this will return the posterior classification probabilities
-    \item \code{"EAP_general"} for the expected a-posteriori estimates using dimension reduction
-      to obtain estimates of the general factor(s) only (Gibbons, et al., 2007). This is generally
-      more accurate than the \code{'EAP'} approach as the dimensions to integrate are reduced to the
-      number of general factors plus one, and therefore higher number of quadrature nodes can be used
-      (see \code{quadpts} for the defaults. For a bifactor model, for example,
-      this method requires exactly 2 dimensions). Model must have been fit using \code{\link{bfactor}}
-    \item \code{"MAP"} for the maximum a-posteriori (i.e, Bayes modal)
-    \item \code{"ML"} for maximum likelihood. Response patterns with no finite ML estimate
+    \item \code{"MAP"} for the maximum a-posteriori (i.e, Bayes modal), which is the single
+      most plausible trait value given the responses
+    \item \code{"ML"} for maximum likelihood, which only uses the responses and no information about
+      the population. Response patterns with no finite ML estimate
       (e.g., all lowest or all highest categories, after accounting for negative slopes) return
       \code{-Inf} or \code{Inf} with \code{NA} standard errors
-    \item \code{"WLE"} or \code{"WML"} for weighted maximum-likelihood estimation
-    \item \code{"EAPsum"} and \code{"EAPsum_2.0"} for the expected a-posteriori for each sum
-      score (the latter is relevant for bifactor models)
-    \item \code{"plausible"} for a single plausible value imputation for each case.
+    \item \code{"WLE"} or \code{"WML"} for weighted maximum-likelihood estimation (Warm, 1989),
+      which is similar to ML but less biased
+    \item \code{"EAPsum"} for EAP estimates based only on the total (sum) score (Thissen et al.,
+      1995), so that everyone with the same total score receives the same estimate.
+      \code{"EAPsum_2.0"} is the equivalent for bifactor models
+    \item \code{"EAP_general"} for EAP estimates of the general factor(s) only, for models that were
+      fitted using \code{\link{bfactor}} (Gibbons, et al., 2007). This is generally
+      more accurate than \code{'EAP'} for these models because fewer dimensions
+      are required in the computations (e.g., only 2 for a bifactor model), and
+      therefore more quadrature nodes can be used (see \code{quadpts} for the defaults)
+    \item \code{"plausible"} for a single plausible value for each case.
       This is equivalent to setting \code{plausible.draws = 1}
-    \item \code{"classify"} for the posteriori classification probabilities (only
+    \item \code{"classify"} for the probability of belonging to each latent class (only
       applicable when the input model was of class \code{MixtureClass})
  }}
 
-\item{full.scores}{if \code{FALSE} then a summary table with factor scores
-for each unique pattern is displayed as a formatted \code{matrix} object.
-Otherwise, a matrix of factor scores for each response pattern in the data
-is returned (default)}
+\item{full.scores}{if \code{TRUE} (default) return a matrix with one row for each row in the
+original data. If \code{FALSE}, a summary table with the scores for each unique response pattern
+is returned instead}
 
-\item{rotate}{prior rotation to be used when estimating the factor scores. See
+\item{rotate}{rotation to apply before computing the scores. See
 \code{\link{summary-method}} for details. If the object is not an exploratory model
 then this argument is ignored}
 
 \item{Target}{target rotation; see \code{\link{summary-method}} for details}
 
-\item{response.pattern}{an optional argument used to calculate the factor scores and standard
-errors for a given response vector or matrix/data.frame. Not supported for
+\item{response.pattern}{an optional vector, or matrix/data.frame, of new responses to be scored
+using the fitted model. Not supported for
 \code{MultipleGroupClass} objects; extract the desired group first with
 \code{\link{extract.group}} and pass that object instead}
 
 \item{append_response.pattern}{logical; should the inputs from \code{response.pattern} also be
 appended to the factor score output?}
 
-\item{na.rm}{logical; remove rows with any missing values? This is generally not required due to
-the nature of computing factors scores, however for the "EAPsum" method this may be necessary
-to ensure that the sum-scores correspond to the same composite score}
+\item{na.rm}{logical; remove rows with any missing values? This is generally not required, as
+scores can be computed from the observed responses, however for the "EAPsum" method this may be
+necessary to ensure that the sum-scores are comparable}
 
-\item{plausible.draws}{number of plausible values to draw for future researchers
-to perform secondary analyses of the latent trait scores. Typically used in conjunction
-with latent regression predictors (see \code{\link{mirt}} for details), but can
-also be generated when no predictor variables were modelled. If \code{plausible.draws}
-is greater than 0 a list of plausible values will be returned}
+\item{plausible.draws}{number of plausible values to draw for each person, for use in
+secondary analyses of the latent trait scores. Often used when the model contains latent
+regression predictors (see \code{\link{mirt}} for details), though this is not required. If
+greater than 1 a list of plausible values will be returned}
 
 \item{plausible.type}{type of plausible values to obtain. Can be either \code{'normal'} (default)
-to use a normal approximation based on the ACOV matrix, or \code{'MH'} to obtain Metropolis-Hastings
+to use a normal approximation, or \code{'MH'} to obtain Metropolis-Hastings
 samples from the posterior (silently passes object to \code{\link{mirt}}, therefore arguments like
 \code{technical} can be supplied to increase the number of burn-in draws and discarded samples).
 For mixture models (\code{dentype = 'mixture-k'}) only \code{'normal'} is available: each
-draw first samples the latent class from its posterior class probabilities, and then
-samples from a normal approximation to the class-conditional posterior. For models with
+draw first samples the latent class, and then
+samples from a normal approximation within this class. For models with
 continuous \code{'crm'} items, \code{'MH'} instead draws exactly from the (unidimensional)
-posterior by inverse-CDF sampling on the quadrature grid}
+posterior using the quadrature grid}
 
-\item{quadpts}{number of quadrature to use per dimension. If not specified, a suitable
-one will be created which decreases as the number of dimensions increases
-(and therefore for estimates such as EAP, will be less accurate). This is determined from
+\item{quadpts}{number of quadrature points to use per dimension. If not specified, a suitable
+value is chosen which decreases as the number of dimensions increases
+(and therefore estimates such as EAP will be less accurate). This is determined from
 the switch statement
 \code{quadpts <- switch(as.character(nfact), '1'=121, '2'=61, '3'=31, '4'=19, '5'=11, '6'=7, 5)}}
 
-\item{item_weights}{a user-defined weight vector used in the likelihood expressions
-to add more/less weight for a given observed response. Default is a vector of 1's,
+\item{item_weights}{a vector of weights that make some items count more, or less, towards
+the scores. Default is a vector of 1's,
 indicating that all the items receive the same weight}
 
-\item{returnER}{logical; return empirical reliability (also known as marginal reliability)
-estimates as a numeric values?}
+\item{returnER}{logical; return the empirical reliability (also known as marginal reliability)
+of the scores instead? See \code{\link{empirical_rxx}}}
 
-\item{T_as_X}{logical; should the observed variance be equal to
-\code{var(X) = var(T) + E(E^2)} or \code{var(X) = var(T)} when computing
-empirical reliability estimates? Default (\code{FALSE}) uses the former}
+\item{T_as_X}{logical; how the total variance is defined when \code{returnER = TRUE}. See
+\code{\link{empirical_rxx}}}
 
 \item{EAPsum.scores}{logical; include the model-implied expected values and variance for the item
 and total scores when using \code{method = 'EAPsum'} or \code{method = 'EAPsum_2.0'}
@@ -130,32 +131,31 @@ with \code{full.scores=FALSE}?
 This information is included in the hidden \code{'fit'} attribute which
 can be extracted via \code{attr(., 'fit')} for later use}
 
-\item{return.acov}{logical; return a list containing covariance matrices instead of factors
-scores? \code{impute = TRUE} not supported with this option}
+\item{return.acov}{logical; return a list containing the covariance matrix of each person's
+estimates instead of the scores? \code{impute = TRUE} not supported with this option}
 
-\item{mean}{a vector for custom latent variable means. If NULL, the default for 'group' values
-from the computed mirt object will be used}
+\item{mean}{a vector for custom latent variable means. If NULL, the values estimated in the
+model will be used}
 
-\item{cov}{a custom matrix of the latent variable covariance matrix. If NULL, the default for
-'group' values from the computed mirt object will be used}
+\item{cov}{a custom covariance matrix of the latent variables. If NULL, the values estimated in
+the model will be used}
 
-\item{covdata}{when latent regression model has been fitted, and the \code{response.pattern}
-input is used to score individuals, then this argument is used to include the latent regression
-covariate terms for each row vector supplied to \code{response.pattern}}
+\item{covdata}{a \code{data.frame} with the latent regression covariates for each row in
+\code{response.pattern}. Only used when a latent regression model was fitted}
 
 \item{verbose}{logical; print verbose output messages?}
 
 \item{full.scores.SE}{logical; when \code{full.scores == TRUE}, also return the
 standard errors associated with each respondent? Default is \code{FALSE}}
 
-\item{theta_lim}{lower and upper range to evaluate latent trait integral for each dimension. If
+\item{theta_lim}{lower and upper limits of the latent trait range used for each dimension. If
 omitted, a range will be generated automatically based on the number of dimensions}
 
-\item{MI}{a number indicating how many multiple imputation draws to perform. Default is 0,
-indicating that no MI draws will be performed}
+\item{MI}{number of multiple imputation draws used to include the uncertainty in the item
+parameters. Default is 0, which does not include this uncertainty}
 
-\item{use_dentype_estimate}{logical; if the density of the latent trait was estimated in the model
-(e.g., via Davidian curves or empirical histograms), should this information be used to compute
+\item{use_dentype_estimate}{logical; if the shape of the latent trait distribution was estimated in
+the model (e.g., via Davidian curves or empirical histograms), should this be used to compute
 the latent trait estimates? Only applicable for EAP-based estimates (EAP, EAPsum, and plausible),
 and for MAP with empirical histogram models (\code{dentype = 'EH'} or \code{'EHW'})}
 
@@ -164,30 +164,31 @@ default number of nodes is 5000}
 
 \item{QMC.type}{see \code{\link{mirt}} for details}
 
-\item{custom_den}{a function used to define the integration density (if required). The NULL default
-  assumes that the multivariate normal distribution with the 'GroupPars' hyper-parameters are
-  used. At the minimum must be of the form:
+\item{custom_den}{an optional function defining the density of the latent traits. The NULL default
+  uses the multivariate normal distribution with the means and covariances from the
+  model. At the minimum must be of the form:
 
   \code{function(Theta, ...)}
 
   where Theta is a matrix of latent trait values (will be a grid of values
   if \code{method == 'EAPsum'} or \code{method == 'EAP'}, otherwise Theta will have only 1 row).
-  Additional arguments may included and are caught through the \code{fscores(...)} input. The
+  Additional arguments may be included and are caught through the \code{fscores(...)} input. The
   function \emph{must} return a numeric vector of density weights (one for each row in Theta)}
 
 \item{custom_theta}{a matrix of custom integration nodes to use instead of the default, where
 each column corresponds to the respective dimension in the model}
 
-\item{expected.info}{logical; instead of using the observed information when
-\code{method = 'ML'} or \code{method = 'WLE'} use the expected information computed via
-\code{\link{testinfo}}? Only currently supported for unidimensional models}
+\item{expected.info}{logical; compute the standard errors for
+\code{method = 'ML'} or \code{method = 'WLE'} from the expected information (see
+\code{\link{testinfo}}) instead of the observed information? Only currently supported for
+unidimensional models}
 
-\item{min_expected}{when computing goodness of fit tests when \code{method = 'EAPsum'}, this value is used
-to collapse across the conditioned total scores until the expected values are greater than this value. Note
-that this only affect the goodness of fit tests and not the returned EAP for sum scores table}
+\item{min_expected}{smallest expected frequency allowed in the goodness of fit tests for
+\code{method = 'EAPsum'}. Neighbouring total scores are combined until this is satisfied. This
+only affects the goodness of fit tests, not the table of scores}
 
-\item{max_theta}{the maximum/minimum value any given factor score estimate will achieve using
-any modal estimator method (e.g., MAP, WLE, ML). ML estimates that reach this bound are
+\item{max_theta}{the largest (absolute) value that a score estimate can take when using
+MAP, WLE, or ML. ML estimates that reach this bound are
 treated as diverging and returned as \code{-Inf} or \code{Inf}}
 
 \item{start}{a matrix of starting values to use for iterative estimation methods. Default
@@ -195,46 +196,46 @@ will start at a vector of 0's for each response pattern, or will start at the EA
 estimates (unidimensional models only). Must be in the form that matches
 \code{full.scores = FALSE} (mostly used in the \code{mirtCAT} package)}
 
-\item{AQ}{logical; compute \code{method = 'EAP'} estimates with adaptive Gauss-Hermite
-quadrature? Each response pattern then gets its own grid, first centred at the
-posterior mode and scaled by the curvature there, and then moved to the posterior mean
-and scaled by the posterior covariance until both settle (Naylor and Smith, 1982;
-Schilling and Bock, 2005). This gives accurate EAP estimates and standard errors with
-few nodes, so it is well suited to multidimensional models. \code{quadpts} is then
-the number of nodes per dimension, with default
+\item{AQ}{logical; compute \code{method = 'EAP'} estimates with adaptive quadrature? The
+integration points are then placed around the most plausible trait values for each response
+pattern (Naylor and Smith, 1982; Schilling and Bock, 2005), which gives accurate estimates and
+standard errors with few points. This is well suited to multidimensional models.
+\code{quadpts} is then the number of nodes per dimension, with default
 \code{switch(as.character(nfact), '1'=21, '2'=11, '3'=7, '4'=5, '5'=4, 3)}.
 Only available for Gaussian latent traits without latent regression effects}
 
 \item{...}{additional arguments to be passed to \code{nlm}}
 }
 \description{
-Computes MAP, EAP, ML (Embretson & Reise, 2000), EAP for sum-scores (Thissen et al., 1995),
-or WLE (Warm, 1989) factor scores with a multivariate normal
-prior distribution using equally spaced quadrature. EAP scores for models with more than
-three factors are generally not recommended since the integration grid becomes very large,
-resulting in slower estimation and less precision if the \code{quadpts} are too low.
-Therefore, MAP scores should be used instead of EAP scores for higher dimensional models.
-Multiple imputation variants are possible for each estimator if a parameter
-information matrix was computed, which are useful if the sample size/number of items were small.
-As well, if the model contained latent regression predictors this information will
-be used in computing MAP and EAP estimates (for these models, \code{full.scores=TRUE}
-will always be used). Finally, plausible value imputation is also available, and will also account
-for latent regression predictor effects.
+Estimates each person's position on the latent trait(s), based on their responses and a fitted
+model. By default, one row of estimates per person is returned; standard errors can be added
+with \code{full.scores.SE = TRUE}, and \code{full.scores = FALSE} returns a summary
+table with one row per unique response pattern instead. New response patterns that were not
+part of the original data can be scored with \code{response.pattern}.
 }
 \details{
-The function will return either a table with the computed scores and standard errors,
-the original data matrix with scores appended to the rightmost column, or the scores only. By
-default the latent means and covariances are determined from the estimated object,
-though these can be overwritten. Iterative estimation methods can be estimated
-in parallel to decrease estimation times if a \code{\link{mirtCluster}} object is available.
+Several scoring methods are available through the \code{method} input. The default (EAP) works well
+for most models with up to three factors. For models with more factors, EAP
+becomes slow and less accurate because of the number of integration points required, so consider
+using \code{method = 'MAP'}, \code{QMC = TRUE}, or \code{AQ = TRUE} instead.
 
-If the input object is a discrete latent class object estimated from \code{\link{mdirt}}
-then the returned results will be with respect to the posterior classification for each
-individual. The method inputs for \code{'DiscreteClass'} objects may only be \code{'EAP'},
-for posterior classification of each response pattern, \code{'EAPsum'} and \code{'EAPsum_2.0'}
-for posterior classification based on the raw sum-score (\code{'EAPsum_2.0'} results in marginal
-estimates of the primary dimensions only using the 2.0 algorithm described by Cai, 2015).
-For more information on these algorithms refer to
+EAP and MAP scores combine the responses with information about the population, which by default is
+the latent trait distribution estimated in the model (including the effects of any latent
+regression predictors). Other values may be supplied using \code{mean} and \code{cov}.
+
+If the scores will be used in later analyses, consider drawing plausible values
+(\code{plausible.draws}), which reflect the uncertainty in each person's score. The uncertainty in
+the item parameters can also be included, using multiple imputation (\code{MI}), if the model was
+fitted with standard errors; this is mainly useful when the sample size or number of items is small.
+
+For models fitted with \code{\link{mdirt}} the results are the probabilities that each person
+belongs to each latent class. For these models \code{method} can only be \code{'EAP'},
+to use the full response pattern, or \code{'EAPsum'} and \code{'EAPsum_2.0'},
+to use the total score (\code{'EAPsum_2.0'} returns
+estimates for the primary dimensions only, using the algorithm described by Cai, 2015).
+
+Estimation can be performed in parallel, for methods other than EAP, if a \code{\link{mirtCluster}}
+has been defined. For more information on the scoring algorithms refer to
 the \code{mirtCAT} package and the associated JSS paper (Chalmers, 2016).
 }
 \examples{

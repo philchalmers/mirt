@@ -7,7 +7,7 @@
 \alias{vcov,MultipleGroupClass-method}
 \alias{vcov,MixedClass-method}
 \alias{vcov,DiscreteClass-method}
-\title{Extract parameter variance covariance matrix}
+\title{Covariance matrix of the parameter estimates}
 \usage{
 \S4method{vcov}{SingleGroupClass}(object)
 }
@@ -16,7 +16,9 @@
 \code{MultipleGroupClass}, or \code{MixedClass}}
 }
 \description{
-Extract parameter variance covariance matrix
+Returns the estimated covariance matrix of the freely estimated parameters. The square roots of the
+diagonal elements are the standard errors. Requires that the model was
+fitted with \code{SE = TRUE}.
 }
 \examples{
 

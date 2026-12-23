@@ -2,7 +2,7 @@
 % Please edit documentation in R/itemstats.R
 \name{itemstats}
 \alias{itemstats}
-\title{Generic item summary statistics}
+\title{Descriptive item and test statistics}
 \usage{
 itemstats(
   data,
@@ -17,41 +17,43 @@ itemstats(
 \item{data}{An object of class \code{data.frame} or \code{matrix}
 with the response patterns}
 
-\item{group}{optional grouping variable to condition on when computing
-summary information}
+\item{group}{optional grouping variable, used to compute the
+statistics separately for each group}
 
-\item{ts_fun}{function to use to build the linear composite score?
-Recommend inputs are \code{\link{rowSums}} (default) and
-\code{\link{rowMeans}}, and must include an argument \code{na.rm},
-though users may define their own as well}
+\item{ts_fun}{function used to compute the total scores.
+Recommended inputs are \code{\link{rowSums}} (default) and
+\code{\link{rowMeans}}, though users may define their own as well. The function
+must include an argument \code{na.rm}}
 
-\item{use_ts}{logical; include information that is conditional on a
+\item{use_ts}{logical; include the statistics that depend on a
 meaningful total score?}
 
-\item{itemfreq}{character vector indicting whether to
+\item{itemfreq}{character vector indicating whether to
 include item response \code{"proportions"} or \code{"counts"}
 for each item. If set to \code{'none'} (default) then this will be omitted}
 
-\item{ts.tables}{logical; include mean/sd summary information
-pertaining to the unweighted total score?}
+\item{ts.tables}{logical; include the mean and standard deviation of the
+total scores for each response category?}
 }
 \value{
-Returns a list containing the summary statistics
+a list containing the summary statistics
 }
 \description{
-Function to compute generic item summary statistics that do not require
-prior fitting of IRT models. Contains information about sample sizes (\code{N}),
-number of observed categories (\code{K}), (standardized) coefficient alpha
-(and alpha if an item is removed; (\code{alpha_if_rm})),
-mean/SD and frequency of total scores,
-reduced item-total correlations (\code{cor_if_rm}),
-average/sd of the correlation between items,
-squared multiple correlation (\code{smc}), response frequencies,
-and conditional mean/sd information given the
-unweighted sum scores. Summary information involving the total scores
-only included for responses with no missing data to ensure the metric is
-meaningful, however standardized statistics (e.g., correlations) utilize
-all possible response information.
+Computes classical descriptive statistics for a set of items, without fitting an IRT model. This
+is a good first step for checking the data and spotting unusual items before fitting a model.
+}
+\details{
+The output includes the sample size (\code{N}), number of observed categories (\code{K}),
+the mean and standard deviation of each item and of the total scores, the correlation between
+each item and the total score with that item removed (\code{cor_if_rm}),
+the average and standard deviation of the correlations between items,
+squared multiple correlations (\code{smc}), coefficient alpha (including its standardized
+version, and its value if an item were removed; \code{alpha_if_rm}), the response frequencies, and
+the mean and standard deviation of the total scores for the people who selected each category.
+
+Statistics involving the total scores only use people with no missing responses, so that all
+total scores are comparable. Other statistics (e.g., correlations) use
+all of the available responses.
 }
 \examples{
 

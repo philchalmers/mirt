@@ -2,33 +2,31 @@
 % Please edit documentation in R/expand.table.R
 \name{expand.table}
 \alias{expand.table}
-\title{Expand summary table of patterns and frequencies}
+\title{Expand a table of response patterns to a full dataset}
 \usage{
 expand.table(tabdata, freq = colnames(tabdata)[ncol(tabdata)], sample = FALSE)
 }
 \arguments{
 \item{tabdata}{An object of class \code{data.frame} or \code{matrix}
-with the unique response patterns and the number of frequencies
+with the unique response patterns and their frequencies
 in the rightmost column (though see \code{freq} for details on how to omit this
 column)}
 
-\item{freq}{either a character vector specifying the column in \code{tabdata}
-to be used as the frequency count indicator for each response pattern (defaults to
-the right-most column) or a integer vector of length \code{nrow(tabdata)} specifying
-the frequency counts. When using the latter approach the \code{tabdata} input should not
-include any information regarding the counts, and instead should only include the unique
-response patterns themselves}
+\item{freq}{either a character string giving the name of the column in \code{tabdata}
+that contains the frequencies (defaults to the rightmost column), or an integer vector of
+length \code{nrow(tabdata)} containing the frequencies themselves. For the latter,
+\code{tabdata} should only include the unique response patterns}
 
-\item{sample}{logical; randomly switch the rows in the expanded table? This does not change the
-expanded data, only the row locations}
+\item{sample}{logical; randomly reorder the rows in the expanded table? This only changes the
+order of the rows, not their content}
 }
 \value{
-Returns a numeric matrix with all the response patterns.
+a numeric matrix with one row per person
 }
 \description{
-The \code{expand.table} function expands a summary table of unique response
-patterns to a full sized data-set. By default the response frequencies are
-assumed to be on rightmost column of the input data, though this can be modified.
+Converts a summary table, where each unique response pattern is listed once with the
+number of times it was observed, into a full dataset with one row per person. By default the
+frequencies are assumed to be in the rightmost column, though this can be modified.
 }
 \examples{
 

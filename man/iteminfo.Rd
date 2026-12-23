@@ -2,16 +2,17 @@
 % Please edit documentation in R/iteminfo.R
 \name{iteminfo}
 \alias{iteminfo}
-\title{Function to calculate item information}
+\title{Item information}
 \usage{
 iteminfo(x, Theta, degrees = NULL, total.info = TRUE, multidim_matrix = FALSE)
 }
 \arguments{
-\item{x}{an extracted internal mirt object containing item information (see \code{\link{extract.item}})}
+\item{x}{an item object obtained from a fitted model with \code{\link{extract.item}}}
 
 \item{Theta}{a vector (unidimensional) or matrix (multidimensional) of latent trait values}
 
-\item{degrees}{a vector of angles in degrees that are between 0 and 90.
+\item{degrees}{a vector of angles in degrees that are between 0 and 90, indicating the direction in
+the latent trait space in which the information is computed.
 Only applicable when the input object is multidimensional}
 
 \item{total.info}{logical; return the total information curve for the item? If \code{FALSE},
@@ -22,8 +23,8 @@ contains more than 1 row then a list of matrices will be returned, otherwise if 
 one row then a matrix will be returned}
 }
 \description{
-Given an internal mirt item object extracted by using \code{\link{extract.item}},
-compute the item information.
+Computes how much information an item provides at different latent trait values. Items
+with more information at a given trait level measure people at that level more precisely.
 }
 \examples{
 

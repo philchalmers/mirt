@@ -1,23 +1,23 @@
-#' Reverse score one or more items from a response matrix
+#' Reverse score items
 #'
-#' Reverse score specific items given empirical range or specific scoring
-#' range.
+#' Reverses the scoring of selected items, so that the lowest category becomes the highest
+#' and vice versa. This is commonly required for negatively worded items.
 #'
 #' @param data an object of class \code{data.frame}, \code{matrix}, or
 #'   \code{table} with the response patterns
-#' @param which names of items or column integer location
-#'   in \code{data} that should be rescored. If missing
-#'   the all columns in \code{data} will be reverse scored
-#' @param range (optional) a named \code{list} to specify the low and high
-#'   score ranges. Specified names must match the names found in
+#' @param which names or column numbers of the items
+#'   in \code{data} that should be reversed. If missing
+#'   then all columns in \code{data} will be reverse scored
+#' @param range (optional) a named \code{list} to specify the lowest and highest possible
+#'   scores of each item. Specified names must match the names found in
 #'   \code{data}, and each element of this list should contain only two values.
 #'   If items specified in \code{which} are omitted from this list
-#'   then the empirical min/max information will be used instead
+#'   then the lowest and highest observed scores will be used instead
 #' @param append character vector indicating what to append to the item names
 #'   that have been rescored
 #'
-#' @return returns the original \code{data} object with the specified
-#'   items reverse scored replacing the original scoring scheme
+#' @return the original \code{data} object, where the specified
+#'   items have been replaced by their reverse scored versions
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
 #' @references

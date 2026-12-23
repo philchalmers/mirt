@@ -2,7 +2,7 @@
 % Please edit documentation in R/DRF.R
 \name{draw_parameters}
 \alias{draw_parameters}
-\title{Draw plausible parameter instantiations from a given model}
+\title{Draw plausible parameter values from a model}
 \usage{
 draw_parameters(
   mod,
@@ -18,11 +18,12 @@ draw_parameters(
 
 \item{draws}{number of draws to obtain}
 
-\item{method}{type of plausible values to obtain. Can be 'parametric', for the parametric sampling
-scheme which uses the estimated information matrix, or 'boostrap' to obtain values from the
-\code{\link[boot]{boot}} function. Default is 'parametric'}
+\item{method}{how to obtain the draws. Can be 'parametric' (default) to sample from a normal
+distribution based on the estimates and their covariance matrix (requires that the
+model was fitted with \code{SE = TRUE}), or 'boostrap' to refit the model to
+resampled data using the \code{\link[boot]{boot}} function}
 
-\item{redraws}{number of redraws to perform when the given parameteric sample does not satisfy the
+\item{redraws}{number of times to redraw a parametric sample that does not satisfy the
 upper and lower parameter bounds. If a valid set cannot be found within this number of draws then
 an error will be thrown}
 
@@ -31,12 +32,13 @@ an error will be thrown}
 \item{...}{additional arguments to be passed}
 }
 \value{
-returns a draws x p matrix of plausible parameters, where each row correspeonds to a single
+a draws x p matrix of plausible parameters, where each row corresponds to a single
   set
 }
 \description{
-Draws plausible parameters from a model using parametric sampling (if the information matrix
-was computed) or via bootstrap sampling. Primarily for use with the \code{\link{DRF}} function.
+Randomly draws sets of parameter values that are plausible given a fitted model, reflecting the
+uncertainty in the estimates. Primarily for use with the \code{param_set} input in the
+\code{\link{DRF}} function.
 }
 \examples{
 

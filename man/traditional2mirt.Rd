@@ -2,7 +2,7 @@
 % Please edit documentation in R/SingleGroup-methods.R
 \name{traditional2mirt}
 \alias{traditional2mirt}
-\title{Convert traditional IRT metric into slope-intercept form used in mirt}
+\title{Convert traditional IRT parameters to slope-intercept form}
 \usage{
 traditional2mirt(x, cls, ncat)
 }
@@ -17,15 +17,14 @@ traditional2mirt(x, cls, ncat)
 a named vector of slope-intercept parameters (if supported)
 }
 \description{
-This is a helper function for users who have previously available traditional/classical
-IRT parameters and want to know the equivalent slope-intercept translation used in \code{mirt}.
-Note that this function assumes that the supplied models are unidimensional by definition (i.e.,
-will have only one slope/discrimination) and in the logistic metric (i.e., logistic-ogive
-scaling coefficient D=1). If there is no supported slope-intercept transformation
-available then the original vector of parameters will be returned by default.
+Converts discrimination and difficulty parameters, such as those reported in
+textbooks or by other software, to the slopes and intercepts used in \code{mirt}. The model must be
+unidimensional and in the logistic metric (i.e., with the scaling coefficient D=1). If
+the conversion is not supported for the type of item then the original parameters are returned.
 }
 \details{
-Supported class transformations for the \code{cls} input are:
+The item types supported in the \code{cls} input, and the order in which their parameters must be
+given, are:
 
 \describe{
   \item{Rasch, 2PL, 3PL, 3PLu, 4PL}{

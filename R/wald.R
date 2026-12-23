@@ -1,23 +1,27 @@
-#' Wald statistics for mirt models
+#' Wald tests for model parameters
 #'
-#' Compute a Wald test given an \code{L} vector or matrix of numeric contrasts. Requires that the
-#' model information matrix be computed (by passing \code{SE = TRUE} when estimating the model). Use
-#' \code{wald(model)} to observe how the information matrix columns are named, especially if
-#' the estimated model contains constrained parameters (e.g., 1PL).
+#' Tests hypotheses about one or more parameters in a fitted model, such as whether two slopes
+#' are equal, without fitting a second model. The hypothesis can be written using the parameter
+#' names (e.g., \code{'a1.1 = a1.5'}) or as a matrix of contrasts.
+#'
+#' The model must have been fitted with \code{SE = TRUE}. Use
+#' \code{wald(model)} to see how the parameters are named, especially if
+#' the model contains constrained parameters (e.g., 1PL).
 #'
 #'
 #' @aliases wald
-#' @param L a coefficient matrix with dimensions \code{nconstrasts x npars.estimated},
+#' @param L a matrix of contrasts with dimensions \code{nconstrasts x npars.estimated},
 #'   or a character vector giving the hypothesis in symbolic form
 #'   (syntax format borrowed from the \code{car} package; see \code{Details} below).
-#'   Omitting this value will return the column names of the
-#'   information matrix used to identify the (potentially constrained) parameters
+#'   Omitting this value will return the names of the (potentially constrained) parameters and their
+#'   estimates
 #' @param object estimated object from \code{mirt}, \code{bfactor},
 #'   \code{multipleGroup}, \code{mixedmirt}, or \code{mdirt}
-#' @param C a constant vector of population parameters to be compared along side L, where
-#'   \code{length(C) == row(L)}. By default a vector of 0's is constructed. Note that when using
+#' @param C a vector of constants that the contrasts in \code{L} are compared to, with one value for
+#'   each row in \code{L}. By default a vector of 0's is used. Note that when using
 #'   the syntax input for \code{L} this argument is ignored
 #'
+#' @details
 #' The following description is borrowed from \code{car} package documentation pertaining to the character vector
 #' input to the argument \code{L}: "The hypothesis matrix can be supplied as a numeric matrix (or vector), the rows of which
 #' specify linear combinations of the model

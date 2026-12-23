@@ -7,7 +7,7 @@
 \alias{print,MixedClass-method}
 \alias{print,DiscreteClass-method}
 \alias{print,MixtureClass-method}
-\title{Print the model objects}
+\title{Print a fitted model}
 \usage{
 \S4method{print}{SingleGroupClass}(x)
 }
@@ -16,7 +16,8 @@
 \code{MultipleGroupClass}, or \code{MixedClass}}
 }
 \description{
-Print model object summaries to the console.
+Prints a short summary of a fitted model to the console, including how it was
+estimated, whether it converged, and its overall fit statistics.
 }
 \examples{
 

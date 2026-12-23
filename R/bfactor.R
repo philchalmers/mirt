@@ -1,37 +1,37 @@
-#' Full-Information Item Bi-factor and Two-Tier Analysis
+#' Fit bifactor, testlet, and two-tier models
 #'
-#' \code{bfactor} fits a confirmatory maximum likelihood two-tier/bifactor/testlet model to
-#' dichotomous and polytomous data under the item response theory paradigm.
-#' The IRT models are fit using a dimensional reduction EM algorithm so that regardless
-#' of the number of specific factors estimated the model only uses the number of
-#' factors in the second-tier structure plus 1. For the bifactor model the maximum
-#' number of dimensions is only 2 since the second-tier only consists of a
-#' ubiquitous unidimensional factor. See \code{\link{mirt}} for appropriate methods to be used
-#' on the objects returned from the estimation.
+#' Fits models in which each item measures a general trait along with, at most, one specific factor.
+#' This structure is common when groups of items share something in addition to the main
+#' trait of interest, such as a set of questions about the same reading passage (a testlet).
+#' In a bifactor model there is one general factor, while in a two-tier model there may be several
+#' (possibly correlated) general factors.
 #'
-#' \code{bfactor} follows the item factor analysis strategy explicated by
-#' Gibbons and Hedeker (1992), Gibbons et al. (2007), and Cai (2010).
-#' Nested models may be compared via an approximate
-#' chi-squared difference test or by a reduction in AIC or BIC (accessible via
-#' \code{\link{anova}}). See \code{\link{mirt}} for more details regarding the
-#' IRT estimation approach used in this package.
+#' These models can also be fitted with \code{\link{mirt}}, but \code{bfactor} is much faster and more
+#' accurate when there are several specific factors. This is because the required
+#' computations only depend on the number of general factors, no matter how many specific
+#' factors are included.
 #'
-#' The two-tier model has a specific block diagonal covariance structure between the primary and
-#' secondary latent traits. Namely, the secondary latent traits are assumed to be orthogonal to
-#' all traits and have a fixed variance of 1, while the primary traits can be organized to vary
-#' and covary with other primary traits in the model.
+#' The fitted model can be used with the same functions as those from \code{\link{mirt}},
+#' such as \code{coef()}, \code{summary()}, \code{anova()}, and \code{\link{fscores}}. See
+#' \code{\link{mirt}} for more details regarding the estimation.
+#'
+#' @section Technical details:
+#'
+#' \code{bfactor} uses the dimension reduction approach by
+#' Gibbons and Hedeker (1992), Gibbons et al. (2007), and Cai (2010). The specific factors are
+#' assumed to be uncorrelated with all other factors and have a fixed variance of 1, while the
+#' variances and covariances of the general factors can be estimated. Hence, the covariance matrix has
+#' the form
 #'
 #' \deqn{\Sigma_{two-tier} = \left(\begin{array}{cc} G & 0 \\ 0 & diag(S) \end{array} \right)}
 #'
-#' The bifactor model is a special case of the two-tier model when \eqn{G} above is a 1x1 matrix,
-#' and therefore only 1 primary factor is being modeled. Evaluation of the numerical integrals
-#' for the two-tier model requires only \eqn{ncol(G) + 1} dimensions for integration since the
-#' \eqn{S} second order (or 'specific') factors require only 1 integration grid due to the
-#' dimension reduction technique.
+#' where \eqn{G} contains the general factors and \eqn{S} the specific factors. The bifactor model is
+#' the special case where \eqn{G} is a 1x1 matrix. The number of dimensions required in the
+#' numerical integration is only \eqn{ncol(G) + 1} (e.g., 2 for the bifactor model).
 #'
-#' Note: for multiple group two-tier analyses only the second-tier means and variances
-#' should be freed since the specific factors are not treated independently due to the
-#' dimension reduction technique.
+#' For multiple-group models only the means and variances of the general factors
+#' should be freed, since the specific factors are not treated independently in the
+#' dimension reduction approach.
 #'
 #' @return function returns an object of class \code{SingleGroupClass}
 #'   (\link{SingleGroupClass-class}) or \code{MultipleGroupClass}(\link{MultipleGroupClass-class}).
@@ -40,14 +40,12 @@
 #' @param data a \code{matrix} or \code{data.frame} that consists of
 #'   numerically ordered data, organized in the form of integers,
 #'   with missing data coded as \code{NA}
-#' @param model a numeric vector specifying which factor loads on which
-#'   item. For example, if for a 4 item test with two specific factors, the first
-#'   specific factor loads on the first two items and the second specific factor
-#'   on the last two, then the vector is \code{c(1,1,2,2)}. For items that should only load
-#'   on the second-tier factors (have no specific component) \code{NA} values may
-#'   be used as place-holders. These numbers will be translated into a format suitable for
-#'   \code{mirt.model()}, combined with the definition in \code{model2}, with the letter 'S'
-#'   added to the respective factor number
+#' @param model a numeric vector specifying which specific factor each item belongs to.
+#'   For example, in a 4 item test with two specific factors, if the first
+#'   specific factor affects the first two items and the second specific factor
+#'   the last two, then the vector is \code{c(1,1,2,2)}. For items that are only affected
+#'   by the general factor(s) use \code{NA}. The specific factors are named with
+#'   the letter 'S' followed by their number (e.g., \code{S1})
 #'
 #'   Alternatively, input can be specified using the \code{\link{mirt.model}} syntax with the
 #'   restriction that each item must load on exactly one specific factor (or no specific factors,
@@ -56,16 +54,15 @@
 #'   IMPORTANT: Additional model information (e.g., keywords such as
 #'   \code{CONSTRAIN}, \code{MEAN}, etc) must be specified in the \code{model2} input
 #'   instead of this specification
-#' @param model2 a two-tier model specification object defined by \code{mirt.model()} or
-#'   a string to be passed to \code{\link{mirt.model}}. By default
-#'   the model will fit a unidimensional model in the second-tier, and therefore be equivalent to
-#'   the bifactor model
+#' @param model2 the structure of the general factor(s), given as a string using the
+#'   \code{\link{mirt.model}} syntax or an object returned by this function. By default
+#'   a single general factor affecting all items is used (i.e., the bifactor model)
 #' @param group a factor variable indicating group membership used for multiple group analyses
-#' @param quadpts number of quadrature nodes to use after accounting for the reduced number of dimensions.
-#'   Scheme is the same as the one used in \code{\link{mirt}}, however it is in regards to the reduced
-#'   dimensions (e.g., a bifactor model has 2 dimensions to be integrated)
-#' @param invariance see \code{\link{multipleGroup}} for details, however, the specific factor variances
-#'   and means will be constrained according to the dimensional reduction algorithm
+#' @param quadpts number of quadrature nodes per dimension. The defaults are the same as in
+#'   \code{\link{mirt}}, but based on the reduced number of
+#'   dimensions (e.g., a bifactor model only has 2 dimensions)
+#' @param invariance see \code{\link{multipleGroup}} for details. Note that the specific factor
+#'   variances and means are kept fixed
 #' @param ... additional arguments to be passed to the estimation engine. See \code{\link{mirt}}
 #'   for more details and examples
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}

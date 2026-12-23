@@ -2,7 +2,7 @@
 % Please edit documentation in R/randef.R
 \name{randef}
 \alias{randef}
-\title{Compute posterior estimates of random effect}
+\title{Estimate random effects from mixed-effects models}
 \usage{
 randef(x, ndraws = 1000, thin = 10, return.draws = FALSE)
 }
@@ -11,14 +11,15 @@ randef(x, ndraws = 1000, thin = 10, return.draws = FALSE)
 
 \item{ndraws}{total number of draws to perform. Default is 1000}
 
-\item{thin}{amount of thinning to apply. Default is to use every 10th draw}
+\item{thin}{keep only every \code{thin}-th draw, as neighbouring draws are often similar.
+Default is to use every 10th draw}
 
-\item{return.draws}{logical; return a list containing the thinned draws of the posterior?}
+\item{return.draws}{logical; return a list containing the individual (thinned) draws?}
 }
 \description{
-Stochastically compute random effects for \code{MixedClass} objects with Metropolis-Hastings
-samplers and averaging over the draws to obtain expected a posteriori predictions.
-Returns a list of the estimated effects.
+Estimates the value of each random effect (e.g., the effect of each school or classroom) from a
+model fitted with \code{\link{mixedmirt}}. The estimates are obtained by drawing many plausible
+values for each effect and averaging over these draws. Returns a list of the estimated effects.
 }
 \examples{
 \donttest{

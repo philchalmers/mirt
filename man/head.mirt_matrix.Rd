@@ -2,7 +2,7 @@
 % Please edit documentation in R/02a-general_methods.R
 \name{head.mirt_matrix}
 \alias{head.mirt_matrix}
-\title{Head generic for customized matrix console output}
+\title{Show the first rows of matrix output from mirt}
 \usage{
 \method{head}{mirt_matrix}(x, digits = 3, ...)
 }
@@ -14,6 +14,6 @@
 \item{...}{additional arguments passed to \code{print(...)}}
 }
 \description{
-Provides a nicer output for most printed \code{matrix}
-objects defined by functions in \code{mirt}.
+Prints the first few rows of the \code{matrix} objects returned by functions
+in \code{mirt}, with rounded output.
 }

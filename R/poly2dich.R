@@ -1,13 +1,13 @@
-#' Change polytomous items to dichotomous item format
+#' Split polytomous items into dichotomous items
 #'
-#' Transforms a matrix of items into a new matrix where the select polytomous items have been
-#' converted into comparable dichotomous items with the same information.
+#' Replaces each polytomous item with a set of dichotomous (0/1) items, one for each response
+#' category, that indicate whether the category was selected.
 #'
 #' @param data an object of class \code{data.frame} or \code{matrix}
 #' @param which.items a vector indicating which items should be transformed into the
 #'   dichotomous form. Default uses all input items
-#' @param sep character vector pattern to append to each item name in \code{data}
-#' @return Returns an integer matrix
+#' @param sep character string placed between the original item name and the category number
+#' @return an integer matrix
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
 #' @references

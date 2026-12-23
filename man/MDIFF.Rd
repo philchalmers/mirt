@@ -2,22 +2,24 @@
 % Please edit documentation in R/MDIFF.R
 \name{MDIFF}
 \alias{MDIFF}
-\title{Compute multidimensional difficulty index}
+\title{Multidimensional difficulty (MDIFF)}
 \usage{
 MDIFF(x, which.items = NULL, group = NULL)
 }
 \arguments{
 \item{x}{an object of class 'SingleGroupClass', or an object of class 'MultipleGroupClass' if a suitable
-\code{group} input were supplied}
+\code{group} input is supplied}
 
-\item{which.items}{a vector indicating which items to select. If NULL is used
-(the default) then MDISC will be computed for all items}
+\item{which.items}{a vector indicating which items to select. If NULL
+(the default) then MDIFF will be computed for all items}
 
-\item{group}{group argument to pass to \code{\link{extract.group}} function. Required when the input object is
+\item{group}{the group to use, passed to \code{\link{extract.group}}. Required when the input object is
 a multiple-group model}
 }
 \description{
-Returns a matrix containing the MDIFF values (Reckase, 2009). Only supported for items of class
+Computes a single overall difficulty value for each item threshold in a multidimensional model
+(Reckase, 2009). These values are the multidimensional counterpart to the difficulty
+parameters in unidimensional models. Only supported for items of class
 'dich' and 'graded'.
 }
 \examples{

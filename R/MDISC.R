@@ -1,11 +1,13 @@
-#' Compute multidimensional discrimination index
+#' Multidimensional discrimination (MDISC)
 #'
-#' Returns a vector containing the MDISC values for each item in the model input object (Reckase, 2009).
+#' Computes a single overall discrimination value for each item in a multidimensional model
+#' (Reckase, 2009), which combines the item's slopes across the dimensions. These values are the
+#' multidimensional counterpart to the discrimination parameter in unidimensional models.
 #'
 #' @aliases MDISC
 #' @param x an object of class 'SingleGroupClass', or an object of class 'MultipleGroupClass' if a suitable
-#'   \code{group} input were supplied
-#' @param group group argument to pass to \code{\link{extract.group}} function. Required when the input object is
+#'   \code{group} input is supplied
+#' @param group the group to use, passed to \code{\link{extract.group}}. Required when the input object is
 #'   a multiple-group model
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}

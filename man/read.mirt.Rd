@@ -2,7 +2,7 @@
 % Please edit documentation in R/read.mirt.R
 \name{read.mirt}
 \alias{read.mirt}
-\title{Translate mirt parameters into suitable structure for plink package}
+\title{Export parameters to the plink package}
 \usage{
 read.mirt(x, as.irt.pars = TRUE, ...)
 }
@@ -15,8 +15,8 @@ single object returned by \code{multipleGroup}}
 \item{...}{additional arguments to be passed to \code{coef()}}
 }
 \description{
-This function exports item parameters from the \code{mirt} package to the
-\code{plink} package.
+Converts the item parameters from a fitted model to the format used by the
+\code{plink} package, which can be used for linking and equating tests.
 }
 \examples{
 

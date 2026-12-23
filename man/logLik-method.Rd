@@ -7,7 +7,7 @@
 \alias{logLik,MultipleGroupClass-method}
 \alias{logLik,MixedClass-method}
 \alias{logLik,DiscreteClass-method}
-\title{Extract log-likelihood}
+\title{Extract the log-likelihood}
 \usage{
 \S4method{logLik}{SingleGroupClass}(object)
 }
@@ -16,7 +16,7 @@
 \code{MultipleGroupClass}, or \code{MixedClass}}
 }
 \description{
-Extract the observed-data log-likelihood.
+Returns the log-likelihood of a fitted model, evaluated at the parameter estimates.
 }
 \examples{
 

@@ -10,7 +10,7 @@
 \alias{plot,SingleGroupClass-method}
 \alias{plot,MultipleGroupClass-method}
 \alias{plot,SingleGroupClass,missing-method}
-\title{Plot various test-implied functions from models}
+\title{Plot test-level functions of a fitted model}
 \usage{
 \S4method{plot}{DiscreteClass,missing}(
   x,
@@ -92,21 +92,21 @@ placed in one plot for each group}
   or number of latent dimensions; see the Details section for which
   types are available for each class. Can be
   \describe{
+    \item{\code{'score'}}{expected total score}
     \item{\code{'info'}}{test information function}
-    \item{\code{'rxx'}}{for the reliability function}
-    \item{\code{'infocontour'}}{for the test information contours}
-    \item{\code{'SE'}}{for the test standard error function}
-    \item{\code{'infotrace'}}{item information traceline plots}
+    \item{\code{'SE'}}{test standard error function}
     \item{\code{'infoSE'}}{a combined test information and standard error plot}
-    \item{\code{'trace'}}{item probability traceline plots}
-    \item{\code{'itemscore'}}{item scoring traceline plots}
-    \item{\code{'score'}}{expected total score surface}
+    \item{\code{'rxx'}}{reliability function}
+    \item{\code{'trace'}}{probability of each response category, for each item}
+    \item{\code{'itemscore'}}{expected score for each item}
+    \item{\code{'infotrace'}}{information function for each item}
+    \item{\code{'infocontour'}}{test information contour plot}
     \item{\code{'scorecontour'}}{expected total score contour plot}
     \item{\code{'SEcontour'}}{test standard error contour plot}
     \item{\code{'posteriorTheta'}}{posterior for the latent trait distribution}
     \item{\code{'gen.difficulty'}}{plots items by generalized difficulty estimates
       (see \code{\link{gen.difficulty}})}
-    \item{\code{'EAPsum'}}{compares sum-scores to the expected values based
+    \item{\code{'EAPsum'}}{compares the observed total scores to their expected values, based
       on the EAP for sum-scores method (see \code{\link{fscores}})}
     \item{\code{'RE'}}{relative efficiency of each group's test information
       function compared to the first group (\code{MultipleGroupClass} objects only)}
@@ -143,14 +143,14 @@ for multiple-group objects are available. If \code{TRUE}, the
 functions are combined into a single curve weighted by the
 estimated mixing proportions}
 
-\item{npts}{number of quadrature points to be used for plotting features.
+\item{npts}{number of points used to draw the plot.
 Larger values make plots look smoother}
 
-\item{drop2}{logical; where appropriate, for dichotomous response items drop the lowest category
-and provide information pertaining only to the second response option?}
+\item{drop2}{logical; for dichotomous items, only plot the curve for the second (e.g., correct)
+response category? The curve for the first category is redundant as the two sum to 1}
 
-\item{degrees}{numeric value ranging from 0 to 90 used in \code{plot} to compute angle
-for information-based plots with respect to the first dimension.
+\item{degrees}{numeric value ranging from 0 to 90 indicating the direction, relative to the first
+dimension, in which the information is computed for multidimensional models.
 If a vector is used then a bubble plot is created with the summed information
 across the angles specified (e.g., \code{degrees = seq(0, 90, by=10)})}
 
@@ -163,9 +163,9 @@ used in conjunction with \code{npts}}
 
 \item{add.ylab2}{logical argument passed to lattice. Default generated automatically}
 
-\item{MI}{a single number indicating how many imputations to draw to form bootstrapped confidence
-intervals for the selected test statistic. If greater than 0 a plot will be drawn with a shaded
-region for the interval}
+\item{MI}{number of plausible parameter sets to draw when adding confidence intervals to the plot.
+If greater than 0 the interval is drawn as a shaded region. Requires that the model
+was fitted with \code{SE = TRUE}}
 
 \item{CI}{a number from 0 to 1 indicating the confidence interval to select when MI input is
 used. Default uses the 95\% confidence (CI = .95)}
@@ -181,7 +181,10 @@ histogram plots. Values larger than the default will include more points in the 
 plot, potentially squishing the 'meat' of the plot to take up less area than visually desired}
 }
 \description{
-Plot various test implied response functions from models estimated in the mirt package.
+Draws plots that show how the whole test behaves across the latent trait, such as the expected total
+score, the test information, standard errors, and reliability, as well as the
+response curves of all items at once. To examine a single item in more detail see
+\code{\link{itemplot}}.
 }
 \details{
 The plot \code{type}s that are available depend on the class of the

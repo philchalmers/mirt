@@ -1,15 +1,15 @@
-#' Create all possible combinations of vector input
+#' Create all possible combinations of a set of values
 #'
-#' This function constructs all possible k-way combinations of an input vector.
-#' It is primarily useful when used in conjunction with the \code{\link{mdirt}} function,
-#' though users may have other uses for it as well. See \code{\link{expand.grid}} for more
-#' flexible combination formats.
+#' Returns a matrix containing every combination of the supplied values.
+#' This is primarily useful for defining the latent classes in the \code{\link{mdirt}} function
+#' (e.g., all combinations of having or not having several skills). See \code{\link{expand.grid}} for
+#' more flexible combination formats.
 #'
-#' @param theta the vector from which all possible combinations should be obtained
-#' @param nfact the number of observations (and therefore the number of columns to return in
-#'   the matrix of combinations)
-#' @param intercept logical; should a vector of 1's be appended to the first column of the
-#'   result to include an intercept design component? Default is \code{FALSE}
+#' @param theta the vector of values to combine
+#' @param nfact the number of values in each combination (and therefore the number of columns in
+#'   the matrix returned)
+#' @param intercept logical; should a column of 1's be added as the first column of the
+#'   result to include an intercept? Default is \code{FALSE}
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
 #' @return a matrix with all possible combinations
@@ -51,24 +51,22 @@ thetaStack <- function(theta, nclass){
     as.matrix(do.call(rbind, thetalist))
 }
 
-#' Second-order test of convergence
+#' Check whether a model has properly converged (second-order test)
 #'
-#' Test whether terminated estimation criteria for a given model passes
-#' the second order test by checking the positive definiteness of the resulting
-#' Hessian matrix. This function, which accepts the symmetric Hessian/information
-#' matrix as the input, returns \code{TRUE} if the matrix is positive definite
-#' and \code{FALSE} otherwise.
+#' Tests whether the solution that was found is a (possibly local) maximum of the likelihood, as
+#' opposed to a point where the estimation merely stopped. This is done by checking that the Hessian,
+#' or information matrix, is positive definite.
 #'
-#' @param mat symmetric matrix to test for positive definiteness (typically the Hessian at the
-#'   highest point of model estimator, such as MLE or MAP)
+#' @param mat symmetric matrix to test for positive definiteness (typically the information matrix
+#'   evaluated at the parameter estimates, such as the inverse of \code{vcov()})
 #' @param ... arguments passed to either \code{\link{eigen}}, \code{\link{chol}}, or
-#'   \code{'det'} for the positiveness of the eigen values, positiveness of leading minors
-#'   via the Cholesky decomposition, or evaluation of whether the determinant
-#'   is greater than 0
-#' @param method method to use to test positive definiteness. Default is \code{'eigen'}
+#'   \code{\link{det}}, depending on the \code{method}
+#' @param method how to test for positive definiteness. Can be \code{'eigen'} (default) to check that
+#'   all eigenvalues are positive, \code{'chol'} to check that a Cholesky
+#'   decomposition can be computed, or \code{'det'} to check that the determinant is greater than 0
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
-#' @return a matrix with all possible combinations
+#' @return \code{TRUE} if the matrix is positive definite, and \code{FALSE} otherwise
 #' @references
 #' Chalmers, R. P. (2012). mirt: A Multidimensional Item Response Theory
 #' Package for the R Environment. \emph{Journal of Statistical Software, 48}(6), 1-29.

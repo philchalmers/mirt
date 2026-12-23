@@ -2,7 +2,7 @@
 % Please edit documentation in R/M2.R
 \name{M2}
 \alias{M2}
-\title{Compute the M2 model fit statistic}
+\title{Overall model fit statistics (M2 family)}
 \usage{
 M2(
   obj,
@@ -24,20 +24,19 @@ M2(
 \code{MixedClass} and \code{MixtureClass} objects, as well as latent regression
 models, are not currently supported}
 
-\item{type}{type of fit statistic to compute. Options are "M2", "M2*" for the univariate and
-bivariate collapsed version of the M2 statistic ("M2" currently limited to dichotomous
-response data only), and "C2" for a hybrid between
-M2 and M2* where only the bivariate moments are collapsed}
+\item{type}{type of fit statistic to compute. Options are "M2" (limited to
+dichotomous response data), "M2*" for the version that collapses the response categories, and
+"C2" for the hybrid of M2 and M2* (see above)}
 
-\item{calcNull}{logical; calculate statistics for the null model as well?
-Allows for statistics such as the limited information TLI and CFI. Only valid when items all
+\item{calcNull}{logical; fit the null (independence) model as well?
+This is required for the TLI and CFI. Only valid when all items
 have a suitable null model (e.g., those created via \code{\link{createItem}} will not)}
 
-\item{quadpts}{number of quadrature points to use during estimation. If \code{NULL},
-a suitable value will be chosen based
-on the rubric found in \code{\link{fscores}}}
+\item{quadpts}{number of quadrature points per dimension to use in the computations. If
+\code{NULL}, a suitable value will be chosen based on the number of dimensions
+(see \code{\link{fscores}})}
 
-\item{theta_lim}{lower and upper range to evaluate latent trait integral for each dimension}
+\item{theta_lim}{lower and upper limits of the latent trait range used for each dimension}
 
 \item{CI}{numeric value from 0 to 1 indicating the range of the confidence interval for
 RMSEA. Default returns the 90\% interval}
@@ -51,30 +50,35 @@ If \code{quadpts} not specified, 5000 nodes are used by default}
 
 \item{QMC.type}{see \code{\link{mirt}} for details}
 
-\item{suppress}{a numeric value indicating which parameter residual dependency combinations
-to flag as being too high. Absolute values for the standardized residuals greater than
-this value will be returned, while all values less than this value will be set to NA.
+\item{suppress}{a numeric value used to highlight pairs of items with large residuals.
+Residuals that are smaller than this value (in absolute value) will be set to \code{NA}.
 Must be used in conjunction with the argument \code{residmat = TRUE}}
 
 \item{...}{additional arguments to pass}
 }
 \value{
-Returns a data.frame object with the M2-type statistic, along with the degrees of freedom,
+a data.frame with the M2-type statistic, along with the degrees of freedom,
   p-value, RMSEA (with 90\% confidence interval), SRMSR for each group,
-  and optionally the TLI and CFI model fit statistics if \code{calcNull = TRUE}.
+  and the TLI and CFI fit indices if \code{calcNull = TRUE}
 }
 \description{
-Computes the M2 (Maydeu-Olivares & Joe, 2006) statistic when all data are dichotomous,
-the collapsed M2* statistic (collapsing over univariate and bivariate response categories;
-see Cai and Hansen, 2013), and the hybrid C2 statistic which only collapses only the bivariate
-moments (Cai and Monro, 2014). The C2 variant is mainly useful when polytomous response models
-do not have sufficient degrees of freedom to compute M2*. This function
-also computes associated fit indices that are based on
-fitting the null model. Supports single and multiple-group models, as well as missing data
-(in which case each moment is weighted by the number of cases that observed it).
-If the latent trait density was approximated (e.g., Davidian curves, Empirical histograms, etc)
-then passing \code{use_dentype_estimate = TRUE} will use the internally saved quadrature and
-density components (where applicable).
+Tests how well a model fits the data as a whole, and returns related fit indices such as the
+RMSEA, SRMSR, TLI, and CFI. These statistics only use information from single items and pairs of
+items, which makes them more trustworthy than the traditional G2 statistic when there
+are many possible response patterns.
+}
+\details{
+Three versions of the statistic are available. M2 (Maydeu-Olivares and Joe, 2006) is
+used when all items are dichotomous. For polytomous items, M2* (Cai and Hansen,
+2013) first collapses the response categories, and C2 (Cai and Monro, 2014) is a compromise
+between the two. C2 is mainly useful when there are too few degrees of freedom to compute M2*,
+such as for short tests with many response categories.
+
+Single and multiple-group models are supported, as well as missing data
+(in which case each item, or pair of items, is weighted by the number of cases that observed it).
+If the shape of the latent trait distribution was estimated (e.g., using Davidian curves or
+empirical histograms), pass \code{use_dentype_estimate = TRUE} to use this estimate in the
+computations (where applicable).
 }
 \examples{
 \donttest{

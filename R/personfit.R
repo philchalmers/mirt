@@ -1,24 +1,28 @@
 #' Person fit statistics
 #'
-#' \code{personfit} calculates the Zh values from Drasgow, Levine and Williams (1985) for
-#' unidimensional and multidimensional models, as well as the infit and outfit statistics.
-#' The returned object is a \code{data.frame}
-#' consisting either of the tabulated data or full data with the statistics appended to the
-#' rightmost columns.
+#' Identifies people whose response patterns are unusual given the fitted model, such as people who
+#' answered difficult items correctly but easy items incorrectly. This may indicate
+#' guessing, carelessness, or other problems. See \code{\link{expected.responses}} to find which
+#' specific responses were unusual.
 #'
+#' Computes the Zh statistic (Drasgow, Levine and Williams, 1985), as well as the infit and outfit
+#' statistics, for unidimensional and multidimensional models. Large negative values of Zh indicate
+#' poor fit, while infit and outfit values close to 1 indicate good fit.
+#' A \code{data.frame} is returned containing the responses with the statistics
+#' in the rightmost columns.
 #'
 #' @aliases personfit
 #' @param x a computed model object of class \code{SingleGroupClass} or \code{MultipleGroupClass}.
 #'   \code{DiscreteClass} and \code{MixtureClass} objects are not currently supported
 #' @param method type of factor score estimation method. See \code{\link{fscores}} for more detail
-#' @param Theta a matrix of factor scores used for statistics that require empirical estimates. If
+#' @param Theta a matrix of factor scores for each person. If
 #'   supplied, arguments typically passed to \code{fscores()} will be ignored and these values will
 #'   be used instead
 #' @param stats.only logical; return only the person fit statistics without their associated
 #'   response pattern?
-#' @param return.resids logical; return the standardized and unstandardized
-#'   N by J matrices of person and item residuals? If \code{TRUE} will return a named
-#'   list of each residual type
+#' @param return.resids logical; return the residuals for each person and item instead? If \code{TRUE}
+#'   will return a named list containing N by J matrices of the standardized and unstandardized
+#'   residuals
 #' @param ... additional arguments to be passed to \code{fscores()}
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}

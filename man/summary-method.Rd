@@ -7,7 +7,7 @@
 \alias{summary,MixedClass-method}
 \alias{summary,DiscreteClass-method}
 \alias{summary,MixtureClass-method}
-\title{Summary of model object}
+\title{Standardized factor loadings}
 \usage{
 \S4method{summary}{SingleGroupClass}(
   object,
@@ -25,13 +25,12 @@
 \code{MultipleGroupClass}, or \code{MixedClass}}
 
 \item{SE}{logical; include the standard errors for the
-standardized loadings? Requires the initial model to have included
-and estimated of the asymptotic covariance matrix (via, for instance,
-\code{mirt(..., SE = TRUE)}). If \code{TRUE} SEs are computed using the
-delta method}
+standardized loadings? Requires that the model was fitted with \code{SE = TRUE}}
 
 \item{rotate}{a string indicating which rotation to use for exploratory models, primarily
-  from the \code{GPArotation} package (see documentation therein).
+  from the \code{GPArotation} package (see documentation therein). Oblique rotations, such as
+  \code{'oblimin'}, allow the factors to correlate, while orthogonal rotations, such as
+  \code{'varimax'}, do not.
 
   Rotations currently supported are: \code{'promax'}, \code{'oblimin'}, \code{'varimax'},
   \code{'quartimin'}, \code{'targetT'}, \code{'targetQ'}, \code{'pstT'}, \code{'pstQ'},
@@ -42,12 +41,11 @@ delta method}
 
   For models that are not exploratory this input will automatically be set to \code{'none'}}
 
-\item{Target}{a dummy variable matrix indicting a target rotation pattern. This is required for
+\item{Target}{a matrix indicating a target rotation pattern. This is required for
 rotations such as \code{'targetT'}, \code{'targetQ'}, \code{'pstT'}, and \code{'pstQ'}}
 
-\item{suppress}{a numeric value indicating which (possibly rotated) factor
-loadings should be suppressed. Typical values are around .3 in most
-statistical software. Default is 0 for no suppression}
+\item{suppress}{hide loadings that are smaller than this value (in absolute value), which makes the
+output easier to read. Typical values are around .3. Default is 0 for no suppression}
 
 \item{suppress.cor}{same as \code{suppress}, but for the correlation matrix
 output}
@@ -57,10 +55,16 @@ output}
 \item{...}{additional arguments to be passed}
 }
 \description{
-Transforms coefficients into a standardized factor loading's metric. For \code{MixedClass} objects,
-the fixed and random coefficients are printed. Note that while the output to the console is rounded
-to three digits, the returned list of objects is not. For simulations, use
-\code{output <- summary(mod, verbose = FALSE)} to suppress the console messages.
+Displays the results in the style of a factor analysis, by converting the slopes to standardized
+factor loadings. The communalities (\code{h2}) and the correlations between the factors are also
+included. For exploratory models a rotation is applied to make the
+loadings easier to interpret. For \code{MixedClass} objects, the fixed and random coefficients are
+printed instead.
+}
+\details{
+The values printed to the console are rounded, while those in the returned list are not. Use
+\code{output <- summary(mod, verbose = FALSE)} to store the results without printing them (e.g.,
+for simulations).
 }
 \examples{
 

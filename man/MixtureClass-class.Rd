@@ -5,8 +5,11 @@
 \alias{MixtureClass-class}
 \title{Class "MixtureClass"}
 \description{
-Defines the object returned from \code{\link{multipleGroup}} when estimated with
-mixture distributions.
+Defines the object returned when a mixture model is fitted, where the groups are unknown and
+estimated from the data (see the \code{dentype = 'mixture-#'} input in
+\code{\link{multipleGroup}}). Most users will not need to inspect this object directly. Use
+functions such as \code{\link{coef-method}}, \code{\link{summary-method}}, and
+\code{\link{extract.mirt}} to obtain results from a fitted model.
 }
 \section{Slots}{
 
@@ -18,11 +21,11 @@ mixture distributions.
     \item{\code{Fit}:}{a list of fit information }
     \item{\code{Model}:}{a list of model-based information }
     \item{\code{ParObjects}:}{a list of the S4 objects used during estimation}
-    \item{\code{OptimInfo}:}{a list of arguments from the optimization process}
-    \item{\code{Internals}:}{a list of internal arguments for secondary computations (inspecting this
+    \item{\code{OptimInfo}:}{a list of information from the optimization process}
+    \item{\code{Internals}:}{a list of internal objects used by other functions (inspecting this
       object is generally not required)}
-    \item{\code{vcov}:}{a matrix represented the asymptotic covariance matrix of the parameter estimates}
-    \item{\code{time}:}{a data.frame indicating the breakdown of computation times in seconds}
+    \item{\code{vcov}:}{the estimated covariance matrix of the parameter estimates}
+    \item{\code{time}:}{the computation times, in seconds, for each stage of the estimation}
 }
 }
 

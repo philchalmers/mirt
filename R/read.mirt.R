@@ -1,7 +1,7 @@
-#' Translate mirt parameters into suitable structure for plink package
+#' Export parameters to the plink package
 #'
-#' This function exports item parameters from the \code{mirt} package to the
-#' \code{plink} package.
+#' Converts the item parameters from a fitted model to the format used by the
+#' \code{plink} package, which can be used for linking and equating tests.
 #'
 #' @aliases read.mirt
 #' @param x a single object (or list of objects) returned from \code{mirt, bfactor}, or a

@@ -7,7 +7,7 @@
 \alias{coef,MixedClass-method}
 \alias{coef,DiscreteClass-method}
 \alias{coef,MixtureClass-method}
-\title{Extract raw coefs from model object}
+\title{Extract the model parameters}
 \usage{
 \S4method{coef}{SingleGroupClass}(
   object,
@@ -28,43 +28,46 @@
 \item{object}{an object of class \code{SingleGroupClass},
 \code{MultipleGroupClass}, or \code{MixedClass}}
 
-\item{CI}{the amount of converged used to compute confidence intervals; default is
+\item{CI}{the width of the confidence intervals; default is .95 for
 95 percent confidence intervals}
 
-\item{printSE}{logical; print the standard errors instead of the confidence intervals? When
-\code{IRTpars = TRUE} then the delta method will be used to compute the associated standard errors
-from mirt's default slope-intercept form}
+\item{printSE}{logical; print the standard errors instead of the confidence intervals?}
 
 \item{rotate}{see \code{summary} method for details. The default rotation is \code{'none'}}
 
-\item{Target}{a dummy variable matrix indicting a target rotation pattern}
+\item{Target}{a matrix indicating a target rotation pattern}
 
 \item{IRTpars}{logical; convert slope intercept parameters into traditional IRT parameters?
 Only applicable to unidimensional models or models with simple structure (i.e., only one non-zero slope).
-If a suitable ACOV estimate was computed in the fitted
-model, and \code{printSE = FALSE}, then suitable CIs will be included based on the delta
-method (where applicable)}
+Confidence intervals (or standard errors) are included if the model was
+fitted with \code{SE = TRUE}, and are computed using the delta method where applicable}
 
 \item{rawug}{logical; return the untransformed internal g and u parameters?
-If \code{FALSE}, g and u's are converted with the original format along with delta standard errors}
+If \code{FALSE}, these are returned as probabilities, along with delta method standard errors}
 
 \item{as.data.frame}{logical; convert list output to a data.frame instead?}
 
-\item{simplify}{logical; if all items have the same parameter names (indicating they are
-of the same class) then they are collapsed to a matrix, and a list of length 2 is returned
-containing a matrix of item parameters and group-level estimates}
+\item{simplify}{logical; collapse the item parameters into a single matrix? Returns a list
+containing a matrix of item parameters and the group-level estimates}
 
-\item{unique}{return the vector of uniquely estimated parameters}
+\item{unique}{logical; return the vector of uniquely estimated parameters?}
 
 \item{verbose}{logical; allow information to be printed to the console?}
 
 \item{...}{additional arguments to be passed}
 }
 \description{
-Return a list (or data.frame) of raw item and group level coefficients. Note that while
-the output to the console is rounded to three digits, the returned list of objects is not.
-Hence, elements from \code{cfs <- coef(mod); cfs[[1]]} will contain the non-rounded results (useful
-for simulations).
+Returns the estimated item parameters, along with the means and covariances of the latent traits. If
+the model was fitted with \code{SE = TRUE} then confidence intervals (or standard errors; see
+\code{printSE}) are included as well.
+}
+\details{
+By default a list with one element per item is returned. Use \code{simplify = TRUE} for a
+more compact table with one row per item, and \code{IRTpars = TRUE} to obtain the traditional
+discrimination and difficulty parameters instead of mirt's slopes and intercepts.
+
+The values printed to the console are rounded, while those in the returned object are not (e.g.,
+\code{cfs <- coef(mod); cfs[[1]]}).
 }
 \examples{
 

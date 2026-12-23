@@ -2,15 +2,15 @@
 % Please edit documentation in R/marginal_rxx.R
 \name{marginal_rxx}
 \alias{marginal_rxx}
-\title{Function to calculate the marginal reliability}
+\title{Marginal reliability implied by a model}
 \usage{
 marginal_rxx(mod, density = dnorm, ...)
 }
 \arguments{
 \item{mod}{an object of class \code{'SingleGroupClass'}}
 
-\item{density}{a density function to use for integration. Default assumes the latent traits are from a
-normal (Gaussian) distribution}
+\item{density}{a density function describing the latent trait distribution. Default assumes a
+normal distribution}
 
 \item{...}{additional arguments passed to the density function}
 }
@@ -20,8 +20,10 @@ a single reliability estimate, generally between 0 and 1. When using the default
   or \code{sd} are supplied through \code{...}
 }
 \description{
-Given an estimated model and a prior density function, compute the marginal reliability
-(Thissen and Wainer, 2001). This is only available for unidimensional tests.
+Computes a single value that summarizes how reliably a test is expected to measure the people in the
+population, according to the fitted model (Thissen and Wainer, 2001). Unlike
+\code{\link{empirical_rxx}}, no latent trait estimates are required. Only available for
+unidimensional tests.
 }
 \examples{
 

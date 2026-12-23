@@ -2,15 +2,15 @@
 % Please edit documentation in R/extract.mirt.R
 \name{extract.mirt}
 \alias{extract.mirt}
-\title{Extract various elements from estimated model objects}
+\title{Extract information from estimated models}
 \usage{
 extract.mirt(x, what, item = 1, ...)
 }
 \arguments{
-\item{x}{mirt model of class 'SingleGroupClass', 'MultipleGroupClass', 'MixedClass' or
-'DiscreteGroupClass'}
+\item{x}{mirt model of class 'SingleGroupClass', 'MultipleGroupClass', 'MixedClass',
+'DiscreteClass', or 'MixtureClass'}
 
-\item{what}{a string indicating what to extract}
+\item{what}{a character string indicating what to extract (see above)}
 
 \item{item}{if necessary, which item to extract information from.
 Defaults to 1 if not specified}
@@ -18,10 +18,12 @@ Defaults to 1 if not specified}
 \item{...}{additional arguments to pass to \code{summary()} (e.g., for different factor rotations)}
 }
 \description{
-A generic function to extract the internal objects from estimated models.
+Extracts a specific piece of information from a fitted model, such as its log-likelihood,
+fit statistics, estimates, or the data that were used. Give the name of the element of
+interest in the \code{what} argument.
 }
 \details{
-Objects which can be extracted from mirt objects include:
+The elements which can be extracted include:
 
 \describe{
   \item{logLik}{observed log-likelihood}
@@ -30,18 +32,18 @@ Objects which can be extracted from mirt objects include:
   \item{df}{degrees of freedom}
   \item{p}{p-value for G2 statistic}
   \item{RMSEA}{root mean-square error of approximation based on G2}
-  \item{CFI}{CFI fit statistic}
-  \item{TLI}{TLI fit statistic}
-  \item{AIC}{AIC}
-  \item{BIC}{BIC}
+  \item{CFI}{comparative fit index}
+  \item{TLI}{Tucker-Lewis index}
+  \item{AIC}{Akaike information criterion}
+  \item{BIC}{Bayesian information criterion}
   \item{SABIC}{sample size adjusted BIC}
-  \item{HQ}{HQ}
-  \item{LLhistory}{EM log-likelihood history}
+  \item{HQ}{Hannan-Quinn information criterion}
+  \item{LLhistory}{log-likelihood at each EM iteration}
   \item{tabdata}{a tabular version of the raw response data input. Frequencies are stored
     in \code{freq}}
   \item{freq}{frequencies associated with \code{tabdata}}
-  \item{K}{an integer vector indicating the number of unique elements for each item}
-  \item{mins}{an integer vector indicating the lowest category found in the input \code{data}}
+  \item{K}{an integer vector indicating the number of response categories for each item}
+  \item{mins}{an integer vector indicating the lowest category of each item in the input \code{data}}
   \item{model}{input model syntax}
   \item{method}{estimation method used}
   \item{itemtype}{a vector of item types for each respective item (e.g., 'graded', '2PL', etc)}
@@ -50,7 +52,7 @@ Objects which can be extracted from mirt objects include:
   \item{rowID}{an integer vector indicating all valid row numbers used in the model estimation
    (when all cases are used this will be \code{1:nrow(data)})}
   \item{data}{raw input data of item responses}
-  \item{covdata}{raw input data of data used as covariates}
+  \item{covdata}{the input data used as covariates}
   \item{tabdatalong}{similar to \code{tabdata}, however the responses have been transformed into
     dummy coded variables}
   \item{fulldatalong}{analogous to \code{tabdatafull}, but for the raw input data instead of the
@@ -62,15 +64,15 @@ Objects which can be extracted from mirt objects include:
   \item{survey.weights}{if supplied, the vector of survey weights used during estimation (NULL if missing).
     Sampling weights are returned after rescaling them to sum to the number of cases}
   \item{survey.weights.type}{how the survey weights were used, either 'frequency' or 'sampling'}
-  \item{converged}{a logical value indicating whether the model terminated within
-    the convergence criteria}
-  \item{iterations}{number of iterations it took to reach the convergence criteria}
+  \item{converged}{a logical value indicating whether the estimation converged}
+  \item{iterations}{number of iterations used in the estimation}
   \item{nestpars}{number of freely estimated parameters}
   \item{HYPER}{named vector of the hyperparameter values of hierarchical priors
     (\code{HYPER} in \code{\link{mirt.model}}), or \code{NULL} when none were used}
-  \item{parvec}{vector containing uniquely estimated parameters}
-  \item{vcov}{parameter covariance matrix (associated with parvec)}
-  \item{condnum}{the condition number of the Hessian (if computed). Otherwise NA}
+  \item{parvec}{vector containing the freely estimated parameters}
+  \item{vcov}{covariance matrix of the parameter estimates (associated with \code{parvec})}
+  \item{condnum}{the condition number of the Hessian (if computed), where very large values can
+    indicate an unstable solution. Otherwise NA}
   \item{constrain}{a list of item parameter constraints to indicate which item parameters were equal
     during estimation}
   \item{Prior}{prior density distribution for the latent traits}
@@ -82,9 +84,10 @@ Objects which can be extracted from mirt objects include:
   \item{groupNames}{character vector of unique group names}
   \item{group}{a character vector indicating the group membership}
   \item{invariance}{a character vector indicating \code{invariance} input from \code{\link{multipleGroup}}}
-  \item{secondordertest}{a logical indicating whether the model passed the second-order test
-    based on the Hessian matrix. Indicates whether model is a potential local maximum solution}
-  \item{SEMconv}{logical; check whether the supplemented EM information matrix converged. Will be \code{NA}
+  \item{secondordertest}{a logical indicating whether the model passed the second-order test,
+    which checks that the estimates are at a (possibly local) maximum of the likelihood
+    (see \code{\link{secondOrderTest}})}
+  \item{SEMconv}{logical; did the supplemented EM information matrix converge? Will be \code{NA}
     if not applicable}
   \item{time}{estimation time, broken into different sections}
 }

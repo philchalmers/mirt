@@ -2,19 +2,18 @@
 % Please edit documentation in R/probtrace.R
 \name{probtrace}
 \alias{probtrace}
-\title{Function to calculate probability trace lines}
+\title{Response category probabilities (trace lines)}
 \usage{
 probtrace(x, Theta)
 }
 \arguments{
-\item{x}{either an extracted internal mirt object containing item information
-(see \code{\link{extract.item}}) or an estimated model returned by
+\item{x}{either an item obtained with \code{\link{extract.item}} or an estimated model returned by
 \code{\link{mirt}}, \code{\link{bfactor}}, \code{\link{multipleGroup}}, or
 \code{\link{mdirt}}. Models from \code{\link{mixedmirt}} are not supported}
 
 \item{Theta}{a vector (unidimensional) or matrix (unidimensional/multidimensional) of
-latent trait values. For \code{mdirt} models this defaults to the latent class
-design matrix stored in the model}
+latent trait values. For \code{mdirt} models this defaults to the latent classes
+stored in the model}
 }
 \value{
 a matrix of category probabilities with one column per item category.
@@ -22,9 +21,9 @@ a matrix of category probabilities with one column per item category.
   one per group (or latent class)
 }
 \description{
-Given an internal mirt object extracted from an estimated model, or the
-single-group estimated model itself, compute the probability trace
-lines for all categories.
+Computes the probability of selecting each response category at different latent trait values,
+for a single item or for all items in a fitted model. These are the values displayed in
+trace line plots (see \code{\link{itemplot}}).
 }
 \examples{
 

@@ -1,21 +1,22 @@
-#' Function to calculate expected test score
+#' Expected test score
 #'
-#' Given an estimated model compute the expected test score. Returns the expected values in the
-#' same form as the data used to estimate the model.
+#' Computes the average total score that people with given latent trait values are expected to
+#' obtain on the test, according to the fitted model. The scores are on the same scale as the total
+#' scores in the original data.
 #'
 #' @aliases expected.test
 #' @param x an estimated mirt object
 #' @param Theta a matrix of latent trait values (if a vector is supplied, will be coerced to a matrix with one column)
-#' @param group a number or character signifying which group the item should be extracted from.
+#' @param group a number or character string indicating which group to use.
 #'   Required for multiple-group models; for mixture models a number indicating the
 #'   latent class
-#' @param mins logical; include the minimum value constants in the dataset. If FALSE, the
-#'   expected values for each item are determined from the scoring 0:(ncat-1)
-#' @param individual logical; return tracelines for individual items?
-#' @param probs.only logical; return the probability for each category instead of
-#'    traceline score functions? Only useful when \code{individual=TRUE}
+#' @param mins logical; include the lowest category value of each item, so that the scores are on the
+#'   same scale as the data? If FALSE, each item is scored from 0 to the number of categories minus 1
+#' @param individual logical; return the expected scores for each item instead of the total?
+#' @param probs.only logical; return the probability of each category instead of
+#'    the expected scores? Only useful when \code{individual=TRUE}
 #' @param which.items an integer vector indicating which items to include in the expected test score. Default
-#'   uses all possible items
+#'   uses all items
 #' @references
 #' Chalmers, R. P. (2012). mirt: A Multidimensional Item Response Theory
 #' Package for the R Environment. \emph{Journal of Statistical Software, 48}(6), 1-29.

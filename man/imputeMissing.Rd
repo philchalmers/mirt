@@ -2,12 +2,12 @@
 % Please edit documentation in R/imputeMissing.R
 \name{imputeMissing}
 \alias{imputeMissing}
-\title{Imputing plausible data for missing values}
+\title{Fill in missing responses with plausible values}
 \usage{
 imputeMissing(x, Theta, warn = TRUE, ...)
 }
 \arguments{
-\item{x}{an estimated model x from the mirt package}
+\item{x}{an estimated model from the mirt package}
 
 \item{Theta}{a matrix containing the estimates of the latent trait scores
 (e.g., via \code{\link{fscores}})}
@@ -17,10 +17,11 @@ imputeMissing(x, Theta, warn = TRUE, ...)
 \item{...}{additional arguments to pass}
 }
 \description{
-Given an estimated model from any of mirt's model fitting functions and an estimate of the
-latent trait, impute plausible missing data values. Returns the original data in a
-\code{data.frame} without any NA values. If a list of \code{Theta} values is supplied then a
-list of complete datasets is returned instead.
+Replaces missing responses with values randomly drawn from the fitted model, given each person's
+latent trait estimate. Returns the original data with no \code{NA} values. This is useful for
+functions that require complete data. If a list of \code{Theta} values is supplied then a
+list of complete datasets is returned instead, which can be used for multiple imputation (see
+\code{\link{averageMI}}).
 }
 \examples{
 \donttest{

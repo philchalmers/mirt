@@ -2,7 +2,7 @@
 % Please edit documentation in R/02a-general_methods.R
 \name{print.mirt_df}
 \alias{print.mirt_df}
-\title{Print generic for customized data.frame console output}
+\title{Print data.frame output from mirt}
 \usage{
 \method{print}{mirt_df}(x, digits = 3, ...)
 }
@@ -14,6 +14,6 @@
 \item{...}{additional arguments passed to \code{print(...)}}
 }
 \description{
-Provides a nicer output for most printed \code{data.frame} objects
-defined by functions in \code{mirt}.
+Prints the \code{data.frame} objects returned by functions in \code{mirt} with
+tidier, rounded output.
 }

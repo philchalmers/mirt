@@ -2,7 +2,7 @@
 % Please edit documentation in R/extract.item.R
 \name{extract.item}
 \alias{extract.item}
-\title{Extract an item object from \code{mirt} objects}
+\title{Extract an item from an estimated model}
 \usage{
 extract.item(x, item, group = NULL, drop.zeros = FALSE)
 }
@@ -16,12 +16,14 @@ extract.item(x, item, group = NULL, drop.zeros = FALSE)
 \code{'MultipleGroupClass'} and \code{'MixtureClass'} only). Can be a numeric
 value or the name of the group to be extracted}
 
-\item{drop.zeros}{logical; drop slope values that are numerically close to zero to reduce
-dimensionality? Useful in objects returned from \code{\link{bfactor}} or other confirmatory
-models that contain several zero slopes}
+\item{drop.zeros}{logical; drop the dimensions on which the item has a slope of (near) zero?
+Useful for objects returned from \code{\link{bfactor}} or other confirmatory
+models, where each item only loads on some of the factors}
 }
 \description{
-Extract the internal \code{mirt} objects from any estimated model.
+Extracts a single item from a fitted model. The object returned can be passed to
+functions that work with individual items, such as \code{\link{iteminfo}},
+\code{\link{probtrace}}, and \code{\link{expected.item}}.
 }
 \examples{
 

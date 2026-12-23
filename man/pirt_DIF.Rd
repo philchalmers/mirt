@@ -3,9 +3,11 @@
 \docType{data}
 \name{pirt_DIF}
 \alias{pirt_DIF}
-\title{Simulated datasets for PIRT-DIF}
+\title{Simulated datasets for projective IRT DIF analyses}
 \description{
-Three associated datasets for PIRT-DIF, stored as a list (more information to come).
+Three simulated datasets for demonstrating how to test for DIF with projective IRT models
+(see \code{\link{pirt}}), stored as a list. Each dataset contains a \code{group} variable
+followed by the item responses.
 }
 \examples{
 

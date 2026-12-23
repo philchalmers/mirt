@@ -2,17 +2,18 @@
 % Please edit documentation in R/mirtCluster.R
 \name{mirtCluster}
 \alias{mirtCluster}
-\title{Define a parallel cluster object to be used in internal functions}
+\title{Run mirt computations in parallel}
 \usage{
 mirtCluster(spec, omp_threads, remove = FALSE, use_mirai = TRUE, ...)
 }
 \arguments{
-\item{spec}{input that is passed to \code{parallel::makeCluster()}. If no input is given the
+\item{spec}{input that is passed to \code{parallel::makeCluster()}, typically the number of cores to
+use. If no input is given the
 maximum number of available local cores minus 1 will be used.
 Setting this to NULL will skip a new definition (allows \code{omp_threads} to be used independently)}
 
-\item{omp_threads}{number of OpenMP threads to use for OpenMP-backed E-step and item trace computations.
-Not used when argument input is missing}
+\item{omp_threads}{number of OpenMP threads to use for the parts of the estimation that are written
+in C++. Not used when argument input is missing}
 
 \item{remove}{logical; remove previously defined \code{mirtCluster()}?}
 
@@ -21,13 +22,14 @@ Not used when argument input is missing}
 \item{...}{additional arguments to pass to \code{parallel::makeCluster}}
 }
 \description{
-This function defines a object that is placed in a relevant internal environment defined in mirt.
-Internal functions such as \code{calcLogLik}, \code{fscores}, etc, will utilize this object
-automatically to capitalize on parallel
-processing architecture. The object defined is a call from either
-\code{mirai::make_cluster()} (the default) or \code{parallel::makeCluster()}.
-Note that if you are defining other parallel objects (for simulation designs, for example)
-it is not recommended to define a mirtCluster.
+Sets up a cluster of processor cores on your computer that functions in this package will then use
+automatically to speed up slower computations. Call this once per session, before running the
+analysis, and use \code{mirtCluster(remove = TRUE)} when you are finished.
+}
+\details{
+The cluster is created with either \code{mirai::make_cluster()} (the default) or
+\code{parallel::makeCluster()}. It is not recommended to define a \code{mirtCluster} when you are
+already running code in parallel in some other way (e.g., within a simulation study).
 }
 \examples{
 

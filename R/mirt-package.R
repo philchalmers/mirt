@@ -1,15 +1,23 @@
-#' Full information maximum likelihood estimation of multidimensional IRT models
+#' Multidimensional item response theory in R
 #'
-#' Analysis of dichotomous and polytomous response data using
-#' unidimensional and multidimensional latent trait models under the Item
-#' Response Theory (IRT) paradigm. Exploratory and confirmatory models can be
-#' estimated with quadrature (EM) or stochastic (MHRM) methods. Confirmatory
-#' bi-factor and two-tier analyses are available for modeling item testlets.
-#' Multiple group analysis and mixed effects designs also are available for
-#' detecting differential item and test functioning as well as modeling
-#' item and person covariates. Finally, latent class models such as the DINA,
-#' DINO, multidimensional latent class, mixture and zero-inflated IRT models,
-#' and several other discrete variable models are supported.
+#' Fits, evaluates, and applies item response theory (IRT) models to dichotomous, polytomous, and
+#' other types of item response data, using one or more latent traits. The main functions are:
+#'
+#' \describe{
+#'   \item{\code{\link{mirt}}}{exploratory and confirmatory IRT models for a single group}
+#'   \item{\code{\link{bfactor}}}{bifactor and two-tier models (e.g., for testlets)}
+#'   \item{\code{\link{multipleGroup}}}{multiple-group and mixture models, including the study of
+#'     differential item functioning (see also \code{\link{DIF}} and \code{\link{DRF}})}
+#'   \item{\code{\link{mixedmirt}}}{models with person and item covariates, and random effects}
+#'   \item{\code{\link{mdirt}}}{latent class, DINA, DINO, and other models with discrete latent
+#'     variables}
+#' }
+#'
+#' After fitting a model, common next steps are to inspect the parameters
+#' (\code{\link{coef-method}} and \code{\link{summary-method}}), evaluate the fit
+#' (\code{\link{M2}}, \code{\link{itemfit}}, and \code{\link{personfit}}), plot the results
+#' (\code{\link{plot-method}} and \code{\link{itemplot}}), and estimate scores for each person
+#' (\code{\link{fscores}}).
 #'
 #' Users interested in the most recent version of this package can visit
 #' \url{https://github.com/philchalmers/mirt} and follow the instructions
@@ -22,7 +30,7 @@
 #'
 #'
 #' @name mirt-package
-#' @title Full information maximum likelihood estimation of IRT models.
+#' @title Multidimensional item response theory in R
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
 #' @useDynLib mirt
 #' @import stats lattice GPArotation Rcpp stats4 methods mgcv splines vegan dcurver pbapply
@@ -40,11 +48,12 @@
 #' @keywords package
 NULL
 
-#' Description of Science data
+#' Science: attitudes toward science and technology
 #'
-#' A 4-item data set borrowed from \code{ltm} package in R, first example
-#' of the \code{grm()} function. See more complete documentation therein, as
-#' well as Karlheinz and Melich (1992).
+#' Responses from 392 people to four items measuring attitudes toward science and
+#' technology, each with four ordered categories. The data were borrowed from the \code{ltm} package
+#' (see the first example of its \code{grm()} function), where more complete documentation can be
+#' found, and originate from Karlheinz and Melich (1992).
 #'
 #'
 #' @name Science
@@ -67,9 +76,11 @@ NULL
 #' }
 NULL
 
-#' Simulated datasets for PIRT-DIF
+#' Simulated datasets for projective IRT DIF analyses
 #'
-#' Three associated datasets for PIRT-DIF, stored as a list (more information to come).
+#' Three simulated datasets for demonstrating how to test for DIF with projective IRT models
+#' (see \code{\link{pirt}}), stored as a list. Each dataset contains a \code{group} variable
+#' followed by the item responses.
 #'
 #' @name pirt_DIF
 #' @docType data
@@ -90,11 +101,10 @@ NULL
 #' }
 NULL
 
-#' Social Life Feelings Data
+#' SLF: Social Life Feelings data
 #'
-#' A 5-item data set analyzed by Bartholomew (1998). Data contains
-#' dichotomous responses (endorsement vs non-endorsement) from 1490 German
-#' respondents to five statements on perceptions of social life.
+#' Responses (endorsed or not endorsed) from 1490 German respondents to five statements about
+#' perceptions of social life, analyzed by Bartholomew (1998).
 #'
 #' @name SLF
 #' @docType data
@@ -120,11 +130,12 @@ NULL
 #' }
 NULL
 
-#' Description of SAT12 data
+#' SAT12: grade 12 science assessment test
 #'
-#' Data obtained from the TESTFACT (Woods et al., 2003) manual, with 32 response pattern
-#' scored items for a grade 12 science assessment test (SAT) measuring topics of chemistry,
-#' biology, and physics. The scoring key for these data is
+#' Responses to a 32-item multiple-choice science test (SAT) for grade 12 students, covering
+#' chemistry, biology, and physics. Obtained from the TESTFACT manual (Wood et al., 2003). The
+#' data contain the options that were selected, and must be scored before fitting models for
+#' dichotomous items (see \code{\link{key2binary}}). The scoring key for these data is
 #' [1, 4, 5, 2, 3, 1, 2, 1, 3, 1, 2, 4, 2, 1, 5, 3, 4, 4, 1, 4, 3, 3, 4, 1, 3, 5, 1, 3, 1, 5, 4, 5],
 #' respectively. However, careful analysis using the nominal response model suggests that the
 #' scoring key for item 32 may be incorrect, and should be changed from 5 to 3.
@@ -181,10 +192,11 @@ NULL
 #' }
 NULL
 
-#' Description of LSAT7 data
+#' LSAT7: Law School Admissions Test, section 7
 #'
-#' Data from Bock & Lieberman (1970); contains 5 dichotomously scored
-#' items obtained from the Law School Admissions Test, section 7.
+#' Responses to five items, scored as correct or incorrect, from section 7 of the Law School
+#' Admissions Test. Obtained from Bock & Lieberman (1970). The data are stored as a table of response patterns
+#' and their frequencies; use \code{\link{expand.table}} to obtain one row per person.
 #'
 #'
 #' @name LSAT7
@@ -227,10 +239,11 @@ NULL
 #' }
 NULL
 
-#' Description of LSAT6 data
+#' LSAT6: Law School Admissions Test, section 6
 #'
-#' Data from Thissen (1982); contains 5 dichotomously scored
-#' items obtained from the Law School Admissions Test, section 6.
+#' Responses to five items, scored as correct or incorrect, from section 6 of the Law School
+#' Admissions Test. Obtained from Thissen (1982). The data are stored as a table of response patterns
+#' and their frequencies; use \code{\link{expand.table}} to obtain one row per person.
 #'
 #'
 #' @name LSAT6
@@ -267,34 +280,11 @@ NULL
 #' }
 NULL
 
-#' Description of ASVAB data
+#' deAyala: mathematics test data
 #'
-#' Data from
-#'
-#'
-#' @name LSAT7
-#' @docType data
-#' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
-#' @references
-#' Bock, R. D., & Lieberman, M. (1970). Fitting a response model for \emph{n}
-#' dichotomously scored items. \emph{Psychometrika, 35}(2), 179-197.
-#'
-#' @keywords data
-#' @examples
-#'
-#' \donttest{
-#' dat <- expand.table(LSAT7)
-#' head(dat)
-#' itemstats(dat)
-#'
-#' (mod <- mirt(dat, 1))
-#' coef(mod)
-#' }
-NULL
-
-#' Description of deAyala data
-#'
-#' Mathematics data from de Ayala (2009; pg. 14); 5 item dataset in table format.
+#' Responses to five mathematics items, obtained from de Ayala (2009; pg. 14). The data are stored as
+#' a table of response patterns and their frequencies; use \code{\link{expand.table}} to obtain one
+#' row per person.
 #'
 #'
 #' @name deAyala
@@ -315,9 +305,11 @@ NULL
 #' }
 NULL
 
-#' Description of Bock 1997 data
+#' Bock1997: polytomous example data
 #'
-#' A 3-item tabulated data set extracted from Table 3 in Chapter Two.
+#' Responses to three items, obtained from Table 3 in Bock (1997). The data are stored as a table of
+#' response patterns and their frequencies; use \code{\link{expand.table}} to obtain one row per
+#' person.
 #'
 #'
 #' @name Bock1997
@@ -349,12 +341,12 @@ NULL
 #'  }
 NULL
 
-#' Description of ASVAB data
+#' ASVAB: arithmetic reasoning test data
 #'
-#' Table of counts extracted from Mislvey (1985). Data the 16 possible
-#' response patterns observed for four items from the arithmetic reasoning
-#' test of the Armed Services Vocational Aptitude Battery (ASVAB), Form 8A,
-#' from samples of white males and females and black males and females.
+#' Responses to four items from the arithmetic reasoning test of the Armed Services Vocational
+#' Aptitude Battery (ASVAB), Form 8A, obtained from Mislevy (1985). The data are stored as a table
+#' containing the frequencies of the 16 possible response patterns for samples of white males,
+#' white females, black males, and black females.
 #'
 #' @name ASVAB
 #' @docType data
@@ -384,10 +376,10 @@ NULL
 #'
 NULL
 
-#' Description of Attitude data
+#' Attitude: attitudes toward capital punishment
 #'
-#' Table of counts extracted from Andrich (1988). Data the
-#' response patterns observed for an eight item survey.
+#' Responses to an eight-item survey on attitudes toward capital punishment, obtained from Andrich
+#' (1988). The data are stored as a table of response patterns and their frequencies.
 #'
 #' The items in this survey were:
 #' \enumerate{

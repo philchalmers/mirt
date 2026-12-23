@@ -2,7 +2,7 @@
 % Please edit documentation in R/marginal_moments.R
 \name{marginal_moments}
 \alias{marginal_moments}
-\title{Function to calculate the marginal moments for items and bundles fit via IRT models}
+\title{Model-implied mean and variance of item and test scores}
 \usage{
 marginal_moments(
   mod,
@@ -18,30 +18,31 @@ marginal_moments(
 \arguments{
 \item{mod}{an object of class \code{'SingleGroupClass'} or \code{'MultipleGroupClass'}}
 
-\item{which.items}{vector indicating which items to use in the computation of the expected values.
+\item{which.items}{vector indicating which items to use.
 Default (\code{NULL}) uses all available items}
 
 \item{group}{optional indicator to return only specific group information for multiple group models.
-Default compute moments for each group, returning a \code{list}}
+By default the results are computed for each group and returned as a \code{list}}
 
-\item{bundle}{logical; given \code{which.items}, should the composite of the response functions be used
-as a collective bundle? If \code{TRUE} then \code{\link{expected.test}} will be used, otherwise
-\code{\link{expected.item}} will be used}
+\item{bundle}{logical; combine the items in \code{which.items} into a single total score?
+If \code{TRUE} then \code{\link{expected.test}} will be used, otherwise each item is evaluated
+separately using \code{\link{expected.item}}}
 
-\item{density}{a density function to use for integration. Default assumes the latent traits are from a
-normal (Gaussian) distribution. Function definition must be of the form \code{function(quadrature, mean, sd)}
+\item{density}{a density function describing the latent trait distribution. Default assumes a
+normal (Gaussian) distribution. Function definition must be of the form
+\code{function(quadrature, mean, sd)},
 as the values of the mean/variance are extracted and passed from the supplied model}
 
-\item{Theta_lim}{range of integration grid to use when forming expectations}
+\item{Theta_lim}{range of latent trait values to use in the computations}
 
-\item{quadpts}{number of discrete quadrature to use in the computations}
+\item{quadpts}{number of points to use within the \code{Theta_lim} range}
 
 \item{...}{additional arguments passed to the density function}
 }
 \description{
-Given an estimated model and a prior density function, compute the marginal moments for either
-and item or a bundle of items. Function returns the first found moments implied by the model
-and select density function (MEAN, VAR, SKEW, and KURT). Currently limited to unidimensional IRT models.
+Computes the mean, variance, skewness, and kurtosis (MEAN, VAR, SKEW, and KURT) that the
+expected scores of an item, or of a bundle of items, should have in the population according to the
+fitted model. Currently limited to unidimensional IRT models.
 }
 \examples{
 

@@ -2,7 +2,7 @@
 % Please edit documentation in R/poly2dich.R
 \name{poly2dich}
 \alias{poly2dich}
-\title{Change polytomous items to dichotomous item format}
+\title{Split polytomous items into dichotomous items}
 \usage{
 poly2dich(data, which.items = 1:ncol(data), sep = "_cat.")
 }
@@ -12,14 +12,14 @@ poly2dich(data, which.items = 1:ncol(data), sep = "_cat.")
 \item{which.items}{a vector indicating which items should be transformed into the
 dichotomous form. Default uses all input items}
 
-\item{sep}{character vector pattern to append to each item name in \code{data}}
+\item{sep}{character string placed between the original item name and the category number}
 }
 \value{
-Returns an integer matrix
+an integer matrix
 }
 \description{
-Transforms a matrix of items into a new matrix where the select polytomous items have been
-converted into comparable dichotomous items with the same information.
+Replaces each polytomous item with a set of dichotomous (0/1) items, one for each response
+category, that indicate whether the category was selected.
 }
 \examples{
 

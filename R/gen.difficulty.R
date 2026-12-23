@@ -1,17 +1,18 @@
-#' Generalized item difficulty summaries
+#' Overall difficulty of polytomous items
 #'
-#' Function provides the four generalized item difficulty representations
-#' for polytomous response models described by Ali, Chang, and Anderson (2015).
-#' These estimates are used to gauge how difficult a polytomous item may be.
+#' Items with more than two categories have several difficulty (threshold) parameters.
+#' This function summarizes them as a single value per item, indicating how difficult the item is
+#' overall, using the four methods described by Ali, Chang, and Anderson (2015).
 #'
 #' @param mod a single factor model estimated by \code{\link{mirt}}
-#' @param type type of generalized difficulty parameter to report.
-#'   Can be \code{'IRF'} to use the item response function (default),
-#'   \code{'mean'} to find the average of the difficulty estimates,
-#'   \code{'median'} the median of the difficulty estimates, and
-#'   \code{'trimmed'} to find the trimmed mean after removing the first
-#'   and last difficulty estimates
-#' @param interval interval range to search for \code{'IRF'} type
+#' @param type how the overall difficulty is computed.
+#'   Can be \code{'IRF'} (default) for the latent trait value at which half of the
+#'   maximum item score is expected,
+#'   \code{'mean'} for the average of the difficulty estimates,
+#'   \code{'median'} for the median of the difficulty estimates, and
+#'   \code{'trimmed'} for the average after removing the lowest
+#'   and highest difficulty estimates
+#' @param interval range of latent trait values to search when using the \code{'IRF'} type
 #' @param ... additional arguments to pass to \code{\link{uniroot}}
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}

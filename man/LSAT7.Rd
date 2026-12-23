@@ -3,12 +3,11 @@
 \docType{data}
 \name{LSAT7}
 \alias{LSAT7}
-\title{Description of LSAT7 data}
+\title{LSAT7: Law School Admissions Test, section 7}
 \description{
-Data from Bock & Lieberman (1970); contains 5 dichotomously scored
-items obtained from the Law School Admissions Test, section 7.
-
-Data from
+Responses to five items, scored as correct or incorrect, from section 7 of the Law School
+Admissions Test. Obtained from Bock & Lieberman (1970). The data are stored as a table of response patterns
+and their frequencies; use \code{\link{expand.table}} to obtain one row per person.
 }
 \examples{
 
@@ -40,20 +39,8 @@ plot(twoPL ~ theta, type = 'l')
 lines(monospline ~ theta, col='red')
 
 }
-
-\donttest{
-dat <- expand.table(LSAT7)
-head(dat)
-itemstats(dat)
-
-(mod <- mirt(dat, 1))
-coef(mod)
-}
 }
 \references{
-Bock, R. D., & Lieberman, M. (1970). Fitting a response model for \emph{n}
-dichotomously scored items. \emph{Psychometrika, 35}(2), 179-197.
-
 Bock, R. D., & Lieberman, M. (1970). Fitting a response model for \emph{n}
 dichotomously scored items. \emph{Psychometrika, 35}(2), 179-197.
 }

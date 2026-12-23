@@ -1,12 +1,14 @@
-#' Function to calculate the marginal reliability
+#' Marginal reliability implied by a model
 #'
-#' Given an estimated model and a prior density function, compute the marginal reliability
-#' (Thissen and Wainer, 2001). This is only available for unidimensional tests.
+#' Computes a single value that summarizes how reliably a test is expected to measure the people in the
+#' population, according to the fitted model (Thissen and Wainer, 2001). Unlike
+#' \code{\link{empirical_rxx}}, no latent trait estimates are required. Only available for
+#' unidimensional tests.
 #'
 #' @aliases marginal_rxx
 #' @param mod an object of class \code{'SingleGroupClass'}
-#' @param density a density function to use for integration. Default assumes the latent traits are from a
-#'   normal (Gaussian) distribution
+#' @param density a density function describing the latent trait distribution. Default assumes a
+#'   normal distribution
 #' @param ... additional arguments passed to the density function
 #'
 #' @return a single reliability estimate, generally between 0 and 1. When using the default normal

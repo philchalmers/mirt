@@ -3,9 +3,11 @@
 \docType{data}
 \name{deAyala}
 \alias{deAyala}
-\title{Description of deAyala data}
+\title{deAyala: mathematics test data}
 \description{
-Mathematics data from de Ayala (2009; pg. 14); 5 item dataset in table format.
+Responses to five mathematics items, obtained from de Ayala (2009; pg. 14). The data are stored as
+a table of response patterns and their frequencies; use \code{\link{expand.table}} to obtain one
+row per person.
 }
 \examples{
 

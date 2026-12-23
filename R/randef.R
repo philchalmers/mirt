@@ -1,14 +1,15 @@
-#' Compute posterior estimates of random effect
+#' Estimate random effects from mixed-effects models
 #'
-#' Stochastically compute random effects for \code{MixedClass} objects with Metropolis-Hastings
-#' samplers and averaging over the draws to obtain expected a posteriori predictions.
-#' Returns a list of the estimated effects.
+#' Estimates the value of each random effect (e.g., the effect of each school or classroom) from a
+#' model fitted with \code{\link{mixedmirt}}. The estimates are obtained by drawing many plausible
+#' values for each effect and averaging over these draws. Returns a list of the estimated effects.
 #'
 #' @aliases randef
 #' @param x an estimated model object from the \code{\link{mixedmirt}} function
 #' @param ndraws total number of draws to perform. Default is 1000
-#' @param thin amount of thinning to apply. Default is to use every 10th draw
-#' @param return.draws logical; return a list containing the thinned draws of the posterior?
+#' @param thin keep only every \code{thin}-th draw, as neighbouring draws are often similar.
+#'   Default is to use every 10th draw
+#' @param return.draws logical; return a list containing the individual (thinned) draws?
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
 #' @references

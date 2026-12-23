@@ -2,7 +2,7 @@
 % Please edit documentation in R/02a-general_methods.R
 \name{print.mirt_list}
 \alias{print.mirt_list}
-\title{Print generic for customized list console output}
+\title{Print list output from mirt}
 \usage{
 \method{print}{mirt_list}(x, digits = 3, ...)
 }
@@ -14,6 +14,6 @@
 \item{...}{additional arguments passed to \code{print(...)}}
 }
 \description{
-Provides a nicer output for most printed \code{list} objects
-defined by functions in \code{mirt}.
+Prints the \code{list} objects returned by functions in \code{mirt} with
+tidier, rounded output.
 }

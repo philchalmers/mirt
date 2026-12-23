@@ -1,48 +1,47 @@
-#' Function to generate empirical unidimensional item and test plots
+#' Plot item and test scores without fitting a model
 #'
-#' Given a dataset containing item responses this function will construct empirical graphics
-#' using the observed responses, potentially conditioned on the (reduced)
-#' total/composite score. When individual
-#' item plots are requested then the total score will be formed without the item of interest
-#' (i.e., the total score without that item).
+#' Draws a variety of plots for exploring item response data before fitting an IRT model, such as the
+#' distribution of the total scores, item difficulties, and how the responses to each
+#' item relate to the total score. When individual items are plotted, the total score is computed
+#' without the item of interest.
 #'
-#' Note that some of these plot types should only be used for unidimensional
-#' tests with monotonically increasing item
-#' response functions. If monotonicity is not true for all items, however, then these plots may
-#' serve as a visual diagnostic tool so long as the majority of items are indeed monotonic.
+#' Several of these plots assume that all items measure the same trait, and that
+#' people with higher trait levels obtain higher scores. If this is true for most of the items,
+#' the plots are also useful for spotting the items for which it is not.
 #'
 #' @aliases empirical_plot
 #' @param data a \code{data.frame} or \code{matrix} of item responses (see \code{\link{mirt}}
 #'   for typical input)
-#' @param group (optional) grouping variable to be paired with \code{data} input to create comparisons
-#'   across discrete population subsets
-#' @param org.data identical to \code{data}, but contains the "unscored" response options (e.g.,
-#'   the original coding in a multiple-choice test). Used in various item-level plots for
-#'   diagnostic purposes, such as in distractor analyses. This will also automatically add
-#'   size and linetype changes to highlight the detected scored categories
-#' @param which.items a numeric vector indicating which items to plot in a faceted image plot.
-#'   If NULL then empirical test plots will be constructed instead
+#' @param group (optional) grouping variable, of the same length as the rows in \code{data}, used to
+#'   compare groups
+#' @param org.data identical to \code{data}, but containing the original responses before they were
+#'   scored (e.g., the options chosen in a multiple-choice test). Used in various item-level plots to
+#'   inspect the incorrect options (distractors). The scored categories are highlighted
+#'   using different sizes and line types
+#' @param which.items a numeric vector indicating which items to plot.
+#'   If NULL then plots for the whole test will be constructed instead
 #' @param smooth logical; include a GAM smoother instead of the raw proportions? Default is FALSE
 #' @param type character vector specifying type of plot to draw, some of which change as a function of
-#'   the \code{which.item} input.
-#'
+#'   the \code{which.items} input.
 #'   \describe{
-#'    \item{'prop' (default)}{cumulative total-score proportions. If  \code{which.items}
-#'      specified then item-level conditional proportions are instead plotted
-#'      against the reduced total scores}
+#'    \item{'prop' (default)}{cumulative total-score proportions. If \code{which.items} is
+#'      specified then the proportion of people selecting each category is plotted
+#'      against the total scores instead}
 #'    \item{'hist'}{histogram of total scores}
 #'    \item{'cor'}{heatmap of correlations. \code{...} arguments are passed to \code{\link{plot_cors}}}
-#'    \item{'cordiff'}{heatmap of correlations differences (limited to cases when \code{group} has exactly
-#'      two levels). \code{...} arguments are passed to \code{\link{plot_cors}}}
+#'    \item{'cordiff'}{heatmap of the difference between the correlations in two groups (requires that
+#'      \code{group} has exactly two levels). \code{...} arguments are passed to \code{\link{plot_cors}}}
 #'    \item{'bar'}{barplot of total scores}
-#'    \item{'freq'}{item response frequencies (supports \code{which.item})}
-#'    \item{'discrim'}{reduced item-total correlations to visualize discrimination effects}
+#'    \item{'freq'}{item response frequencies (supports \code{which.items})}
+#'    \item{'discrim'}{correlation between each item and the total score (without the item), to
+#'      show how well the items discriminate}
 #'    \item{'difficulty'}{mean/proportion of each item}
-#'    \item{'discrim_diff'}{reduced item-total correlation against item difficulty}
-#'    \item{'alpha_rm'}{effect on coefficient alpha if item were removed}
-#'    \item{'boxplot'}{conditional boxplots of reduced total scores (supports \code{which.items})}
-#'    \item{'bubble'}{bivariate frequency  bubble plots (requires that \code{which.items}
-#'      is exactly of length two)}
+#'    \item{'discrim_diff'}{item-total correlations plotted against item difficulty}
+#'    \item{'alpha_rm'}{coefficient alpha if each item were removed}
+#'    \item{'boxplot'}{boxplots of the total scores for each response category
+#'      (supports \code{which.items})}
+#'    \item{'bubble'}{bubble plot of the response frequencies for a pair of items (requires that
+#'      \code{which.items} has a length of two)}
 #'   }
 #'
 #' @param sort logical; when applicable, sort the items first (e.g., in discrimination plot)?
@@ -53,7 +52,7 @@
 #' @param par.settings plotting argument passed to \code{\link[lattice]{lattice}}
 #' @param discrim.cut horizontal cut-off line to use when \code{type = 'discrim'}. Default
 #'   is .2 (to omit, use \code{NA})
-#' @param ts_fun similar to the same argument in \code{\link{itemstats}}
+#' @param ts_fun function used to compute the total scores (see \code{\link{itemstats}})
 #' @param devAskNewPage for plots that return multiple graphics, should there be user prompts?
 #' @param ... additional arguments to be passed to \code{\link[lattice]{lattice}} and \code{coef()}
 #' @keywords empirical plots
@@ -624,9 +623,10 @@ empirical_plot <- function(data, which.items = NULL, type = 'prop', group=NULL,
 }
 
 
-#' Correlation matrix plot
+#' Plot a correlation matrix
 #'
-#' Heatmap version of correlation matrix to visualize bivariate correlations.
+#' Draws a correlation matrix as a heatmap, making it easier to spot patterns among many variables.
+#' Other matrices, such as factor loadings, can be plotted as well (see \code{symmetric}).
 #'
 #' @param r square matrix (correlations, or any matrix with values on a common
 #'              scale), or a data.frame/non-square matrix of raw data, in which

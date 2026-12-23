@@ -3,10 +3,10 @@
 \docType{data}
 \name{Attitude}
 \alias{Attitude}
-\title{Description of Attitude data}
+\title{Attitude: attitudes toward capital punishment}
 \description{
-Table of counts extracted from Andrich (1988). Data the
-response patterns observed for an eight item survey.
+Responses to an eight-item survey on attitudes toward capital punishment, obtained from Andrich
+(1988). The data are stored as a table of response patterns and their frequencies.
 }
 \details{
 The items in this survey were:

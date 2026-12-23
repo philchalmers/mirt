@@ -2,21 +2,29 @@
 % Please edit documentation in R/mirt-package.R
 \name{mirt-package}
 \alias{mirt-package}
-\title{Full information maximum likelihood estimation of IRT models.}
+\title{Multidimensional item response theory in R}
 \description{
-Full information maximum likelihood estimation of multidimensional IRT models
+Multidimensional item response theory in R
 }
 \details{
-Analysis of dichotomous and polytomous response data using
-unidimensional and multidimensional latent trait models under the Item
-Response Theory (IRT) paradigm. Exploratory and confirmatory models can be
-estimated with quadrature (EM) or stochastic (MHRM) methods. Confirmatory
-bi-factor and two-tier analyses are available for modeling item testlets.
-Multiple group analysis and mixed effects designs also are available for
-detecting differential item and test functioning as well as modeling
-item and person covariates. Finally, latent class models such as the DINA,
-DINO, multidimensional latent class, mixture and zero-inflated IRT models,
-and several other discrete variable models are supported.
+Fits, evaluates, and applies item response theory (IRT) models to dichotomous, polytomous, and
+other types of item response data, using one or more latent traits. The main functions are:
+
+\describe{
+  \item{\code{\link{mirt}}}{exploratory and confirmatory IRT models for a single group}
+  \item{\code{\link{bfactor}}}{bifactor and two-tier models (e.g., for testlets)}
+  \item{\code{\link{multipleGroup}}}{multiple-group and mixture models, including the study of
+    differential item functioning (see also \code{\link{DIF}} and \code{\link{DRF}})}
+  \item{\code{\link{mixedmirt}}}{models with person and item covariates, and random effects}
+  \item{\code{\link{mdirt}}}{latent class, DINA, DINO, and other models with discrete latent
+    variables}
+}
+
+After fitting a model, common next steps are to inspect the parameters
+(\code{\link{coef-method}} and \code{\link{summary-method}}), evaluate the fit
+(\code{\link{M2}}, \code{\link{itemfit}}, and \code{\link{personfit}}), plot the results
+(\code{\link{plot-method}} and \code{\link{itemplot}}), and estimate scores for each person
+(\code{\link{fscores}}).
 
 Users interested in the most recent version of this package can visit
 \url{https://github.com/philchalmers/mirt} and follow the instructions

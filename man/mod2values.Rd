@@ -3,14 +3,14 @@
 \name{mod2values}
 \alias{mod2values}
 \alias{m2v}
-\title{Convert an estimated mirt model to a data.frame}
+\title{Convert an estimated model to a table of parameters}
 \usage{
 mod2values(x)
 
 m2v(x)
 }
 \arguments{
-\item{x}{an estimated model x from the mirt package}
+\item{x}{an estimated model from the mirt package}
 }
 \value{
 a \code{data.frame} (of class \code{'mirt_values'}) with one row per parameter. The
@@ -20,9 +20,11 @@ a \code{data.frame} (of class \code{'mirt_values'}) with one row per parameter. 
   column name are still accepted
 }
 \description{
-Given an estimated model from any of mirt's model fitting functions this function will convert
-the model parameters into the design data frame of starting values and other parameter
-characteristics (similar to using the \code{pars = 'values'} for obtaining starting values).
+Returns a data.frame listing every parameter in a fitted model, including its number, current
+value, bounds, prior distribution, and whether it was freely estimated. This
+has the same structure as the table of starting values obtained with \code{pars = 'values'}, so it
+can be modified and passed to the \code{pars} input when fitting a new model. It is also useful for
+looking up parameter numbers (\code{parnum}).
 }
 \examples{
 

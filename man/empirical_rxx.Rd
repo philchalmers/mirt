@@ -2,7 +2,7 @@
 % Please edit documentation in R/empirical_rxx.R
 \name{empirical_rxx}
 \alias{empirical_rxx}
-\title{Function to calculate the empirical (marginal) reliability}
+\title{Empirical (marginal) reliability of trait estimates}
 \usage{
 empirical_rxx(Theta_SE, T_as_X = FALSE)
 }
@@ -10,13 +10,15 @@ empirical_rxx(Theta_SE, T_as_X = FALSE)
 \item{Theta_SE}{a matrix of latent trait estimates returned from \code{\link{fscores}} with the options
 \code{full.scores = TRUE} and \code{full.scores.SE = TRUE}}
 
-\item{T_as_X}{logical; should the observed variance be equal to
-\code{var(X) = var(T) + E(E^2)} or \code{var(X) = var(T)} when computing
-empirical reliability estimates? Default (\code{FALSE}) uses the former}
+\item{T_as_X}{logical; how should the total (observed) variance be computed? If \code{FALSE}
+(default) this is the variance of the trait estimates plus the average error variance,
+\code{var(X) = var(T) + E(E^2)}. If \code{TRUE} the variance of the trait estimates is used
+directly, \code{var(X) = var(T)}}
 }
 \description{
-Given secondary latent trait estimates and their associated standard errors
-returned from \code{\link{fscores}}, compute the empirical reliability.
+Computes the reliability of a set of latent trait estimates from the estimates and
+their standard errors, as returned by \code{\link{fscores}}. As with other reliability
+coefficients, values closer to 1 indicate more precise measurement.
 }
 \examples{
 

@@ -42,14 +42,16 @@ detected and utilized for better accuracy. Latent regression models and
 
 \item{...}{additional arguments to be passed to \code{fscores()}}
 
-\item{type}{type of residuals to be displayed.
-Can be either \code{'LD'} or \code{'LDG2'} for a local dependence matrix based on the
-X2 or G2 statistics (Chen & Thissen, 1997), \code{'Q3'} for the statistic proposed by
-Yen (1984), \code{'JSI'} for the jack-knife statistic proposed Edwards et al. (2018),
-\code{'exp'} for the expected values for the frequencies of every response pattern,
-and \code{'expfull'} for the expected values for every theoretically observable response pattern.
-For the 'LD' and 'LDG2' types, the upper diagonal elements represent the standardized
-residuals in the form of signed Cramers V coefficients}
+\item{type}{type of residuals to be displayed. The following describe the dependence between each
+  pair of items: \code{'LD'} (default) or \code{'LDG2'} for a local dependence matrix based on the
+  X2 or G2 statistics (Chen & Thissen, 1997), \code{'Q3'} for the correlation between the residuals
+  (Yen, 1984), and \code{'JSI'} for the jack-knife slope index (Edwards et al., 2018).
+  For the 'LD' and 'LDG2' types, the upper diagonal elements represent the standardized
+  residuals in the form of signed Cramers V coefficients.
+
+  The remaining types compare the observed and expected frequencies of the response patterns:
+  \code{'exp'} for every observed response pattern,
+  and \code{'expfull'} for every response pattern that is theoretically possible}
 
 \item{p.adjust}{method to use for adjusting all p-values (see \code{\link{p.adjust}}
 for available options). Default is \code{'none'}}
@@ -67,7 +69,7 @@ default number of nodes is 5000}
 
 \item{QMC.type}{see \code{\link{mirt}} for details}
 
-\item{printvalue}{a numeric value to be specified when using the \code{res='exp'}
+\item{printvalue}{a numeric value to be specified when using the \code{type = 'exp'}
 option. Only prints patterns that have standardized residuals greater than
 \code{abs(printvalue)}. The default (NULL) prints all response patterns}
 
@@ -76,21 +78,21 @@ tables for each item combination?}
 
 \item{verbose}{logical; allow information to be printed to the console?}
 
-\item{Theta}{a matrix of factor scores used for statistics that require empirical estimates (i.e., Q3).
+\item{Theta}{a matrix of factor scores used for statistics that require trait estimates (i.e., Q3).
 If supplied, arguments typically passed to \code{fscores()} will be ignored and these values will
 be used instead}
 
-\item{suppress}{a numeric value indicating which parameter local dependency combinations
-to flag as being too high (for LD, LDG2, and Q3 the standardize correlations are used; for
-JSI, the z-ratios are used). Absolute values for the standardized estimates greater than
-this value will be returned, while all values less than this value will be set to missing}
+\item{suppress}{a numeric value used to highlight the pairs of items with the largest residuals.
+Values that are smaller than this (in absolute value) will be set to missing. The standardized
+values are used for LD, LDG2, and Q3, and the z-ratios for JSI}
 
 \item{theta_lim}{range for the integration grid}
 
 \item{quadpts}{number of quadrature nodes to use. The default is extracted from model (if available)
 or generated automatically if not available}
 
-\item{fold}{logical; apply the sum 'folding' described by Edwards et al. (2018) for the JSI statistic?}
+\item{fold}{logical; apply the 'folding' described by Edwards et al. (2018) for the JSI statistic,
+so that a single value is given for each pair of items?}
 
 \item{upper}{logical; which portion of the matrix (upper versus lower triangle)
 should the \code{suppress} argument be applied to?}
@@ -99,10 +101,15 @@ should the \code{suppress} argument be applied to?}
 for details)}
 }
 \description{
-Return model implied residuals for linear dependencies between items or at the person level.
-If the latent trait density was approximated (e.g., Davidian curves, Empirical histograms, etc)
-then passing \code{use_dentype_estimate = TRUE} will use the internally saved quadrature and
-density components (where applicable).
+Locates where a fitted model does not describe the data well. By default, this examines whether any
+pairs of items are more strongly related to each other than the model predicts (local dependence),
+which may indicate, for example, that items have similar content or that another
+factor is needed. Residuals for each response pattern are also available.
+}
+\details{
+If the shape of the latent trait distribution was estimated (e.g., using Davidian curves or
+empirical histograms), pass \code{use_dentype_estimate = TRUE} to use this estimate in the
+computations (where applicable).
 }
 \examples{
 

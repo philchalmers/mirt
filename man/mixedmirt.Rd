@@ -2,7 +2,7 @@
 % Please edit documentation in R/mixedmirt.R
 \name{mixedmirt}
 \alias{mixedmirt}
-\title{Mixed effects modeling for MIRT models}
+\title{Fit IRT models with covariates and random effects}
 \usage{
 mixedmirt(
   data,
@@ -28,44 +28,43 @@ mixedmirt(
 numerically ordered data, organized in the form of integers,
  with missing data coded as \code{NA}}
 
-\item{covdata}{a \code{data.frame} that consists of the \code{nrow(data)} by \code{K}
-'person level' fixed and random predictors. If missing data are present in this object
-then the observations from \code{covdata} and \code{data} will be removed row-wise
-via the \code{rowSums(is.na(covdata)) > 0}}
+\item{covdata}{a \code{data.frame} with one row per person (i.e., \code{nrow(data)} rows) containing
+the person-level predictors, for both the fixed and random effects. People with missing values in
+this object are removed from the analysis}
 
 \item{model}{an object returned from, or a string to be passed to, \code{mirt.model()}
 to declare how the IRT model is to be estimated. See \code{\link{mirt.model}} and
 \code{\link{mirt}} for more detail}
 
 \item{fixed}{a right sided R formula for specifying the fixed effect (aka 'explanatory')
-predictors from \code{covdata} and \code{itemdesign}. To estimate the intercepts for
-each item the keyword \code{items} is reserved and automatically added to the \code{itemdesign}
-input. If any polytomous items are being model the \code{items} are argument is not valid
-since all intercept parameters are freely estimated and identified with the parameterizations
-found in \code{\link{mirt}}, and the first column in the fixed design matrix
-(commonly the intercept or a reference group) is omitted}
+predictors from \code{covdata} and \code{itemdesign}. Include the reserved keyword
+\code{items} to estimate an intercept for each item (e.g., \code{~ 0 + items + X}). If any
+polytomous items are modeled then \code{items} cannot be used,
+since all intercept parameters are already estimated, and the first column in the fixed design
+matrix (commonly the intercept or a reference group) is omitted}
 
 \item{random}{a right sided formula or list of formulas containing crossed random effects
 of the form \code{v1 + ... v_n | G}, where \code{G} is the grouping variable and \code{v_n} are
-random numeric predictors within each group. If no intercept value is specified then by default
-the correlations between the \code{v}'s and \code{G} are estimated, but can be suppressed by
+random numeric predictors within each group. For example, \code{~ 1 | G} includes a random
+intercept for each group. By default the correlations between the random effects are estimated, but
+can be suppressed by
 including the \code{~ -1 + ...} or 0 constant. \code{G} may contain interaction terms, such as
 \code{group:items} to include cross or person-level interactions effects}
 
-\item{itemtype}{same as itemtype in \code{\link{mirt}}, except when the \code{fixed}
-or \code{random} inputs are used does not support the following
-item types: \code{c('PC2PL', 'PC3PL', '2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM')}
+\item{itemtype}{same as itemtype in \code{\link{mirt}}, except that when the \code{fixed}
+or \code{random} inputs are used the following item types are not supported:
+\code{c('PC2PL', 'PC3PL', '2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM')}.
 For continuous \code{'crm'} items the fixed and random effects shift the mean of the
 logit-transformed responses, and, as with polytomous items, the item intercepts
 (\code{b}) are always estimated, so the \code{items} variable cannot be used in
 \code{fixed} and the fixed formula should include an intercept (e.g., \code{fixed = ~ X})}
 
-\item{lr.fixed}{an R formula (or list of formulas) to specify regression
-effects in the latent variables from the variables in \code{covdata}. This is used to construct models such as the so-called
+\item{lr.fixed}{an R formula (or list of formulas) indicating how the variables in \code{covdata}
+predict the latent traits. This is used to construct the so-called
 'latent regression model' to explain person-level ability/trait differences. If a named list
 of formulas is supplied (where the names correspond to the latent trait names in \code{model})
 then specific regression effects can be estimated for each factor. Supplying a single formula
-will estimate the regression parameters for all latent traits by default.}
+will use the same predictors for all latent traits}
 
 \item{lr.random}{a list of random effect terms for modeling variability in the
 latent trait scores, where the syntax uses the same style as in the \code{random} argument.
@@ -73,12 +72,11 @@ Useful for building so-called 'multilevel IRT' models which are non-Rasch (multi
 models do not technically require these because they can be built using the
 \code{fixed} and \code{random} inputs alone)}
 
-\item{itemdesign}{a \code{data.frame} object used to create a design matrix for the items, where
-each \code{nrow(itemdesign) == nitems} and the number of columns is equal to the number of
-fixed effect predictors (i.e., item intercepts). By default an \code{items} variable is
+\item{itemdesign}{a \code{data.frame} with one row per item, containing the item-level
+predictors that are used in the \code{fixed} formula. By default an \code{items} variable is
 reserved for modeling the item intercept parameters}
 
-\item{constrain}{a list indicating parameter equality constrains. See \code{\link{mirt}} for
+\item{constrain}{a list indicating parameter equality constraints. See \code{\link{mirt}} for
 more detail}
 
 \item{pars}{used for parameter starting values. See \code{\link{mirt}} for more detail}
@@ -109,14 +107,24 @@ function returns an object of class \code{MixedClass}
   (\link{MixedClass-class}).
 }
 \description{
-\code{mixedmirt} fits MIRT models using FIML estimation to dichotomous and polytomous
-IRT models conditional on fixed and random effect of person and item level covariates.
-This can also be understood as 'explanatory IRT' if only fixed effects are modeled, or
-multilevel/mixed IRT if random and fixed effects are included. The method uses the MH-RM
-algorithm exclusively. Additionally, computation of the log-likelihood can be sped up by
-using parallel estimation via \code{\link{mirtCluster}}.
+Fits IRT models in which properties of the people (e.g., age or treatment group) and of the items
+(e.g., item type) are used to explain the responses. When only fixed effects are
+included this is also known as 'explanatory IRT', while models with random effects
+(e.g., for students within schools) are known as multilevel or mixed-effects IRT models.
 }
 \details{
+Two types of effects can be included. The \code{fixed} and \code{random} inputs affect how easy
+the items are (i.e., the item intercepts), while the \code{lr.fixed} and \code{lr.random} inputs
+affect the latent traits themselves (latent regression). Predicted values for the random effects are
+available with the \code{\link{randef}} function.
+
+If only fixed effects on the latent traits are needed, the \code{formula} input in
+\code{\link{mirt}} may be simpler. Models are always estimated using the MH-RM algorithm. Some of
+the computations can be sped up by defining a \code{\link{mirtCluster}}.
+}
+\section{Technical details}{
+
+
 For dichotomous response models, \code{mixedmirt} follows the general form
 
  \deqn{P(x = 1|\theta, \psi) = g + \frac{(u - g)}{1 + exp(-1 * [\theta a +
@@ -124,28 +132,22 @@ For dichotomous response models, \code{mixedmirt} follows the general form
 
  where X is a design matrix with associated \eqn{\beta} fixed effect intercept coefficients,
  and Z is a design matrix with associated \eqn{\delta} random effects for the intercepts.
- For simplicity and easier interpretation, the unique item intercept values typically found in
- \eqn{X \beta}
- are extracted and reassigned within mirt's 'intercept' parameters (e.g., \code{'d'}).
- To observe how the design matrices are structured prior to reassignment and estimation pass
- the argument \code{return.design = TRUE}.
+ For easier interpretation, the item intercepts in \eqn{X \beta}
+ are reported as the usual intercept parameters in mirt (e.g., \code{'d'}).
+ To see the design matrices before this step use \code{return.design = TRUE}.
 
- Polytomous IRT models follow a similar format except the item intercepts are automatically
- estimated internally, rendering the \code{items} argument in the fixed formula redundant and
- therefore must be omitted from the specification. If there are a mixture of dichotomous and
- polytomous items the intercepts for the dichotomous models are also estimated for consistency.
+ Polytomous IRT models follow a similar format, except that the item intercepts are always
+ estimated automatically. The \code{items} term must therefore be omitted from the \code{fixed}
+ formula. If there is a mixture of dichotomous and
+ polytomous items the intercepts for the dichotomous items are also estimated automatically.
 
- The decomposition of the \eqn{\theta} parameters is also possible to form
- latent regression and multilevel IRT models by using the \code{lr.fixed} and \code{lr.random}
- inputs. These effects decompose \eqn{\theta} such that
+ The \code{lr.fixed} and \code{lr.random} inputs decompose the latent traits such that
 
  \deqn{\theta = V \Gamma + W \zeta + \epsilon}
 
  where V and W are fixed and random effects design matrices for the associated coefficients.
-
- To simulate expected a posteriori predictions for the random effect terms
- use the \code{\link{randef}} function.
 }
+
 \examples{
 
 \donttest{

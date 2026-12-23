@@ -1,21 +1,25 @@
-#' Calculate bootstrapped standard errors for estimated models
+#' Bootstrap standard errors for estimated models
 #'
-#' Given an internal mirt object estimate the bootstrapped standard errors. It may
-#' be beneficial to run the computations using multi-core architecture (e.g., the \code{parallel}
-#' package). Parameters are organized from the freely estimated values in \code{mod2values(x)}
-#' (equality constraints will also be returned in the bootstrapped estimates).
+#' Computes standard errors by resampling the rows of the data with replacement and refitting the
+#' model to each new sample. This is an alternative to the standard errors obtained with
+#' \code{SE = TRUE} in \code{\link{mirt}}, and can also be used to study other quantities computed
+#' from a fitted model (see \code{boot.fun}).
+#'
+#' Because the model is refitted many times this function can be slow, so it may help to run the
+#' computations in parallel (e.g., using the \code{parallel} package; see
+#' \code{\link[boot]{boot}}). By default, results are returned for the freely estimated parameters in
+#' the order they appear in \code{mod2values(x)}, including parameters that were constrained to
+#' be equal.
 #'
 #' @aliases boot.mirt
 #' @param x an estimated model object
-#' @param R number of draws to use (passed to the \code{boot()} function)
+#' @param R number of bootstrap samples to draw (passed to the \code{boot()} function)
 #' @param technical technical arguments passed to estimation engine. See \code{\link{mirt}}
 #'   for details
-#' @param boot.fun a user-defined function used to extract the information from the bootstrap
-#'   fitted models. Must be of the form \code{boot.fun(x)}, where \code{x} is the
-#'   bootstrap fitted model under investigation, and the return must be a numeric vector. If
-#'   omitted a default function will be defined internally that returns the estimated
-#'   parameters from the \code{mod} object, resulting in bootstrapped parameter estimate
-#'   results
+#' @param boot.fun an optional function that extracts the information of interest from each
+#'   fitted model. Must be of the form \code{boot.fun(x)}, where \code{x} is the model fitted to
+#'   the bootstrap sample, and must return a numeric vector. If omitted, the estimated
+#'   parameters of the model are used
 #' @param ... additional arguments to be passed on to \code{boot(...)} and mirt's
 #'   estimation engine
 #'

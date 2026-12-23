@@ -7,7 +7,7 @@
 \alias{anova,MixedClass-method}
 \alias{anova,DiscreteClass-method}
 \alias{anova,MixtureClass-method}
-\title{Compare nested models with likelihood-based statistics}
+\title{Compare the fit of models}
 \usage{
 \S4method{anova}{SingleGroupClass}(
   object,
@@ -28,11 +28,11 @@
 \item{...}{additional less constrained model objects to be compared
 sequentially to the previous model}
 
-\item{bounded}{logical; are the two models comparing a bounded parameter (e.g., comparing a single
-2PL and 3PL model with 1 df)? If \code{TRUE} then a 50:50 mix of chi-squared distributions
-is used to obtain the p-value}
+\item{bounded}{logical; does the simpler model fix a parameter at its lowest or highest possible
+value (e.g., comparing a single 2PL and 3PL model with 1 df)? If \code{TRUE} then a mixture of
+chi-squared distributions is used to obtain a more accurate p-value}
 
-\item{mix}{proportion of chi-squared mixtures. Default is 0.5}
+\item{mix}{proportion used in the chi-squared mixture when \code{bounded = TRUE}. Default is 0.5}
 
 \item{frame}{(internal parameter not for standard use)}
 
@@ -42,12 +42,12 @@ is used to obtain the p-value}
 a \code{data.frame}/\code{mirt_df} object
 }
 \description{
-Compare nested models using likelihood ratio test (X2), Akaike Information Criterion (AIC),
-Bayesian Information Criterion (BIC),
-Sample-Size Adjusted BIC (SABIC), and Hannan-Quinn (HQ) Criterion.
-When given a sequence of objects, \code{anova} tests the models against one another
-in the order specified. Note that the \code{object} inputs should be ordered in terms
-of most constrained model to least constrained.
+Compares two or more fitted models. For nested models, a likelihood ratio test (X2)
+indicates whether the more complex model fits significantly better. Information criteria (AIC,
+SABIC, HQ, and BIC) are also reported, where lower values indicate a better balance between
+fit and complexity. The models should be fitted to the same data, and be given in order
+from the most constrained to the least constrained. If a single model is supplied then only its
+fit information is returned.
 }
 \details{
 Not available for projective IRT models from \code{\link{pirt}}, as these are fitted to

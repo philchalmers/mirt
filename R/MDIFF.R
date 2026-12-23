@@ -1,14 +1,16 @@
-#' Compute multidimensional difficulty index
+#' Multidimensional difficulty (MDIFF)
 #'
-#' Returns a matrix containing the MDIFF values (Reckase, 2009). Only supported for items of class
+#' Computes a single overall difficulty value for each item threshold in a multidimensional model
+#' (Reckase, 2009). These values are the multidimensional counterpart to the difficulty
+#' parameters in unidimensional models. Only supported for items of class
 #' 'dich' and 'graded'.
 #'
 #' @aliases MDIFF
 #' @param x an object of class 'SingleGroupClass', or an object of class 'MultipleGroupClass' if a suitable
-#'   \code{group} input were supplied
-#' @param which.items a vector indicating which items to select. If NULL is used
-#'   (the default) then MDISC will be computed for all items
-#' @param group group argument to pass to \code{\link{extract.group}} function. Required when the input object is
+#'   \code{group} input is supplied
+#' @param which.items a vector indicating which items to select. If NULL
+#'   (the default) then MDIFF will be computed for all items
+#' @param group the group to use, passed to \code{\link{extract.group}}. Required when the input object is
 #'   a multiple-group model
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}

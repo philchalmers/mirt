@@ -3,11 +3,12 @@
 \docType{data}
 \name{Science}
 \alias{Science}
-\title{Description of Science data}
+\title{Science: attitudes toward science and technology}
 \description{
-A 4-item data set borrowed from \code{ltm} package in R, first example
-of the \code{grm()} function. See more complete documentation therein, as
-well as Karlheinz and Melich (1992).
+Responses from 392 people to four items measuring attitudes toward science and
+technology, each with four ordered categories. The data were borrowed from the \code{ltm} package
+(see the first example of its \code{grm()} function), where more complete documentation can be
+found, and originate from Karlheinz and Melich (1992).
 }
 \examples{
 

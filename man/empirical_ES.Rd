@@ -2,7 +2,7 @@
 % Please edit documentation in R/empirical_ES.R
 \name{empirical_ES}
 \alias{empirical_ES}
-\title{Empirical effect sizes based on latent trait estimates}
+\title{Effect sizes for differential item and test functioning}
 \usage{
 empirical_ES(
   mod,
@@ -24,24 +24,24 @@ empirical_ES(
 is assumed to be the reference group by default (i.e., \code{ref.group = 1}), which conforms to the
  \code{invariance} arguments in \code{\link{multipleGroup}}}
 
-\item{Theta.focal}{an optional matrix of Theta values from the focal group to be evaluated. If not supplied
-the default values to \code{\link{fscores}} will be used in conjunction with the \code{...}
-arguments passed}
+\item{Theta.focal}{an optional matrix of Theta values from the focal group to be evaluated. If not
+supplied these are obtained from \code{\link{fscores}}, along with any relevant \code{...}
+arguments}
 
-\item{focal_items}{a numeric vector indicating which items to include the tests. The
+\item{focal_items}{a numeric vector indicating which items to include in the tests. The
 default uses all of the items. Selecting fewer items will result in tests of
 'differential bundle functioning' when \code{DIF = FALSE}}
 
-\item{DIF}{logical; return a data.frame of item-level imputation properties? If \code{FALSE},
-only DBF and DTF statistics will be reported}
+\item{DIF}{logical; return a data.frame of item-level effect sizes? If \code{FALSE},
+only the bundle and test-level statistics will be reported}
 
 \item{npts}{number of points to use in the integration. Default is 61}
 
 \item{theta_lim}{lower and upper limits of the latent trait (theta) to be evaluated, and is
 used in conjunction with \code{npts}}
 
-\item{plot}{logical; plot expected scores of items/test where expected scores are computed
-using focal group thetas and both focal and reference group item parameters}
+\item{plot}{logical; plot the expected scores of the items/test, computed
+for the focal group using both the focal and reference group item parameters?}
 
 \item{type}{type of objects to draw in \code{lattice}; default plots both points and lines}
 
@@ -52,31 +52,30 @@ using focal group thetas and both focal and reference group item parameters}
 \item{...}{additional arguments to be passed to \code{\link{fscores}} and \code{\link[lattice]{xyplot}}}
 }
 \description{
-Computes effect size measures of differential item functioning and differential
-test/bundle functioning based on expected scores from Meade (2010).
-Item parameters from both reference and focal group are used in conjunction with
-focal group empirical theta estimates (and an assumed normally distributed theta)
-to compute expected scores.
+Describes how large differential item functioning (DIF), or differential functioning of a
+whole test or bundle of items, is in practice. For the people in the focal group, these effect sizes
+(Meade, 2010) compare the scores that would be expected using the focal group's item
+parameters to those expected using the reference group's item parameters.
 }
 \section{DIF}{
 
 
-The default \code{DIF = TRUE} produces several effect sizes indices at the item level.
-Signed indices allow DIF favoring the focal group at one point on the theta
-distribution to cancel DIF favoring the reference group at another point on the theta
-distribution. Unsigned indices take the absolute value before summing or averaging,
-thus not allowing cancellation of DIF across theta.
+The default \code{DIF = TRUE} returns several effect sizes for each item. For the signed effect
+sizes, DIF that favors one group at some trait levels can cancel out DIF that
+favors the other group at other trait levels. The unsigned effect sizes
+use absolute differences, so nothing cancels out.
 
 \describe{
   \item{SIDS}{Signed Item Difference in the Sample. The average difference in expected scores
-across the focal sample using both focal and reference group item parameters.}
-  \item{UIDS}{Unsigned Item Difference in the Sample. Same as SIDS except absolute value of
-expected scores is taken prior to averaging across the sample.}
-  \item{D-Max}{The maximum difference in expected scores in the sample.}
-  \item{ESSD}{Expected Score Standardized Difference. Cohen's D for difference in expected scores.}
-  \item{SIDN}{Signed Item Difference in a Normal distribution. Identical to SIDS but
+across the focal group, computed using the focal and reference group item parameters.}
+  \item{UIDS}{Unsigned Item Difference in the Sample. Same as SIDS, except that the absolute value
+of the differences is taken before averaging.}
+  \item{D-Max}{The largest difference in expected scores in the sample.}
+  \item{ESSD}{Expected Score Standardized Difference. Cohen's d for the difference in expected
+scores.}
+  \item{SIDN}{Signed Item Difference in a Normal distribution. Same as SIDS, but
 averaged across a normal distribution rather than the sample.}
-  \item{UIDN}{Unsigned Item Difference in a Normal distribution. Identical to UIDS but
+  \item{UIDN}{Unsigned Item Difference in a Normal distribution. Same as UIDS, but
 averaged across a normal distribution rather than the sample.}
 }
 }
@@ -84,8 +83,8 @@ averaged across a normal distribution rather than the sample.}
 \section{DBF/DTF}{
 
 
-\code{DIF = FALSE} produces a series of test/bundle-level indices that are based on item-level
-indices.
+\code{DIF = FALSE} returns effect sizes for the test, or for a bundle of items, that are based on
+the item-level effect sizes.
 
 \describe{
   \item{STDS}{Signed Test Differences in the Sample. The sum of the SIDS across items.}
@@ -101,7 +100,7 @@ scale-level DF had been uniform across respondents (i.e., always favoring the
 focal group).}
   \item{UETSDN}{Identical to UETSDS but computed using a normal distribution.}
   \item{Test D-Max}{Maximum expected test score differences in the sample.}
-  \item{ETSSD}{Expected Test Score Standardized Difference. Cohen's D for expected
+  \item{ETSSD}{Expected Test Score Standardized Difference. Cohen's d for expected
 test scores.}
 }
 }

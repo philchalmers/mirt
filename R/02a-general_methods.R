@@ -270,10 +270,10 @@ Deriv.mix <- function(x, estHess=FALSE){
 # global S3 methods
 
 
-#' Print generic for customized data.frame console output
+#' Print data.frame output from mirt
 #'
-#' Provides a nicer output for most printed \code{data.frame} objects
-#' defined by functions in \code{mirt}.
+#' Prints the \code{data.frame} objects returned by functions in \code{mirt} with
+#' tidier, rounded output.
 #'
 #' @method print mirt_df
 #' @param x object of class \code{'mirt_df'}
@@ -299,10 +299,10 @@ print.mirt_df <- function(x, digits = 3, ...){
     }
 }
 
-#' Print generic for customized matrix console output
+#' Print matrix output from mirt
 #'
-#' Provides a nicer output for most printed \code{matrix}
-#' objects defined by functions in \code{mirt}.
+#' Prints the \code{matrix} objects returned by functions in \code{mirt} with
+#' tidier, rounded output.
 #'
 #' @method print mirt_matrix
 #' @param x object of class \code{'mirt_matrix'}
@@ -329,10 +329,10 @@ print.matrix <- function(x, ...){
     invisible(NULL)
 }
 
-#' Head generic for customized matrix console output
+#' Show the first rows of matrix output from mirt
 #'
-#' Provides a nicer output for most printed \code{matrix}
-#' objects defined by functions in \code{mirt}.
+#' Prints the first few rows of the \code{matrix} objects returned by functions
+#' in \code{mirt}, with rounded output.
 #'
 #' @method head mirt_matrix
 #' @param x object of class \code{'mirt_matrix'}
@@ -346,10 +346,10 @@ head.mirt_matrix <- function(x, digits = 3, ...){
     head(x, ...)
 }
 
-#' Tail generic for customized matrix console output
+#' Show the last rows of matrix output from mirt
 #'
-#' Provides a nicer output for most printed \code{matrix}
-#' objects defined by functions in \code{mirt}.
+#' Prints the last few rows of the \code{matrix} objects returned by functions
+#' in \code{mirt}, with rounded output.
 #'
 #' @method tail mirt_matrix
 #' @param x object of class \code{'mirt_matrix'}
@@ -363,10 +363,10 @@ tail.mirt_matrix <- function(x, digits = 3, ...){
     tail(x, ...)
 }
 
-#' Print generic for customized list console output
+#' Print list output from mirt
 #'
-#' Provides a nicer output for most printed \code{list} objects
-#' defined by functions in \code{mirt}.
+#' Prints the \code{list} objects returned by functions in \code{mirt} with
+#' tidier, rounded output.
 #'
 #' @method print mirt_list
 #' @param x object of class \code{'mirt_list'}

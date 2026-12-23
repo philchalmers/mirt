@@ -1,12 +1,13 @@
-#' Convert an estimated mirt model to a data.frame
+#' Convert an estimated model to a table of parameters
 #'
-#' Given an estimated model from any of mirt's model fitting functions this function will convert
-#' the model parameters into the design data frame of starting values and other parameter
-#' characteristics (similar to using the \code{pars = 'values'} for obtaining starting values).
-#'
+#' Returns a data.frame listing every parameter in a fitted model, including its number, current
+#' value, bounds, prior distribution, and whether it was freely estimated. This
+#' has the same structure as the table of starting values obtained with \code{pars = 'values'}, so it
+#' can be modified and passed to the \code{pars} input when fitting a new model. It is also useful for
+#' looking up parameter numbers (\code{parnum}).
 #'
 #' @aliases mod2values
-#' @param x an estimated model x from the mirt package
+#' @param x an estimated model from the mirt package
 #' @return a \code{data.frame} (of class \code{'mirt_values'}) with one row per parameter. The
 #'   parameter names are in the \code{parname} column, which was called \code{name} in earlier
 #'   versions of \code{mirt}; \code{name} still works as a deprecated alias

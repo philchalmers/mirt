@@ -1,20 +1,22 @@
-#' Lagrange test for freeing parameters
+#' Test whether fixed or constrained parameters should be freed
 #'
-#' Lagrange (i.e., score) test to test whether parameters should be freed from a
-#' more constrained baseline model. Not available for projective IRT models from
+#' Performs a Lagrange multiplier (i.e., score) test, which evaluates whether a model would fit
+#' significantly better if one or more of its fixed or constrained parameters were freely estimated.
+#' An advantage of this test is that the less constrained model does not need to be fitted.
+#'
+#' Not available for projective IRT models from
 #' \code{\link{pirt}}, as these are not fitted by maximizing the likelihood of the observed
 #' data; use \code{\link{wald}} instead.
 #'
 #' @param mod an estimated model
-#' @param parnum a vector, or list of vectors, containing one or more parameter
-#'   locations/sets of locations to be tested.
-#'   See objects returned from \code{\link{mod2values}} for the locations. Parameters that are
+#' @param parnum a vector, or list of vectors, containing the numbers of the parameter(s) to be
+#'   tested. When a list is supplied each element is tested separately.
+#'   See objects returned from \code{\link{mod2values}} for the parameter numbers. Parameters that are
 #'   constrained to be equal are released from their equality set; if every member of a set is
 #'   listed then the degrees of freedom are reduced by 1
 #' @param SE.type type of information matrix estimator to use. See \code{\link{mirt}} for
 #'   further details
-#' @param type type of numerical algorithm passed to \code{\link{numerical_deriv}} to
-#'   obtain the gradient terms
+#' @param type type of numerical derivative to use (see \code{\link{numerical_deriv}})
 #' @param ... additional arguments to pass to \code{\link{mirt}}
 #'
 #' @seealso \code{\link{wald}}

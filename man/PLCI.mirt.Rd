@@ -2,7 +2,7 @@
 % Please edit documentation in R/PLCI.mirt.R
 \name{PLCI.mirt}
 \alias{PLCI.mirt}
-\title{Compute profiled-likelihood (or posterior) confidence intervals}
+\title{Profile-likelihood confidence intervals}
 \usage{
 PLCI.mirt(
   mod,
@@ -21,27 +21,26 @@ PLCI.mirt(
 \arguments{
 \item{mod}{a converged mirt model}
 
-\item{parnum}{a numeric vector indicating which parameters to estimate.
+\item{parnum}{a numeric vector indicating which parameters to compute intervals for.
 Use \code{\link{mod2values}} to determine parameter numbers. If \code{NULL}, all possible
 parameters are used}
 
-\item{alpha}{two-tailed alpha critical level}
+\item{alpha}{two-tailed alpha critical level (e.g., .05 gives 95 percent confidence intervals)}
 
-\item{search_bound}{logical; use a fixed grid of values around the ML estimate to
-determine more suitable optimization bounds? Using this has much better behaviour
-than setting fixed upper/lower bound values and searching from more extreme ends}
+\item{search_bound}{logical; first search a grid of values around the estimate to locate where
+each limit is? This generally works much better than searching between fixed upper and
+lower bounds}
 
-\item{step}{magnitude of steps used when \code{search_bound} is \code{TRUE}.
-Smaller values create more points to search a suitable bound for (up to the
-lower bound value visible with \code{\link{mod2values}}). When upper/lower bounds are detected
-this value will be adjusted accordingly}
+\item{step}{size of the steps used when \code{search_bound} is \code{TRUE}.
+Smaller values search in finer detail. The value is adjusted when the
+parameter has upper/lower bounds (see \code{\link{mod2values}})}
 
 \item{lower}{logical; search for the lower CI?}
 
 \item{upper}{logical; search for the upper CI?}
 
-\item{inf2val}{a numeric used to change parameter bounds which are infinity to a finite number.
-Decreasing this too much may not allow a suitable bound to be located. Default is 30}
+\item{inf2val}{a finite number that replaces any infinite parameter bounds during the search.
+Decreasing this too much may not allow a suitable limit to be located. Default is 30}
 
 \item{NealeMiller}{logical; use the Neale and Miller (1997) approximation? Default is \code{FALSE}}
 
@@ -50,9 +49,14 @@ Decreasing this too much may not allow a suitable bound to be located. Default i
 \item{...}{additional arguments to pass to the estimation functions}
 }
 \description{
-Computes profiled-likelihood based confidence intervals. Supports the inclusion of
-equality constraints. Object returns the confidence intervals
-and whether the respective interval could be found. Not available for projective IRT
+Computes confidence intervals for the model parameters by finding how far each parameter can move
+away from its estimate before the model fits significantly worse. Unlike the usual
+intervals based on standard errors, these do not need to be symmetric around the estimate, and are
+often more accurate, particularly in smaller samples. However, they take longer to compute.
+}
+\details{
+The output contains the confidence intervals, and indicates whether each limit could be found.
+Models with equality constraints are supported. Not available for projective IRT
 models from \code{\link{pirt}}, as these are not fitted by maximizing the likelihood of the
 observed data; use the Wald-based intervals from \code{\link{coef-method}} instead.
 }

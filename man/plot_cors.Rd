@@ -2,7 +2,7 @@
 % Please edit documentation in R/empirical_plot.R
 \name{plot_cors}
 \alias{plot_cors}
-\title{Correlation matrix plot}
+\title{Plot a correlation matrix}
 \usage{
 plot_cors(
   r,
@@ -122,5 +122,6 @@ only used to draw significance stars on every cell}
 \item{...}{passed on to \code{lattice::levelplot()}}
 }
 \description{
-Heatmap version of correlation matrix to visualize bivariate correlations.
+Draws a correlation matrix as a heatmap, making it easier to spot patterns among many variables.
+Other matrices, such as factor loadings, can be plotted as well (see \code{symmetric}).
 }

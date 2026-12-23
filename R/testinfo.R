@@ -1,17 +1,20 @@
-#' Function to calculate test information
+#' Test information
 #'
-#' Given an estimated model compute the test information.
+#' Computes how much information a test, or a selection of its items, provides at different latent
+#' trait values. Higher information means that people at that trait level are measured more
+#' precisely; the associated standard error is \code{1/sqrt(information)}.
 #'
 #' @aliases testinfo
 #' @param x an object of class 'SingleGroupClass', or an object of class 'MultipleGroupClass' if a suitable
-#'   \code{group} input were supplied
+#'   \code{group} input is supplied
 #' @param Theta a matrix of latent trait values
-#' @param degrees a vector of angles in degrees that are between 0 and 90.
+#' @param degrees a vector of angles in degrees that are between 0 and 90, indicating the direction in
+#'   the latent trait space in which the information is computed.
 #'   Only applicable when the input object is multidimensional
-#' @param individual logical; return a data.frame of information traceline for each item?
-#' @param which.items an integer vector indicating which items to include in the expected information function.
+#' @param individual logical; return a data.frame with the information for each item?
+#' @param which.items an integer vector indicating which items to include.
 #'   Default uses all possible items
-#' @param group group argument to pass to \code{\link{extract.group}} function. Required when the input object is
+#' @param group the group to use, passed to \code{\link{extract.group}}. Required when the input object is
 #'   a multiple-group model
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}

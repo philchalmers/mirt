@@ -1,17 +1,16 @@
-#' Function to calculate probability trace lines
+#' Response category probabilities (trace lines)
 #'
-#' Given an internal mirt object extracted from an estimated model, or the
-#' single-group estimated model itself, compute the probability trace
-#' lines for all categories.
+#' Computes the probability of selecting each response category at different latent trait values,
+#' for a single item or for all items in a fitted model. These are the values displayed in
+#' trace line plots (see \code{\link{itemplot}}).
 #'
 #' @aliases probtrace
-#' @param x either an extracted internal mirt object containing item information
-#'   (see \code{\link{extract.item}}) or an estimated model returned by
+#' @param x either an item obtained with \code{\link{extract.item}} or an estimated model returned by
 #'   \code{\link{mirt}}, \code{\link{bfactor}}, \code{\link{multipleGroup}}, or
 #'   \code{\link{mdirt}}. Models from \code{\link{mixedmirt}} are not supported
 #' @param Theta a vector (unidimensional) or matrix (unidimensional/multidimensional) of
-#'   latent trait values. For \code{mdirt} models this defaults to the latent class
-#'   design matrix stored in the model
+#'   latent trait values. For \code{mdirt} models this defaults to the latent classes
+#'   stored in the model
 #' @return a matrix of category probabilities with one column per item category.
 #'   For multiple-group and mixture models a named list of these matrices is returned,
 #'   one per group (or latent class)

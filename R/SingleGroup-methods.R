@@ -1,6 +1,7 @@
-#' Print the model objects
+#' Print a fitted model
 #'
-#' Print model object summaries to the console.
+#' Prints a short summary of a fitted model to the console, including how it was
+#' estimated, whether it converged, and its overall fit statistics.
 #'
 #' @param x an object of class \code{SingleGroupClass},
 #'   \code{MultipleGroupClass}, or \code{MixedClass}
@@ -99,9 +100,10 @@ setMethod(
     }
 )
 
-#' Show model object
+#' Show a fitted model
 #'
-#' Print model object summaries to the console.
+#' Prints a short summary of a fitted model to the console, including how it was
+#' estimated, whether it converged, and its overall fit statistics.
 #'
 #' @param object an object of class \code{SingleGroupClass},
 #'   \code{MultipleGroupClass}, or \code{MixedClass}
@@ -129,22 +131,26 @@ setMethod(
     }
 )
 
-#' Summary of model object
+#' Standardized factor loadings
 #'
-#' Transforms coefficients into a standardized factor loading's metric. For \code{MixedClass} objects,
-#' the fixed and random coefficients are printed. Note that while the output to the console is rounded
-#' to three digits, the returned list of objects is not. For simulations, use
-#' \code{output <- summary(mod, verbose = FALSE)} to suppress the console messages.
+#' Displays the results in the style of a factor analysis, by converting the slopes to standardized
+#' factor loadings. The communalities (\code{h2}) and the correlations between the factors are also
+#' included. For exploratory models a rotation is applied to make the
+#' loadings easier to interpret. For \code{MixedClass} objects, the fixed and random coefficients are
+#' printed instead.
+#'
+#' The values printed to the console are rounded, while those in the returned list are not. Use
+#' \code{output <- summary(mod, verbose = FALSE)} to store the results without printing them (e.g.,
+#' for simulations).
 #'
 #' @param object an object of class \code{SingleGroupClass},
 #'   \code{MultipleGroupClass}, or \code{MixedClass}
 #' @param SE logical; include the standard errors for the
-#'   standardized loadings? Requires the initial model to have included
-#'   and estimated of the asymptotic covariance matrix (via, for instance,
-#'   \code{mirt(..., SE = TRUE)}). If \code{TRUE} SEs are computed using the
-#'   delta method
+#'   standardized loadings? Requires that the model was fitted with \code{SE = TRUE}
 #' @param rotate a string indicating which rotation to use for exploratory models, primarily
-#'   from the \code{GPArotation} package (see documentation therein).
+#'   from the \code{GPArotation} package (see documentation therein). Oblique rotations, such as
+#'   \code{'oblimin'}, allow the factors to correlate, while orthogonal rotations, such as
+#'   \code{'varimax'}, do not.
 #'
 #'   Rotations currently supported are: \code{'promax'}, \code{'oblimin'}, \code{'varimax'},
 #'   \code{'quartimin'}, \code{'targetT'}, \code{'targetQ'}, \code{'pstT'}, \code{'pstQ'},
@@ -154,11 +160,10 @@ setMethod(
 #'   \code{'infomaxQ'}, \code{'mccammon'}, \code{'bifactorT'}, \code{'bifactorQ'}.
 #'
 #'   For models that are not exploratory this input will automatically be set to \code{'none'}
-#' @param Target a dummy variable matrix indicting a target rotation pattern. This is required for
+#' @param Target a matrix indicating a target rotation pattern. This is required for
 #'   rotations such as \code{'targetT'}, \code{'targetQ'}, \code{'pstT'}, and \code{'pstQ'}
-#' @param suppress a numeric value indicating which (possibly rotated) factor
-#'   loadings should be suppressed. Typical values are around .3 in most
-#'   statistical software. Default is 0 for no suppression
+#' @param suppress hide loadings that are smaller than this value (in absolute value), which makes the
+#'   output easier to read. Typical values are around .3. Default is 0 for no suppression
 #' @param suppress.cor same as \code{suppress}, but for the correlation matrix
 #'   output
 #' @param verbose logical; allow information to be printed to the console?
@@ -266,35 +271,37 @@ setMethod(
     }
 )
 
-#' Extract raw coefs from model object
+#' Extract the model parameters
 #'
-#' Return a list (or data.frame) of raw item and group level coefficients. Note that while
-#' the output to the console is rounded to three digits, the returned list of objects is not.
-#' Hence, elements from \code{cfs <- coef(mod); cfs[[1]]} will contain the non-rounded results (useful
-#' for simulations).
+#' Returns the estimated item parameters, along with the means and covariances of the latent traits. If
+#' the model was fitted with \code{SE = TRUE} then confidence intervals (or standard errors; see
+#' \code{printSE}) are included as well.
+#'
+#' By default a list with one element per item is returned. Use \code{simplify = TRUE} for a
+#' more compact table with one row per item, and \code{IRTpars = TRUE} to obtain the traditional
+#' discrimination and difficulty parameters instead of mirt's slopes and intercepts.
+#'
+#' The values printed to the console are rounded, while those in the returned object are not (e.g.,
+#' \code{cfs <- coef(mod); cfs[[1]]}).
 #'
 #' @param object an object of class \code{SingleGroupClass},
 #'   \code{MultipleGroupClass}, or \code{MixedClass}
-#' @param CI the amount of converged used to compute confidence intervals; default is
+#' @param CI the width of the confidence intervals; default is .95 for
 #'   95 percent confidence intervals
 #' @param IRTpars logical; convert slope intercept parameters into traditional IRT parameters?
 #'   Only applicable to unidimensional models or models with simple structure (i.e., only one non-zero slope).
-#'   If a suitable ACOV estimate was computed in the fitted
-#'   model, and \code{printSE = FALSE}, then suitable CIs will be included based on the delta
-#'   method (where applicable)
+#'   Confidence intervals (or standard errors) are included if the model was
+#'   fitted with \code{SE = TRUE}, and are computed using the delta method where applicable
 #' @param rotate see \code{summary} method for details. The default rotation is \code{'none'}
-#' @param Target a dummy variable matrix indicting a target rotation pattern
-#' @param printSE logical; print the standard errors instead of the confidence intervals? When
-#'   \code{IRTpars = TRUE} then the delta method will be used to compute the associated standard errors
-#'   from mirt's default slope-intercept form
+#' @param Target a matrix indicating a target rotation pattern
+#' @param printSE logical; print the standard errors instead of the confidence intervals?
 #' @param as.data.frame logical; convert list output to a data.frame instead?
-#' @param simplify logical; if all items have the same parameter names (indicating they are
-#'   of the same class) then they are collapsed to a matrix, and a list of length 2 is returned
-#'   containing a matrix of item parameters and group-level estimates
-#' @param unique return the vector of uniquely estimated parameters
+#' @param simplify logical; collapse the item parameters into a single matrix? Returns a list
+#'   containing a matrix of item parameters and the group-level estimates
+#' @param unique logical; return the vector of uniquely estimated parameters?
 #' @param verbose logical; allow information to be printed to the console?
 #' @param rawug logical; return the untransformed internal g and u parameters?
-#'   If \code{FALSE}, g and u's are converted with the original format along with delta standard errors
+#'   If \code{FALSE}, these are returned as probabilities, along with delta method standard errors
 #' @param ... additional arguments to be passed
 #'
 #' @name coef-method
@@ -485,14 +492,14 @@ setMethod(
     }
 )
 
-#' Compare nested models with likelihood-based statistics
+#' Compare the fit of models
 #'
-#' Compare nested models using likelihood ratio test (X2), Akaike Information Criterion (AIC),
-#' Bayesian Information Criterion (BIC),
-#' Sample-Size Adjusted BIC (SABIC), and Hannan-Quinn (HQ) Criterion.
-#' When given a sequence of objects, \code{anova} tests the models against one another
-#' in the order specified. Note that the \code{object} inputs should be ordered in terms
-#' of most constrained model to least constrained.
+#' Compares two or more fitted models. For nested models, a likelihood ratio test (X2)
+#' indicates whether the more complex model fits significantly better. Information criteria (AIC,
+#' SABIC, HQ, and BIC) are also reported, where lower values indicate a better balance between
+#' fit and complexity. The models should be fitted to the same data, and be given in order
+#' from the most constrained to the least constrained. If a single model is supplied then only its
+#' fit information is returned.
 #'
 #' Not available for projective IRT models from \code{\link{pirt}}, as these are fitted to
 #' projected expected counts rather than by maximizing the likelihood of the observed data, and
@@ -503,10 +510,10 @@ setMethod(
 #' @param object2 a second model estimated from any of the mirt package estimation methods
 #' @param ... additional less constrained model objects to be compared
 #'   sequentially to the previous model
-#' @param bounded logical; are the two models comparing a bounded parameter (e.g., comparing a single
-#'   2PL and 3PL model with 1 df)? If \code{TRUE} then a 50:50 mix of chi-squared distributions
-#'   is used to obtain the p-value
-#' @param mix proportion of chi-squared mixtures. Default is 0.5
+#' @param bounded logical; does the simpler model fix a parameter at its lowest or highest possible
+#'   value (e.g., comparing a single 2PL and 3PL model with 1 df)? If \code{TRUE} then a mixture of
+#'   chi-squared distributions is used to obtain a more accurate p-value
+#' @param mix proportion used in the chi-squared mixture when \code{bounded = TRUE}. Default is 0.5
 #' @param frame (internal parameter not for standard use)
 #' @param verbose (deprecated argument)
 #'
@@ -641,24 +648,30 @@ setMethod(
 
 #' Compute model residuals
 #'
-#' Return model implied residuals for linear dependencies between items or at the person level.
-#' If the latent trait density was approximated (e.g., Davidian curves, Empirical histograms, etc)
-#' then passing \code{use_dentype_estimate = TRUE} will use the internally saved quadrature and
-#' density components (where applicable).
+#' Locates where a fitted model does not describe the data well. By default, this examines whether any
+#' pairs of items are more strongly related to each other than the model predicts (local dependence),
+#' which may indicate, for example, that items have similar content or that another
+#' factor is needed. Residuals for each response pattern are also available.
+#'
+#' If the shape of the latent trait distribution was estimated (e.g., using Davidian curves or
+#' empirical histograms), pass \code{use_dentype_estimate = TRUE} to use this estimate in the
+#' computations (where applicable).
 #'
 #' @param object an object of class \code{SingleGroupClass},
 #'   \code{MultipleGroupClass}, or \code{DiscreteClass}. Bifactor models are automatically
 #'   detected and utilized for better accuracy. Latent regression models and
 #'   \code{MixtureClass} objects are not currently supported, and
 #'   \code{type = 'Q3'} is not available for \code{DiscreteClass} objects
-#' @param type type of residuals to be displayed.
-#'   Can be either \code{'LD'} or \code{'LDG2'} for a local dependence matrix based on the
-#'   X2 or G2 statistics (Chen & Thissen, 1997), \code{'Q3'} for the statistic proposed by
-#'   Yen (1984), \code{'JSI'} for the jack-knife statistic proposed Edwards et al. (2018),
-#'   \code{'exp'} for the expected values for the frequencies of every response pattern,
-#'   and \code{'expfull'} for the expected values for every theoretically observable response pattern.
+#' @param type type of residuals to be displayed. The following describe the dependence between each
+#'   pair of items: \code{'LD'} (default) or \code{'LDG2'} for a local dependence matrix based on the
+#'   X2 or G2 statistics (Chen & Thissen, 1997), \code{'Q3'} for the correlation between the residuals
+#'   (Yen, 1984), and \code{'JSI'} for the jack-knife slope index (Edwards et al., 2018).
 #'   For the 'LD' and 'LDG2' types, the upper diagonal elements represent the standardized
-#'   residuals in the form of signed Cramers V coefficients
+#'   residuals in the form of signed Cramers V coefficients.
+#'
+#'   The remaining types compare the observed and expected frequencies of the response patterns:
+#'   \code{'exp'} for every observed response pattern,
+#'   and \code{'expfull'} for every response pattern that is theoretically possible
 #' @param tables logical; for LD type, return the observed, expected, and standardized residual
 #'   tables for each item combination?
 #' @param df.p logical; print the degrees of freedom and p-values?
@@ -666,26 +679,26 @@ setMethod(
 #'   z-ratios instead using the transformation \eqn{z=\sqrt{2 * \chi^2} - \sqrt{2 * df - 1}}?
 #' @param full.scores logical; compute relevant statistics
 #'  for each subject in the original data?
-#' @param printvalue a numeric value to be specified when using the \code{res='exp'}
+#' @param printvalue a numeric value to be specified when using the \code{type = 'exp'}
 #'   option. Only prints patterns that have standardized residuals greater than
 #'   \code{abs(printvalue)}. The default (NULL) prints all response patterns
 #' @param verbose logical; allow information to be printed to the console?
-#' @param Theta a matrix of factor scores used for statistics that require empirical estimates (i.e., Q3).
+#' @param Theta a matrix of factor scores used for statistics that require trait estimates (i.e., Q3).
 #'   If supplied, arguments typically passed to \code{fscores()} will be ignored and these values will
 #'   be used instead
 #' @param theta_lim range for the integration grid
 #' @param p.adjust method to use for adjusting all p-values (see \code{\link{p.adjust}}
 #'   for available options). Default is \code{'none'}
-#' @param fold logical; apply the sum 'folding' described by Edwards et al. (2018) for the JSI statistic?
+#' @param fold logical; apply the 'folding' described by Edwards et al. (2018) for the JSI statistic,
+#'   so that a single value is given for each pair of items?
 #' @param quadpts number of quadrature nodes to use. The default is extracted from model (if available)
 #'   or generated automatically if not available
 #' @param QMC logical; use quasi-Monte Carlo integration? If \code{quadpts} is omitted the
 #'   default number of nodes is 5000
 #' @param QMC.type see \code{\link{mirt}} for details
-#' @param suppress a numeric value indicating which parameter local dependency combinations
-#'   to flag as being too high (for LD, LDG2, and Q3 the standardize correlations are used; for
-#'   JSI, the z-ratios are used). Absolute values for the standardized estimates greater than
-#'   this value will be returned, while all values less than this value will be set to missing
+#' @param suppress a numeric value used to highlight the pairs of items with the largest residuals.
+#'   Values that are smaller than this (in absolute value) will be set to missing. The standardized
+#'   values are used for LD, LDG2, and Q3, and the z-ratios for JSI
 #' @param upper logical; which portion of the matrix (upper versus lower triangle)
 #'   should the \code{suppress} argument be applied to?
 #' @param technical list of technical arguments when models are re-estimated (see \code{\link{mirt}}
@@ -1071,9 +1084,12 @@ setMethod(
     }
 )
 
-#' Plot various test-implied functions from models
+#' Plot test-level functions of a fitted model
 #'
-#' Plot various test implied response functions from models estimated in the mirt package.
+#' Draws plots that show how the whole test behaves across the latent trait, such as the expected total
+#' score, the test information, standard errors, and reliability, as well as the
+#' response curves of all items at once. To examine a single item in more detail see
+#' \code{\link{itemplot}}.
 #'
 #' @param x an object of class \code{SingleGroupClass},
 #'   \code{MultipleGroupClass}, \code{MixtureClass}, or \code{DiscreteClass}.
@@ -1084,21 +1100,21 @@ setMethod(
 #'   or number of latent dimensions; see the Details section for which
 #'   types are available for each class. Can be
 #'   \describe{
+#'     \item{\code{'score'}}{expected total score}
 #'     \item{\code{'info'}}{test information function}
-#'     \item{\code{'rxx'}}{for the reliability function}
-#'     \item{\code{'infocontour'}}{for the test information contours}
-#'     \item{\code{'SE'}}{for the test standard error function}
-#'     \item{\code{'infotrace'}}{item information traceline plots}
+#'     \item{\code{'SE'}}{test standard error function}
 #'     \item{\code{'infoSE'}}{a combined test information and standard error plot}
-#'     \item{\code{'trace'}}{item probability traceline plots}
-#'     \item{\code{'itemscore'}}{item scoring traceline plots}
-#'     \item{\code{'score'}}{expected total score surface}
+#'     \item{\code{'rxx'}}{reliability function}
+#'     \item{\code{'trace'}}{probability of each response category, for each item}
+#'     \item{\code{'itemscore'}}{expected score for each item}
+#'     \item{\code{'infotrace'}}{information function for each item}
+#'     \item{\code{'infocontour'}}{test information contour plot}
 #'     \item{\code{'scorecontour'}}{expected total score contour plot}
 #'     \item{\code{'SEcontour'}}{test standard error contour plot}
 #'     \item{\code{'posteriorTheta'}}{posterior for the latent trait distribution}
 #'     \item{\code{'gen.difficulty'}}{plots items by generalized difficulty estimates
 #'       (see \code{\link{gen.difficulty}})}
-#'     \item{\code{'EAPsum'}}{compares sum-scores to the expected values based
+#'     \item{\code{'EAPsum'}}{compares the observed total scores to their expected values, based
 #'       on the EAP for sum-scores method (see \code{\link{fscores}})}
 #'     \item{\code{'RE'}}{relative efficiency of each group's test information
 #'       function compared to the first group (\code{MultipleGroupClass} objects only)}
@@ -1120,19 +1136,19 @@ setMethod(
 #'   for multiple-group objects are available. If \code{TRUE}, the
 #'   functions are combined into a single curve weighted by the
 #'   estimated mixing proportions
-#' @param drop2 logical; where appropriate, for dichotomous response items drop the lowest category
-#'   and provide information pertaining only to the second response option?
-#' @param degrees numeric value ranging from 0 to 90 used in \code{plot} to compute angle
-#'   for information-based plots with respect to the first dimension.
+#' @param drop2 logical; for dichotomous items, only plot the curve for the second (e.g., correct)
+#'   response category? The curve for the first category is redundant as the two sum to 1
+#' @param degrees numeric value ranging from 0 to 90 indicating the direction, relative to the first
+#'   dimension, in which the information is computed for multidimensional models.
 #'   If a vector is used then a bubble plot is created with the summed information
 #'   across the angles specified (e.g., \code{degrees = seq(0, 90, by=10)})
 #' @param theta_lim lower and upper limits of the latent trait (theta) to be evaluated, and is
 #'   used in conjunction with \code{npts}
-#' @param npts number of quadrature points to be used for plotting features.
+#' @param npts number of points used to draw the plot.
 #'   Larger values make plots look smoother
-#' @param MI a single number indicating how many imputations to draw to form bootstrapped confidence
-#'   intervals for the selected test statistic. If greater than 0 a plot will be drawn with a shaded
-#'   region for the interval
+#' @param MI number of plausible parameter sets to draw when adding confidence intervals to the plot.
+#'   If greater than 0 the interval is drawn as a shaded region. Requires that the model
+#'   was fitted with \code{SE = TRUE}
 #' @param CI a number from 0 to 1 indicating the confidence interval to select when MI input is
 #'   used. Default uses the 95\% confidence (CI = .95)
 #' @param rot allows rotation of the 3D graphics
@@ -2118,16 +2134,15 @@ mirt2traditional <- function(x, vcov, nfact){
     x
 }
 
-#' Convert traditional IRT metric into slope-intercept form used in mirt
+#' Convert traditional IRT parameters to slope-intercept form
 #'
-#' This is a helper function for users who have previously available traditional/classical
-#' IRT parameters and want to know the equivalent slope-intercept translation used in \code{mirt}.
-#' Note that this function assumes that the supplied models are unidimensional by definition (i.e.,
-#' will have only one slope/discrimination) and in the logistic metric (i.e., logistic-ogive
-#' scaling coefficient D=1). If there is no supported slope-intercept transformation
-#' available then the original vector of parameters will be returned by default.
+#' Converts discrimination and difficulty parameters, such as those reported in
+#' textbooks or by other software, to the slopes and intercepts used in \code{mirt}. The model must be
+#' unidimensional and in the logistic metric (i.e., with the scaling coefficient D=1). If
+#' the conversion is not supported for the type of item then the original parameters are returned.
 #'
-#' Supported class transformations for the \code{cls} input are:
+#' The item types supported in the \code{cls} input, and the order in which their parameters must be
+#' given, are:
 #'
 #' \describe{
 #'   \item{Rasch, 2PL, 3PL, 3PLu, 4PL}{
@@ -2220,9 +2235,11 @@ traditional2mirt <- function(x, cls, ncat){
     par
 }
 
-#' Extract parameter variance covariance matrix
+#' Covariance matrix of the parameter estimates
 #'
-#' Extract parameter variance covariance matrix
+#' Returns the estimated covariance matrix of the freely estimated parameters. The square roots of the
+#' diagonal elements are the standard errors. Requires that the model was
+#' fitted with \code{SE = TRUE}.
 #'
 #' @param object an object of class \code{SingleGroupClass},
 #'   \code{MultipleGroupClass}, or \code{MixedClass}
@@ -2251,9 +2268,9 @@ setMethod(
     }
 )
 
-#' Extract log-likelihood
+#' Extract the log-likelihood
 #'
-#' Extract the observed-data log-likelihood.
+#' Returns the log-likelihood of a fitted model, evaluated at the parameter estimates.
 #'
 #' @param object an object of class \code{SingleGroupClass},
 #'   \code{MultipleGroupClass}, or \code{MixedClass}

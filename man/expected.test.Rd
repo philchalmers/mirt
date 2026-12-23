@@ -2,7 +2,7 @@
 % Please edit documentation in R/expected.test.R
 \name{expected.test}
 \alias{expected.test}
-\title{Function to calculate expected test score}
+\title{Expected test score}
 \usage{
 expected.test(
   x,
@@ -19,24 +19,25 @@ expected.test(
 
 \item{Theta}{a matrix of latent trait values (if a vector is supplied, will be coerced to a matrix with one column)}
 
-\item{group}{a number or character signifying which group the item should be extracted from.
+\item{group}{a number or character string indicating which group to use.
 Required for multiple-group models; for mixture models a number indicating the
 latent class}
 
-\item{mins}{logical; include the minimum value constants in the dataset. If FALSE, the
-expected values for each item are determined from the scoring 0:(ncat-1)}
+\item{mins}{logical; include the lowest category value of each item, so that the scores are on the
+same scale as the data? If FALSE, each item is scored from 0 to the number of categories minus 1}
 
-\item{individual}{logical; return tracelines for individual items?}
+\item{individual}{logical; return the expected scores for each item instead of the total?}
 
 \item{which.items}{an integer vector indicating which items to include in the expected test score. Default
-uses all possible items}
+uses all items}
 
-\item{probs.only}{logical; return the probability for each category instead of
-traceline score functions? Only useful when \code{individual=TRUE}}
+\item{probs.only}{logical; return the probability of each category instead of
+the expected scores? Only useful when \code{individual=TRUE}}
 }
 \description{
-Given an estimated model compute the expected test score. Returns the expected values in the
-same form as the data used to estimate the model.
+Computes the average total score that people with given latent trait values are expected to
+obtain on the test, according to the fitted model. The scores are on the same scale as the total
+scores in the original data.
 }
 \examples{
 

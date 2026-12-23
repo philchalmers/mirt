@@ -2,7 +2,7 @@
 % Please edit documentation in R/SIBTEST.R
 \name{SIBTEST}
 \alias{SIBTEST}
-\title{(Generalized) Simultaneous Item Bias Test (SIBTEST)}
+\title{Simultaneous item bias test (SIBTEST)}
 \usage{
 SIBTEST(
   dat,
@@ -39,93 +39,88 @@ bundle test (DBF); including all non-matched items will perform DTF.
 If missing, a simultaneous test using all the items not listed in match_set
 will be used (i.e., DTF)}
 
-\item{match_set}{an integer vector indicating which items to use as the items which are matched
-(i.e., contain no DIF). These are analogous to 'anchor' items in the likelihood method to locate
+\item{match_set}{an integer vector indicating which items are used to match the groups. These
+should be free of DIF, and are analogous to 'anchor' items in the likelihood method to locate
 DIF. If missing, all items other than the items found in the \code{suspect_set} will be used}
 
 \item{focal_name}{name of the focal group; e.g., \code{'focal'}. If not specified then one will be
 selected automatically using \code{unique(group)[2]}}
 
 \item{guess_correction}{a vector of numbers from 0 to 1 indicating how much to correct the items
-for guessing. It's length should be the same as ncol(dat)}
+for guessing. Its length should be the same as \code{ncol(dat)}}
 
-\item{Jmin}{the minimum number of observations required when splitting the data into focal and
-reference groups conditioned on the matched set}
+\item{Jmin}{the minimum number of observations required in each group at a given matched score.
+Scores with fewer observations are not used}
 
 \item{na.rm}{logical; remove rows in \code{dat} with any missing values? If \code{TRUE},
 rows with missing data will be removed, as well as the corresponding elements in the \code{group}
 input}
 
-\item{randomize}{logical; perform the crossing test for non-compensatory bias
+\item{randomize}{logical; perform the crossing test
 using Li and Stout's (1996) permutation approach? Default is \code{FALSE}, which uses the
-ad-hoc mixed degrees of freedom method suggested by Chalmers (2018)}
+mixed degrees of freedom method suggested by Chalmers (2018)}
 
-\item{C}{a contrast matrix to use for pooled testing with more than two groups. Default uses an
-effects coding approach, where the last group (last column of the matrix) is treated as the reference
-group, and each column is associated with the respective name via \code{unique(group)} (i.e., the first
-column is the coefficient for \code{unique(group)[1]}, second column for \code{unique(group)[2]}, and
-so on)}
+\item{C}{a contrast matrix defining which groups are compared when there are more than two groups.
+Each column corresponds to a group, in the order of \code{unique(group)}, and each row to a
+comparison. The default compares the first group with each of the other groups}
 
 \item{pairwise}{logical; perform pairwise comparisons in multi-group applications?}
 
-\item{DIF}{logical; should the elements in \code{suspect_set} be treated one at a time
-to test for DIF? Use of this logical will treat all other items as part of the \code{match_set}
+\item{DIF}{logical; should the elements in \code{suspect_set} be tested one at a time
+for DIF? If so, all other items are treated as part of the \code{match_set}
 unless this input is provided explicitly. Default is \code{FALSE} to allow DBF and DTF tests}
 
-\item{p.adjust.method}{a character input dictating which \code{method} to use in \code{\link{p.adjust}}.
-when studying more than two groups. Default does not present any p-value adjustments}
+\item{p.adjust.method}{how to adjust the p-values for multiple testing (see the \code{method}
+input in \code{\link{p.adjust}}) when studying more than two groups. Default does not adjust the
+p-values}
 
 \item{permute}{number of permutations to perform when \code{randomize = TRUE}. Default is 1000}
 
-\item{pk_focal}{logical; using the group weights from the focal group instead of the total
+\item{pk_focal}{logical; weight the matched scores by the focal group instead of the total
 sample? Default is FALSE as per Shealy and Stout's recommendation}
 
-\item{correction}{logical; apply the composite correction for the difference between focal
-composite scores using the true-score regression technique? Default is \code{TRUE},
-reflecting Shealy and Stout's linear extrapolation method}
+\item{correction}{logical; correct for differences between the groups on the latent trait, using
+Shealy and Stout's regression technique? Default is \code{TRUE}}
 
-\item{remove_cross}{logical; remove the subtest information associated with the approximate
-crossing location? If TRUE this reflects the CSIBTEST definition of Li and Stout (1996);
-if FALSE, this reflects the version of CSIBTEST utilized by Chalmers (2018). Only applicable
+\item{remove_cross}{logical; remove the scores around the estimated crossing location?
+If TRUE this reflects the CSIBTEST definition of Li and Stout (1996);
+if FALSE, this reflects the version of CSIBTEST used by Chalmers (2018). Only applicable
 in two-group settings (in multi-group this is fixed to FALSE)}
 
 \item{details}{logical; return a data.frame containing the details required to compute SIBTEST?}
 
 \item{plot}{a character input indicating the type of plot to construct. Options are \code{'none'}
-(default), \code{'observed'} for the scaled focal subtest scores against the matched subtest
-scores, \code{'weights'} for the proportion weights used (i.e., the proportion of observations at
-each matched score), \code{'difference'} for the difference between the scaled focal subtest scores
-against the matched subtest scores, and \code{'wdifference'} for the conditional differences multiplied
-by each respective weight. Note that the last plot reflects the components used in SIBTEST,
-and therefore the sum of these plotted observations will equal the beta coefficient for SIBTEST}
+(default), \code{'observed'} for the (corrected) suspected item scores in each group against the
+matched scores, \code{'weights'} for the proportion of observations at
+each matched score, \code{'difference'} for the difference between the groups at each
+matched score, and \code{'wdifference'} for these differences multiplied
+by the respective weights. The values in the last plot sum to the beta coefficient for SIBTEST}
 
 \item{...}{additional plotting arguments to be passed}
 }
 \value{
-a \code{data.frame} type object containing the SIBTEST results. Note that
-  the \code{beta} coefficient for (G)CSIBTEST are reported as absolute values to
-  reflect the sum of the respective area information above and below
-  the estimated crossing locations
+a \code{data.frame} containing the SIBTEST results. The \code{beta} coefficients
+  estimate the size of the bias. For (G)CSIBTEST these are reported as absolute values, reflecting
+  the sum of the differences on both sides of the estimated crossing location
 }
 \description{
-Classical test theory approach to detecting unidirectional and bidirectional (with one
-crossing location) DIF. This family of statistics is intended for unidimensional tests,
-and applies a regression-corrected matched-total score approach to quantify the response
-bias between two or more groups. Can be used for DIF, DBF, and DTF testing with two or more
-discrete groups.
+Tests for differential functioning of items (DIF), bundles of items (DBF), or whole tests (DTF)
+between two or more groups, without fitting an IRT model. People from each group are matched on
+their total score from a set of items assumed to be free of DIF, and their scores on the
+suspected items are then compared. This approach is intended for unidimensional tests, and
+supports dichotomous and polytomous items.
 }
 \details{
-SIBTEST is similar to the Mantel-Haenszel approach for detecting DIF but uses a regression
-correction based on the KR-20/coefficient alpha reliability index to correct the observed
-differences when the latent trait distributions are not equal.
-Function supports the standard SIBTEST for dichotomous and polytomous data (compensatory) and
-supports crossing DIF testing (i.e., non-compensatory/non-uniform) using the asymptotic sampling
-distribution version of the Crossing-SIBTEST (CSIBTEST) statistic described by
-Chalmers (2018) and the permutation method described by Li and Stout (1996). This
-function also supports the multi-group generalizations (GSIBTEST and GCSIBTEST)
-proposed by Chalmers and Zheng (2023), where users may specify alternative
-contrast matrices to evaluate specific comparisons between groups as well as
-perform joint hypothesis tests.
+SIBTEST is similar to the Mantel-Haenszel approach for detecting DIF, but includes a
+correction (based on the reliability of the matching scores) for groups that
+differ on the latent trait. Two types of bias are evaluated. The standard SIBTEST detects bias that
+consistently favors one group, while the crossing version (CSIBTEST) detects bias that
+favors one group at lower scores and the other group at higher scores. The latter is tested using
+the approach described by Chalmers (2018) or the permutation method by Li and Stout (1996).
+
+For more than two groups, the generalized versions (GSIBTEST and GCSIBTEST)
+proposed by Chalmers and Zheng (2023) are used, which test all groups jointly. Specific
+comparisons between the groups can be defined with the contrast matrix \code{C}.
 }
 \examples{
 

@@ -2,34 +2,32 @@
 % Please edit documentation in R/DeltaMethod.R
 \name{DeltaMethod}
 \alias{DeltaMethod}
-\title{Numerical derivative version of delta method}
+\title{Standard errors for transformed parameters (delta method)}
 \usage{
 DeltaMethod(fn, par, acov, ...)
 }
 \arguments{
-\item{fn}{a function specifying the type of
-transformation to make for each new parameter of interest.
+\item{fn}{a function that computes the new quantity of interest from the parameters.
 Must be of the form \code{fn(par, ...)}, or more simply
 \code{fn(par)}, and return a numeric vector with one element}
 
-\item{par}{numerical vector passed to \code{fn(par)}
-(typically vector of MLEs)}
+\item{par}{numeric vector of parameter estimates passed to \code{fn(par)}
+(typically maximum-likelihood estimates)}
 
-\item{acov}{numeric matrix for the ACOV of the MLEs}
+\item{acov}{the covariance matrix of the parameter estimates (e.g., from \code{vcov()})}
 
-\item{...}{additional arguments passed to fn}
+\item{...}{additional arguments passed to \code{fn}}
 }
 \value{
-returns a list of the transformed parameters, ACOV,
-  and SEs
+a list with the transformed parameter, its sampling variance,
+  and its standard error
 }
 \description{
-Delta method using numerical derivatives
-(via \code{\link{numerical_deriv}}) for the provided function.
-Convenient when target transformation function is
-easier to automate programmatically
-instead of using explicit formula or math expressions. Can
-also be useful for checking analytic results.
+Computes the standard error of a quantity that is calculated from estimated parameters, such as
+a ratio or difference of two estimates. You supply an R function that performs the
+transformation, and the required derivatives are found numerically
+(via \code{\link{numerical_deriv}}), so no formulas need to be worked out by hand. This can also be
+useful for checking results that were derived analytically.
 }
 \examples{
 

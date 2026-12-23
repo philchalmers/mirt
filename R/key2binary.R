@@ -1,18 +1,17 @@
-#' Score a test by converting response patterns to binary data
+#' Score a multiple-choice test using an answer key
 #'
-#' The \code{key2binary} function will convert response pattern data to a
-#' dichotomous format, given a response key.
+#' Converts raw responses (e.g., the options chosen on a multiple-choice test) to correct (1) or
+#' incorrect (0), given the answer key.
 #'
 #' @param fulldata an object of class \code{data.frame}, \code{matrix}, or
 #'   \code{table} with the response patterns
-#' @param key a vector or matrix consisting of the 'correct' response to the items. Each
-#'   value/row corresponds to each column in \code{fulldata}. If the input is a matrix, multiple
-#'   scoring keys can be supplied for each item. NA values are used to indicate no scoring key (or
-#'   in the case of a matrix input, no additional scoring keys)
-#' @param score_missing logical; should missing data elements be returned as incorrect (i.e., 0)?
-#'   If \code{FALSE}, all missing data terms will be kept as missing
-#' @return Returns a numeric matrix with all the response patterns in
-#'   dichotomous format
+#' @param key a vector or matrix giving the correct response to each item. Each
+#'   value/row corresponds to each column in \code{fulldata}. If more than one response should be
+#'   scored as correct, supply a matrix with the additional responses in extra columns. Use \code{NA}
+#'   to indicate no scoring key (or, for a matrix input, no additional correct responses)
+#' @param score_missing logical; should missing responses be scored as incorrect (i.e., 0)?
+#'   If \code{FALSE}, all missing responses will be kept as missing
+#' @return a numeric matrix with the scored (0/1) responses
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
 #' @references

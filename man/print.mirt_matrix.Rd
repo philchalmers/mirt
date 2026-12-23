@@ -3,7 +3,7 @@
 \name{print.mirt_matrix}
 \alias{print.mirt_matrix}
 \alias{print.matrix}
-\title{Print generic for customized matrix console output}
+\title{Print matrix output from mirt}
 \usage{
 \method{print}{mirt_matrix}(x, digits = 3, ...)
 
@@ -17,6 +17,6 @@
 \item{...}{additional arguments passed to \code{print(...)}}
 }
 \description{
-Provides a nicer output for most printed \code{matrix}
-objects defined by functions in \code{mirt}.
+Prints the \code{matrix} objects returned by functions in \code{mirt} with
+tidier, rounded output.
 }

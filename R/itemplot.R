@@ -1,7 +1,8 @@
-#' Displays item surface and information plots
+#' Plot individual items
 #'
-#' \code{itemplot} displays various item based IRT plots, with special options for plotting items
-#' that contain several 0 slope parameters. Supports up to three dimensional models.
+#' Draws plots that show how an item behaves across the latent trait, such as the probability of
+#' each response category, the expected score, and the amount of information the item provides.
+#' Items from models with up to three dimensions can be plotted.
 #'
 #'
 #' @aliases itemplot
@@ -10,34 +11,35 @@
 #'   as groups). Input may also be a \code{list} for comparing similar item types
 #'   (e.g., 1PL vs 2PL). \code{DiscreteClass} objects are not supported
 #' @param item a single numeric value, or the item name, indicating which item to plot
-#' @param type plot type to use, information (\code{'info'}), standard errors (\code{'SE'}),
-#'   item trace lines (\code{'trace'}), cumulative probability plots to indicate thresholds
-#'   (\code{'threshold'}), information and standard errors (\code{'infoSE'}) or
+#' @param type type of plot to draw. Can be item trace lines, i.e., the probability of each category
+#'   (\code{'trace'}), cumulative probability plots to indicate thresholds
+#'   (\code{'threshold'}), expected score (\code{'score'}), information (\code{'info'}),
+#'   standard errors (\code{'SE'}), information and standard errors (\code{'infoSE'}),
 #'   information and trace lines (\code{'infotrace'}),
 #'   category and total information (\code{'infocat'}),
 #'   relative efficiency lines (\code{'RE'}),
-#'   expected score \code{'score'}, or information and trace line contours (\code{'infocontour'} and
+#'   or information and trace line contours (\code{'infocontour'} and
 #'   \code{'tracecontour'}; not supported for \code{MultipleGroupClass} objects)
-#' @param degrees the degrees argument to be used if there are two or three factors.
+#' @param degrees the angles at which to evaluate the information if there are two or three factors.
 #'   See \code{\link{iteminfo}} for more detail. A new vector will be required for three dimensional
 #'   models to override the default
 #' @param CE logical; plot confidence envelope?
 #' @param CEalpha area remaining in the tail for confidence envelope. Default gives 95\% confidence
 #'   region
-#' @param CEdraws draws number of draws to use for confidence envelope
-#' @param empirical_proportions logical; for unidimensional models, include the empirical proportion
-#'   estimates from the E-table when \code{type = 'trace'}?
+#' @param CEdraws number of draws to use for the confidence envelope
+#' @param empirical_proportions logical; for unidimensional models, include the observed (empirical)
+#'   proportions when \code{type = 'trace'}?
 #' @param rot a list of rotation coordinates to be used for 3 dimensional plots
-#' @param drop.zeros logical; drop slope values that are numerically close to zero to reduce
-#'   dimensionality? Useful in objects returned from \code{\link{bfactor}} or other confirmatory
-#'   models that contain several zero slopes
+#' @param drop.zeros logical; drop the dimensions on which the item has a slope of (near) zero?
+#'   Useful for objects returned from \code{\link{bfactor}} or other confirmatory
+#'   models, where each item only loads on some of the factors
 #' @param theta_lim lower and upper limits of the latent trait (theta) to be evaluated, and is
 #'   used in conjunction with \code{npts}. Default uses \code{c(-6,6)}
-#' @param npts number of quadrature points to be used for plotting features.
+#' @param npts number of points used to draw the plot.
 #'   Larger values make plots look smoother
 #' @param shiny logical; run interactive display for item plots using the \code{shiny} interface.
-#'   This primarily is an instructive tool for demonstrating how item response curves
-#'   behave when adjusting their parameters
+#'   This is primarily a teaching tool for demonstrating how item response curves
+#'   change when adjusting their parameters
 #' @param auto.key plotting argument passed to \code{\link[lattice]{lattice}}
 #' @param par.strip.text plotting argument passed to \code{\link[lattice]{lattice}}
 #' @param par.settings plotting argument passed to \code{\link[lattice]{lattice}}

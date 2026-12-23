@@ -2,25 +2,25 @@
 % Please edit documentation in R/expected.item.R
 \name{expected.item}
 \alias{expected.item}
-\title{Function to calculate expected value of item}
+\title{Expected score for an item}
 \usage{
 expected.item(x, Theta, min = 0, include.var = FALSE)
 }
 \arguments{
-\item{x}{an extracted internal mirt object containing item information (see \code{\link{extract.item}})}
+\item{x}{an item object obtained from a fitted model with \code{\link{extract.item}}}
 
 \item{Theta}{a vector (unidimensional) or matrix (multidimensional) of latent trait values}
 
-\item{min}{a constant value added to the expected values indicating the lowest theoretical
+\item{min}{a constant added to the expected scores, giving the score of the lowest
 category. Default is 0}
 
-\item{include.var}{logical; include the model-implied variance of the expected scores as well?
-When \code{TRUE} will return a list containing the expected values (\code{E}) and variances
+\item{include.var}{logical; include the model-implied variance of the scores as well?
+When \code{TRUE} will return a list containing the expected scores (\code{E}) and variances
 (\code{VAR})}
 }
 \description{
-Given an internal mirt object extracted from an estimated model
-compute the expected value for an item given the ability parameter(s).
+Computes the average score that people with a given latent trait value are expected to
+obtain on an item, according to the fitted model.
 }
 \examples{
 

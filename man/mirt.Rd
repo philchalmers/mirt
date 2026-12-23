@@ -2,8 +2,7 @@
 % Please edit documentation in R/mirt.R
 \name{mirt}
 \alias{mirt}
-\title{Full-Information Item Factor Analysis (Multidimensional Item Response
-Theory)}
+\title{Fit unidimensional and multidimensional item response theory (IRT) models}
 \usage{
 mirt(
   data,
@@ -47,22 +46,23 @@ mirt(
 )
 }
 \arguments{
-\item{data}{a \code{matrix} or \code{data.frame} that consists of
-numerically ordered data, organized in the form of integers,
- with missing data coded as \code{NA} (to convert from an ordered factor
-\code{data.frame} see \code{\link{data.matrix}})}
+\item{data}{a \code{matrix} or \code{data.frame} of item responses, with one row per person
+and one column per item. Responses must be numeric (typically integers),
+with missing data coded as \code{NA}. To convert text or factor responses to integers
+see \code{\link{likert2int}} and \code{\link{data.matrix}}, and to score multiple-choice
+tests see \code{\link{key2binary}}}
 
-\item{model}{a string to be passed (or an object returned from) \code{\link{mirt.model}},
-declaring how the IRT model is to be estimated (loadings, constraints, priors, etc).
-For exploratory IRT models, a single numeric value indicating the number
-of factors to extract is also supported. Default is 1, indicating that a unidimensional
-model will be fit unless otherwise specified}
+\item{model}{the structure of the model. Can be 1 (default) for a unidimensional
+model, a number greater than 1 for an exploratory model with this many factors, or a string using
+the \code{\link{mirt.model}} syntax (or an object returned from this function) to declare which
+items measure which factors, along with constraints, prior distributions, etc}
 
-\item{itemtype}{type of items to be modeled, declared as either a) a single value to be
-  recycled for each item, b) a vector for each respective item, or c) if applicable,
+\item{itemtype}{type of model to use for each item. Can be a) a single value to be
+  used for all items, b) a vector with one value per item, or c) if applicable,
   a matrix with columns equal to the number of items and rows equal to the number of
-  latent classes. The \code{NULL} default assumes that the items follow a graded or
-  2PL structure, however they may be changed to the following:
+  latent classes. The \code{NULL} default uses the 2PL model for dichotomous items and
+  the graded response model for polytomous items. The available types are listed below (see the IRT
+  Models section for their equations):
   \itemize{
     \item \code{'Rasch'} - Rasch/partial credit model by constraining slopes to 1 and freely estimating
       the variance parameters (alternatively, can be specified by applying equality constraints to the
@@ -133,36 +133,35 @@ model will be fit unless otherwise specified}
       for dichotomous and polytomous response data (Falk and Cai, 2016)
  }
 
- Additionally, user defined item classes can also be defined using the \code{\link{createItem}} function}
+ Other types of items can be defined using the \code{\link{createItem}} function}
 
-\item{guess}{fixed pseudo-guessing parameters. Can be entered as a single
-value to assign a global guessing parameter or may be entered as a numeric
-vector corresponding to each item}
+\item{guess}{fixed guessing (lower bound) parameters. Can be a single
+value to use for all items, or a numeric vector with one value per item}
 
-\item{upper}{fixed upper bound parameters for 4-PL model. Can be entered as a single
-value to assign a global guessing parameter or may be entered as a numeric
-vector corresponding to each item}
+\item{upper}{fixed upper bound parameters. Can be a single
+value to use for all items, or a numeric vector with one value per item}
 
-\item{SE}{logical; estimate the standard errors by computing the parameter information matrix?
-See \code{SE.type} for the type of estimates available}
+\item{SE}{logical; compute the standard errors of the parameters? These are required for confidence
+intervals and \code{\link{wald}} tests. See \code{SE.type} for the methods available}
 
-\item{covdata}{a data.frame of data used for latent regression models}
+\item{covdata}{a data.frame of person-level covariates used to predict the latent traits (latent
+regression)}
 
-\item{formula}{an R formula (or list of formulas) indicating how the latent traits
-can be regressed using external covariates in \code{covdata}. If a named list
+\item{formula}{an R formula (or list of formulas) indicating how the covariates in \code{covdata}
+predict the latent traits (e.g., \code{~ age + gender}). If a named list
 of formulas is supplied (where the names correspond to the latent trait names in \code{model})
 then specific regression effects can be estimated for each factor. Supplying a single formula
-will estimate the regression parameters for all latent traits by default}
+will use the same predictors for all latent traits}
 
-\item{itemdesign}{a \code{data.frame} with rows equal to the number of items and columns
-containing any item-design effects. If items should be included in the design structure
-(i.e., should be left in their canonical structure) then fewer rows can be used,
-however the \code{rownames} must be defined and matched with \code{colnames} in the \code{data}
-input. The item design matrix is constructed with the use of
-\code{item.formula}. Providing this input will fix the associated \code{'d'} intercepts
-to 0, where applicable}
+\item{itemdesign}{a \code{data.frame} with one row per item and columns
+containing properties of the items (e.g., the content area or item format) that are used to
+predict the item intercepts. To include only some of the items use fewer rows,
+where the \code{rownames} must then be defined and matched with \code{colnames} in the \code{data}
+input. Used in combination with \code{item.formula}. Providing this input will fix the
+associated \code{'d'} intercepts to 0, where applicable}
 
-\item{item.formula}{an R formula used to specify any intercept decomposition (e.g.,
+\item{item.formula}{an R formula indicating how the variables in \code{itemdesign} predict the item
+  intercepts (e.g.,
   the LLTM; Fischer, 1983). Note that only the right-hand side of the formula is required
   for compensatory models.
 
@@ -170,8 +169,9 @@ to 0, where applicable}
   the name of the latent trait in the left hand side of the expression to indicate which
   of the trait specification should have their intercepts decomposed (see MLTM; Embretson, 1984)}
 
-\item{SE.type}{type of estimation method to use for calculating the parameter information matrix
-  for computing standard errors and \code{\link{wald}} tests. Can be:
+\item{SE.type}{how the standard errors are computed (more specifically, the parameter
+  information matrix they are based on). The default, \code{'Oakes'}, is suitable for
+  most models. Can be:
 
   \itemize{
     \item \code{'Richardson'}, \code{'forward'}, or \code{'central'} for the numerical Richardson,
@@ -199,7 +199,7 @@ to 0, where applicable}
   the EM algorithm only \code{'Oakes'}, \code{'Richardson'}, \code{'forward'},
   and \code{'central'} are available.
 
-  Note that both the \code{'SEM'} method becomes very sensitive if the ML solution has
+  Note that the \code{'SEM'} method becomes very sensitive if the ML solution
   has not been reached with sufficient precision, and may be further sensitive
   if the history of the EM cycles is not stable/sufficient for convergence of the respective estimates.
   Increasing the number of iterations (increasing \code{NCYCLES} and decreasing
@@ -210,43 +210,29 @@ to 0, where applicable}
   \code{technical = list(symmetric = FALSE)} can be helpful to determine if a sufficient
   solution has been reached}
 
-\item{method}{a character object specifying the estimation algorithm to be used. The default is
-  \code{'EM'}, for the standard EM algorithm with fixed quadrature, \code{'AQEM'} for
-  the EM algorithm with adaptive Gauss-Hermite quadrature (Schilling and Bock, 2005),
-  \code{'QMCEM'} for
-  quasi-Monte Carlo EM estimation, or \code{'MCEM'} for Monte Carlo EM estimation.
-  The option \code{'MHRM'} may also be passed to use the MH-RM algorithm,
-  \code{'SEM'} for the Stochastic EM algorithm (first
-  two stages of the MH-RM stage using an optimizer other than a single Newton-Raphson iteration),
-  and \code{'BL'} for the Bock and Lieberman
-  approach (generally not recommended for longer tests).
+\item{method}{a character string specifying the estimation algorithm. The default \code{'EM'} is
+  generally effective for models with 1-3 factors, while the
+  other methods are mainly intended for models with 3 or more factors. Can be:
 
-  The \code{'EM'} is generally effective with 1-3 factors, but methods such as the \code{'QMCEM'},
-  \code{'MCEM'}, \code{'SEM'}, or \code{'MHRM'} should be used when the dimensions are 3 or more. Note that
-  when the optimizer is stochastic the associated \code{SE.type} is automatically changed to
-  \code{SE.type = 'MHRM'} by default to avoid the use of quadrature.
+  \itemize{
+    \item \code{'EM'} for the standard EM algorithm with fixed quadrature (Bock and Aitkin, 1981)
+    \item \code{'QMCEM'} for quasi-Monte Carlo EM estimation
+    \item \code{'MCEM'} for Monte Carlo EM estimation
+    \item \code{'AQEM'} for the EM algorithm with adaptive quadrature (Schilling and
+      Bock, 2005), which is also useful for long tests. See the section on adaptive
+      quadrature for details
+    \item \code{'MHRM'} for the Metropolis-Hastings Robbins-Monro algorithm (Cai, 2010a, 2010b)
+    \item \code{'SEM'} for the Stochastic EM algorithm (i.e., the first two stages of the MH-RM
+      algorithm, using an optimizer other than a single Newton-Raphson iteration)
+    \item \code{'BL'} for the Bock and Lieberman (1970) approach (generally not recommended for
+      longer tests)
+  }
 
-  With \code{'AQEM'} every unique response pattern receives its own grid of
-  Gauss-Hermite nodes, centred on that pattern's posterior and scaled by its posterior
-  dispersion, and the grids follow the posteriors as the parameters change. Because the
-  nodes sit where each posterior has its mass, far fewer nodes per dimension are needed
-  than with fixed quadrature (see \code{quadpts}), which makes \code{'AQEM'} useful for
-  models with 3 or more factors and for long tests, where the posteriors are too
-  concentrated for a fixed grid. Each EM cycle is more expensive than with \code{'EM'},
-  however, because the number of nodes in the M-step is the number of unique response
-  patterns times \code{quadpts^nfact}. Two adaptation rules are available through
-  \code{technical = list(AQ_type)}: \code{'mean'} (default when \code{quadpts >= 3})
-  centres each grid at the posterior mean and scales it by the posterior covariance,
-  refined by fixed-point iteration (Naylor and Smith, 1982; Rabe-Hesketh, Skrondal, and
-  Pickles, 2005), while \code{'mode'} (default when \code{quadpts < 3}) uses the
-  posterior mode and the curvature of the log-posterior at the mode (Liu and Pierce, 1994;
-  Pinheiro and Bates, 1995), and is the only rule that works with 2 nodes per dimension
-  (generally only adequate for long tests). \code{'AQEM'} currently supports Gaussian
-  latent trait distributions in single and multiple-group models (not \code{bfactor()}, latent regression, latent product
-  terms, non-Gaussian \code{dentype}s, or spline items), and the \code{'Oakes'},
-  \code{'complete'}, and numerical \code{SE.type}s}
+  Note that when the estimation is stochastic the \code{SE.type} is automatically changed to
+  \code{SE.type = 'MHRM'} by default to avoid the use of quadrature}
 
-\item{optimizer}{a character indicating which numerical optimizer to use. By default, the EM
+\item{optimizer}{a character string indicating which numerical optimizer to use. Most users do not
+  need to change this. By default, the EM
   algorithm will use the \code{'BFGS'} when there are no upper and lower bounds box-constraints and
   \code{'nlminb'} when there are.
 
@@ -270,28 +256,31 @@ to 0, where applicable}
   model definition only the parameter with the lowest \code{parnum}
   in the \code{pars = 'values'} data.frame is used in the estimation vector passed
   to the objective function, and group hyper-parameters are omitted.
-  Equality an inequality functions should be of the form \code{function(p, optim_args)},
-  where \code{optim_args} is a list of internally parameters that largely can be ignored
+  Equality and inequality functions should be of the form \code{function(p, optim_args)},
+  where \code{optim_args} is a list of internal parameters that largely can be ignored
   when defining constraints (though use of \code{browser()} here may be helpful)}
 
-\item{dentype}{type of density form to use for the latent trait parameters. Current options include
+\item{dentype}{the shape of the latent trait distribution. The default assumes a normal
+  distribution, while the other options can be used when this is not realistic. Can be:
 
   \itemize{
-    \item \code{'Gaussian'} (default) assumes a multivariate Gaussian distribution with an associated
-      mean vector and variance-covariance matrix
-    \item \code{'empiricalhist'} or \code{'EH'} estimates latent distribution using an empirical histogram described by
-      Bock and Aitkin (1981). Only applicable for unidimensional models estimated with the EM algorithm.
-      For this option, the number of cycles, TOL, and quadpts are adjusted accommodate for
+    \item \code{'Gaussian'} (default) assumes a (multivariate) normal distribution, with
+      means and a variance-covariance matrix
+    \item \code{'empiricalhist'} or \code{'EH'} estimates the shape of the distribution using an
+      empirical histogram (Bock and Aitkin, 1981). Only applicable for unidimensional models
+      estimated with the EM algorithm.
+      For this option, the number of cycles, TOL, and quadpts are adjusted to accommodate for
       less precision during estimation (namely: \code{TOL = 3e-5}, \code{NCYCLES = 2000}, \code{quadpts = 121}).
       Standard errors account for the estimation of the histogram, and freely estimated latent
       means and variances are treated as moments of the histogram. This applies to every
       \code{SE.type} except \code{'complete'}, \code{'Fisher'}, and \code{'SEM'}
-    \item \code{'empiricalhist_Woods'} or \code{'EHW'} estimates latent distribution using an empirical histogram described by
-      Bock and Aitkin (1981), with the same specifications as in \code{dentype = 'empiricalhist'},
-      but with the extrapolation-interpolation method described by Woods (2007). NOTE: to improve stability
+    \item \code{'empiricalhist_Woods'} or \code{'EHW'} is the same as \code{'EH'},
+      but uses the extrapolation-interpolation method described by Woods (2007) for
+      the tails of the distribution. NOTE: to improve stability
       in the presence of extreme response styles (i.e., all highest or lowest in each item) the \code{technical} option
       \code{zeroExtreme = TRUE} may be required to down-weight the contribution of these problematic patterns
-    \item \code{'Davidian-#'} estimates semi-parametric Davidian curves described by Woods and Lin (2009),
+    \item \code{'Davidian-#'} estimates a smooth curve for the distribution (Davidian curves; Woods
+      and Lin, 2009),
       where the \code{#} placeholder represents the number of Davidian parameters to estimate
       (e.g., \code{'Davidian-6'} will estimate 6 smoothing parameters). By default, the number of
       \code{quadpts} is increased to 121, and this method is only applicable for
@@ -304,31 +293,31 @@ to 0, where applicable}
 
    Note that when \code{itemtype = 'ULL'} then a log-normal(0,1) density is used to support the unipolar scaling}
 
-\item{pars}{a data.frame with the structure of how the starting values, parameter numbers,
-estimation logical values, etc, are defined. The user may observe how the model defines the
-values by using \code{pars = 'values'}, and this object can in turn be modified and input back
-into the estimation with \code{pars = mymodifiedpars}}
+\item{pars}{a data.frame containing the starting values, and whether each parameter is
+estimated, among other information. Use \code{pars = 'values'} to return this data.frame without
+fitting the model. It can then be modified and passed back
+with \code{pars = mymodifiedpars}}
 
-\item{constrain}{a list of user declared equality constraints. To see how to define the
-parameters correctly use \code{pars = 'values'} initially to see how the parameters are
-labeled. To constrain parameters to be equal create a list with separate concatenated
-vectors signifying which parameters to constrain. For example, to set parameters 1 and 5
+\item{constrain}{a list of equality constraints, where each element is a vector containing the
+numbers of the parameters that should be equal. For example, to set parameters 1 and 5
 equal, and also set parameters 2, 6, and 10 equal use
-\code{constrain = list(c(1,5), c(2,6,10))}. Constraints can also be specified using the
+\code{constrain = list(c(1,5), c(2,6,10))}. Use \code{pars = 'values'} to look up the parameter
+numbers. Constraints can also be specified using the
 \code{\link{mirt.model}} syntax (recommended)}
 
-\item{calcNull}{logical; calculate the Null model for additional fit statistics (e.g., TLI)?
+\item{calcNull}{logical; fit the null (independence) model as well, which provides additional fit
+statistics (e.g., TLI)?
 Only applicable if the data contains no NA's and the data is not overly sparse}
 
 \item{draws}{the number of Monte Carlo draws to estimate the log-likelihood for the MH-RM
 algorithm. Default is 5000}
 
-\item{survey.weights}{a optional numeric vector of survey weights to apply for each case in the
-data (EM estimation only). If not specified, all cases are weighted equally (the standard IRT
-approach). The weights act as frequency weights, so the log-likelihood and standard errors
+\item{survey.weights}{an optional numeric vector containing a weight for each person in the
+data (EM estimation only). If not specified, everyone is weighted equally. By default these are
+treated as frequency weights, so the log-likelihood and standard errors
 reflect a sample size of \code{sum(survey.weights)} (a message is printed when this is not the
-number of cases). \code{\link{itemfit}}, \code{\link{M2}}, and \code{residuals()} use the
-weights in the same way. See \code{survey.weights.type} for sampling weights}
+number of cases). For sampling weights see \code{survey.weights.type}. The weights are also used
+by \code{\link{itemfit}}, \code{\link{M2}}, and \code{residuals()}}
 
 \item{survey.weights.type}{how the \code{survey.weights} are used. Can be:
 
@@ -347,8 +336,9 @@ weights in the same way. See \code{survey.weights.type} for sampling weights}
       nested models
   }}
 
-\item{quadpts}{number of quadrature points per dimension (must be larger than 2).
-By default the number of quadrature uses the following scheme:
+\item{quadpts}{number of quadrature points per dimension (must be larger than 2). More points give
+more accurate results, but take longer.
+By default this is based on the number of factors:
 \code{switch(as.character(nfact), '1'=61, '2'=31, '3'=15, '4'=9, '5'=7, 3)}.
 However, if the method input is set to \code{'QMCEM'} and this argument is left blank then
 the default number of quasi-Monte Carlo integration nodes will be set to 5000 in total.
@@ -356,13 +346,14 @@ For \code{method = 'AQEM'} this is the number of adaptive nodes per dimension fo
 response pattern, with default
 \code{switch(as.character(nfact), '1'=11, '2'=7, '3'=5, '4'=4, '5'=3, '6'=3, 2)}}
 
-\item{TOL}{convergence threshold for EM or MH-RM; defaults are .0001 and .001. If
+\item{TOL}{convergence threshold; estimation stops when the parameters change by less than this
+value. Defaults are .0001 for EM and .001 for MH-RM. If
 \code{SE.type = 'SEM'} and this value is not specified, the default is set to \code{1e-5}.
 To evaluate the model using only the starting values pass \code{TOL = NaN}, and
 to evaluate the starting values without the log-likelihood pass \code{TOL = NA}}
 
-\item{gpcm_mats}{a list of matrices specifying how the scoring coefficients in the (generalized)
-partial credit model should be constructed. If omitted, the standard gpcm format will be used
+\item{gpcm_mats}{a list of matrices, one per item, specifying the scores given to each category in
+the (generalized) partial credit model. If omitted, the standard gpcm format will be used
 (i.e., \code{seq(0, k, by = 1)} for each trait). This input should be used if traits
 should be scored different for each category (e.g., \code{matrix(c(0:3, 1,0,0,0), 4, 2)} for a
 two-dimensional model where the first trait is scored like a gpcm, but the second trait is only
@@ -370,75 +361,73 @@ positively indicated when the first category is selected). Can be used when \cod
 are \code{'gpcm'} or \code{'Rasch'}, but only when the respective element in
 \code{gpcm_mats} is not \code{NULL}}
 
-\item{grsm.block}{an optional numeric vector indicating where the blocking should occur when
-using the grsm, NA represents items that do not belong to the grsm block (other items that may
-be estimated in the test data). For example, to specify two blocks of 3 with a 2PL item for
-the last item: \code{grsm.block = c(rep(1,3), rep(2,3), NA)}. If NULL the all items are assumed
-to be within the same group and therefore have the same number of item categories}
+\item{grsm.block}{an optional numeric vector indicating which items belong to the same block when
+using the grsm, where items in a block share the same category spacing. NA represents items that do
+not belong to a grsm block. For example, to specify two blocks of 3 with a 2PL item for
+the last item: \code{grsm.block = c(rep(1,3), rep(2,3), NA)}. If NULL then all items are assumed
+to be within the same block and therefore must have the same number of item categories}
 
 \item{rsm.block}{same as \code{grsm.block}, but for \code{'rsm'} blocks}
 
-\item{monopoly.k}{a vector of values (or a single value to repeated for each item) which indicate
-the degree of the monotone polynomial fitted, where the monotone polynomial
-corresponds to \code{monopoly.k * 2 + 1} (e.g., \code{monopoly.k = 2} fits a
+\item{monopoly.k}{a vector of values (or a single value to be repeated for each item) which indicate
+how flexible the monotone polynomial is, where the degree of the polynomial
+is \code{monopoly.k * 2 + 1} (e.g., \code{monopoly.k = 2} fits a
 5th degree polynomial). Default is \code{monopoly.k = 1}, which fits a 3rd degree polynomial}
 
-\item{key}{a numeric vector of the response scoring key. Required when using nested logit item
-types, and must be the same length as the number of items used. For \code{itemtype = 'mcm'}
+\item{key}{a numeric vector giving the correct response to each item. Required when using nested
+logit item types, and must be the same length as the number of items. For \code{itemtype = 'mcm'}
 the key defines which option's slope is used to set the metric (see above).
 Items that are not nested logit or \code{'mcm'}
 will ignore this vector, so use \code{NA} in item locations that are not applicable}
 
-\item{large}{a \code{logical} indicating whether unique response patterns should be obtained prior
-  to performing the estimation so as to avoid repeating computations on identical patterns.
-  The default \code{TRUE} provides the correct degrees of freedom for the model since all unique patterns
-  are tallied (typically only affects goodness of fit statistics such as G2, but also will influence
-  nested model comparison methods such as \code{anova(mod1, mod2)}), while \code{FALSE} will use the
-  number of rows in \code{data} as a placeholder for the total degrees of freedom. As such, model
-  objects should only be compared if all flags were set to \code{TRUE} or all were set to \code{FALSE}
+\item{large}{a \code{logical} indicating whether to skip the step where identical response
+  patterns are combined. This step avoids repeating computations, but can be slow for very large
+  datasets. The default \code{FALSE} combines the patterns, and provides the correct degrees of
+  freedom for the model, while \code{TRUE} treats each row in \code{data} as a unique pattern. This
+  affects goodness of fit statistics such as G2, and nested model comparisons
+  such as \code{anova(mod1, mod2)}. As such, model
+  objects should only be compared if they were all fitted using the same setting
 
-  Alternatively, if the collapse table of frequencies is desired for the purpose of saving computations
-  (i.e., only computing the collapsed frequencies for the data onte-time) then a character vector can
-  be passed with the arguement \code{large = 'return'} to return a list of all the desired
-  table information used by \code{mirt}. This list object can then be reused by passing it back
-  into the \code{large} argument to avoid re-tallying the data again
-  (again, useful when the dataset are very large and computing the tabulated data is
-  computationally burdensome). This strategy is shown below:
+  Alternatively, use \code{large = 'return'} to return the table of combined patterns without fitting
+  a model. This object can be passed back
+  into the \code{large} argument when fitting models, so that the patterns are only combined once
+  (again, only useful when the dataset is very large).
+  This strategy is shown below:
   \describe{
   \item{Compute organized data}{e.g., \code{internaldat <- mirt(Science, 1, large = 'return')}}
   \item{Pass the organized data to all estimation functions}{e.g.,
   \code{mod <- mirt(Science, 1, large = internaldat)}}
 }}
 
-\item{GenRandomPars}{logical; generate random starting values prior to optimization instead of
-using the fixed internal starting values?}
+\item{GenRandomPars}{logical; use random starting values instead of the default ones? Refitting a
+model with different starting values helps to check whether the same solution is found}
 
-\item{accelerate}{a character vector indicating the type of acceleration to use. Default
+\item{accelerate}{method used to speed up the EM algorithm. Default
 is \code{'Ramsay'}, but may also be \code{'squarem'} for the SQUAREM procedure (specifically,
-the gSqS3 approach) described in Varadhan and Roldand (2008).
+the gSqS3 approach) described in Varadhan and Roland (2008).
 To disable the acceleration, pass \code{'none'}}
 
-\item{verbose}{logical; print observed- (EM) or complete-data (MHRM) log-likelihood
-after each iteration cycle? Default is TRUE}
+\item{verbose}{logical; print the progress of the estimation, including the log-likelihood
+after each iteration? Default is TRUE in interactive sessions}
 
-\item{solnp_args}{a list of arguments to be passed to the \code{solnp::solnp()} function for
+\item{solnp_args}{a list of arguments to be passed to the \code{Rsolnp::solnp()} function for
 equality constraints, inequality constraints, etc}
 
 \item{nloptr_args}{a list of arguments to be passed to the \code{nloptr::nloptr()}
 function for equality constraints, inequality constraints, etc}
 
-\item{spline_args}{a named list of lists containing information to be passed to the \code{\link{bs}} (default)
-  \code{\link{ns}}, and \code{\link[splines2]{iSpline}} for each spline/monospline itemtype.
-  Each element must refer to the name of the itemtype with the
-  spline, while the internal list names refer to the arguments which are passed. For example, if item 2 were called
-  'read2', and item 5 were called 'read5', both of which were of itemtype 'spline' but item 5 should use the
-  \code{\link{ns}} form, then a modified list for each input might be of the form:
+\item{spline_args}{a named list of lists containing the settings for items that use the
+  \code{'spline'} or \code{'monospline'} itemtypes. The names refer to the
+  items, and each internal list contains arguments to be passed to \code{\link{bs}} (default),
+  \code{\link{ns}}, or \code{\link[splines2]{iSpline}}. For example, if items called
+  'read2' and 'read5' were both of itemtype 'spline', but 'read5' should use the
+  \code{\link{ns}} form, then the input might be of the form:
 
   \code{spline_args = list(read2 = list(degree = 4),
                            read5 = list(fun = 'ns', knots = c(-2, 2)))}
 
-  This code input changes the \code{bs()} splines function to have a \code{degree = 4} input,
-  while the second element changes to the \code{ns()} function with knots set a \code{c(-2, 2)}}
+  This changes the \code{bs()} function for 'read2' to use \code{degree = 4},
+  while 'read5' uses the \code{ns()} function with knots at \code{c(-2, 2)}}
 
 \item{item_args}{a named list of lists containing additional options for specific items,
 where the names refer to the item names and the internal lists contain the options
@@ -474,15 +463,16 @@ for the convergence tolerance in the M-step (default is \code{TOL/1000}), while 
 number of iterations for the Newton-Raphson optimizer is 50 (modified with the \code{'maxit'}
 control input)}
 
-\item{technical}{a list containing lower level technical parameters for estimation. May be:
+\item{technical}{a list containing lower level technical settings for the estimation. Most users will
+not need to change these. May be:
 \describe{
   \item{NCYCLES}{maximum number of EM or MH-RM cycles; defaults are 500 and 2000}
-  \item{MAXQUAD}{maximum number of quadrature, which you can increase if you have more than
-    4GB or RAM on your PC; default 20000}
+  \item{MAXQUAD}{maximum number of quadrature points in total, which you can increase if you have
+    more than 4GB of RAM on your PC; default 20000}
   \item{theta_lim}{range of integration grid for each dimension; default is \code{c(-6, 6)}.
     This may also be passed directly as an argument (e.g., \code{mirt(..., theta_lim = c(-4, 4))}). Note that
-    when \code{itemtype = 'ULL'} a log-normal distribution is used and the range is change to
-    \code{c(.01, and 6^2)}, where the second term is the square of the \code{theta_lim} input instead}
+    when \code{itemtype = 'ULL'} a log-normal distribution is used and the range is changed to
+    \code{c(.01, 6^2)}, where the second term is the square of the \code{theta_lim} input instead}
   \item{set.seed}{seed number used during estimation. Default is 12345}
   \item{SEtol}{standard error tolerance criteria for the S-EM and MHRM computation of the
     information matrix. Default is 1e-3}
@@ -491,8 +481,7 @@ control input)}
     to detect solutions that have not reached the ML estimate}
   \item{SEM_window}{ratio of values used to define the S-EM window based on the
     observed likelihood differences across EM iterations. The default is
-    \code{c(0, 1 - SEtol)}, which provides nearly the very full S-EM window (i.e.,
-    nearly all EM cycles used). To use the a smaller SEM window change the window to
+    \code{c(0, 1 - SEtol)}, which uses nearly all of the EM cycles. To use a smaller window change this
     to something like \code{c(.9, .999)} to start at a point farther into the EM history}
   \item{warn}{logical; include warning messages during estimation? Default is TRUE}
   \item{message}{logical; include general messages during estimation? Default is TRUE}
@@ -553,7 +542,7 @@ control input)}
     draws at 500 and increases by 2 after each full EM iteration}
   \item{QMC.type}{type of quasi-Monte Carlo sequence to use. Defaults to \code{'Halton'} sequence,
     though can be \code{'shift'} for the Cranley-Patterson rotation, or \code{'scramble'}
-    to create a randomized-digit Halton set. The ladder two approaches are random and therefore
+    to create a randomized-digit Halton set. The latter two approaches are random and therefore
     depend on the \code{.Random.seed} state}
   \item{AQ_type}{adaptation rule for \code{method = 'AQEM'}: \code{'mean'} (posterior
     mean and covariance) or \code{'mode'} (posterior mode and curvature). Default is
@@ -586,165 +575,180 @@ control input)}
 functions give a warning (see \code{warn} in \code{technical})}
 }
 \value{
-function returns an object of class \code{SingleGroupClass}
-  (\link{SingleGroupClass-class})
+an object of class \code{SingleGroupClass}
+  (\link{SingleGroupClass-class}), or \code{MixtureClass} (\link{MixtureClass-class}) for mixture
+  models
 }
 \description{
-\code{mirt} fits a maximum likelihood (or maximum a posteriori) factor analysis model
-to any mixture of dichotomous, polytomous, and continuous response data under the
-multidimensional item response theory paradigm. Various modal estimators are currently supported,
-such as Cai's (2010) Metropolis-Hastings Robbins-Monro (MHRM) algorithm, the EM algorithm
-approach outlined by Bock and Aitkin (1981) using rectangular or
-quasi-Monte Carlo integration grids, stochastic EM (i.e., the first two stages
-of the MH-RM algorithm), and adaptive quadrature (Schilling and Bock, 2005).
-Unidimensional and multidimensional
-dominance/compensatory response models or unfolding/pairwise comparison models can
-be specified independently via the \code{itemtype} argument.
+\code{mirt} fits IRT models to dichotomous, polytomous, and other types of item
+response data, using one or more latent traits. It estimates properties of the items, such as
+how difficult they are and how strongly they relate to the latent trait(s). The fitted
+model can then be used to evaluate the items and test, and to score people.
 }
 \details{
-Models containing 'explanatory' person or item level predictors
-can only be included by using the \code{\link{mixedmirt}} function, though latent
-regression models can be fit using the \code{formula} input in this function.
-Tests that form a two-tier or bi-factor structure should be estimated with the
-\code{\link{bfactor}} function, which uses a dimension reduction EM algorithm for
-modeling item parcels.  Multiple group analyses (useful for DIF and DTF testing) are
-also available using the \code{\link{multipleGroup}} function.
+For most analyses only the first few inputs are needed: the response \code{data}, the
+\code{model} (e.g., the number of latent traits), and the \code{itemtype}, which determines
+the type of IRT model used for each item. For example, \code{mirt(data, 1)} fits a model with one
+latent trait, using a 2PL model for dichotomous items and a graded response model for
+polytomous items. Use \code{SE = TRUE} if standard errors, confidence intervals, or Wald
+tests are required.
+
+Related functions are available for more specialized models:
+
+\itemize{
+  \item \code{\link{multipleGroup}} for comparing groups of people, such as when testing for
+    differential item functioning
+  \item \code{\link{bfactor}} for bifactor and two-tier models, where groups of items
+    share something in addition to the main trait(s)
+  \item \code{\link{mixedmirt}} for models with person and item covariates or random effects.
+    Covariates that only predict the latent traits (latent regression) can also be included in
+    \code{mirt} with the \code{covdata} and \code{formula} inputs
+  \item \code{\link{mdirt}} for latent class and other discrete latent variable models
+}
 }
 \section{Confirmatory and Exploratory IRT}{
 
 
-Specification of the confirmatory item factor analysis model follows many of
-the rules in the structural equation modeling framework for confirmatory factor analysis. The
-variances of the latent factors are automatically fixed to 1 to help
-facilitate model identification. All parameters may be fixed to constant
-values or set equal to other parameters using the appropriate declarations.
-Confirmatory models may also contain 'explanatory' person or item level predictors, though
-including predictors is currently limited to the \code{\link{mixedmirt}} function.
+In a confirmatory model you specify which items measure which latent traits,
+using the \code{\link{mirt.model}} syntax. By default the latent traits have a mean of 0, a variance
+of 1, and are uncorrelated, though these can be changed, and any parameter may be fixed to a
+constant or set equal to other parameters.
 
-When specifying a single number greater than 1 as the \code{model} input to mirt
-an exploratory IRT model will be estimated. Rotation and target matrix options are available
-if they are passed to generic functions such as \code{\link{summary-method}} and
-\code{\link{fscores}}. Factor means and variances are fixed to ensure proper identification.
+In an exploratory model the structure is found from the data. This is requested by
+passing a single number greater than 1 to the \code{model} input, indicating how many
+latent traits to extract. The results can then be rotated to make them easier to interpret, which
+is done after the model has been fitted by functions such as \code{\link{summary-method}} and
+\code{\link{fscores}}.
 
-If the model is an exploratory item factor analysis estimation will begin
-by computing a matrix of quasi-polychoric correlations. A
-factor analysis with \code{nfact} is then extracted and item parameters are
-estimated by \eqn{a_{ij} = f_{ij}/u_j}, where \eqn{f_{ij}} is the factor
+For exploratory models the starting values are obtained from a factor analysis of a
+matrix of quasi-polychoric correlations. Slopes are computed as
+\eqn{a_{ij} = f_{ij}/u_j}, where \eqn{f_{ij}} is the factor
 loading for the \emph{j}th item on the \emph{i}th factor, and \eqn{u_j} is
 the square root of the factor uniqueness, \eqn{\sqrt{1 - h_j^2}}. The
-initial intercept parameters are determined by calculating the inverse
-normal of the item facility (i.e., item easiness), \eqn{q_j}, to obtain
-\eqn{d_j = q_j / u_j}. A similar implementation is also used for obtaining
-initial values for polytomous items.
+initial intercepts are \eqn{d_j = q_j / u_j}, where \eqn{q_j} is the inverse
+normal of the item facility (i.e., item easiness). A similar approach is used for
+polytomous items.
 }
 
 \section{A note on upper and lower bound parameters}{
 
 
-Internally the \eqn{g} and \eqn{u} parameters are transformed using a logit
-transformation (\eqn{log(x/(1-x))}), and can be reversed by using \eqn{1 / (1 + exp(-x))}
-following convergence. This also applies when computing confidence intervals for these
-parameters, and is done so automatically if \code{coef(mod, rawug = FALSE)}.
+The lower bound (guessing; \eqn{g}) and upper bound (\eqn{u}) parameters are probabilities, but
+are estimated on the logit scale, \eqn{log(x/(1-x))}. They are converted back to probabilities
+when viewing the results, including their confidence intervals, with \code{coef(mod)}. Use
+\code{coef(mod, rawug = TRUE)} to view the logit values instead.
 
-As such, when applying prior distributions to these parameters it is recommended to use a prior
-that ranges from negative infinity to positive infinity, such as the normally distributed
-prior via the \code{'norm'} input (see \code{\link{mirt.model}}).
+This matters when using prior distributions, as these apply to the logit values. It is
+therefore recommended to use a prior that ranges from negative infinity to positive infinity,
+such as the normal prior via the \code{'norm'} input (see \code{\link{mirt.model}}).
+For example, a normal prior with a mean of -1.5 is centred at a guessing probability of about .18.
 }
 
 \section{Hierarchical priors}{
 
 
-With the EM-based methods the means and SDs of \code{norm} and \code{lnorm} priors may be
-estimated rather than fixed, by naming them in \code{PRIOR} and declaring the names in
-\code{HYPER} (see \code{\link{mirt.model}}). For example,
+Rather than choosing the mean and SD of a prior distribution yourself, these can be estimated from
+the data when using the EM-based methods. To do so, name them in \code{PRIOR} and declare the names
+in \code{HYPER} (see \code{\link{mirt.model}}). For example,
 \code{PRIOR = (1-20, a1, lnorm, mu_a, sd_a)} with \code{HYPER = (mu_a, none), (sd_a, none)}
-shrinks the 20 slopes toward a common estimated centre by an amount estimated from the data.
-The prior means are updated to their conditional posterior mode and the SDs by a marginal
-(empirical Bayes) EM step after each M-step; item standard errors treat the final
-hyperparameter values as fixed.
+pulls the 20 slopes toward a common value, where both this value and the amount of pull
+are estimated. Item standard errors treat the final values of the means and SDs as fixed.
+}
+
+\section{Adaptive quadrature}{
+
+
+The standard EM algorithm evaluates the model on one grid of latent trait values that is
+shared by everyone. With \code{method = 'AQEM'} each unique response pattern instead receives its own
+grid, placed around the trait values that are most plausible for that pattern
+(Schilling and Bock, 2005). Far fewer points per dimension are then needed, which is useful for
+models with 3 or more factors and for long tests. Each EM cycle takes longer than with
+\code{'EM'}, however, because the number of nodes in the M-step is the number of unique response
+patterns times \code{quadpts^nfact}.
+
+Two adaptation rules are available through \code{technical = list(AQ_type)}. The \code{'mean'} rule
+(default when \code{quadpts >= 3})
+centres each grid at the posterior mean and scales it by the posterior covariance,
+refined by fixed-point iteration (Naylor and Smith, 1982; Rabe-Hesketh, Skrondal, and
+Pickles, 2005). The \code{'mode'} rule (default when \code{quadpts < 3}) uses the
+posterior mode and the curvature of the log-posterior at the mode (Liu and Pierce, 1994;
+Pinheiro and Bates, 1995), and is the only rule that works with 2 nodes per dimension
+(generally only adequate for long tests).
+
+\code{'AQEM'} currently supports Gaussian latent trait distributions in single and multiple-group
+models (not \code{bfactor()}, latent regression, latent product
+terms, non-Gaussian \code{dentype}s, or spline items), and the \code{'Oakes'},
+\code{'complete'}, and numerical \code{SE.type}s.
 }
 
 \section{Convergence for quadrature methods}{
 
 
-Unrestricted full-information factor analysis is known to have problems with
-convergence, and some items may need to be constrained or removed entirely
-to allow for an acceptable solution. As a general rule dichotomous items with
-means greater than .95, or items that are only .05 greater than the
-guessing parameter, should be considered for removal from the analysis or
-treated with prior parameter distributions. The same type of reasoning is
-applicable when including upper bound parameters as well. For polytomous items, if categories
-are rarely endorsed then this will cause similar issues. Also, increasing the
-number of quadrature points per dimension, or using the
-quasi-Monte Carlo integration method, may help to stabilize the estimation process
-in higher dimensions. Finally, solutions that are not well defined also will have difficulty
-converging, and can indicate that the model has been misspecified (e.g., extracting too many
-dimensions).
+If a model does not converge, or gives extreme estimates, consider the following:
+
+\itemize{
+  \item Inspect the items (e.g., using \code{\link{itemstats}}). Dichotomous items that nearly
+    everyone answers correctly (means above .95), or that are only answered correctly at the
+    guessing rate (within .05), provide little information to estimate their parameters. The same
+    is true for polytomous items with rarely selected categories. Such items may need to be
+    constrained, given prior distributions, or removed
+  \item Simplify the model. Poor convergence can indicate that the model does not suit the data,
+    such as when extracting too many dimensions
+  \item For models with several dimensions, increase the number of quadrature points
+    (\code{quadpts}), or use a different estimation \code{method} such as \code{'QMCEM'}
+}
 }
 
 \section{Convergence for MH-RM method}{
 
 
-For the MH-RM algorithm, when the number of iterations grows very high (e.g., greater than 1500)
-or when \code{Max Change = .2500} values are repeatedly printed
-to the console too often (indicating that the parameters were being constrained since they are
-naturally moving in steps greater than 0.25) then the model may either be ill defined or have a
-very flat likelihood surface, and genuine maximum-likelihood parameter estimates may be difficult
-to find. Standard errors are computed following the model convergence by passing
-\code{SE = TRUE}, to perform an addition MH-RM stage but treating the maximum-likelihood
-estimates as fixed points.
+For the MH-RM algorithm, a very high number of iterations (e.g., greater than 1500), or
+\code{Max Change = .2500} being printed repeatedly to the console, suggest that the
+model is poorly defined or that the data contain little information about some of the
+parameters. The latter message indicates that the parameters are trying to move in steps larger than
+the maximum allowed (0.25). When \code{SE = TRUE}, the standard errors are computed in an additional
+stage after the model has converged.
 }
 
 \section{Additional helper functions}{
 
 
-Additional functions are available in the package which can be useful pre- and post-estimation.
-These are:
+The following functions are useful before and after fitting a model:
 
 \describe{
   \item{\code{\link{mirt.model}}}{
-    Define the IRT model specification use special syntax. Useful for defining between and within
-    group parameter constraints, prior parameter distributions, and specifying the slope
-    coefficients for each factor}
+    Define which items measure which latent traits, along with parameter constraints, prior
+    distributions, and more}
   \item{\code{\link{coef-method}}}{
-    Extract raw coefficients from the model, along with their standard errors and confidence
-    intervals}
+    Extract the item parameters, along with their standard errors or confidence intervals}
   \item{\code{\link{summary-method}}}{
-    Extract standardized loadings from model. Accepts a \code{rotate} argument for exploratory
-    item response model}
+    Extract standardized factor loadings, with an optional rotation for exploratory models}
   \item{\code{\link{anova-method}}}{
-    Compare nested models using likelihood ratio statistics as well as information criteria
+    Compare models using likelihood ratio tests and information criteria
     such as the AIC and BIC}
   \item{\code{\link{residuals-method}}}{
-    Compute pairwise residuals between each item using methods such as the LD statistic
-    (Chen & Thissen, 1997), as well as response pattern residuals}
+    Find pairs of items that are more strongly related than the model predicts (local
+    dependence; Chen & Thissen, 1997), as well as response pattern residuals}
   \item{\code{\link{plot-method}}}{
-    Plot various types of test level plots including the test score and information functions
-    and more}
+    Plot the expected test scores, test information, and more}
   \item{\code{\link{itemplot}}}{
-    Plot various types of item level plots, including the score, standard error, and information
-    functions, and more}
+    Plot individual items, including their response curves, information, and more}
   \item{\code{\link{createItem}}}{
     Create a customized \code{itemtype} that does not currently exist in the package}
   \item{\code{\link{imputeMissing}}}{
-   Impute missing data given some computed Theta matrix}
+   Fill in missing responses with plausible values}
   \item{\code{\link{fscores}}}{
-    Find predicted scores for the latent traits using estimation methods such as EAP, MAP, ML,
-    WLE, and EAPsum}
+    Estimate each person's score on the latent traits}
   \item{\code{\link{wald}}}{
-    Compute Wald statistics follow the convergence of a model with a suitable information matrix}
+    Test hypotheses about the parameters (requires \code{SE = TRUE})}
   \item{\code{\link{M2}}}{
-    Limited information goodness of fit test statistic based to determine how well the model fits
-    the data}
+    Evaluate how well the model fits the data overall}
   \item{\code{\link{itemfit}} and \code{\link{personfit}}}{
-    Goodness of fit statistics at the item and person levels, such as the S-X2, infit, outfit,
-    and more}
+    Evaluate how well the model fits individual items and people}
   \item{\code{\link{boot.mirt}}}{
-    Compute estimated parameter confidence intervals via the bootstrap methods}
+    Compute standard errors using the bootstrap}
   \item{\code{\link{mirtCluster}}}{
-    Define a cluster for the package functions to use for capitalizing on multi-core architecture
-    to utilize available CPUs when possible. Will help to decrease estimation times for tasks
-    that can be run in parallel}
+    Use several processor cores to speed up tasks that can be run in parallel}
 
 }
 }
@@ -752,24 +756,32 @@ These are:
 \section{IRT Models}{
 
 
-The parameter labels use the follow convention, here using two factors and \eqn{K} as the total
+This section contains the equations for each \code{itemtype}, and is mainly intended as a
+reference. In general, the slopes (\eqn{a}) describe how strongly an item is related to each latent
+trait (\eqn{\theta}), and the intercepts (\eqn{d}) describe how easy the item, or a response
+category, is. Two latent traits are used in most of the equations below, \eqn{\psi} represents
+all of the item's parameters, and \eqn{K} is the total
 number of categories (using \eqn{k} for specific category instances).
 
 \describe{
   \item{Rasch}{
-    Only one intercept estimated, and the latent variance of \eqn{\theta} is freely estimated. If
+    All items are equally related to the latent trait (the slopes are fixed to 1) and only
+    differ in their difficulty. The variance of \eqn{\theta} is freely estimated. If
     the data have more than two categories then a partial credit model is used instead (see
     'gpcm' below).
      \deqn{P(x = 1|\theta, d) = \frac{1}{1 + exp(-(\theta + d))}}
   }
   \item{1-4PL}{
-    Depending on the model \eqn{u} may be equal to 1 (e.g., 3PL), \eqn{g} may be equal to 0 (e.g., 2PL),
+    Models for dichotomous items. The 1PL model estimates the difficulty of each item, the 2PL adds a
+    slope, the 3PL adds a lower bound for guessing (\eqn{g}), and the 4PL adds an upper bound
+    (\eqn{u}). Hence, depending on the model \eqn{u} may be equal to 1 (e.g., 3PL), \eqn{g} may be equal to 0 (e.g., 2PL),
     or the \code{a}s may be fixed to 1 (e.g., 1PL).
     \deqn{P(x = 1|\theta, \psi) = g + \frac{(u - g)}{
       1 + exp(-(a_1 * \theta_1 + a_2 * \theta_2 + d))}}
   }
   \item{5PL}{
-    Currently restricted to unidimensional models
+    Extends the 4PL model to allow for asymmetric response curves. Currently restricted to
+    unidimensional models
     \deqn{P(x = 1|\theta, \psi) = g + \frac{(u - g)}{
       1 + exp(-(a_1 * \theta_1 + d))^S}}
     where \eqn{S} allows for asymmetry in the response function and
@@ -781,7 +793,8 @@ number of categories (using \eqn{k} for specific category instances).
     Currently restricted to unidimensional dichotomous data.
   }
   \item{graded}{
-    The graded model consists of sequential 2PL models,
+    For ordered response categories, such as rating scales. Models the probability of responding in
+    each category or higher using 2PL models with a common slope,
     \deqn{P(x = k | \theta, \psi) = P(x \ge k | \theta, \phi) - P(x \ge k + 1 | \theta, \phi)}
     Note that \eqn{P(x \ge 1 | \theta, \phi) = 1} while \eqn{P(x \ge K + 1 | \theta, \phi) = 0}
   }
@@ -789,7 +802,7 @@ number of categories (using \eqn{k} for specific category instances).
     The unipolar log-logistic model (ULL; Lucke, 2015) is defined the same as
     the graded response model, however
     \deqn{P(x \le k | \theta, \psi) = \frac{\lambda_k\theta^\eta}{1 + \lambda_k\theta^\eta}}.
-    Internally the \eqn{\lambda} parameters are exponentiated to keep them positive, and should
+    Internally the \eqn{\lambda} parameters are exponentiated to keep them positive, and
     therefore the reported estimates should be interpreted in log units
   }
   \item{grsm}{
@@ -798,7 +811,9 @@ number of categories (using \eqn{k} for specific category instances).
     of \eqn{\theta} is freely estimated (see Muraki, 1990 for this exact form).
     This is restricted to unidimensional models only.
   }
-  \item{gpcm/nominal}{For the gpcm the \eqn{d} values are treated as fixed and ordered values
+  \item{gpcm/nominal}{The (generalized) partial credit model is an alternative to the graded
+    model for ordered categories, while the nominal model is suitable for
+    categories with no known order. For the gpcm the \eqn{d} values are treated as fixed and ordered values
     from \eqn{0:(K-1)} (in the nominal model \eqn{d_0} is also set to 0). Additionally, for
     identification in the nominal model \eqn{ak_0 = 0}, \eqn{ak_{(K-1)} = (K - 1)}.
     \deqn{P(x = k | \theta, \psi) =
@@ -808,8 +823,8 @@ number of categories (using \eqn{k} for specific category instances).
     For the partial credit model (when \code{itemtype = 'Rasch'}; unidimensional only) the above
     model is further constrained so that \eqn{ak = (0,1,\ldots, K-1)}, \eqn{a_1 = 1}, and the
     latent variance of \eqn{\theta_1} is freely estimated. Alternatively, the partial credit model
-    can be obtained by containing all the slope parameters in the gpcms to be equal.
-    More specific scoring function may be included by passing a suitable list or matrices
+    can be obtained by constraining all the slope parameters in the gpcms to be equal.
+    More specific scoring functions may be included by passing a suitable list of matrices
     to the \code{gpcm_mats} input argument.
 
     In the nominal model this parametrization helps to identify the empirical ordering of the
@@ -817,11 +832,11 @@ number of categories (using \eqn{k} for specific category instances).
     is more positively related to the latent trait(s) being measured. For instance, if an item
     was truly ordinal (such as a Likert scale), and had 4 response categories, we would expect
     to see \eqn{ak_0 < ak_1 < ak_2 < ak_3} following estimation. If on the other hand
-    \eqn{ak_0 > ak_1} then it would appear that the second category is less related to to the
+    \eqn{ak_0 > ak_1} then it would appear that the second category is less related to the
     trait than the first, and therefore the second category should be understood as the
     'lowest score'.
 
-    NOTE: The nominal model can become numerical unstable if poor choices for the high and low
+    NOTE: The nominal model can become numerically unstable if poor choices for the high and low
     values are chosen, resulting in \code{ak} values greater than \code{abs(10)} or more. It is
     recommended to choose high and low anchors that cause the estimated parameters to fall
     between 0 and \eqn{K - 1} either by theoretical means or by re-estimating
@@ -855,7 +870,8 @@ number of categories (using \eqn{k} for specific category instances).
      constraint regarding the fixed discrimination parameters).
    }
    \item{sequential/Tutz/gsequential}{
-    The multidimensional sequential response model has the form
+    For items that are completed in ordered steps, where each step can only be reached by passing
+    the previous one. The multidimensional sequential response model has the form
     \deqn{P(x = k | \theta, \psi) = \prod (1 - F(a_1 \theta_1 + a_2 \theta_2 + d_{sk}))
       F(a_1 \theta_1 + a_2 \theta_2 + d_{jk})}
     where \eqn{F(\cdot)} is the cumulative logistic function. More formally, with
@@ -887,18 +903,20 @@ number of categories (using \eqn{k} for specific category instances).
     unidimensional sequential items uses the step difficulties \eqn{b_j = -d_j / a_j}
   }
   \item{ideal}{
-    The ideal point model has the form, with the upper bound constraint on \eqn{d} set to 0:
+    For items that people are most likely to endorse when their trait level is close to the location
+    of the item, and less likely when it is either lower or higher. The ideal point model has the form, with the upper bound constraint on \eqn{d} set to 0:
     \deqn{P(x = 1 | \theta, \psi) = exp(-0.5 * (a_1 * \theta_1 + a_2 * \theta_2 + d)^2)}
   }
-  \item{partcomp}{Partially non-compensatory models consist of the product of 2PL probability curves.
+  \item{partcomp}{For items that require several traits at once, where a high level on
+    one trait cannot fully make up for a low level on another. Partially non-compensatory models consist of the product of 2PL probability curves.
     \deqn{P(x = 1 | \theta, \psi) = g + (1 - g) (\frac{1}{1 + exp(-(a_1 * \theta_1 + d_1))}^c_1 *
     \frac{1}{1 + exp(-(a_2 * \theta_2 + d_2))}^c_2)}
 
     where \eqn{c_1} and \eqn{c_2} are binary indicator variables reflecting whether the item should include
-    the select compensatory component (1) or not (0). Note that constraining the slopes to
+    the selected component (1) or not (0). Note that constraining the slopes to
     be equal across items will reduce the model to Embretson's (Whitely's) multicomponent model (1980).
   }
-  \item{PCgraded}{Partially non-compensatory models generalization for graded response models
+  \item{PCgraded}{Generalization of the partially non-compensatory models to graded response models
     as described in Chalmers (2020). Note that for numerical stability reasons the intercepts
     per dimension are expressed in a deviation form to satisfy the ordered-intercept constraint
     during optimization. The setup is generally the same as \code{partcomp} in terms of model
@@ -1024,8 +1042,8 @@ number of categories (using \eqn{k} for specific category instances).
     the DIF/DRF functions, and the goodness-of-fit statistics based on the response
     patterns (\code{G2}, \code{RMSEA}, etc) are not defined
   }
-  \item{ggum}{The (multidimensional) generalized graded unfolding model is a
-    class of ideal point models useful for ordinal response data. The form is
+  \item{ggum}{The (multidimensional) generalized graded unfolding model is an
+    ideal point model for ordinal response data (see 'ideal' above). The form is
     \deqn{P(z=k|\theta,\psi)=\frac{exp\left[\left(z\sqrt{\sum_{d=1}^{D}
     a_{id}^{2}(\theta_{jd}-b_{id})^{2}}\right)+\sum_{k=0}^{z}\psi_{ik}\right]+
     exp\left[\left((M-z)\sqrt{\sum_{d=1}^{D}a_{id}^{2}(\theta_{jd}-b_{id})^{2}}\right)+
@@ -1075,20 +1093,20 @@ number of categories (using \eqn{k} for specific category instances).
      all of which are available for dichotomous and ordered polytomous response option items.
   }
 
-  \item{spline}{Spline response models attempt to model the response curves uses non-linear and potentially
-    non-monotonic patterns. The form is
+  \item{spline}{Spline response models let the data determine the shape of the response curves, which may be
+    non-linear and non-monotonic. The form is
     \deqn{P(x = 1|\theta, \eta) = \frac{1}{1 + exp(-(\eta_1 * X_1 + \eta_2 * X_2 + \cdots + \eta_n * X_n))}}
     where the \eqn{X_n} are from the spline design matrix \eqn{X} organized from the grid of \eqn{\theta}
     values. B-splines with a natural or polynomial basis are supported, and the \code{intercept} input is
     set to \code{TRUE} by default.}
 
-  \item{monospline}{The structure of the monotone spline is the same as the \code{'spline'} type, however
+  \item{monospline}{A spline response curve that can only increase with the trait. The structure of the monotone spline is the same as the \code{'spline'} type, however
   is built from a constrained version of an I-spline from \code{\link[splines2]{iSpline}}, which are cumulative
   sums of B-splines. In this case, the intercept is left as an unconstrained parameter to be estimated,
   however all other terms are constrained to
   be positive. For this model to work correctly \code{intercept} must always be \code{TRUE}.}
 
-  \item{monopoly}{Monotone polynomial model for polytomous response data of the form
+  \item{monopoly}{A flexible response curve that can only increase with the trait. Monotone polynomial model for polytomous response data of the form
     \deqn{P(x = k | \theta, \psi) =
     \frac{exp(\sum_1^k (m^*(\psi) + \xi_{c-1})}
     {\sum_1^C exp(\sum_1^K (m^*(\psi) + \xi_{c-1}))}}

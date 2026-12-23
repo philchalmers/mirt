@@ -3,9 +3,11 @@
 \docType{data}
 \name{Bock1997}
 \alias{Bock1997}
-\title{Description of Bock 1997 data}
+\title{Bock1997: polytomous example data}
 \description{
-A 3-item tabulated data set extracted from Table 3 in Chapter Two.
+Responses to three items, obtained from Table 3 in Bock (1997). The data are stored as a table of
+response patterns and their frequencies; use \code{\link{expand.table}} to obtain one row per
+person.
 }
 \examples{
 

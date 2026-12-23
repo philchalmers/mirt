@@ -2,7 +2,7 @@
 % Please edit documentation in R/DTF.R
 \name{DTF}
 \alias{DTF}
-\title{Differential test functioning statistics}
+\title{Differential test functioning (DTF) statistics}
 \usage{
 DTF(
   mod,
@@ -19,9 +19,9 @@ DTF(
 \arguments{
 \item{mod}{a multipleGroup object which estimated only 2 groups}
 
-\item{draws}{a number indicating how many draws to take to form a suitable multiple imputation
-estimate of the expected test scores (usually 100 or more). Returns a list containing the
-imputation distribution and null hypothesis test for the sDTF statistic}
+\item{draws}{number of plausible parameter sets to draw when computing hypothesis tests and
+confidence intervals (usually 100 or more). Requires that the model was fitted with standard
+errors}
 
 \item{CI}{range of confidence interval when using draws input}
 
@@ -30,31 +30,33 @@ imputation distribution and null hypothesis test for the sDTF statistic}
 \item{theta_lim}{lower and upper limits of the latent trait (theta) to be evaluated, and is
 used in conjunction with \code{npts}}
 
-\item{Theta_nodes}{an optional matrix of Theta values to be evaluated in the draws for the
-sDTF statistic. However, these values are not averaged across, and instead give the bootstrap
-confidence intervals at the respective Theta nodes. Useful when following up a large
-uDTF/sDTF statistic to determine where the difference between the test curves are large
-(while still accounting for sampling variability). Returns a matrix with observed
-variability}
+\item{Theta_nodes}{an optional matrix of Theta values at which to evaluate the difference between
+the groups, instead of averaging across the latent trait. Useful when following up a large
+uDTF/sDTF statistic to determine where the groups differ the most. Confidence intervals
+are included when \code{draws} are used}
 
 \item{plot}{a character vector indicating which plot to draw. Possible values are 'none',
-'func' for the test score functions, and 'sDTF' for the evaluated sDTF values across the
-integration grid. Each plot is drawn with imputed confidence envelopes}
+'func' for the expected test scores of each group, and 'sDTF' for the difference between the
+groups across the latent trait. Each plot is drawn with confidence envelopes}
 
 \item{auto.key}{logical; automatically generate key in lattice plot?}
 
 \item{...}{additional arguments to be passed to \code{lattice} and \code{boot}}
 }
 \description{
-Function performs various omnibus differential test functioning procedures on an object
-estimated with \code{multipleGroup()}. If the latent means/covariances are suspected to differ
-then the input object should contain a set of 'anchor' items to ensure that only differential
-test features are being detected rather than group differences. Returns signed (average area
-above and below) and unsigned (total area) statistics, with descriptives such as the percent
-average bias between group total scores for each statistic. If a grid of Theta values is passed,
-these can be evaluated as well to determine specific DTF location effects.  For best results,
-the baseline model should contain a set of 'anchor' items and have freely estimated
-hyper-parameters in the focal groups. See \code{\link{DIF}} for details.
+Measures whether differential item functioning adds up to a difference in the total test
+scores of two groups. The statistics compare the test scores that are expected in each
+group for people with the same latent trait values. The signed statistic is the average
+difference between the groups, where differences in opposite directions can cancel out, while
+the unsigned statistic is the average absolute difference. Each is also reported
+as a percentage of the total score. See \code{\link{DRF}} for a more general version
+of this function.
+}
+\details{
+The input is a model fitted with \code{multipleGroup()}. If the groups may differ on the latent
+trait then this model should contain a set of 'anchor' items and freely estimated
+latent means and variances in the focal group, so that these differences are not mistaken
+for DTF. See \code{\link{DIF}} for details.
 }
 \examples{
 \donttest{

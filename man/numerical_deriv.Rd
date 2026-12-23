@@ -14,13 +14,13 @@ numerical_deriv(
 )
 }
 \arguments{
-\item{par}{a vector of parameters to find partial derivative at}
+\item{par}{a vector of parameters at which the derivatives are computed}
 
-\item{f}{the objective function being evaluated}
+\item{f}{the function of interest}
 
 \item{...}{additional arguments to be passed to \code{f}}
 
-\item{delta}{the term used to perturb the \code{f} function. Default is 1e-5}
+\item{delta}{the size of the change made to the parameters. Default is 1e-5}
 
 \item{gradient}{logical; compute the gradient terms? If FALSE then the Hessian is computed instead}
 
@@ -28,12 +28,14 @@ numerical_deriv(
 \code{'central'} for the central difference, or \code{'Richardson'} for the Richardson extrapolation (default).
 Backward difference is achieved by supplying a negative \code{delta} value with \code{'forward'}.
 When \code{type = 'Richardson'}, the default value of \code{delta} is increased to \code{delta * 1000} for the
-Hessian and \code{delta * 10} for the gradient to provide a reasonable perturbation starting
-location (each \code{delta} is halved at each iteration).}
+Hessian and \code{delta * 10} for the gradient to provide a reasonable starting
+value (each \code{delta} is halved at each iteration)}
 }
 \description{
-Compute numerical derivatives using forward/backward difference,
-central difference, or Richardson extrapolation.
+Approximates the first derivatives (gradient) or second derivatives (Hessian) of a function
+by evaluating it at slightly different parameter values. Three methods are available:
+forward/backward difference, central difference, and Richardson extrapolation, which is the slowest
+but most accurate.
 }
 \examples{
 

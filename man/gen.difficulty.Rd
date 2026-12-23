@@ -2,28 +2,29 @@
 % Please edit documentation in R/gen.difficulty.R
 \name{gen.difficulty}
 \alias{gen.difficulty}
-\title{Generalized item difficulty summaries}
+\title{Overall difficulty of polytomous items}
 \usage{
 gen.difficulty(mod, type = "IRF", interval = c(-30, 30), ...)
 }
 \arguments{
 \item{mod}{a single factor model estimated by \code{\link{mirt}}}
 
-\item{type}{type of generalized difficulty parameter to report.
-Can be \code{'IRF'} to use the item response function (default),
-\code{'mean'} to find the average of the difficulty estimates,
-\code{'median'} the median of the difficulty estimates, and
-\code{'trimmed'} to find the trimmed mean after removing the first
-and last difficulty estimates}
+\item{type}{how the overall difficulty is computed.
+Can be \code{'IRF'} (default) for the latent trait value at which half of the
+maximum item score is expected,
+\code{'mean'} for the average of the difficulty estimates,
+\code{'median'} for the median of the difficulty estimates, and
+\code{'trimmed'} for the average after removing the lowest
+and highest difficulty estimates}
 
-\item{interval}{interval range to search for \code{'IRF'} type}
+\item{interval}{range of latent trait values to search when using the \code{'IRF'} type}
 
 \item{...}{additional arguments to pass to \code{\link{uniroot}}}
 }
 \description{
-Function provides the four generalized item difficulty representations
-for polytomous response models described by Ali, Chang, and Anderson (2015).
-These estimates are used to gauge how difficult a polytomous item may be.
+Items with more than two categories have several difficulty (threshold) parameters.
+This function summarizes them as a single value per item, indicating how difficult the item is
+overall, using the four methods described by Ali, Chang, and Anderson (2015).
 }
 \examples{
 

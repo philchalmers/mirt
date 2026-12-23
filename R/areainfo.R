@@ -1,20 +1,24 @@
-#' Function to calculate the area under a selection of information curves
+#' Area under the information curve
 #'
-#' Compute the area of a test or item information function over a definite integral range.
+#' Computes how much information a test, or a selection of its items, provides within a given
+#' range of the latent trait. This is useful for judging how well a test measures people in a region
+#' of interest (e.g., between -1 and 1), and what proportion of the total information falls there.
+#' Only available for unidimensional models.
 #'
 #' @aliases areainfo
-#' @param x an object of class 'SingleGroupClass', or an object of class 'MultipleGroupClass' if a suitable
-#'   \code{group} input were supplied
-#' @param theta_lim range of integration to be computed
-#' @param which.items an integer vector indicating which items to include in the expected information function.
-#'   Default uses all possible items
-#' @param group group argument to pass to \code{\link{extract.group}} function. Required when the input object is
-#'   a multiple-group model
+#' @param x an object of class 'SingleGroupClass', or an object of class 'MultipleGroupClass' if a
+#'   suitable \code{group} input is supplied
+#' @param theta_lim a vector of two values giving the lower and upper limits of the latent trait
+#'   range of interest
+#' @param which.items an integer vector indicating which items to include. Default uses all items
+#' @param group the group to use, passed to \code{\link{extract.group}}. Required when the input
+#'   object is a multiple-group model
 #' @param ... additional arguments passed to \code{\link{integrate}}
 #'
-#' @return a \code{data.frame} with the lower and upper integration range, the information area
-#'   within the range (Info), the information area over the range -10 to 10 (Total.Info), proportion
-#'   of total information given the integration range (Info.Proportion), and the number of items included (nitems)
+#' @return a \code{data.frame} with the lower and upper limits of the range (\code{LowerBound} and
+#'   \code{UpperBound}), the information within this range (\code{Info}), the total information
+#'   across the whole latent trait (\code{TotalInfo}), the proportion of the total information that
+#'   falls within the range (\code{Proportion}), and the number of items included (\code{nitems})
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
 #' @references

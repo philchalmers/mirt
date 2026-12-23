@@ -2,7 +2,7 @@
 % Please edit documentation in R/itemplot.R
 \name{itemplot}
 \alias{itemplot}
-\title{Displays item surface and information plots}
+\title{Plot individual items}
 \usage{
 itemplot(
   object,
@@ -33,16 +33,17 @@ as groups). Input may also be a \code{list} for comparing similar item types
 
 \item{item}{a single numeric value, or the item name, indicating which item to plot}
 
-\item{type}{plot type to use, information (\code{'info'}), standard errors (\code{'SE'}),
-item trace lines (\code{'trace'}), cumulative probability plots to indicate thresholds
-(\code{'threshold'}), information and standard errors (\code{'infoSE'}) or
+\item{type}{type of plot to draw. Can be item trace lines, i.e., the probability of each category
+(\code{'trace'}), cumulative probability plots to indicate thresholds
+(\code{'threshold'}), expected score (\code{'score'}), information (\code{'info'}),
+standard errors (\code{'SE'}), information and standard errors (\code{'infoSE'}),
 information and trace lines (\code{'infotrace'}),
 category and total information (\code{'infocat'}),
 relative efficiency lines (\code{'RE'}),
-expected score \code{'score'}, or information and trace line contours (\code{'infocontour'} and
+or information and trace line contours (\code{'infocontour'} and
 \code{'tracecontour'}; not supported for \code{MultipleGroupClass} objects)}
 
-\item{degrees}{the degrees argument to be used if there are two or three factors.
+\item{degrees}{the angles at which to evaluate the information if there are two or three factors.
 See \code{\link{iteminfo}} for more detail. A new vector will be required for three dimensional
 models to override the default}
 
@@ -51,27 +52,27 @@ models to override the default}
 \item{CEalpha}{area remaining in the tail for confidence envelope. Default gives 95\% confidence
 region}
 
-\item{CEdraws}{draws number of draws to use for confidence envelope}
+\item{CEdraws}{number of draws to use for the confidence envelope}
 
-\item{drop.zeros}{logical; drop slope values that are numerically close to zero to reduce
-dimensionality? Useful in objects returned from \code{\link{bfactor}} or other confirmatory
-models that contain several zero slopes}
+\item{drop.zeros}{logical; drop the dimensions on which the item has a slope of (near) zero?
+Useful for objects returned from \code{\link{bfactor}} or other confirmatory
+models, where each item only loads on some of the factors}
 
 \item{theta_lim}{lower and upper limits of the latent trait (theta) to be evaluated, and is
 used in conjunction with \code{npts}. Default uses \code{c(-6,6)}}
 
-\item{empirical_proportions}{logical; for unidimensional models, include the empirical proportion
-estimates from the E-table when \code{type = 'trace'}?}
+\item{empirical_proportions}{logical; for unidimensional models, include the observed (empirical)
+proportions when \code{type = 'trace'}?}
 
 \item{shiny}{logical; run interactive display for item plots using the \code{shiny} interface.
-This primarily is an instructive tool for demonstrating how item response curves
-behave when adjusting their parameters}
+This is primarily a teaching tool for demonstrating how item response curves
+change when adjusting their parameters}
 
 \item{rot}{a list of rotation coordinates to be used for 3 dimensional plots}
 
 \item{par.strip.text}{plotting argument passed to \code{\link[lattice]{lattice}}}
 
-\item{npts}{number of quadrature points to be used for plotting features.
+\item{npts}{number of points used to draw the plot.
 Larger values make plots look smoother}
 
 \item{par.settings}{plotting argument passed to \code{\link[lattice]{lattice}}}
@@ -81,8 +82,9 @@ Larger values make plots look smoother}
 \item{...}{additional arguments to be passed to \code{\link[lattice]{lattice}} and \code{coef()}}
 }
 \description{
-\code{itemplot} displays various item based IRT plots, with special options for plotting items
-that contain several 0 slope parameters. Supports up to three dimensional models.
+Draws plots that show how an item behaves across the latent trait, such as the probability of
+each response category, the expected score, and the amount of information the item provides.
+Items from models with up to three dimensions can be plotted.
 }
 \examples{
 \donttest{

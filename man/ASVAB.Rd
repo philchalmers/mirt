@@ -3,12 +3,12 @@
 \docType{data}
 \name{ASVAB}
 \alias{ASVAB}
-\title{Description of ASVAB data}
+\title{ASVAB: arithmetic reasoning test data}
 \description{
-Table of counts extracted from Mislvey (1985). Data the 16 possible
-response patterns observed for four items from the arithmetic reasoning
-test of the Armed Services Vocational Aptitude Battery (ASVAB), Form 8A,
-from samples of white males and females and black males and females.
+Responses to four items from the arithmetic reasoning test of the Armed Services Vocational
+Aptitude Battery (ASVAB), Form 8A, obtained from Mislevy (1985). The data are stored as a table
+containing the frequencies of the 16 possible response patterns for samples of white males,
+white females, black males, and black females.
 }
 \examples{
 

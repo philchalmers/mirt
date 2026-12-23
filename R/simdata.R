@@ -1,12 +1,14 @@
-#' Simulate response patterns
+#' Simulate item response data
 #'
-#' Simulates response patterns for compensatory and noncompensatory MIRT models
-#' from multivariate normally distributed factor (\eqn{\theta}) scores, or from
-#' a user input matrix of \eqn{\theta}'s.
+#' Generates artificial responses to a test, given a set of item parameters that you choose or
+#' a model that has already been fitted (see the \code{model} input). The latent trait
+#' values are drawn from a multivariate normal distribution, or can be supplied directly
+#' through \code{Theta}. Every \code{itemtype} available in \code{\link{mirt}} is supported.
 #'
-#' Returns a data matrix simulated from the parameters, or a list containing the data,
-#' item objects, and Theta matrix.
-#'
+#' For most applications only the slopes (\code{a}), intercepts (\code{d}), sample size
+#' (\code{N}), and \code{itemtype} are needed. Returns a matrix of responses or, if
+#' \code{returnList = TRUE}, a list which also contains the item objects and the latent trait
+#' values.
 #' @param a a matrix/vector of slope parameters. If slopes are to be constrained to
 #'   zero then use \code{NA} or simply set them equal to 0
 #' @param d a matrix/vector of intercepts. The matrix should have as many columns as
@@ -85,8 +87,8 @@
 #'
 #'   It may be helpful to use \code{\link{coef}} or \code{\link{mod2values}} on models that
 #'   have already been estimated to understand the itemtypes more intimately
-#' @param nominal a matrix of specific item category slopes for nominal models.
-#'   Should be the dimensions as the intercept specification with one less column, with \code{NA}
+#' @param nominal a matrix of category slopes for nominal models.
+#'   Should have one row per item and one column per category, with \code{NA}
 #'   in locations where not applicable. Note that during estimation the first slope will be
 #'   constrained to 0 and the last will be constrained to the number of categories minus 1,
 #'   so it is best to set these as the values for the first and last categories as well.
@@ -96,32 +98,32 @@
 #'   for non-applicable categories
 #' @param N sample size
 #' @param guess a vector of guessing parameters for each item; only applicable
-#'   for dichotomous items. Must be either a scalar value that will affect all of
-#'   the dichotomous items, or a vector with as many values as to be simulated items
+#'   for dichotomous items. Must be either a single value that will be used for all of
+#'   the dichotomous items, or a vector with one value per item
 #' @param upper same as \code{guess}, but for upper bound parameters
-#' @param rho a matrix of \code{rho} values to be used for the Lui (2001) family of
+#' @param rho a matrix of \code{rho} values to be used for the Luo (2001) family of
 #'   ordered unfolding models (see \code{\link{mirt}}) to control the latitude of
 #'   acceptance. All values must be positive
 #' @param gpcm_mats a list of matrices specifying the scoring scheme for generalized partial
 #'   credit models (see \code{\link{mirt}} for details)
-#' @param sigma a covariance matrix of the underlying distribution. Default is
+#' @param sigma the covariance matrix of the latent traits. Default is
 #'   the identity matrix. Used when \code{Theta} is not supplied
-#' @param mu a mean vector of the underlying distribution. Default is a vector
+#' @param mu the means of the latent traits. Default is a vector
 #'   of zeros. Used when \code{Theta} is not supplied
-#' @param Theta a user specified matrix of the underlying ability parameters,
+#' @param Theta a user specified matrix of latent trait values,
 #'   where \code{nrow(Theta) == N} and \code{ncol(Theta) == ncol(a)}. When this is supplied the
 #'   \code{N} input is not required
-#' @param returnList logical; return a list containing the data, item objects defined
-#'   by \code{mirt} containing the population parameters and item structure, and the
-#'   latent trait matrix \code{Theta}? Default is FALSE
-#' @param model a single group object, typically returned by functions such as \code{\link{mirt}} or
-#'   \code{\link{bfactor}}. Supplying this will render all other parameter elements (excluding the
-#'   \code{Theta}, \code{N}, \code{mu}, and \code{sigma} inputs) redundant (unless explicitly provided).
-#'   This input can therefore be used to create parametric bootstrap data whereby plausible data implied by the
-#'   estimated model can be generated and evaluated
+#' @param returnList logical; return a list containing the data, the item objects containing the
+#'   population parameters, and the latent trait matrix \code{Theta}? Default is FALSE
+#' @param model a fitted single-group model, typically returned by functions such as \code{\link{mirt}} or
+#'   \code{\link{bfactor}}. The data are then simulated using the parameters from this model, and
+#'   the other inputs are not needed (except for
+#'   \code{Theta}, \code{N}, \code{mu}, and \code{sigma}, which may still be supplied).
+#'   This is useful for creating parametric bootstrap data, i.e., data that would be
+#'   plausible if the fitted model were correct
 #' @param equal.K logical; when a \code{model} input is supplied, should the generated data contain the same
 #'   number of categories as the original data indicated by \code{extract.mirt(model, 'K')}? Default is TRUE,
-#'   which will redrawn data until this condition is satisfied (not applied to \code{'btm'},
+#'   which will redraw data until this condition is satisfied (not applied to \code{'btm'},
 #'   \code{'btmspline'}, and \code{'ibm'} items, where unobserved counts are expected, or to count
 #'   items such as \code{'poisson'}, which are drawn directly from the model)
 #' @param which.items an integer vector used to indicate which items to simulate when a
@@ -131,9 +133,9 @@
 #'   \code{slot(mod, 'Data')$mins}, otherwise the default is 0
 #' @param lca_cats a vector indicating how many categories each lca item should have. If not supplied
 #'   then it is assumed that 2 categories should be generated for each item
-#' @param prob.list an optional list containing matrix/data.frames of probabilities values for
-#'   each category to be simulated. This is useful when creating customized probability functions
-#'   to be sampled from
+#' @param prob.list an optional list containing a matrix/data.frame of response probabilities for
+#'   each item to be simulated, with one row per person and one column per category. This is useful
+#'   when creating customized probability functions
 #' @param par.list an optional list with one element per item containing the full vector of
 #'   item parameters, in the same order and on the same scale as reported by
 #'   \code{coef(mod)} (e.g., \code{g} and \code{u} on the probability scale).

@@ -1,59 +1,59 @@
-#' Multiple Group Estimation
+#' Fit multiple-group and mixture models
 #'
-#' \code{multipleGroup} performs a full-information
-#' maximum-likelihood multiple group analysis for any combination of dichotomous and polytomous
-#' data under the item response theory paradigm using either Cai's (2010)
-#' Metropolis-Hastings Robbins-Monro (MHRM) algorithm or with an EM algorithm approach. This
-#' function may be used for detecting differential item functioning (DIF), thought the
-#' \code{\link{DIF}} function may provide a more convenient approach. If the grouping
-#' variable is not specified then the \code{dentype} input can be modified to fit
-#' mixture models to estimate any latent group components.
+#' Fits an IRT model to two or more groups of people at the same time. This makes it possible to
+#' compare the groups on the latent trait(s), and to study whether the items
+#' function in the same way in each group (differential item functioning, DIF; see
+#' \code{\link{DIF}} and \code{\link{DRF}} for convenient follow-up functions).
 #'
-#' By default the estimation in \code{multipleGroup} assumes that the models are maximally
-#' independent, and therefore could initially be performed by sub-setting the data and running
-#' identical models with \code{mirt} and aggregating the results (e.g., log-likelihood).
-#' However, constrains may be automatically imposed across groups by invoking various
-#' \code{invariance} keywords. Users may also supply a list of parameter equality constraints
-#' to by \code{constrain} argument, of define equality constraints using the
-#' \code{\link{mirt.model}} syntax (recommended).
+#' By default the groups have nothing in common, so the results are the same as fitting a separate
+#' model to each group with \code{\link{mirt}}. To link the groups, constrain some or all of
+#' the item parameters to be equal across groups. The easiest way is with the
+#' \code{invariance} input, though the \code{\link{mirt.model}} syntax (\code{CONSTRAINB}) and the
+#' \code{constrain} input may also be used. Once the groups share common
+#' items, the latent means and variances can be estimated in all but the first (reference) group. For
+#' instance, \code{invariance = c('slopes', 'intercepts', 'free_means', 'free_var')} assumes that
+#' all items function the same way, while allowing the groups to differ on the latent trait.
 #'
-#' @return function returns an object of class \code{MultipleGroupClass}
-#'   (\link{MultipleGroupClass-class}).
+#' If the groups are not known in advance they can be estimated from the data instead, which is called
+#' a mixture model. To do so, omit \code{group} and use \code{dentype = 'mixture-#'}.
+#'
+#' @return an object of class \code{MultipleGroupClass}
+#'   (\link{MultipleGroupClass-class}), or \code{MixtureClass} (\link{MixtureClass-class}) for
+#'   mixture models
 #'
 #' @aliases multipleGroup
 #' @param data a \code{matrix} or \code{data.frame} that consists of
 #'   numerically ordered data, organized in the form of integers,
 #'    with missing data coded as \code{NA}
 #' @param model string to be passed to, or a model object returned from, \code{\link{mirt.model}}
-#'   declaring how the global model is to be estimated (useful to apply constraints here)
+#'   declaring how the model is to be estimated in all groups (useful to apply constraints here)
 #' @param group a \code{character} or \code{factor} vector indicating group membership. If a \code{character}
 #'   vector is supplied this will be automatically transformed into a \code{\link{factor}} variable.
-#'   As well, the first level of the (factorized) grouping variable will be treated as the "reference" group
-#' @param itemtype can be same type of input as is documented in \code{\link{mirt}}, however may also be a
-#'   \code{ngroups} by \code{nitems} matrix specifying the type of IRT models for each group, respectively.
-#'   Rows of this input correspond to the levels of the \code{group} input. For mixture models the rows correspond
-#'   to the respective mixture grouping variables to be constructed, and the IRT models should be within these
-#'   mixtures
-#' @param invariance a character vector containing the following possible options:
+#'   The first level of the (factorized) grouping variable will be treated as the "reference" group
+#' @param itemtype same as in \code{\link{mirt}}, however may also be a matrix with one row per
+#'   group and one column per item to use different types of items in each group.
+#'   Rows of this input correspond to the levels of the \code{group} input or, for mixture models, to
+#'   the latent classes
+#' @param invariance a character vector indicating what should be equal, or free to vary, across
+#'   the groups. Possible options are:
 #'   \describe{
 #'     \item{\code{'free_mean'} or \code{'free_means'}}{freely estimate
-#'       all latent means in all focal groups
-#'       (reference group constrained to a vector of 0's). To estimate all
+#'       the latent means in all focal groups
+#'       (reference group means are fixed to 0). To estimate all
 #'       means use \code{'free_all_means'}}
 #'     \item{\code{'free_var'} or \code{'free_vars'}}{
-#'       freely estimate all latent variances in focal groups
-#'       (reference group variances all constrained to 1). To estimate
-#'       all variances use either To estimate all variances use
-#'       \code{'free_all_vars'}}
-#'     \item{\code{'slopes'}}{to constrain all the slopes to be equal across all groups}
-#'     \item{\code{'intercepts'}}{to constrain all the intercepts to be equal across all
-#'       groups, note for nominal models this also includes the category specific slope parameters}
+#'       freely estimate the latent variances in all focal groups
+#'       (reference group variances are fixed to 1). To estimate
+#'       all variances use \code{'free_all_vars'}}
+#'     \item{\code{'slopes'}}{constrain all the slopes to be equal across all groups}
+#'     \item{\code{'intercepts'}}{constrain all the intercepts to be equal across all
+#'       groups. For nominal models this also includes the category specific slope parameters}
 #'    }
 #'
-#'   Additionally, specifying specific item name bundles (from \code{colnames(data)}) will
-#'   constrain all freely estimated parameters in each item to be equal across groups. This is
-#'   useful for selecting 'anchor' items for vertical and horizontal scaling, and for detecting
-#'   differential item functioning (DIF) across groups
+#'   Item names (from \code{colnames(data)}) may also be included, which
+#'   constrains all the estimated parameters in these items to be equal across groups. This is
+#'   useful for selecting 'anchor' items, such as when linking different test forms or
+#'   detecting differential item functioning (DIF)
 #' @param method a character object that is either \code{'EM'}, \code{'AQEM'}, \code{'QMCEM'},
 #'   or \code{'MHRM'} (default is \code{'EM'}). See \code{\link{mirt}} for details
 #' @param itemdesign see \code{\link{mirt}} for details
@@ -62,28 +62,24 @@
 #'   all of the methods described in \code{\link{mirt}}, as well as
 #'
 #'   \itemize{
-#'     \item \code{'mixture-#'} estimates mixtures of Gaussian distributions,
-#'       where the \code{#} placeholder represents the number of potential grouping variables
-#'       (e.g., \code{'mixture-3'} will estimate 3 underlying classes). Each class is
-#'       assigned the group name \code{MIXTURE_#}, where \code{#} is the class number.
+#'     \item \code{'mixture-#'} estimates a mixture model, where the \code{#} is replaced by the number
+#'       of latent classes
+#'       (e.g., \code{'mixture-3'} will estimate 3 classes). Each class has a normal latent trait
+#'       distribution and is assigned the group name \code{MIXTURE_#}, where \code{#} is the class
+#'       number.
 #'
-#'       Note that internally the mixture coefficients are stored as log values where
-#'       the first mixture group coefficient is fixed at 0. Additionally, it is recommended
-#'       to use the \code{nruns} argument as mixture IRT models are known to contain
-#'       local maximums
+#'       The class proportions are stored internally as log values, where
+#'       the first is fixed at 0. As mixture models often converge to solutions that are not the best
+#'       available, it is recommended to use the \code{nruns} argument
 #'    }
 #'
-#' @param nruns a numeric value indicating how many times the model should be fit to the data
-#'   when using random starting values, which is particularly useful
-#'   when evaluating mixture IRT Models. If greater than 1, \code{GenRandomPars} is set to \code{TRUE}
-#'   by default. Using this returns a list of fitted model objects, where the model
-#'   with the highest log-likelihood should generally be selected as the model
-#'   best associated with the MLE (this is done automatically if \code{return_max = TRUE}).
-#'   Note that if a \code{\link{mirtCluster}} was
-#'   defined earlier then the runs will be run in parallel
+#' @param nruns number of times the model should be fit to the data
+#'   using different random starting values, which is particularly useful
+#'   for mixture models. If greater than 1, \code{GenRandomPars} is set to \code{TRUE}
+#'   by default. The runs will be performed in parallel if a \code{\link{mirtCluster}} was defined
 #'
-#' @param return_max logical; when \code{nruns > 1}, return the model that has the most optimal
-#'   maximum likelihood criteria? If FALSE, returns a list of all the estimated objects
+#' @param return_max logical; when \code{nruns > 1}, return only the model with the highest
+#'   log-likelihood? If FALSE, returns a list of all the estimated objects
 #' @param GenRandomPars see \code{\link{mirt}} for details
 #' @param verbose see \code{\link{mirt}} for details
 #' @param ... additional arguments to be passed to the estimation engine. See \code{\link{mirt}}

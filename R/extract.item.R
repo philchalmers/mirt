@@ -1,6 +1,8 @@
-#' Extract an item object from \code{mirt} objects
+#' Extract an item from an estimated model
 #'
-#' Extract the internal \code{mirt} objects from any estimated model.
+#' Extracts a single item from a fitted model. The object returned can be passed to
+#' functions that work with individual items, such as \code{\link{iteminfo}},
+#' \code{\link{probtrace}}, and \code{\link{expected.item}}.
 #'
 #' @aliases extract.item
 #' @param x mirt model of class \code{'SingleGroupClass'}, \code{'MultipleGroupClass'}, or
@@ -9,9 +11,9 @@
 #' @param group which group the item should be extracted from (applies to
 #'   \code{'MultipleGroupClass'} and \code{'MixtureClass'} only). Can be a numeric
 #'   value or the name of the group to be extracted
-#' @param drop.zeros logical; drop slope values that are numerically close to zero to reduce
-#'   dimensionality? Useful in objects returned from \code{\link{bfactor}} or other confirmatory
-#'   models that contain several zero slopes
+#' @param drop.zeros logical; drop the dimensions on which the item has a slope of (near) zero?
+#'   Useful for objects returned from \code{\link{bfactor}} or other confirmatory
+#'   models, where each item only loads on some of the factors
 #' @keywords extract
 #' @references
 #' Chalmers, R. P. (2012). mirt: A Multidimensional Item Response Theory

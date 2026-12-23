@@ -2,26 +2,26 @@
 % Please edit documentation in R/averageMI.R
 \name{averageMI}
 \alias{averageMI}
-\title{Collapse values from multiple imputation draws}
+\title{Combine results from multiple imputations}
 \usage{
 averageMI(par, SEpar, as.data.frame = TRUE)
 }
 \arguments{
-\item{par}{a list containing parameter estimates which were computed the imputed datasets}
+\item{par}{a list containing the parameter estimates from each imputed dataset}
 
-\item{SEpar}{a list containing standard errors associated with \code{par}}
+\item{SEpar}{a list containing the standard errors associated with \code{par}}
 
 \item{as.data.frame}{logical; return a data.frame instead of a list? Default is TRUE}
 }
 \value{
-returns a list or data.frame containing the updated averaged parameter estimates,
-  standard errors, and t-values with the associated degrees of freedom and two tailed p-values
+a list or data.frame containing the averaged parameter estimates and their
+  standard errors, along with t-values, degrees of freedom, and two-tailed p-values
 }
 \description{
-This function computes updated parameter and standard error estimates using multiple
-imputation methodology. Given a set of parameter estimates and their associated standard
-errors the function returns the weighted average of the overall between and within
-variability due to the multiple imputations according to Rubin's (1987) methodology.
+When a model is fitted to several imputed datasets, each one gives its own set of parameter
+estimates and standard errors. This function combines them into a single set of estimates, with
+standard errors that reflect both the usual sampling uncertainty and the uncertainty due to the
+imputations (Rubin, 1987).
 }
 \examples{
 

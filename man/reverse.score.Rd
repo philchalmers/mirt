@@ -2,7 +2,7 @@
 % Please edit documentation in R/reverse.score.R
 \name{reverse.score}
 \alias{reverse.score}
-\title{Reverse score one or more items from a response matrix}
+\title{Reverse score items}
 \usage{
 reverse.score(data, which, range = NULL, append = ".RS")
 }
@@ -10,26 +10,26 @@ reverse.score(data, which, range = NULL, append = ".RS")
 \item{data}{an object of class \code{data.frame}, \code{matrix}, or
 \code{table} with the response patterns}
 
-\item{which}{names of items or column integer location
-in \code{data} that should be rescored. If missing
-the all columns in \code{data} will be reverse scored}
+\item{which}{names or column numbers of the items
+in \code{data} that should be reversed. If missing
+then all columns in \code{data} will be reverse scored}
 
-\item{range}{(optional) a named \code{list} to specify the low and high
-score ranges. Specified names must match the names found in
+\item{range}{(optional) a named \code{list} to specify the lowest and highest possible
+scores of each item. Specified names must match the names found in
 \code{data}, and each element of this list should contain only two values.
 If items specified in \code{which} are omitted from this list
-then the empirical min/max information will be used instead}
+then the lowest and highest observed scores will be used instead}
 
 \item{append}{character vector indicating what to append to the item names
 that have been rescored}
 }
 \value{
-returns the original \code{data} object with the specified
-  items reverse scored replacing the original scoring scheme
+the original \code{data} object, where the specified
+  items have been replaced by their reverse scored versions
 }
 \description{
-Reverse score specific items given empirical range or specific scoring
-range.
+Reverses the scoring of selected items, so that the lowest category becomes the highest
+and vice versa. This is commonly required for negatively worded items.
 }
 \examples{
 

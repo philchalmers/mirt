@@ -40,33 +40,35 @@ itemfit(
 \code{MultipleGroupClass}, or \code{DiscreteClass}}
 
 \item{fit_stats}{a character vector indicating which fit statistics should be computed.
+  The default, \code{'S_X2'}, is a good general choice.
   Supported inputs are:
 
 \itemize{
-  \item \code{'S_X2'} : Orlando and Thissen (2000, 2003) and
-    Kang and Chen's (2007) signed chi-squared test (default)
-  \item \code{'Zh'} : Drasgow, Levine, & Williams (1985) Zh
-  \item \code{'X2'} : Bock's (1972) chi-squared method.
+  \item \code{'S_X2'} : signed chi-squared test, which compares the observed and expected responses
+    for people with the same total score (default; Orlando and Thissen, 2000, 2003; Kang and Chen,
+    2007)
+  \item \code{'Zh'} : standardized likelihood-based statistic (Drasgow, Levine, & Williams, 1985)
+  \item \code{'X2'} : chi-squared test that groups people with similar trait estimates (Bock, 1972).
     The default inputs compute Yen's (1981) Q1 variant of the X2 statistic
-    (i.e., uses a fixed \code{group.bins = 10}). However, Bock's group-size variable
+    (i.e., uses a fixed \code{group.bins = 10}). However, Bock's original
     median-based method can be computed by passing \code{group.fun = median} and
     modifying the \code{group.size} input to the desired number of bins
-  \item \code{'G2'} : McKinley & Mills (1985) G2 statistic (similar method to Q1,
-    but with the likelihood-ratio test).
-  \item \code{'PV_Q1'} : Chalmers and Ng's (2017) plausible-value variant
-    of the Q1 statistic.
-  \item \code{'PV_Q1*'} : Chalmers and Ng's (2017) plausible-value variant
-    of the Q1 statistic that uses parametric bootstrapping to obtain a suitable empirical
-    distribution.
-  \item \code{'X2*'} : Stone's (2000) fit statistics that require parametric
-    bootstrapping
-  \item \code{'X2*_df'} : Stone's (2000) fit statistics that require parametric
-    bootstrapping to obtain scaled versions of the X2* and degrees of freedom
-  \item \code{'infit'} : Compute the infit and outfit statistics
+  \item \code{'G2'} : similar to Q1, but using a likelihood-ratio test (McKinley & Mills, 1985)
+  \item \code{'PV_Q1'} : version of the Q1 statistic that uses plausible values to account for the
+    uncertainty in the trait estimates (Chalmers and Ng, 2017)
+  \item \code{'PV_Q1*'} : same as \code{'PV_Q1'}, but obtains the p-values using a
+    parametric bootstrap (Chalmers and Ng, 2017)
+  \item \code{'X2*'} : Stone's (2000) statistic, which obtains the p-values using a parametric
+    bootstrap
+  \item \code{'X2*_df'} : Stone's (2000) statistic, which uses a parametric
+    bootstrap to obtain a scaled version of X2* and its degrees of freedom
+  \item \code{'infit'} : infit and outfit statistics, commonly used with Rasch models. Values close
+    to 1 indicate good fit
 }
 
-Note that 'S_X2' and 'Zh' cannot be computed when there are missing response data
-(i.e., will require multiple-imputation/row-removal techniques).}
+Note that 'S_X2' and 'Zh' cannot be computed when there are missing response data. Either
+remove the rows with missing data (\code{na.rm = TRUE}) or impute the missing values
+(see \code{\link{imputeMissing}}).}
 
 \item{which.items}{an integer vector indicating which items to test for fit.
 Default tests all possible items}
@@ -78,7 +80,7 @@ as S-X2 because they require the "EAPsum" method from \code{\link{fscores}}}
 statistic (see \code{\link{p.adjust}} for available options). Default is \code{'none'}}
 
 \item{group.bins}{the number of bins to use for X2 and G2. For example,
-setting \code{group.bins = 10} will will compute Yen's (1981) Q1 statistic when \code{'X2'} is
+setting \code{group.bins = 10} will compute Yen's (1981) Q1 statistic when \code{'X2'} is
 requested}
 
 \item{group.size}{approximate size of each group to be used in calculating the \eqn{\chi^2}
@@ -86,20 +88,20 @@ statistic. The default \code{NA}
 disables this command and instead uses the \code{group.bins} input to try and construct
 equally sized bins}
 
-\item{group.fun}{function used when \code{'X2'} or \code{'G2'} are computed. Determines the central
-tendency measure within each partitioned group. E.g., setting \code{group.fun = median} will
-obtain the median of each respective ability estimate in each subgroup (this is what was used
+\item{group.fun}{function used to summarize the trait estimates within each group when
+\code{'X2'} or \code{'G2'} are computed. E.g., \code{group.fun = median} will
+use the median trait estimate in each group (this is what was used
 by Bock, 1972)}
 
-\item{mincell}{the minimum expected cell size to be used in the S-X2 computations. Tables will be
-collapsed across items first if polytomous, and then across scores if necessary}
+\item{mincell}{the minimum expected cell size to be used in the S-X2 computations. Categories, and
+then neighbouring scores, are combined until this is satisfied}
 
-\item{mincell.X2}{the minimum expected cell size to be used in the X2 computations. Tables will be
-collapsed if polytomous, however if this condition can not be met then the group block will
-be omitted in the computations}
+\item{mincell.X2}{the minimum expected cell size to be used in the X2 computations. Categories are
+combined until this is satisfied; if this is not possible the group is
+omitted from the computations}
 
-\item{return.tables}{logical; return tables when investigating \code{'X2'}, \code{'S_X2'},
-and \code{'X2*'}?}
+\item{return.tables}{logical; return the tables of observed and expected values when investigating
+\code{'X2'}, \code{'S_X2'}, and \code{'X2*'}?}
 
 \item{pv_draws}{number of plausible-value draws to obtain for PV_Q1 and PV_Q1*}
 
@@ -108,32 +110,32 @@ and \code{'X2*'}?}
 \item{boot_dfapprox}{number of parametric bootstrap samples to create for the X2*_df statistic
 to approximate the scaling factor for X2* as well as the scaled degrees of freedom estimates}
 
-\item{S_X2.plot}{argument input is the same as \code{empirical.plot}, however the resulting image
-is constructed according to the S-X2 statistic's conditional sum-score information}
+\item{S_X2.plot}{same as \code{empirical.plot}, however the observed proportions
+are computed for each total score, as in the S-X2 statistic}
 
-\item{S_X2.plot_raw.score}{logical; use the raw-score information in the plot in stead of the latent
-trait scale score? Default is \code{FALSE}}
+\item{S_X2.plot_raw.score}{logical; use the total scores on the x-axis of the S-X2 plot instead of
+the latent trait? Default is \code{FALSE}}
 
 \item{ETrange}{range of integration nodes for Stone's X2* statistic}
 
 \item{ETpoints}{number of integration nodes to use for Stone's X2* statistic}
 
 \item{empirical.plot}{a single numeric value or character of the item name indicating which
-item to plot (via \code{itemplot}) and overlay with the empirical \eqn{\theta} groupings (see
-\code{empirical.CI}). Useful for plotting the expected bins based on the \code{'X2'} or
-\code{'G2'} method}
+item to plot, where the observed proportions are drawn over the curves implied by the model.
+Uses the same groups as the \code{'X2'} and \code{'G2'} methods}
 
-\item{empirical.CI}{a numeric value indicating the width of the empirical confidence interval
-ranging between 0 and 1 (default of 0 plots not interval). For example, a 95% confidence
-interval would be plotted when \code{empirical.CI = .95}. Only applicable to dichotomous items}
+\item{empirical.CI}{a numeric value indicating the width of the confidence intervals in the
+empirical plot, ranging between 0 and 1. The default of 0 does not plot intervals, while
+\code{empirical.CI = .95} plots 95 percent confidence intervals. Only applicable to
+dichotomous items}
 
-\item{empirical.poly.collapse}{logical; collapse polytomous item categories to for expected scoring
-functions for empirical plots? Default is \code{FALSE}}
+\item{empirical.poly.collapse}{logical; plot the expected item scores for polytomous items rather
+than each response category separately? Default is \code{FALSE}}
 
 \item{method}{type of factor score estimation method. See \code{\link{fscores}} for more detail}
 
 \item{Theta}{a matrix of factor scores for each person used for statistics that require
-empirical estimates. If supplied, arguments typically passed to \code{fscores()} will be
+trait estimates. If supplied, arguments typically passed to \code{fscores()} will be
 ignored and these values will be used instead. Also required when estimating statistics
 with missing data via imputation}
 
@@ -146,16 +148,20 @@ with missing data via imputation}
 \item{...}{additional arguments to be passed to \code{fscores()} and \code{\link[lattice]{lattice}}}
 }
 \description{
-Computes item-fit statistics for a variety of unidimensional and multidimensional models.
-Poorly fitting items should be inspected with the empirical plots/tables
-for unidimensional models, otherwise \code{\link{itemGAM}} can be used to diagnose
-where the functional form of the IRT model was misspecified, or models can be refit using
-more flexible semi-parametric response models (e.g., \code{itemtype = 'spline'}).
-If the latent trait density was approximated (e.g., Davidian curves, Empirical histograms, etc)
-then passing \code{use_dentype_estimate = TRUE} will use the internally saved quadrature and
-density components (where applicable). Currently, only S-X2 statistic supported for
-mixture IRT models. Finally, where applicable the root mean-square error of approximation (RMSEA)
-is reported to help gauge the magnitude of item misfit.
+Tests how well a fitted model describes the responses to each individual item. Where applicable, the
+root mean-square error of approximation (RMSEA) is also reported to help judge how large
+the misfit is, which is particularly useful in large samples, where trivial misfit can be
+statistically significant.
+}
+\details{
+When an item fits poorly, plots can help to show why (see \code{empirical.plot} and
+\code{S_X2.plot} for unidimensional models, and \code{\link{itemGAM}}). The item may then be
+refitted using a more flexible type of model (e.g., \code{itemtype = 'spline'}).
+
+If the shape of the latent trait distribution was estimated (e.g., using Davidian curves or
+empirical histograms), pass \code{use_dentype_estimate = TRUE} to use this estimate in the
+computations (where applicable). Only the S-X2 statistic is currently supported for
+mixture IRT models.
 }
 \examples{
 

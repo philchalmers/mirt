@@ -2,7 +2,7 @@
 % Please edit documentation in R/estfun.R
 \name{estfun.AllModelClass}
 \alias{estfun.AllModelClass}
-\title{Extract Empirical Estimating Functions}
+\title{Extract case-wise score contributions}
 \usage{
 estfun.AllModelClass(
   x,
@@ -23,23 +23,23 @@ square root if the scores are being used to compute the outer product of
 gradients (OPG) estimate of the variance-covariance matrix (see examples
 below).}
 
-\item{centering}{a boolean variable that allows the centering of the case-wise
-scores (i.e., setting their expected values to 0). If the case-wise scores were
-obtained from maximum likelihood estimates, this setting does not affect the result.}
+\item{centering}{logical; center the case-wise scores so that their expected values are 0?
+This has no effect when the model was fitted using maximum likelihood.}
 }
 \value{
 An n x k matrix corresponding to n observations and k parameters
 }
 \description{
-A function for extracting the empirical estimating functions of a fitted
-\code{\link{mirt}}, \code{\link{multipleGroup}}, \code{\link{bfactor}}, or
-\code{\link{mdirt}} model. This is the derivative of the log-likelihood with respect to the
-parameter vector, evaluated at the observed (case-wise) data. In other
-words, this function returns the case-wise scores, evaluated at the fitted
-model parameters. Currently, models fitted via the \code{EM} or \code{BL}
-method are supported. For the computations, the internal \code{Theta} grid of
-the model is being used which was already used during the estimation of
-the model itself along with its matching normalized density.
+Returns how much each person in the data contributes to the slope (first derivative) of the
+log-likelihood for each parameter of a fitted \code{\link{mirt}}, \code{\link{multipleGroup}},
+\code{\link{bfactor}}, or \code{\link{mdirt}} model. These values are also known as empirical
+estimating functions, or case-wise scores. They are mainly used as input for other
+procedures, such as score-based tests of measurement invariance and robust standard errors.
+}
+\details{
+Currently, models fitted via the \code{EM} or \code{BL} method are supported. The scores are
+evaluated at the estimated parameters, using the same integration grid and latent trait
+density that were used to fit the model.
 }
 \examples{
 

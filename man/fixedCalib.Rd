@@ -2,7 +2,7 @@
 % Please edit documentation in R/fixedCalib.R
 \name{fixedCalib}
 \alias{fixedCalib}
-\title{Fixed-item calibration method}
+\title{Calibrate new items while holding old items fixed}
 \usage{
 fixedCalib(
   data,
@@ -15,22 +15,23 @@ fixedCalib(
 )
 }
 \arguments{
-\item{data}{new data to be used for calibration. Note that to be consistent
-with the \code{mod} object, observed responses/NA placeholders must be included
-to link the item names used in the original \code{mod} definition
-(i.e., \code{extract.mirt(mod, what = 'itemnames')})}
+\item{data}{new data to be used for calibration. This must include columns for the items in
+\code{old_mod}, using the same item names
+(i.e., \code{extract.mirt(old_mod, what = 'itemnames')}), filled with either observed responses or
+\code{NA} placeholders}
 
-\item{model}{type of model to fit for the complete dataset (not that for the fixed items
+\item{model}{type of model to fit for the complete dataset (note that for the fixed items
 in \code{old_mod} the factor loadings/constraints specified by the potential \code{\link{mirt.model}}
-specification is not relevant)}
+specification are not relevant)}
 
-\item{old_mod}{a model of class SingleGroupClass fitted using \code{\link{mirt}}}
+\item{old_mod}{the previously calibrated model, fitted using \code{\link{mirt}}}
 
-\item{PAU}{prior ability update (PAU) approach. Supports none (\code{"NWU"}),
-one (\code{"OWU"}), and many (\code{"MWU"})}
+\item{PAU}{how often the latent trait distribution (the prior) is updated during the
+estimation. Can be never (\code{"NWU"}), once (\code{"OWU"}), or multiple times
+(\code{"MWU"}; default)}
 
-\item{NEMC}{number of EM cycles (NEMC) to use for the to-be-estimated parameters.
-Supports one (\code{"OEM"}) and many (\code{"MEM"})}
+\item{NEMC}{number of EM cycles used to estimate the new items.
+Can be one (\code{"OEM"}) or many (\code{"MEM"}; default)}
 
 \item{technical}{list of technical estimation arguments
 (see \code{\link{mirt}} for details)}
@@ -38,12 +39,17 @@ Supports one (\code{"OEM"}) and many (\code{"MEM"})}
 \item{...}{additional arguments to pass to \code{\link{mirt}}}
 }
 \description{
-Implements the set of fixed-item calibration methods described by Kim (2006). The initial
-calibrated model must be fitted via \code{\link{mirt}}, is currently limited to
-unidimensional models only, and should only be utilized when the new set of responses
-are obtained from a population with similar distributional characteristics in the latent traits.
-For more flexible calibration of items, including a fixed-item calibration variant involving
-anchor items for equating, see \code{\link{multipleGroup}}.
+Estimates the parameters of new items so that they are on the same scale as a set of
+items that have already been calibrated. This is useful, for instance, when adding new items to an
+existing item bank. The parameters of the old items are held at their previous values, and only
+the new items (and, optionally, the latent trait distribution) are estimated, using the
+fixed-item calibration methods described by Kim (2006).
+}
+\details{
+The original model must be fitted with \code{\link{mirt}} and be unidimensional. This function
+should only be used when the new responses come from a population that has a similar distribution
+of the latent trait as the original one. For more flexible approaches, including the use of anchor
+items for equating, see \code{\link{multipleGroup}}.
 }
 \examples{
 \donttest{

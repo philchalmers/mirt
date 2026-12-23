@@ -2,27 +2,27 @@
 % Please edit documentation in R/utils.R
 \name{thetaComb}
 \alias{thetaComb}
-\title{Create all possible combinations of vector input}
+\title{Create all possible combinations of a set of values}
 \usage{
 thetaComb(theta, nfact, intercept = FALSE)
 }
 \arguments{
-\item{theta}{the vector from which all possible combinations should be obtained}
+\item{theta}{the vector of values to combine}
 
-\item{nfact}{the number of observations (and therefore the number of columns to return in
-the matrix of combinations)}
+\item{nfact}{the number of values in each combination (and therefore the number of columns in
+the matrix returned)}
 
-\item{intercept}{logical; should a vector of 1's be appended to the first column of the
-result to include an intercept design component? Default is \code{FALSE}}
+\item{intercept}{logical; should a column of 1's be added as the first column of the
+result to include an intercept? Default is \code{FALSE}}
 }
 \value{
 a matrix with all possible combinations
 }
 \description{
-This function constructs all possible k-way combinations of an input vector.
-It is primarily useful when used in conjunction with the \code{\link{mdirt}} function,
-though users may have other uses for it as well. See \code{\link{expand.grid}} for more
-flexible combination formats.
+Returns a matrix containing every combination of the supplied values.
+This is primarily useful for defining the latent classes in the \code{\link{mdirt}} function
+(e.g., all combinations of having or not having several skills). See \code{\link{expand.grid}} for
+more flexible combination formats.
 }
 \examples{
 

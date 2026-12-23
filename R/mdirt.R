@@ -1,18 +1,16 @@
-#' Multidimensional discrete item response theory
+#' Fit latent class and other discrete latent variable models
 #'
-#' \code{mdirt} fits a variety of item response models with discrete latent variables.
-#' These include, but are not limited to, latent class analysis, multidimensional latent
-#' class models, multidimensional discrete latent class models, DINA/DINO models,
-#' grade of measurement models, C-RUM, and so on. If response models are not defined explicitly
-#' then customized models can defined using the \code{\link{createItem}} function.
+#' Fits models that assume people belong to a small number of distinct groups (classes), or
+#' either have or do not have certain attributes, rather than differing along a continuous trait.
+#' These include latent class analysis, multidimensional latent class models, diagnostic models such as
+#' DINA and DINO, and grade of membership models, among others. Other types of
+#' response models can be defined using the \code{\link{createItem}} function.
 #'
-#' Posterior classification accuracy for each response pattern may be obtained
-#' via the \code{\link{fscores}} function. The \code{summary()} function will display
-#' the category probability values given the class membership, which can also
-#' be displayed graphically with \code{plot()}, while \code{coef()}
-#' displays the raw coefficient values (and their standard errors, if estimated). Finally,
-#' \code{anova()} is used to compare nested models, while
-#' \code{\link{M2}} and \code{\link{itemfit}} may be used for model fitting purposes.
+#' After fitting a model, use \code{summary()} to view the probability of each response
+#' within each class, and \code{plot()} to display these graphically. The probability that each person
+#' belongs to each class is obtained with \code{\link{fscores}}. Raw coefficients, and their
+#' standard errors if estimated, are available with \code{coef()}. Nested models can be compared with
+#' \code{anova()}, and \code{\link{M2}} and \code{\link{itemfit}} may be used to evaluate model fit.
 #'
 #' @section 'lca' model definition:
 #'
@@ -27,24 +25,22 @@
 #' grid of \eqn{\theta} values will allow the estimation of similar models (multidimensional
 #' discrete models, grade of membership, etc.). See the examples below.
 #'
-#' When the \code{item.Q} for is utilized, the above equation can be understood as
+#' When the \code{item.Q} input is used, the above equation can be understood as
 #'
 #' \deqn{P(x = k|\theta_1, \theta_2, a1, a2) = \frac{exp(a1 \theta_1 Q_{j1} + a2 \theta_2 Q_{j2})}{
 #'   \sum_j^K exp(a1 \theta_1 Q_{j1} + a2 \theta_2 Q_{j2})}}
 #'
-#' where by construction \code{Q} is a \eqn{K_i \times A} matrix indicating whether the category should
-#' be modeled according to the latent class structure. For the standard latent class model, the Q-matrix
-#' has as many rows as categories, as many columns as the number of classes/attributes modeled,
-#' and consist of 0's in the first row and 1's elsewhere. This of course can be over-written by passing
+#' where \code{Q} is a \eqn{K_i \times A} matrix indicating which response categories (rows) are
+#' affected by which classes or attributes (columns). For the standard latent class model, the Q-matrix
+#' consists of 0's in the first row and 1's elsewhere. This can be changed by passing
 #' an alternative \code{item.Q} definition for each respective item.
 #'
 #' @param data a \code{matrix} or \code{data.frame} that consists of
 #'   numerically ordered data, organized in the form of integers,
 #'    with missing data coded as \code{NA}
-#' @param model number of mutually exclusive classes to fit, or alternatively a more specific
-#'   \code{\link{mirt.model}} definition (which reflects the so-called Q-matrix).
-#'   Note that when using a \code{\link{mirt.model}},
-#'   the order with which the syntax factors/attributes are defined are associated with the
+#' @param model number of classes to fit, or alternatively a more specific
+#'   \code{\link{mirt.model}} definition indicating which attributes affect which items (also known
+#'   as the Q-matrix). For the latter, the factors/attributes must be defined in the same order as the
 #'   columns in the \code{customTheta} input
 #' @param method estimation method. Can be 'EM' or 'BL' (see \code{\link{mirt}} for more details)
 #' @param optimizer optimizer used for the M-step, set to \code{'nlminb'} by default.
@@ -53,39 +49,37 @@
 #' @param itemtype a vector indicating the itemtype associated with each item.
 #'   For discrete models this is limited to only 'lca' or items defined using a
 #'   \code{\link{createItem}} definition
-#' @param item.Q a list of item-level Q-matrices indicating how the respective categories should be
-#'   modeled by the underlying attributes. Each matrix must represent a \eqn{K_i \times A} matrix,
-#'   where \eqn{K_i} represents the number of categories for the ith item, and \eqn{A} is the number
-#'   of attributes included in the \code{Theta} matrix; otherwise, a value of\code{NULL} will default
-#'   to a matrix consisting of 1's for each \eqn{K_i \times A} element except for the first row, which
-#'   contains only 0's for proper identification. Incidentally, the first row of each matrix \code{must}
-#'   contain only 0's so that the first category represents the reference category for identification
+#' @param item.Q a list of item-level Q-matrices indicating which attributes affect each response
+#'   category. Each matrix must have the dimensions \eqn{K_i \times A},
+#'   where \eqn{K_i} is the number of categories for the ith item, and \eqn{A} is the number
+#'   of attributes included in the \code{Theta} matrix. If \code{NULL}, a matrix of 1's is used, except
+#'   for the first row which contains only 0's. The first row of each matrix \emph{must}
+#'   contain only 0's, as the first category is the reference category
 #' @param GenRandomPars logical; use random starting values
-#' @param customTheta input passed to \code{technical = list(customTheta = ...)}, but is included
-#'   directly in this function for convenience. This input is most interesting for discrete latent models
-#'   because it allows customized patterns of latent classes (i.e., defines the possible combinations
-#'   of the latent attribute profile). The default builds the pattern \code{customTheta = diag(model)},
-#'   which is the typical pattern for the traditional latent class analysis whereby class
-#'   membership mutually distinct and exhaustive. See \code{\link{thetaComb}} for a quick method
-#'   to generate a matrix with all possible combinations
-#' @param nruns a numeric value indicating how many times the model should be fit to the data
-#'   when using random starting values. If greater than 1, \code{GenRandomPars} is set to \code{TRUE}
-#'   by default. Using this returns a list of fitted model objects, where the model
-#'   with the highest log-likelihood should generally be selected as the model
-#'   best associated with the MLE. Note that if a \code{\link{mirtCluster}} was
-#'   defined earlier then the runs will be run in parallel
-#' @param return_max logical; when \code{nruns > 1}, return the model that has the most optimal
-#'   maximum likelihood criteria? If FALSE, returns a list of all the estimated objects
-#' @param covdata a data.frame of data used for latent regression models
-#' @param formula an R formula (or list of formulas) indicating how the latent traits
-#'   can be regressed using external covariates in \code{covdata}. If a named list
+#' @param customTheta a matrix defining the latent classes, with one row per class and one column per
+#'   attribute. This is mainly useful for models where people may have any combination of
+#'   several attributes; see \code{\link{thetaComb}} for a quick way to generate all possible
+#'   combinations. The default, \code{customTheta = diag(model)}, defines the traditional latent class
+#'   model in which each person belongs to exactly one class. This is equivalent to passing
+#'   \code{technical = list(customTheta = ...)}
+#' @param nruns number of times the model should be fit to the data
+#'   using different random starting values. Latent class models can converge to solutions that are
+#'   not the best available, so using several runs is recommended. If greater than 1,
+#'   \code{GenRandomPars} is set to \code{TRUE} by default. The runs will be performed in parallel if a
+#'   \code{\link{mirtCluster}} was defined
+#' @param return_max logical; when \code{nruns > 1}, return only the model with the highest
+#'   log-likelihood? If FALSE, returns a list of all the estimated objects
+#' @param covdata a data.frame of person-level covariates used to predict the latent classes or
+#'   attributes
+#' @param formula an R formula (or list of formulas) indicating how the covariates in
+#'   \code{covdata} predict the latent classes or attributes. If a named list
 #'   of formulas is supplied (where the names correspond to the latent trait/attribute names in \code{model})
 #'   then specific regression effects can be estimated for each factor. Supplying a single formula
-#'   will estimate the regression parameters for all latent variables by default
-#' @param structure an R formula allowing the profile probability patterns (i.e., the structural component of
-#'   the model) to be fitted according to a log-linear model. When \code{NULL}, all profile probabilities
-#'   (except one) will be estimated. Use of this input requires that the \code{customTheta} input is supplied,
-#'   and that the column names in this matrix match the names found within this formula
+#'   will use the same predictors for all latent variables
+#' @param structure an R formula defining a log-linear model for how common each class is
+#'   (i.e., the structural component of the model). When \code{NULL}, the proportion of people in each
+#'   class is estimated freely. This input requires that \code{customTheta} is supplied,
+#'   and that its column names match the names found within this formula
 #' @param pars used for modifying starting values; see \code{\link{mirt}} for details
 #' @param verbose logical; turn on messages to the R console
 #' @param technical list of lower-level inputs. See \code{\link{mirt}} for details

@@ -2,7 +2,7 @@
 % Please edit documentation in R/fixef.R
 \name{fixef}
 \alias{fixef}
-\title{Compute latent regression fixed effect expected values}
+\title{Predicted latent trait values from latent regression models}
 \usage{
 fixef(x)
 }
@@ -11,7 +11,8 @@ fixef(x)
 function}
 }
 \description{
-Create expected values for fixed effects parameters in latent regression models.
+For models that predict the latent traits from person-level covariates (latent
+regression), returns the latent trait values that are expected for each person given their covariates.
 }
 \examples{
 \donttest{

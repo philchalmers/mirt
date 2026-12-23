@@ -1,15 +1,18 @@
-#' Parametric bootstrap likelihood-ratio test
+#' Compare two models with a bootstrap likelihood-ratio test
 #'
-#' Given two fitted models, compute a parametric bootstrap test to determine whether
-#' the less restrictive models fits significantly better than the more restricted model.
-#' Note that this hypothesis test also works when prior parameter distributions are included for
-#' either model. Function can be run in parallel after using a suitable \code{\link{mirtCluster}}
-#' definition.
+#' Tests whether a less restrictive model fits significantly better than a more restrictive one.
+#' Instead of relying on a theoretical chi-squared distribution, new datasets are repeatedly
+#' simulated from the more restrictive model, and both models are refitted to each of them to see how
+#' large the improvement in fit would typically be by chance alone.
+#'
+#' The test can also be used when prior parameter distributions are included in either model. As both
+#' models are fitted many times this function can be slow, so consider defining a
+#' \code{\link{mirtCluster}} beforehand to run the computations in parallel.
 #'
 #' @aliases boot.LR
 #' @param mod an estimated model object, more constrained than \code{mod2}
 #' @param mod2 an estimated model object
-#' @param R number of parametric bootstraps to use.
+#' @param R number of bootstrap datasets to generate
 #' @param verbose logical; include additional information in the console?
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}

@@ -2,21 +2,20 @@
 % Please edit documentation in R/likert2int.R
 \name{likert2int}
 \alias{likert2int}
-\title{Convert ordered Likert-scale responses (character or factors) to integers}
+\title{Convert Likert-scale labels to integers}
 \usage{
 likert2int(x, levels = NULL)
 }
 \arguments{
 \item{x}{a matrix of character values or data.frame of character/factor vectors}
 
-\item{levels}{a named character vector indicating which integer values
-should be assigned to which elements. If omitted, the order of the elements
-will be determined after converting each column in \code{x} to a factor
-variable}
+\item{levels}{a named vector giving the integer value for each response label
+(e.g., \code{c('Disagree' = 1, 'Neutral' = 2, 'Agree' = 3)}). If omitted, the order of the
+levels in each factor variable is used}
 }
 \description{
-Given a matrix or data.frame object consisting of Likert responses return an
-object of the same dimensions with integer values.
+Converts responses stored as text or factors (e.g., "Agree", "Disagree") to the integer
+values required by the functions in this package.
 }
 \examples{
 \donttest{
