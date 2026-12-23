@@ -16,7 +16,7 @@ constrained to be equal are released from their equality set; if every member of
 listed then the degrees of freedom are reduced by 1}
 
 \item{SE.type}{type of information matrix estimator to use. See \code{\link{mirt}} for
-further details}
+further details. Always \code{'Oakes'} for models with sampling weights}
 
 \item{type}{type of numerical derivative to use (see \code{\link{numerical_deriv}})}
 
@@ -31,6 +31,12 @@ An advantage of this test is that the less constrained model does not need to be
 Not available for projective IRT models from
 \code{\link{pirt}}, as these are not fitted by maximizing the likelihood of the observed
 data; use \code{\link{wald}} instead.
+
+For models with \code{survey.weights.type = 'sampling'} (see \code{\link{mirt}}) the statistic and
+its p-value are corrected for the weights in the same way as the likelihood-ratio tests in
+\code{\link{anova-method}}, where the information matrix and case-wise scores are evaluated at the
+estimates of the constrained model. The scaling factors and the degrees of freedom used for
+the p-values are stored in the attributes \code{'X2_scale'} and \code{'p_df'} of the result.
 }
 \examples{
 

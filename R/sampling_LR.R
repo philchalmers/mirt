@@ -97,3 +97,21 @@ sampling_info <- function(mod){
     if(!isTRUE(all.equal(mod2@Fit$logLik, mod@Fit$logLik, tolerance=1e-5))) return(NULL)
     mod2@Internals$sampling_info
 }
+
+# Score (Lagrange multiplier) statistic with the same corrections as sampling_LR(), for a model
+# evaluated at the estimates of a constrained model with parameters J %*% theta0. The
+# statistic score %*% M %*% score, with M = A^-1 - J (J' A J)^-1 J', is a weighted sum of
+# chi-squares whose weights are the non-zero eigenvalues of M B.
+# Returns the corrected X2, the scaling factor, and the df for the p-value
+sampling_LM <- function(mod, score, J, df){
+    info <- mod@Internals$sampling_info
+    if(is.null(info))
+        stop('Could not compute the correction for the sampling weights', call.=FALSE)
+    AJ <- solve(info$bread, J)
+    M <- info$bread - if(ncol(J)) J %*% solve(crossprod(J, AJ), t(J)) else 0
+    MB <- M %*% crossprod(info$scores)
+    tr1 <- sum(diag(MB))
+    tr2 <- sum(MB * t(MB))
+    scale <- tr1 / df
+    c(as.numeric(score %*% M %*% score) / scale, scale, min(tr1^2 / tr2, df))
+}

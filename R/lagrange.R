@@ -8,6 +8,12 @@
 #' \code{\link{pirt}}, as these are not fitted by maximizing the likelihood of the observed
 #' data; use \code{\link{wald}} instead.
 #'
+#' For models with \code{survey.weights.type = 'sampling'} (see \code{\link{mirt}}) the statistic and
+#' its p-value are corrected for the weights in the same way as the likelihood-ratio tests in
+#' \code{\link{anova-method}}, where the information matrix and case-wise scores are evaluated at the
+#' estimates of the constrained model. The scaling factors and the degrees of freedom used for
+#' the p-values are stored in the attributes \code{'X2_scale'} and \code{'p_df'} of the result.
+#'
 #' @param mod an estimated model
 #' @param parnum a vector, or list of vectors, containing the numbers of the parameter(s) to be
 #'   tested. When a list is supplied each element is tested separately.
@@ -15,7 +21,7 @@
 #'   constrained to be equal are released from their equality set; if every member of a set is
 #'   listed then the degrees of freedom are reduced by 1
 #' @param SE.type type of information matrix estimator to use. See \code{\link{mirt}} for
-#'   further details
+#'   further details. Always \code{'Oakes'} for models with sampling weights
 #' @param type type of numerical derivative to use (see \code{\link{numerical_deriv}})
 #' @param ... additional arguments to pass to \code{\link{mirt}}
 #'
@@ -177,7 +183,10 @@ lagrange <- function(mod, parnum, SE.type = 'Oakes', type = 'Richardson', ...){
     df <- mapply(function(pn, sets)
         length(pn) - sum(vapply(sets, function(s) !length(s$rest), logical(1L))),
         parnum, released)
-    X2 <- mySapply(seq_len(length(parnum)), function(i, mod, dat, model, parprior, MG, group,
+    # the correction for sampling weights requires the Oakes information
+    sampling <- isTRUE(mod@Data$sampling_weights)
+    if(sampling) SE.type <- 'Oakes'
+    stats <- mySapply(seq_len(length(parnum)), function(i, mod, dat, model, parprior, MG, group,
                                               PrepList, large, sv0, ObJeCtIvE, type,
                                               settings, SE.type, ...){
         pn <- parnum[[i]]
@@ -194,7 +203,8 @@ lagrange <- function(mod, parnum, SE.type = 'Oakes', type = 'Richardson', ...){
                             technical=refit_technical(mod, list(infoAsVcov=TRUE, warn=FALSE)),
                             verbose=FALSE), settings)
         if(MG) info_args$group <- group
-        info <- vcov(refit(MG, info_args))
+        info_mod <- refit(MG, info_args)
+        info <- vcov(info_mod)
         if(!all(nms %in% colnames(info)))
             stop('Could not compute the information matrix for the tested parameters',
                  call.=FALSE)
@@ -207,19 +217,33 @@ lagrange <- function(mod, parnum, SE.type = 'Oakes', type = 'Richardson', ...){
         score[nms] <- g
         locs <- lapply(strsplit(sub('^.*?((\\.[0-9]+)+)$', '\\1', names(score), perl=TRUE),
                                 '.', fixed=TRUE), function(x) as.integer(x[-1L]))
+        # columns of J are the parameters of the constrained model (used for sampling weights)
+        J <- diag(length(score))[ , !(names(score) %in% nms), drop=FALSE]
         for(s in released[[i]]){
-            if(!length(s$rest)) next
-            pick <- vapply(locs, function(x) s$rest[1L] %in% x, logical(1L))
-            score[pick] <- score[pick] - sum(g[s$tested])
+            column <- as.numeric(names(score) %in% nms[s$tested])
+            if(length(s$rest)){
+                pick <- vapply(locs, function(x) s$rest[1L] %in% x, logical(1L))
+                score[pick] <- score[pick] - sum(g[s$tested])
+                J[pick, ] <- 0
+                J <- J[ , colSums(J) > 0, drop=FALSE]
+                column[pick] <- 1
+            }
+            J <- cbind(J, column)
         }
-        as.numeric(score %*% solve(info) %*% score)
+        if(sampling) return(sampling_LM(info_mod, score=score, J=J, df=df[i]))
+        c(as.numeric(score %*% solve(info) %*% score), 1, df[i])
     }, mod=mod, dat=dat, model=model, parprior=parprior, MG=MG, group=group, type=type,
     PrepList=PrepList, large=large, sv0=sv0, ObJeCtIvE=ObJeCtIvE, settings=settings,
     SE.type=SE.type, ...)
-    ret <- data.frame(X2=as.numeric(X2), df=df, p=sapply(seq_len(length(parnum)),
-                                             function(ind, X2, df) 1 - pchisq(X2[ind], df[ind]),
-                                             X2=X2, df=df))
+    # columns are X2, the scaling factor, and the df for the p-value
+    stats <- matrix(stats, ncol=3L)
+    X2 <- stats[ ,1L]
+    ret <- data.frame(X2=X2, df=df, p=1 - pchisq(X2 * stats[ ,3L] / df, stats[ ,3L]))
     ret <- as.mirt_df(ret)
     rownames(ret) <- sapply(parnum, function(x) paste0(x, collapse = '.'))
+    if(sampling){
+        attr(ret, 'X2_scale') <- stats[ ,2L]
+        attr(ret, 'p_df') <- stats[ ,3L]
+    }
     ret
 }
