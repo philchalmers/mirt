@@ -47,7 +47,7 @@ PrepData <- function(data, model, itemtype, guess, upper, gpcm_mats, opts,
     }
     K <- rep(0L,J)
     for(i in 1L:J) K[i] <- length(uniques[[i]])
-    # continuous items: three expected-data columns (see crm-items.R), of which the first
+    # continuous items: three expected-data columns (see 02e-items-continuous.R), of which the first
     # indicates an observed response
     for(i in which(rep_len(if(is.null(itemtype)) '' else itemtype, J) %in% continuous_itemtypes())){
         uniques[[i]] <- 0L:2L
