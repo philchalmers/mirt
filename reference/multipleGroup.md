@@ -319,7 +319,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group,
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.241  0.035  0.062  0.123  0.000  0.000 
+#>  0.245  0.036  0.059  0.127  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the
 #  M-step's, though occasionally less stable
@@ -327,7 +327,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group, optimizer = 'NR',
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.158  0.035  0.061  0.044  0.000  0.001 
+#>  0.158  0.036  0.060  0.044  0.000  0.001 
 
 summary(mod_scalar2)
 #> 
@@ -2368,7 +2368,7 @@ plot(mod_mix)
 plot(mod_mix, type = 'trace')
 
 plot(mod_mix, type = 'gen.difficulty')
-#> Error in `$<-.data.frame`(`*tmp*`, "value", value = c(1.33843390424589, 0.862488434617137, 0, 1, 1.33843390424589, 1.40368795464529, 0, 1, 1.33843390424589, -0.615164423637458, 0, 1, 1.33843390424589, -1.61047988634308, 0, 1, 1.33843390424589, -1.8371984939737, 0, 1, 1.33843390424589, 1.99589039364919, 0, 1, 1.33843390424589, -0.382146267111113, 0, 1, 1.33843390424589, 0.599904127136205, 0, 1, 1.33843390424589, 0.633302521372613, 0, 1, 1.33843390424589, -0.145404211704198, 0, 1, 1.33843390424589, 0.865173663556057, 0, 1, 1.33843390424589, 2.44533995544191, 0, 1, 1.33843390424589, 1.88540452574994, 0, 1, 1.33843390424589, 1.66185390444608, 0, 1, 1.33843390424589, 0.235242599578761, 0, 1, 1.33843390424589, 0.479057746194077, 0, 1, 1.33843390424589, -0.295439613663223, 0, 1, 1.33843390424589, -1.76590665475076, 0, 1, 1.33843390424589, 1.75420400472616, 0, 1, 1.33843390424589, 0.00322802792887725, 0, 1, 0, 1)): replacement has 82 rows, data has 166
+
 itemplot(mod_mix, 1, type = 'info')
 
 

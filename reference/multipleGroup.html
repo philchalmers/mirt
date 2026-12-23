@@ -357,7 +357,7 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-in"><span>                             invariance<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'slopes'</span>, <span class="st">'intercepts'</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod_fullconstrain</span>, <span class="st">'time'</span><span class="op">)</span> <span class="co">#time of estimation components</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.241  0.035  0.062  0.123  0.000  0.000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.245  0.036  0.059  0.127  0.000  0.000 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># optionally use Newton-Raphson for (generally) faster convergence in the</span></span></span>
 <span class="r-in"><span><span class="co">#  M-step's, though occasionally less stable</span></span></span>
@@ -365,7 +365,7 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-in"><span>                             invariance<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'slopes'</span>, <span class="st">'intercepts'</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod_fullconstrain</span>, <span class="st">'time'</span><span class="op">)</span> <span class="co">#time of estimation components</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.158  0.035  0.061  0.044  0.000  0.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.158  0.036  0.060  0.044  0.000  0.001 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod_scalar2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -2406,9 +2406,9 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod_mix</span>, type <span class="op">=</span> <span class="st">'trace'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="multipleGroup-19.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod_mix</span>, type <span class="op">=</span> <span class="st">'gen.difficulty'</span><span class="op">)</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in `$&lt;-.data.frame`(`*tmp*`, "value", value = c(1.33843390424589, 0.862488434617137, 0, 1, 1.33843390424589, 1.40368795464529, 0, 1, 1.33843390424589, -0.615164423637458, 0, 1, 1.33843390424589, -1.61047988634308, 0, 1, 1.33843390424589, -1.8371984939737, 0, 1, 1.33843390424589, 1.99589039364919, 0, 1, 1.33843390424589, -0.382146267111113, 0, 1, 1.33843390424589, 0.599904127136205, 0, 1, 1.33843390424589, 0.633302521372613, 0, 1, 1.33843390424589, -0.145404211704198, 0, 1, 1.33843390424589, 0.865173663556057, 0, 1, 1.33843390424589, 2.44533995544191, 0, 1, 1.33843390424589, 1.88540452574994, 0, 1, 1.33843390424589, 1.66185390444608, 0, 1, 1.33843390424589, 0.235242599578761, 0, 1, 1.33843390424589, 0.479057746194077, 0, 1, 1.33843390424589, -0.295439613663223, 0, 1, 1.33843390424589, -1.76590665475076, 0, 1, 1.33843390424589, 1.75420400472616, 0, 1, 1.33843390424589, 0.00322802792887725, 0, 1, 0, 1)):</span> replacement has 82 rows, data has 166</span>
-<span class="r-in"><span><span class="fu"><a href="itemplot.html">itemplot</a></span><span class="op">(</span><span class="va">mod_mix</span>, <span class="fl">1</span>, type <span class="op">=</span> <span class="st">'info'</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="multipleGroup-20.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu"><a href="itemplot.html">itemplot</a></span><span class="op">(</span><span class="va">mod_mix</span>, <span class="fl">1</span>, type <span class="op">=</span> <span class="st">'info'</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="multipleGroup-21.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">mod_mix</span><span class="op">)</span><span class="op">)</span> <span class="co"># theta estimates</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              F1</span>
