@@ -1058,7 +1058,7 @@ setMethod(
             large <- do.call(mirt::mirt, c(list(data=tmpdat, large='return'), args))
             large$tabdata <- poly2dich(tabdata)
             large$Freq$all <- rep(1L, nrow(tabdata))
-            large$tabdata2 <- matrix(1L)
+            large$tabdata2 <- tabdata
             full_object <- do.call(mirt::mirt, c(list(data=tabdata, large=large), args))
             Pl <- full_object@Internals$Pl
             r <- integer(length(Pl))

@@ -54,12 +54,13 @@ extract.group <- function(x, group){
     K <- extract.mirt(x, 'K')
     groupvec <- extract.mirt(x, 'group')
     mins <- extract.mirt(x, 'mins')
-    pick <- if(is(x, 'MultipleGroupClass'))
-        groupvec == groupNames[group] else rep(TRUE, length(groupvec))
+    # plot() and itemplot() pass mixture models with the class 'MultipleGroupClass'
+    mixture <- is(x, 'MixtureClass') || identical(x@Options$odentype, 'mixture')
+    pick <- if(mixture) rep(TRUE, length(groupvec)) else groupvec == groupNames[group]
     if(!any(pick)) pick <- rep(TRUE, nrow(dat))
     # reuse the original estimation settings for the selected group
     settings <- refit_settings(x)
-    if(is(x, 'MixtureClass')) settings$dentype <- NULL
+    if(mixture) settings$dentype <- NULL
     if(is.list(settings$customGroup)) settings$customGroup <- settings$customGroup[[group]]
     if(!is.null(settings$survey.weights))
         settings$survey.weights <- settings$survey.weights[pick]
