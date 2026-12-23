@@ -144,6 +144,12 @@ is used to obtain the p-value</p></dd>
     <p>a <code>data.frame</code>/<code>mirt_df</code> object</p>
     </div>
     <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Not available for projective IRT models from <code><a href="pirt.html">pirt</a></code>, as these are fitted to
+projected expected counts rather than by maximizing the likelihood of the observed data, and
+therefore likelihood-based statistics are not meaningful. Use <code><a href="wald.html">wald</a></code> instead.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Chalmers, R. P. (2012). mirt: A Multidimensional Item Response Theory
 Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 1-29.

@@ -405,7 +405,11 @@ mirt(
     applicable for unidimensional models estimated with the EM
     algorithm. For this option, the number of cycles, TOL, and quadpts
     are adjusted accommodate for less precision during estimation
-    (namely: `TOL = 3e-5`, `NCYCLES = 2000`, `quadpts = 121`)
+    (namely: `TOL = 3e-5`, `NCYCLES = 2000`, `quadpts = 121`). Standard
+    errors account for the estimation of the histogram, and freely
+    estimated latent means and variances are treated as moments of the
+    histogram. This applies to every `SE.type` except `'complete'`,
+    `'Fisher'`, and `'SEM'`
 
   - `'empiricalhist_Woods'` or `'EHW'` estimates latent distribution
     using an empirical histogram described by Bock and Aitkin (1981),
@@ -2819,13 +2823,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.197  0.022  0.034  0.124  0.000  0.000 
+#>  0.218  0.025  0.041  0.134  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.089  0.016  0.033  0.026  0.000  0.001 
+#>  0.111  0.020  0.041  0.037  0.000  0.001 
 
 # }
 

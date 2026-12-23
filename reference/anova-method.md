@@ -61,6 +61,15 @@ anova(
 
 a `data.frame`/`mirt_df` object
 
+## Details
+
+Not available for projective IRT models from
+[`pirt`](https://philchalmers.github.io/mirt/reference/pirt.md), as
+these are fitted to projected expected counts rather than by maximizing
+the likelihood of the observed data, and therefore likelihood-based
+statistics are not meaningful. Use
+[`wald`](https://philchalmers.github.io/mirt/reference/wald.md) instead.
+
 ## References
 
 Chalmers, R. P. (2012). mirt: A Multidimensional Item Response Theory

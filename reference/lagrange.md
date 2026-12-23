@@ -1,7 +1,12 @@
 # Lagrange test for freeing parameters
 
 Lagrange (i.e., score) test to test whether parameters should be freed
-from a more constrained baseline model.
+from a more constrained baseline model. Not available for projective IRT
+models from
+[`pirt`](https://philchalmers.github.io/mirt/reference/pirt.md), as
+these are not fitted by maximizing the likelihood of the observed data;
+use [`wald`](https://philchalmers.github.io/mirt/reference/wald.md)
+instead.
 
 ## Usage
 
@@ -20,7 +25,9 @@ lagrange(mod, parnum, SE.type = "Oakes", type = "Richardson", ...)
   a vector, or list of vectors, containing one or more parameter
   locations/sets of locations to be tested. See objects returned from
   [`mod2values`](https://philchalmers.github.io/mirt/reference/mod2values.md)
-  for the locations
+  for the locations. Parameters that are constrained to be equal are
+  released from their equality set; if every member of a set is listed
+  then the degrees of freedom are reduced by 1
 
 - SE.type:
 
@@ -226,7 +233,7 @@ parnum_d  <- i1$parnum[i1$parname == 'd'& i1$group == 'Focal']
 # focal group improve fit relative to the constrained baseline?
 lagrange(mod_baseline, list(c(parnum_a1, parnum_d)))
 #>         X2 df p
-#> 1.2 23.243  2 0
+#> 1.2 42.223  2 0
 
 # compare to LR and Wald tests
 mod_nest <- multipleGroup(dat, model = 1, itemtype = '2PL', group = group,
@@ -249,9 +256,9 @@ wald(mod_nest, c('a1.1 = a1.43', 'd.2 = d.44'))
 
 # separate 1-df tests: slope-only DIF vs. intercept-only DIF
 lagrange(mod_baseline, list(parnum_a1, parnum_d))
-#>       X2 df   p
-#> 1  2.704  1 0.1
-#> 2 23.952  1   0
+#>       X2 df     p
+#> 1  7.446  1 0.006
+#> 2 42.216  1     0
 
 # }
 ```

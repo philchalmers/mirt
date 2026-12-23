@@ -2,7 +2,13 @@
 
 Computes profiled-likelihood based confidence intervals. Supports the
 inclusion of equality constraints. Object returns the confidence
-intervals and whether the respective interval could be found.
+intervals and whether the respective interval could be found. Not
+available for projective IRT models from
+[`pirt`](https://philchalmers.github.io/mirt/reference/pirt.md), as
+these are not fitted by maximizing the likelihood of the observed data;
+use the Wald-based intervals from
+[`coef-method`](https://philchalmers.github.io/mirt/reference/coef-method.md)
+instead.
 
 ## Usage
 

@@ -123,6 +123,12 @@ DIF(
 - Wald:
 
   logical; perform Wald tests for DIF instead of likelihood ratio test?
+  For projective IRT models from
+  [`pirt`](https://philchalmers.github.io/mirt/reference/pirt.md) Wald
+  tests are always used (with `scheme = 'add'`), as these models are
+  fitted to projected expected counts rather than by maximizing the
+  likelihood of the observed data, and therefore likelihood-based
+  comparisons are not meaningful
 
 - p.adjust:
 
@@ -157,7 +163,9 @@ DIF(
 - plotdif:
 
   logical; create item plots for items that are displaying DIF according
-  to the `seq_stat` criteria? Only available for 'add' type schemes
+  to the `seq_stat` criteria? Only available for 'add' type schemes. For
+  Wald tests items are flagged by their adjusted p-values, using a
+  cut-off of .05 unless `seq_stat` is numeric
 
 - type:
 

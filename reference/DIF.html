@@ -188,7 +188,11 @@ or p &gt; .05 in the drop scheme), along with the specified <code>p.adjust</code
 
 
 <dt id="arg-wald">Wald<a class="anchor" aria-label="anchor" href="#arg-wald"></a></dt>
-<dd><p>logical; perform Wald tests for DIF instead of likelihood ratio test?</p></dd>
+<dd><p>logical; perform Wald tests for DIF instead of likelihood ratio test? For
+projective IRT models from <code><a href="pirt.html">pirt</a></code> Wald tests are always used (with
+<code>scheme = 'add'</code>), as these models are fitted to projected expected counts rather than by
+maximizing the likelihood of the observed data, and therefore likelihood-based comparisons
+are not meaningful</p></dd>
 
 
 <dt id="arg-p-adjust">p.adjust<a class="anchor" aria-label="anchor" href="#arg-p-adjust"></a></dt>
@@ -220,7 +224,8 @@ searches. The default is to perform search until no further DIF is found</p></dd
 
 <dt id="arg-plotdif">plotdif<a class="anchor" aria-label="anchor" href="#arg-plotdif"></a></dt>
 <dd><p>logical; create item plots for items that are displaying DIF according to the
-<code>seq_stat</code> criteria? Only available for 'add' type schemes</p></dd>
+<code>seq_stat</code> criteria? Only available for 'add' type schemes. For Wald tests items are
+flagged by their adjusted p-values, using a cut-off of .05 unless <code>seq_stat</code> is numeric</p></dd>
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
