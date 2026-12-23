@@ -2319,6 +2319,8 @@ refit_settings <- function(mod){
                 customGroup=extract.mirt(mod, 'customGroup'))
     if(is(mod, 'SingleGroupClass') || is(mod, 'MultipleGroupClass'))
         ret$survey.weights <- extract.mirt(mod, 'survey.weights')
+    if(!is.null(ret$survey.weights))
+        ret$survey.weights.type <- extract.mirt(mod, 'survey.weights.type')
     if(is(mod, 'SingleGroupClass')){
         if(length(mod@ParObjects$lrPars)){
             formula <- mod@ParObjects$lrPars@formula
@@ -2578,15 +2580,16 @@ MGC2SC <- function(x, which){
     tmp
 }
 
-computeNullModel <- function(data, key, group=NULL, survey.weights=NULL){
+computeNullModel <- function(data, key, group=NULL, survey.weights=NULL,
+                             survey.weights.type='frequency'){
     if(!is.null(group) && !all(group == 'all')){
         null.mod <- suppressMessages(multipleGroup(data, 1L, group=group, verbose=FALSE,
                                   key=key, quadpts=3, survey.weights=survey.weights,
-                                  technical=list(NULL.MODEL=TRUE)))
+                                  survey.weights.type=survey.weights.type, technical=list(NULL.MODEL=TRUE)))
     } else {
         null.mod <- suppressMessages(mirt(data, 1L, verbose=FALSE,
                                           key=key, quadpts=3, survey.weights=survey.weights,
-                                  technical=list(NULL.MODEL=TRUE)))
+                                  survey.weights.type=survey.weights.type, technical=list(NULL.MODEL=TRUE)))
     }
     null.mod
 }

@@ -768,10 +768,18 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
             if(dentype != 'mixture' && !plain_gaussian) missing_info[is.latent, is.latent] <- 0
             hess <- complete_info + missing_info
         }
+        meat <- if(isTRUE(Data$sampling_weights) && list$SE.type == 'Oakes')
+            sampling_meat(pars=pars, L=L, constrain=constrain, est=est, shortpars=shortpars,
+                          longpars=longpars, gTheta=gTheta, list=list, ngroups=ngroups, J=J,
+                          dentype=dentype, sitems=sitems, rlist=rlist, full=full, Data=Data,
+                          specific=specific, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
+                          prior=prior, Prior=Prior, Priorbetween=Priorbetween, nfact=nfact,
+                          lrPars=lrPars, estindex_unique=estindex_unique,
+                          qmc_logden=qmc_logden_se) else NULL
         ret <- list(pars=pars, cycles = cycles, info=matrix(0), longpars=longpars, converge=converge,
                     logLik=LL, rlist=rlist, SElogLik=0, L=L, infological=infological, Moptim=Moptim,
-                    estindex_unique=estindex_unique, correction=correction, hess=hess, Prior=Prior,
-                    prior=prior, Priorbetween=Priorbetween,
+                    estindex_unique=estindex_unique, correction=correction, hess=hess, meat=meat,
+                    Prior=Prior, prior=prior, Priorbetween=Priorbetween,
                     estpars=estpars & !redun_constr, redun_constr=redun_constr, ngroups=ngroups,
                     LBOUND=LBOUND, UBOUND=UBOUND, EMhistory=na.omit(EMhistory), random=list(),
                     time=c(Estep=as.numeric(Estep.time), Mstep=as.numeric(Mstep.time)),

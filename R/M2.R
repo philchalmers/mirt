@@ -456,7 +456,8 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
             }
             pars[[g]]@Data <- list(data=obj@Data$data[obj@Data$group == obj@Data$groupNames[g], ],
                                    mins=obj@Data$mins, K=obj@Data$K,
-                                   fulldata=list(obj@Data$fulldata[[g]]), sw=obj@Data$sw[g])
+                                   fulldata=list(obj@Data$fulldata[[g]]), sw=obj@Data$sw[g],
+                                   sampling_weights=obj@Data$sampling_weights)
             if(is(obj, 'MixtureClass')) pars[[g]]@Data$data <- extract.mirt(obj, 'data')
             ret[[g]] <- M2internal(pars[[g]], calcNull=FALSE, quadpts=quadpts, theta_lim=theta_lim,
                                    residmat=residmat, QMC=QMC, discrete=discrete, type=type, ...)
@@ -541,7 +542,8 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
     if(calcNull){
         null.mod <- try(computeNullModel(data=obj@Data$data, group=obj@Data$group,
                                          key=obj@Internals$key,
-                                         survey.weights=obj@Internals$survey.weights))
+                                         survey.weights=obj@Internals$survey.weights,
+                                         survey.weights.type=extract.mirt(obj, 'survey.weights.type')))
         if(is(null.mod, 'try-error'))
             stop('Null model did not converge or is not supported', call.=FALSE)
         null.fit <- suppressMessages(M2(null.mod, calcNull=FALSE, type=type, quadpts=2))

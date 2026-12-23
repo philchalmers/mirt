@@ -189,20 +189,7 @@ SE.simple <- function(PrepList, ESTIMATE, Theta, constrain, Ls, N, type,
         return(ESTIMATE)
     }
     if(type != 'Louis'){
-        Iprior <- matrix(0, nrow(Igrad), ncol(Igrad))
-        ind1 <- 1L
-        for(group in seq_len(length(pars))){
-            for (i in seq_len(length(pars[[group]]))){
-                np <- length(pars[[group]][[i]]@par)
-                deriv <- DerivativePriors(x=pars[[group]][[i]], grad=numeric(np),
-                                          hess=matrix(0, np, np))
-                ind2 <- ind1 + np - 1L
-                Iprior[ind1:ind2, ind1:ind2] <- deriv$hess
-                ind1 <- ind2 + 1L
-            }
-        }
-        Iprior <- -updateHess(Iprior, L=Ls$L)
-        Iprior <- Iprior[ESTIMATE$estindex_unique, ESTIMATE$estindex_unique]
+        Iprior <- prior_info(pars, Ls$L, ESTIMATE$estindex_unique)
     }
     Igrad <- updateHess(Igrad, L=Ls$L)
     IgradP <- updateHess(IgradP, L=Ls$L)
@@ -224,6 +211,80 @@ SE.simple <- function(PrepList, ESTIMATE, Theta, constrain, Ls, N, type,
     colnames(info) <- rownames(info) <- names(ESTIMATE$correction)
     ESTIMATE <- loadESTIMATEinfo(info=info, ESTIMATE=ESTIMATE, constrain=constrain, warn=warn)
     return(ESTIMATE)
+}
+
+# information contributed by the prior parameter distributions
+prior_info <- function(pars, L, estindex_unique){
+    Iprior <- matrix(0, nrow(L), ncol(L))
+    ind1 <- 1L
+    for(group in seq_len(length(pars))){
+        for (i in seq_len(length(pars[[group]]))){
+            np <- length(pars[[group]][[i]]@par)
+            deriv <- DerivativePriors(x=pars[[group]][[i]], grad=numeric(np),
+                                      hess=matrix(0, np, np))
+            ind2 <- ind1 + np - 1L
+            Iprior[ind1:ind2, ind1:ind2] <- deriv$hess
+            ind1 <- ind2 + 1L
+        }
+    }
+    Iprior <- -updateHess(Iprior, L=L)
+    as.matrix(Iprior[estindex_unique, estindex_unique])
+}
+
+# sum of squared sampling weights for each response pattern in the E-step
+squared_freq <- function(Data, g, full){
+    if(full) return(Data$sw[[g]]^2)
+    Freq <- Data$Freq[[g]]
+    if(length(Freq) == nrow(Data$data)) return(Freq^2) # rows were not collapsed
+    key <- function(x) do.call(paste, c(as.data.frame(x), sep='/'))
+    id <- match(key(Data$fulldata[[g]]), key(Data$tabdatalong))
+    ws <- rowsum(Data$sw[[g]]^2, group=id)
+    ret <- numeric(length(Freq))
+    ret[as.integer(rownames(ws))] <- ws[,1L]
+    ret
+}
+
+# Middle of the sandwich covariance for sampling weights, sum(w^2 * score %*% t(score)). The
+# case-wise scores are central differences of the marginal log-likelihood, so all item types,
+# latent densities, and latent regression models are supported
+sampling_meat <- function(pars, L, constrain, est, shortpars, longpars, gTheta, list, ngroups,
+                          J, dentype, sitems, rlist, full, Data, specific, itemloc, CUSTOM.IND,
+                          prior, Prior, Priorbetween, nfact, lrPars, estindex_unique,
+                          qmc_logden = NULL){
+    # mixtures have one marginal likelihood for all of the classes
+    groups <- if(dentype == 'mixture') 1L else seq_len(ngroups)
+    freq2 <- lapply(groups, function(g) squared_freq(Data, g, full))
+    logl <- function(pick, d){
+        longpars[which(est)[pick]] <- shortpars[pick] + d
+        longpars <- longpars_constrain(longpars, constrain)
+        pars <- reloadPars(longpars=longpars, pars=pars, ngroups=ngroups, J=J)
+        if(length(lrPars)){
+            lrPars@par <- longpars[lrPars@parnum]
+            lrPars@beta[] <- matrix(lrPars@par, lrPars@nfixed, lrPars@nfact)
+            lrPars@mus <- lrPars@X %*% lrPars@beta
+        }
+        if(!(dentype %in% c('EH', 'EHW') || !is.null(list$customPriorFun))){
+            tmp <- updatePrior(pars=pars, gTheta=gTheta, lrPars=lrPars, list=list,
+                               ngroups=ngroups, nfact=nfact, J=J, dentype=dentype,
+                               sitems=sitems, cycles=100L, rlist=rlist, full=full, MC=FALSE,
+                               qmc_logden=qmc_logden)
+            prior <- tmp$prior; Prior <- tmp$Prior; Priorbetween <- tmp$Priorbetween
+        }
+        Elist <- Estep(pars=pars, Data=Data, gTheta=gTheta, prior=prior, Prior=Prior,
+                       Priorbetween=Priorbetween, specific=specific, sitems=sitems,
+                       ngroups=ngroups, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
+                       dentype=dentype, rlist=rlist, full=full, Etable=list$Etable,
+                       omp_threads=list$omp_threads)
+        unlist(lapply(groups, function(g) logExpected(Elist$rlist[[g]])))
+    }
+    freq2 <- unlist(freq2)
+    pick <- freq2 > 0
+    delta <- list$delta
+    scores <- mySapply(seq_len(length(shortpars)), function(p)
+        (logl(p, delta) - logl(p, -delta))[pick] / (2 * delta))
+    # mySapply() stacks the parameters by row
+    scores <- matrix(scores, nrow=length(shortpars))
+    scores %*% (freq2[pick] * t(scores)) + prior_info(pars, L, estindex_unique)
 }
 
 SE.Oakes <- function(pick, pars, L, constrain, est, shortpars, longpars,

@@ -5,7 +5,8 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
                        GenRandomPars = FALSE, large = FALSE,
                        survey.weights = NULL, latent.regression = NULL,
                        gpcm_mats=list(), spline_args=list(), monopoly.k=1,
-                       item_args=list(), control = list(), ...)
+                       item_args=list(), control = list(),
+                       survey.weights.type = 'frequency', ...)
 {
     start.time <- proc.time()[3L]
     old_seed <- get0('.Random.seed', envir=globalenv(), inherits=FALSE)
@@ -161,13 +162,22 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
         if(!is.null(survey.weights)){
             stopifnot("survey.weights must be non-negative with a positive sum" =
                           all(survey.weights >= 0) && sum(survey.weights) > 0)
-            # weights act as frequency counts, so the log-likelihood and SEs depend on their scale
-            if(opts$message && abs(sum(survey.weights) - length(survey.weights)) >
+            survey.weights.type <- match.arg(survey.weights.type, c('frequency', 'sampling'))
+            if(survey.weights.type == 'sampling' && opts$SE){
+                # the robust covariance uses the Oakes information as the bread
+                if(opts$SE.type %in% c('Oakes', 'sandwich')) opts$SE.type <- 'Oakes'
+                else if(opts$warn)
+                    warning('SE.type = \'', opts$SE.type, '\' does not account for sampling weights. Use ',
+                            'SE.type = \'Oakes\' or \'sandwich\' for robust standard errors', call.=FALSE)
+            }
+            # frequency weights are counts, so the log-likelihood and SEs depend on their scale
+            if(survey.weights.type == 'frequency' && opts$message && abs(sum(survey.weights) - length(survey.weights)) >
                sqrt(.Machine$double.eps) * length(survey.weights))
                 message("survey.weights sum to ", format(sum(survey.weights), digits=6),
                         " rather than the number of cases (", length(survey.weights), "). They are\n",
                         "treated as frequency weights, so the log-likelihood and standard errors\n",
-                        "reflect a sample size of sum(survey.weights)")
+                        "reflect a sample size of sum(survey.weights). See survey.weights.type for\n",
+                        "sampling weights")
         }
         if(!is.null(customItems) || any(itemtype %in% Experimental_itemtypes()))
             opts$calcNull <- FALSE
@@ -283,6 +293,10 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
             if(is.null(survey.weights)) survey.weights <- rep(1, nrow(Data$data))
             survey.weights[sums == 0L | (sums + n_is_na) == sum(maxs)] <- 0
         }
+        # the scale of sampling weights is arbitrary, so sum to the number of cases
+        Data$sampling_weights <- !is.null(survey.weights) && survey.weights.type == 'sampling'
+        if(Data$sampling_weights)
+            survey.weights <- survey.weights / mean(survey.weights)
         if(is.character(model)){
             tmp <- any(sapply(colnames(data), grepl, x=model))
             model <- mirt.model(model, itemnames = if(tmp) colnames(data) else NULL)
@@ -860,6 +874,8 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
                 Ng <- sum(rg)
                 G2group[g] <- 2 * sum(rg * (log(rg/Ng) - logPltmp))
             }
+            if(isTRUE(Data$sampling_weights))
+                G2group[g] <- G2group[g] / design_effect(Data$sw[[g]])
             G2 <- G2 + G2group[g]
             logLik <- logLik + sum(rg*logPltmp)
         }
@@ -993,7 +1009,16 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
             catf('\n\nCalculating information matrix...\n')
         if(opts$SE.type %in% c('complete', 'Oakes') && opts$method %in% c('EM', 'QMCEM', 'AQEM')){
             opts$times$start.time.SE <- ESTIMATE$start.time.SE
-            ESTIMATE <- loadESTIMATEinfo(info=-ESTIMATE$hess, ESTIMATE=ESTIMATE, constrain=constrain,
+            info <- -ESTIMATE$hess
+            if(!is.null(ESTIMATE$meat)){
+                opts$SE.type <- 'sandwich'
+                acov <- try(solve(info), silent=TRUE)
+                if(!is(acov, 'try-error')){
+                    robust <- try(solve(acov %*% ESTIMATE$meat %*% acov), silent=TRUE)
+                    info[] <- if(is(robust, 'try-error')) NA else (robust + t(robust)) / 2
+                }
+            }
+            ESTIMATE <- loadESTIMATEinfo(info=info, ESTIMATE=ESTIMATE, constrain=constrain,
                                          warn=opts$warn)
         } else if(opts$SE.type == 'SEM' && opts$method == 'EM'){
             collectLL <- as.numeric(ESTIMATE$collectLL)
@@ -1198,7 +1223,10 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
     SABIC <- (-2) * logLik + tmp*log((N+2)/24)
     HQ <- (-2) * logLik + 2*tmp*log(log(N))
     p.G2 <- ifelse(df > 0, 1 - pchisq(G2,df), NaN)
-    RMSEA.G2 <- rmsea(X2=G2, df=df, N=N)
+    N.G2 <- if(isTRUE(Data$sampling_weights))
+        sum(sapply(Data$sw[if(opts$dentype == 'mixture') 1L else seq_len(Data$ngroups)],
+                   function(w) sum(w) / design_effect(w))) else N
+    RMSEA.G2 <- rmsea(X2=G2, df=df, N=N.G2)
     null.mod <- unclass(new('SingleGroupClass'))
     TLI.G2 <- CFI.G2 <- NaN
     if(opts$calcNull && length(r) * 3L < prod(Data$K) && opts$warn)
@@ -1206,6 +1234,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
                 'Goodness-of-fit statistics may be very inaccurate'), call.=FALSE)
     if(!opts$NULL.MODEL && opts$method != 'MIXED' && opts$calcNull && nmissingtabdata == 0L){
         null.mod <- try(unclass(computeNullModel(data=data, key=key, survey.weights=survey.weights,
+                                                 survey.weights.type=survey.weights.type,
                                                  group=if(length(pars) > 1L) group else NULL)))
         if(is(null.mod, 'try-error')){
             if(opts$warn)
@@ -1273,7 +1302,8 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
     Internals <- list(collectLL=ESTIMATE$collectLL, Prior=ESTIMATE$Prior, Pl=Pl,
                       shortpars=as.numeric(ESTIMATE$shortpars), key=key,
                       bfactor=list(), CUSTOM.IND=CUSTOM.IND, SLOW.IND=SLOW.IND,
-                      survey.weights=survey.weights, theta_lim = opts$theta_lim,
+                      survey.weights=survey.weights, survey.weights.type=survey.weights.type,
+                      theta_lim = opts$theta_lim,
                       customGroup=customGroup, customItems=customItems,
                       monopoly.k=monopoly.k, gpcm_mats=gpcm_mats, item_args=item_args)
     if(opts$method == 'EM'){

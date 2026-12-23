@@ -40,7 +40,9 @@
 #'   \item{F}{unrotated factor loadings matrix}
 #'   \item{Frot}{rotated factor loadings matrix}
 #'   \item{exp_resp}{expected probability of the unique response patterns}
-#'   \item{survey.weights}{if supplied, the vector of survey weights used during estimation (NULL if missing)}
+#'   \item{survey.weights}{if supplied, the vector of survey weights used during estimation (NULL if missing).
+#'     Sampling weights are returned after rescaling them to sum to the number of cases}
+#'   \item{survey.weights.type}{how the survey weights were used, either 'frequency' or 'sampling'}
 #'   \item{converged}{a logical value indicating whether the model terminated within
 #'     the convergence criteria}
 #'   \item{iterations}{number of iterations it took to reach the convergence criteria}
@@ -158,6 +160,8 @@ extract.mirt <- function(x, what, item = 1, ...){
                   groupNames = x@Data$groupNames,
                   time = x@time,
                   survey.weights = x@Internals$survey.weights,
+                  survey.weights.type = if(is.null(x@Internals$survey.weights.type)) 'frequency'
+                      else x@Internals$survey.weights.type,
                   rowID = x@Data$rowID,
                   factorNames=x@Model$factorNames,
                   EMhistory=x@Internals$EMhistory,

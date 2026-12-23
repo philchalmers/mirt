@@ -25,6 +25,7 @@ mirt(
   calcNull = FALSE,
   draws = 5000,
   survey.weights = NULL,
+  survey.weights.type = "frequency",
   quadpts = NULL,
   TOL = NULL,
   gpcm_mats = list(),
@@ -322,10 +323,26 @@ algorithm. Default is 5000}
 \item{survey.weights}{a optional numeric vector of survey weights to apply for each case in the
 data (EM estimation only). If not specified, all cases are weighted equally (the standard IRT
 approach). The weights act as frequency weights, so the log-likelihood and standard errors
-reflect a sample size of \code{sum(survey.weights)}; to use them as sampling weights rescale
-them to sum to the number of cases (a message is printed when they do not).
-\code{\link{itemfit}}, \code{\link{M2}}, and \code{residuals()} use the weights in the same way, so with
-sampling weights their p-values will be too small}
+reflect a sample size of \code{sum(survey.weights)} (a message is printed when this is not the
+number of cases). \code{\link{itemfit}}, \code{\link{M2}}, and \code{residuals()} use the
+weights in the same way. See \code{survey.weights.type} for sampling weights}
+
+\item{survey.weights.type}{how the \code{survey.weights} are used. Can be:
+
+  \itemize{
+    \item \code{'frequency'} (default) for frequency weights, where a weight of 3 represents
+      three cases with the same responses
+    \item \code{'sampling'} for sampling (inverse probability) weights, where a weight of 3 is one
+      case that represents three cases in the population. The scale of the weights is irrelevant,
+      and they are rescaled to sum to the number of cases. \code{SE.type = 'Oakes'} and
+      \code{'sandwich'} both give the robust covariance \eqn{A^{-1} B A^{-1}}, where \eqn{A} is the
+      weighted Oakes information and \eqn{B = \sum_i w_i^2 s_i s_i'} is based on the case-wise scores;
+      other \code{SE.type}s are not adjusted. The limited- and full-information fit statistics
+      are divided by the design effect \eqn{\sum w^2 / \sum w}, which is a first-order
+      approximation. Strata and clusters are not included, and likelihood-ratio tests and
+      information criteria are not adjusted, so use \code{\link{wald}} tests to compare
+      nested models
+  }}
 
 \item{quadpts}{number of quadrature points per dimension (must be larger than 2).
 By default the number of quadrature uses the following scheme:
@@ -1234,6 +1251,11 @@ survey.weights <- c(rep(2, nrow(Science)/2), rep(1, nrow(Science)/2))
 survey.weights <- survey.weights/sum(survey.weights) * nrow(Science)
 unweighted <- mirt(Science, 1)
 weighted <- mirt(Science, 1, survey.weights=survey.weights)
+
+# as sampling weights, with robust standard errors
+sampling <- mirt(Science, 1, survey.weights=survey.weights,
+                 survey.weights.type='sampling', SE=TRUE)
+coef(sampling, printSE=TRUE)
 
 ###########
 # empirical dimensionality testing that includes 'guessing'

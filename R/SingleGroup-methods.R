@@ -916,13 +916,16 @@ setMethod(
             return(invisible(res))
         } else if(type == 'exp'){
             r <- object@Data$Freq[[1L]]
-            if(!is.null(w)) N <- sum(w)
+            if(!is.null(w)){
+                N <- sum(w)
+                r <- r * N / sum(r) # effective frequencies for sampling weights
+            }
             res <- (r - object@Internals$Pl * N) / sqrt(object@Internals$Pl * N)
             expected <- N * object@Internals$Pl
             tabdata <- object@Data$tabdata
             ISNA <- is.na(rowSums(tabdata))
             expected[ISNA] <- res[ISNA] <- NA
-            tabdata <- data.frame(tabdata,object@Data$Freq[[1L]],expected,res)
+            tabdata <- data.frame(tabdata,r,expected,res)
             colnames(tabdata) <- c(colnames(object@Data$tabdata),"freq","exp","std.res")
             if(full.scores){
                 tabdata[, 'exp'] <- object@Internals$Pl / r * N
@@ -1027,14 +1030,16 @@ setMethod(
             stopifnot(nfact == 1L)
             nitems <- extract.mirt(object, 'nitems')
             technical$omp <- FALSE
-            as_drop <- myLapply(seq_len(nitems), function(item, mod, technical, w, ...){
+            as_drop <- myLapply(seq_len(nitems), function(item, mod, technical, w, wtype, ...){
                 itemtype <- extract.mirt(mod, 'itemtype')[-item]
                 tmpdat <- extract.mirt(mod, 'data')[,-item]
                 tmpmod <- mirt(tmpdat, 1L, itemtype=itemtype, SE=TRUE, verbose=FALSE,
-                               technical=technical, survey.weights=w, ...)
+                               technical=technical, survey.weights=w,
+                               survey.weights.type=wtype, ...)
                 ret <- sapply(coef(tmpmod, printSE=TRUE)[1:ncol(tmpdat)], function(x) x[1L:2L, 'a1'])
                 ret
-            }, mod=object, technical=technical, w=w, ...)
+            }, mod=object, technical=technical, w=w,
+            wtype=extract.mirt(object, 'survey.weights.type'), ...)
             as <- sapply(coef(object)[1:nitems], function(x) x[1L, 'a1'])
             retmat <- matrix(NA, nitems, nitems)
             colnames(retmat) <- rownames(retmat) <- extract.mirt(object, 'itemnames')
