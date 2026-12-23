@@ -85,10 +85,10 @@ for(i in 1:20)
 #> Number of rectangular quadrature: 61
 #> Latent density type: Gaussian 
 #> 
-#> Log-likelihood = -2647.798
+#> Log-likelihood = -2647.22
 #> Estimated parameters: 10 
-#> AIC = 5315.596
-#> BIC = 5364.674; SABIC = 5332.913
+#> AIC = 5314.44
+#> BIC = 5363.518; SABIC = 5331.757
 #> 
 scores <- fscores(mod, method = 'MAP')
 
@@ -107,12 +107,12 @@ fulldata <- imputeMissing(mod, scores)
 #> Number of rectangular quadrature: 61
 #> Latent density type: Gaussian 
 #> 
-#> Log-likelihood = -2654.296
+#> Log-likelihood = -2657.56
 #> Estimated parameters: 10 
-#> AIC = 5328.593
-#> BIC = 5377.67; SABIC = 5345.91
-#> G2 (21) = 31.58, p = 0.0645
-#> RMSEA = 0.022, CFI = NaN, TLI = NaN
+#> AIC = 5335.119
+#> BIC = 5384.197; SABIC = 5352.436
+#> G2 (21) = 32.36, p = 0.0539
+#> RMSEA = 0.023, CFI = NaN, TLI = NaN
 
 # with multipleGroup
 set.seed(1)
@@ -120,7 +120,7 @@ group <- sample(c('group1', 'group2'), 1000, TRUE)
 mod2 <- multipleGroup(dat, 1, group, TOL=1e-2)
 #> Warning: Observed log-likelihood/log-posterior may still be increasing.
 #>   Final values were: 
-#>   -2643.451, -2643.375, -2643.268
+#>   -2642.699, -2642.619, -2642.517
 fs <- fscores(mod2)
 fulldata2 <- imputeMissing(mod2, fs)
 

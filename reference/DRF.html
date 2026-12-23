@@ -322,11 +322,11 @@ model-based versions of the <code>ESSD</code> and <code>ETSSD</code> statistics 
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># empirical histogram approach</span></span></span>
 <span class="r-in"><span><span class="fu">DRF</span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            groups n_focal_items   sDRF  uDRF  dDRF  sDRF* uDRF* dDRF*</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Group_1,Group_2            30 -0.326 0.326 0.328 -0.058 0.058 0.058</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            groups n_focal_items  sDRF  uDRF  dDRF sDRF* uDRF* dDRF*</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Group_1,Group_2            30 0.025 0.028 0.039 0.004 0.005 0.007</span>
 <span class="r-in"><span><span class="fu">DRF</span><span class="op">(</span><span class="va">mod</span>, focal_items <span class="op">=</span> <span class="fl">6</span><span class="op">:</span><span class="fl">10</span><span class="op">)</span> <span class="co">#DBF</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            groups n_focal_items   sDRF  uDRF  dDRF sDRF* uDRF* dDRF*</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Group_1,Group_2             5 -0.069 0.071 0.084 -0.07 0.072 0.085</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            groups n_focal_items sDRF uDRF  dDRF sDRF* uDRF* dDRF*</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Group_1,Group_2             5 0.04 0.04 0.044 0.038 0.038 0.042</span>
 <span class="r-in"><span><span class="fu">DRF</span><span class="op">(</span><span class="va">mod</span>, DIF<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             groups    item   sDIF  uDIF  dDIF  sDIF* uDIF* dDIF*</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  Group_1,Group_2  Item_1  0.000 0.000 0.000  0.000 0.000 0.000</span>
@@ -334,47 +334,47 @@ model-based versions of the <code>ESSD</code> and <code>ETSSD</code> statistics 
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3  Group_1,Group_2  Item_3  0.000 0.000 0.000  0.000 0.000 0.000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4  Group_1,Group_2  Item_4  0.000 0.000 0.000  0.000 0.000 0.000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5  Group_1,Group_2  Item_5  0.000 0.000 0.000  0.000 0.000 0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6  Group_1,Group_2  Item_6  0.000 0.016 0.018  0.000 0.072 0.081</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7  Group_1,Group_2  Item_7 -0.026 0.026 0.028 -0.131 0.131 0.138</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8  Group_1,Group_2  Item_8 -0.008 0.008 0.008 -0.038 0.038 0.040</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9  Group_1,Group_2  Item_9 -0.026 0.026 0.028 -0.135 0.137 0.147</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10 Group_1,Group_2 Item_10 -0.010 0.036 0.044 -0.052 0.191 0.238</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11 Group_1,Group_2 Item_11 -0.056 0.059 0.065 -0.269 0.285 0.313</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12 Group_1,Group_2 Item_12 -0.016 0.016 0.017 -0.089 0.089 0.092</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13 Group_1,Group_2 Item_13 -0.015 0.022 0.025 -0.086 0.130 0.143</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14 Group_1,Group_2 Item_14 -0.033 0.046 0.054 -0.154 0.214 0.251</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15 Group_1,Group_2 Item_15 -0.045 0.045 0.047 -0.244 0.244 0.251</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16 Group_1,Group_2 Item_16 -0.030 0.030 0.032 -0.138 0.138 0.144</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17 Group_1,Group_2 Item_17  0.018 0.019 0.023  0.100 0.108 0.132</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18 Group_1,Group_2 Item_18  0.011 0.013 0.014  0.050 0.059 0.064</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19 Group_1,Group_2 Item_19 -0.045 0.094 0.117 -0.231 0.479 0.599</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20 Group_1,Group_2 Item_20 -0.008 0.010 0.010 -0.074 0.090 0.099</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21 Group_1,Group_2 Item_21 -0.070 0.070 0.073 -0.392 0.392 0.411</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22 Group_1,Group_2 Item_22  0.017 0.020 0.024  0.086 0.098 0.119</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23 Group_1,Group_2 Item_23  0.036 0.064 0.078  0.177 0.312 0.381</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24 Group_1,Group_2 Item_24  0.040 0.040 0.042  0.185 0.186 0.196</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25 Group_1,Group_2 Item_25  0.002 0.018 0.021  0.011 0.100 0.114</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26 Group_1,Group_2 Item_26 -0.019 0.047 0.065 -0.113 0.285 0.391</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27 Group_1,Group_2 Item_27 -0.049 0.049 0.052 -0.225 0.225 0.241</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 28 Group_1,Group_2 Item_28  0.027 0.029 0.031  0.144 0.156 0.167</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 29 Group_1,Group_2 Item_29  0.007 0.025 0.028  0.033 0.115 0.129</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 30 Group_1,Group_2 Item_30 -0.029 0.031 0.033 -0.176 0.189 0.202</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  Group_1,Group_2  Item_6 -0.015 0.015 0.015 -0.063 0.063 0.066</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7  Group_1,Group_2  Item_7 -0.007 0.011 0.012 -0.035 0.052 0.058</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8  Group_1,Group_2  Item_8  0.005 0.007 0.008  0.024 0.036 0.040</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9  Group_1,Group_2  Item_9 -0.001 0.019 0.021 -0.005 0.093 0.106</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 Group_1,Group_2 Item_10  0.058 0.058 0.061  0.281 0.282 0.299</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11 Group_1,Group_2 Item_11 -0.001 0.009 0.010 -0.005 0.046 0.053</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12 Group_1,Group_2 Item_12  0.016 0.024 0.032  0.082 0.123 0.161</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13 Group_1,Group_2 Item_13  0.034 0.045 0.057  0.177 0.233 0.299</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14 Group_1,Group_2 Item_14 -0.010 0.010 0.011 -0.052 0.052 0.054</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15 Group_1,Group_2 Item_15 -0.008 0.020 0.026 -0.042 0.098 0.126</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16 Group_1,Group_2 Item_16 -0.026 0.041 0.047 -0.128 0.198 0.230</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17 Group_1,Group_2 Item_17  0.037 0.042 0.052  0.194 0.218 0.269</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18 Group_1,Group_2 Item_18  0.002 0.039 0.045  0.009 0.187 0.214</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19 Group_1,Group_2 Item_19 -0.045 0.054 0.070 -0.203 0.248 0.320</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20 Group_1,Group_2 Item_20  0.011 0.014 0.028  0.113 0.142 0.277</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21 Group_1,Group_2 Item_21 -0.018 0.018 0.019 -0.096 0.096 0.099</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22 Group_1,Group_2 Item_22 -0.001 0.025 0.029 -0.004 0.135 0.155</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23 Group_1,Group_2 Item_23  0.031 0.036 0.044  0.166 0.189 0.234</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 24 Group_1,Group_2 Item_24  0.054 0.054 0.058  0.241 0.242 0.259</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25 Group_1,Group_2 Item_25 -0.072 0.072 0.074 -0.364 0.364 0.376</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26 Group_1,Group_2 Item_26  0.020 0.042 0.047  0.110 0.236 0.262</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27 Group_1,Group_2 Item_27 -0.079 0.086 0.095 -0.410 0.448 0.493</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28 Group_1,Group_2 Item_28  0.003 0.020 0.024  0.013 0.095 0.116</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29 Group_1,Group_2 Item_29  0.033 0.033 0.034  0.159 0.159 0.164</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30 Group_1,Group_2 Item_30  0.004 0.038 0.046  0.024 0.207 0.249</span>
 <span class="r-in"><span><span class="fu">DRF</span><span class="op">(</span><span class="va">mod</span>, DIF<span class="op">=</span><span class="cn">TRUE</span>, focal_items <span class="op">=</span> <span class="fl">10</span><span class="op">:</span><span class="fl">15</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            groups    item   sDIF  uDIF  dDIF  sDIF* uDIF* dDIF*</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Group_1,Group_2 Item_10 -0.010 0.036 0.044 -0.052 0.191 0.238</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Group_1,Group_2 Item_11 -0.056 0.059 0.065 -0.269 0.285 0.313</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Group_1,Group_2 Item_12 -0.016 0.016 0.017 -0.089 0.089 0.092</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 Group_1,Group_2 Item_13 -0.015 0.022 0.025 -0.086 0.130 0.143</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 Group_1,Group_2 Item_14 -0.033 0.046 0.054 -0.154 0.214 0.251</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 Group_1,Group_2 Item_15 -0.045 0.045 0.047 -0.244 0.244 0.251</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Group_1,Group_2 Item_10  0.058 0.058 0.061  0.281 0.282 0.299</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Group_1,Group_2 Item_11 -0.001 0.009 0.010 -0.005 0.046 0.053</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Group_1,Group_2 Item_12  0.016 0.024 0.032  0.082 0.123 0.161</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 Group_1,Group_2 Item_13  0.034 0.045 0.057  0.177 0.233 0.299</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 Group_1,Group_2 Item_14 -0.010 0.010 0.011 -0.052 0.052 0.054</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 Group_1,Group_2 Item_15 -0.008 0.020 0.026 -0.042 0.098 0.126</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Best-fitting Gaussian distributions</span></span></span>
 <span class="r-in"><span><span class="fu">DRF</span><span class="op">(</span><span class="va">mod</span>, best_fitting<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            groups n_focal_items   sDRF  uDRF  dDRF  sDRF* uDRF* dDRF*</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Group_1,Group_2            30 -0.326 0.326 0.328 -0.058 0.058 0.058</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            groups n_focal_items  sDRF  uDRF  dDRF sDRF* uDRF* dDRF*</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Group_1,Group_2            30 0.025 0.028 0.039 0.004 0.005 0.007</span>
 <span class="r-in"><span><span class="fu">DRF</span><span class="op">(</span><span class="va">mod</span>, focal_items <span class="op">=</span> <span class="fl">6</span><span class="op">:</span><span class="fl">10</span>, best_fitting<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span> <span class="co">#DBF</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            groups n_focal_items   sDRF  uDRF  dDRF sDRF* uDRF* dDRF*</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Group_1,Group_2             5 -0.069 0.071 0.084 -0.07 0.072 0.085</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            groups n_focal_items sDRF uDRF  dDRF sDRF* uDRF* dDRF*</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Group_1,Group_2             5 0.04 0.04 0.043 0.038 0.038 0.042</span>
 <span class="r-in"><span><span class="fu">DRF</span><span class="op">(</span><span class="va">mod</span>, DIF<span class="op">=</span><span class="cn">TRUE</span>, best_fitting<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             groups    item   sDIF  uDIF  dDIF  sDIF* uDIF* dDIF*</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  Group_1,Group_2  Item_1  0.000 0.000 0.000  0.000 0.000 0.000</span>
@@ -382,39 +382,39 @@ model-based versions of the <code>ESSD</code> and <code>ETSSD</code> statistics 
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3  Group_1,Group_2  Item_3  0.000 0.000 0.000  0.000 0.000 0.000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4  Group_1,Group_2  Item_4  0.000 0.000 0.000  0.000 0.000 0.000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5  Group_1,Group_2  Item_5  0.000 0.000 0.000  0.000 0.000 0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6  Group_1,Group_2  Item_6  0.000 0.016 0.018  0.000 0.072 0.081</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7  Group_1,Group_2  Item_7 -0.026 0.026 0.028 -0.131 0.131 0.138</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8  Group_1,Group_2  Item_8 -0.008 0.008 0.008 -0.038 0.038 0.040</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9  Group_1,Group_2  Item_9 -0.026 0.026 0.028 -0.135 0.137 0.147</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10 Group_1,Group_2 Item_10 -0.010 0.036 0.045 -0.053 0.192 0.239</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11 Group_1,Group_2 Item_11 -0.056 0.059 0.065 -0.269 0.285 0.314</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12 Group_1,Group_2 Item_12 -0.016 0.016 0.017 -0.089 0.089 0.092</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13 Group_1,Group_2 Item_13 -0.015 0.023 0.025 -0.086 0.131 0.144</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14 Group_1,Group_2 Item_14 -0.033 0.046 0.054 -0.155 0.215 0.251</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15 Group_1,Group_2 Item_15 -0.045 0.045 0.047 -0.244 0.244 0.251</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16 Group_1,Group_2 Item_16 -0.030 0.030 0.032 -0.138 0.138 0.144</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17 Group_1,Group_2 Item_17  0.018 0.019 0.023  0.100 0.108 0.132</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18 Group_1,Group_2 Item_18  0.011 0.013 0.014  0.050 0.059 0.065</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19 Group_1,Group_2 Item_19 -0.045 0.094 0.118 -0.231 0.479 0.601</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20 Group_1,Group_2 Item_20 -0.008 0.010 0.010 -0.074 0.090 0.099</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21 Group_1,Group_2 Item_21 -0.070 0.070 0.073 -0.392 0.392 0.411</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22 Group_1,Group_2 Item_22  0.017 0.020 0.024  0.086 0.098 0.119</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23 Group_1,Group_2 Item_23  0.036 0.064 0.078  0.176 0.312 0.381</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24 Group_1,Group_2 Item_24  0.040 0.040 0.042  0.185 0.186 0.196</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25 Group_1,Group_2 Item_25  0.002 0.019 0.021  0.011 0.100 0.115</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26 Group_1,Group_2 Item_26 -0.019 0.047 0.065 -0.114 0.287 0.395</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27 Group_1,Group_2 Item_27 -0.049 0.049 0.052 -0.225 0.225 0.241</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 28 Group_1,Group_2 Item_28  0.027 0.029 0.031  0.144 0.156 0.167</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 29 Group_1,Group_2 Item_29  0.007 0.025 0.028  0.033 0.114 0.129</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 30 Group_1,Group_2 Item_30 -0.029 0.031 0.033 -0.176 0.189 0.202</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  Group_1,Group_2  Item_6 -0.014 0.014 0.015 -0.063 0.063 0.066</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7  Group_1,Group_2  Item_7 -0.007 0.011 0.012 -0.035 0.052 0.058</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8  Group_1,Group_2  Item_8  0.005 0.007 0.008  0.024 0.036 0.040</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9  Group_1,Group_2  Item_9 -0.001 0.019 0.021 -0.005 0.093 0.106</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 Group_1,Group_2 Item_10  0.058 0.058 0.061  0.280 0.282 0.298</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11 Group_1,Group_2 Item_11 -0.001 0.009 0.010 -0.005 0.047 0.054</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12 Group_1,Group_2 Item_12  0.016 0.024 0.032  0.082 0.124 0.161</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13 Group_1,Group_2 Item_13  0.034 0.045 0.057  0.177 0.234 0.300</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14 Group_1,Group_2 Item_14 -0.010 0.010 0.011 -0.052 0.052 0.054</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15 Group_1,Group_2 Item_15 -0.009 0.020 0.026 -0.042 0.098 0.127</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16 Group_1,Group_2 Item_16 -0.026 0.041 0.047 -0.128 0.198 0.230</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17 Group_1,Group_2 Item_17  0.037 0.042 0.052  0.194 0.218 0.269</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18 Group_1,Group_2 Item_18  0.002 0.039 0.045  0.009 0.188 0.216</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19 Group_1,Group_2 Item_19 -0.045 0.055 0.071 -0.203 0.248 0.321</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20 Group_1,Group_2 Item_20  0.011 0.014 0.028  0.113 0.142 0.276</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21 Group_1,Group_2 Item_21 -0.018 0.018 0.019 -0.096 0.096 0.099</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22 Group_1,Group_2 Item_22 -0.001 0.025 0.029 -0.004 0.136 0.156</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23 Group_1,Group_2 Item_23  0.031 0.036 0.045  0.166 0.190 0.235</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 24 Group_1,Group_2 Item_24  0.054 0.054 0.057  0.241 0.242 0.258</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25 Group_1,Group_2 Item_25 -0.072 0.072 0.074 -0.363 0.363 0.375</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26 Group_1,Group_2 Item_26  0.019 0.042 0.047  0.109 0.238 0.263</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27 Group_1,Group_2 Item_27 -0.079 0.086 0.095 -0.409 0.447 0.492</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28 Group_1,Group_2 Item_28  0.003 0.020 0.024  0.013 0.096 0.117</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29 Group_1,Group_2 Item_29  0.033 0.033 0.034  0.159 0.159 0.164</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30 Group_1,Group_2 Item_30  0.005 0.038 0.046  0.025 0.208 0.251</span>
 <span class="r-in"><span><span class="fu">DRF</span><span class="op">(</span><span class="va">mod</span>, DIF<span class="op">=</span><span class="cn">TRUE</span>, focal_items <span class="op">=</span> <span class="fl">10</span><span class="op">:</span><span class="fl">15</span>, best_fitting<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            groups    item   sDIF  uDIF  dDIF  sDIF* uDIF* dDIF*</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Group_1,Group_2 Item_10 -0.010 0.036 0.045 -0.053 0.192 0.239</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Group_1,Group_2 Item_11 -0.056 0.059 0.065 -0.269 0.285 0.314</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Group_1,Group_2 Item_12 -0.016 0.016 0.017 -0.089 0.089 0.092</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 Group_1,Group_2 Item_13 -0.015 0.023 0.025 -0.086 0.131 0.144</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 Group_1,Group_2 Item_14 -0.033 0.046 0.054 -0.155 0.215 0.251</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 Group_1,Group_2 Item_15 -0.045 0.045 0.047 -0.244 0.244 0.251</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Group_1,Group_2 Item_10  0.058 0.058 0.061  0.280 0.282 0.298</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Group_1,Group_2 Item_11 -0.001 0.009 0.010 -0.005 0.047 0.054</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Group_1,Group_2 Item_12  0.016 0.024 0.032  0.082 0.124 0.161</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 Group_1,Group_2 Item_13  0.034 0.045 0.057  0.177 0.234 0.300</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 Group_1,Group_2 Item_14 -0.010 0.010 0.011 -0.052 0.052 0.054</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 Group_1,Group_2 Item_15 -0.009 0.020 0.026 -0.042 0.098 0.127</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">DRF</span><span class="op">(</span><span class="va">mod</span>, plot <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="DRF-5.png" alt="" width="700" height="433"></span>
@@ -426,10 +426,10 @@ model-based versions of the <code>ESSD</code> and <code>ETSSD</code> statistics 
 <span class="r-plt img"><img src="DRF-8.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">DRF</span><span class="op">(</span><span class="va">mod</span>, draws <span class="op">=</span> <span class="fl">500</span>, best_fitting<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>               groups n_focal_items   stat CI_2.5 CI_97.5    X2 df     p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF Group_1,Group_2            30 -0.326 -0.958   0.353  0.99  1  0.32</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> uDRF Group_1,Group_2            30  0.326  0.103   0.960 2.661  2 0.264</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> dDRF Group_1,Group_2            30  0.328  0.126   1.050               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               groups n_focal_items  stat CI_2.5 CI_97.5    X2 df     p</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF Group_1,Group_2            30 0.025 -0.597   0.668 0.006  1  0.94</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> uDRF Group_1,Group_2            30 0.028  0.066   0.825 0.031  2 0.985</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> dDRF Group_1,Group_2            30 0.039  0.078   0.936               </span>
 <span class="r-in"><span><span class="fu">DRF</span><span class="op">(</span><span class="va">mod</span>, draws <span class="op">=</span> <span class="fl">500</span>, plot<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="DRF-9.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
@@ -468,41 +468,41 @@ model-based versions of the <code>ESSD</code> and <code>ETSSD</code> statistics 
 <span class="r-in"><span><span class="va">sDTF</span> <span class="op">&lt;-</span> <span class="fu">DRF</span><span class="op">(</span><span class="va">mod</span>, Theta_nodes<span class="op">=</span><span class="va">Theta_nodes</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">sDTF</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         Theta  sDRF</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.1 -6.000 0.006</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.2 -5.879 0.006</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.3 -5.758 0.007</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.4 -5.636 0.007</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.5 -5.515 0.007</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.6 -5.394 0.008</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.1 -6.000 0.025</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.2 -5.879 0.027</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.3 -5.758 0.030</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.4 -5.636 0.034</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.5 -5.515 0.037</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.6 -5.394 0.041</span>
 <span class="r-in"><span><span class="va">sDTF</span> <span class="op">&lt;-</span> <span class="fu">DRF</span><span class="op">(</span><span class="va">mod</span>, Theta_nodes<span class="op">=</span><span class="va">Theta_nodes</span>, draws<span class="op">=</span><span class="fl">200</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">sDTF</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         Theta  sDRF CI_2.5 CI_97.5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.1 -6.000 0.006 -0.076   0.213</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.2 -5.879 0.006 -0.082   0.224</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.3 -5.758 0.007 -0.088   0.236</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.4 -5.636 0.007 -0.095   0.248</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.5 -5.515 0.007 -0.103   0.260</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.6 -5.394 0.008 -0.112   0.273</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.1 -6.000 0.025 -0.057   0.274</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.2 -5.879 0.027 -0.063   0.293</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.3 -5.758 0.030 -0.070   0.313</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.4 -5.636 0.034 -0.077   0.335</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.5 -5.515 0.037 -0.086   0.358</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.6 -5.394 0.041 -0.095   0.381</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># sDIF (isolate single item)</span></span></span>
 <span class="r-in"><span><span class="va">sDIF</span> <span class="op">&lt;-</span> <span class="fu">DRF</span><span class="op">(</span><span class="va">mod</span>, Theta_nodes<span class="op">=</span><span class="va">Theta_nodes</span>, focal_items<span class="op">=</span><span class="fl">6</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">sDIF</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         Theta  sDRF</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.1 -6.000 0.001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.2 -5.879 0.001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.3 -5.758 0.001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.4 -5.636 0.002</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.5 -5.515 0.002</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.6 -5.394 0.002</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         Theta sDRF</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.1 -6.000    0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.2 -5.879    0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.3 -5.758    0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.4 -5.636    0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.5 -5.515    0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.6 -5.394    0</span>
 <span class="r-in"><span><span class="va">sDIF</span> <span class="op">&lt;-</span> <span class="fu">DRF</span><span class="op">(</span><span class="va">mod</span>, Theta_nodes<span class="op">=</span><span class="va">Theta_nodes</span>, focal_items <span class="op">=</span> <span class="fl">6</span>, draws<span class="op">=</span><span class="fl">200</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">sDIF</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         Theta  sDRF CI_2.5 CI_97.5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.1 -6.000 0.001 -0.003   0.012</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.2 -5.879 0.001 -0.003   0.014</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.3 -5.758 0.001 -0.004   0.015</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.4 -5.636 0.002 -0.004   0.016</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.5 -5.515 0.002 -0.005   0.018</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.6 -5.394 0.002 -0.005   0.020</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         Theta sDRF CI_2.5 CI_97.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.1 -6.000    0 -0.006   0.005</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.2 -5.879    0 -0.007   0.005</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.3 -5.758    0 -0.007   0.006</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.4 -5.636    0 -0.008   0.007</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.5 -5.515    0 -0.009   0.007</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.6 -5.394    0 -0.010   0.008</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## -------------</span></span></span>
 <span class="r-in"><span><span class="co">## random slopes and intercepts for 15 items, and latent mean difference</span></span></span>
@@ -519,7 +519,7 @@ model-based versions of the <code>ESSD</code> and <code>ETSSD</code> statistics 
 <span class="r-msg co"><span class="r-pr">#&gt;</span> No hyper-parameters were estimated in the DIF model. For effective</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>                 	DRF testing freeing the focal group hyper-parameters is recommended.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            groups n_focal_items   sDRF  uDRF  dDRF  sDRF* uDRF* dDRF*</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Group_1,Group_2            30 -3.254 3.271 3.645 -0.534 0.537 0.599</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Group_1,Group_2            30 -2.258 2.309 2.635 -0.365 0.373 0.425</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">mod2</span> <span class="op">&lt;-</span> <span class="fu"><a href="multipleGroup.html">multipleGroup</a></span><span class="op">(</span><span class="va">dat</span>, <span class="va">model</span>, group<span class="op">=</span><span class="va">group</span>, SE<span class="op">=</span><span class="cn">TRUE</span>,</span></span>
 <span class="r-in"><span>                      invariance<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'free_means'</span>, <span class="st">'free_var'</span><span class="op">)</span><span class="op">)</span></span></span>
@@ -529,8 +529,8 @@ model-based versions of the <code>ESSD</code> and <code>ETSSD</code> statistics 
 <span class="r-in"><span><span class="co"># significant DIF in multiple items....</span></span></span>
 <span class="r-in"><span><span class="co"># DIF(mod2, which.par=c('a1', 'd'), items2test=16:30)</span></span></span>
 <span class="r-in"><span><span class="fu">DRF</span><span class="op">(</span><span class="va">mod2</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            groups n_focal_items   sDRF  uDRF dDRF  sDRF* uDRF* dDRF*</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Group_1,Group_2            30 -0.421 0.421 0.51 -0.069 0.069 0.084</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            groups n_focal_items  sDRF  uDRF  dDRF sDRF* uDRF* dDRF*</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Group_1,Group_2            30 0.306 0.489 0.538 0.049 0.079 0.087</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
@@ -554,8 +554,8 @@ model-based versions of the <code>ESSD</code> and <code>ETSSD</code> statistics 
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># DIF(mod3, c('a1', 'd'), items2test=16:30)</span></span></span>
 <span class="r-in"><span><span class="fu">DRF</span><span class="op">(</span><span class="va">mod3</span><span class="op">)</span> <span class="co">#unsigned bias. Signed bias (group 2 scores higher on average)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            groups n_focal_items  sDRF  uDRF  dDRF sDRF* uDRF* dDRF*</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Group_1,Group_2            30 1.982 2.192 2.471 0.292 0.322 0.363</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            groups n_focal_items sDRF  uDRF  dDRF sDRF* uDRF* dDRF*</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Group_1,Group_2            30 2.83 2.909 3.217 0.409  0.42 0.465</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
@@ -575,22 +575,22 @@ model-based versions of the <code>ESSD</code> and <code>ETSSD</code> statistics 
 <span class="r-in"><span><span class="va">sDTF</span> <span class="op">&lt;-</span> <span class="fu">DRF</span><span class="op">(</span><span class="va">mod3</span>, Theta_nodes<span class="op">=</span><span class="va">Theta_nodes</span>, draws<span class="op">=</span><span class="fl">200</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">sDTF</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         Theta   sDRF CI_2.5 CI_97.5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.1 -6.000 -0.012 -0.102   0.007</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.2 -5.879 -0.014 -0.112   0.007</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.3 -5.758 -0.016 -0.123   0.008</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.4 -5.636 -0.019 -0.134   0.008</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.5 -5.515 -0.022 -0.147   0.008</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.6 -5.394 -0.026 -0.161   0.008</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.1 -6.000 -0.010 -0.061   0.019</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.2 -5.879 -0.011 -0.068   0.020</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.3 -5.758 -0.013 -0.077   0.021</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.4 -5.636 -0.016 -0.087   0.023</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.5 -5.515 -0.019 -0.099   0.024</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.6 -5.394 -0.022 -0.112   0.025</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># DIF</span></span></span>
 <span class="r-in"><span><span class="va">sDIF</span> <span class="op">&lt;-</span> <span class="fu">DRF</span><span class="op">(</span><span class="va">mod3</span>, Theta_nodes<span class="op">=</span><span class="va">Theta_nodes</span>, focal_items <span class="op">=</span> <span class="fl">30</span>, draws<span class="op">=</span><span class="fl">200</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">sDIF</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         Theta   sDRF CI_2.5 CI_97.5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.1 -6.000  0.000 -0.002       0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.1 -6.000  0.000 -0.001       0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.2 -5.879  0.000 -0.002       0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.3 -5.758  0.000 -0.002       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.4 -5.636  0.000 -0.003       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.5 -5.515  0.000 -0.003       0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.4 -5.636  0.000 -0.002       0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.5 -5.515  0.000 -0.002       0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> sDRF.6 -5.394 -0.001 -0.003       0</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## ----------------------------------------------------------------</span></span></span>
@@ -654,26 +654,26 @@ model-based versions of the <code>ESSD</code> and <code>ETSSD</code> statistics 
 <span class="r-out co"><span class="r-pr">#&gt;</span> $D1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            a1     d1     d2     d3     d4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  1.194  0.911  0.177 -0.462 -1.105</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  1.320  0.787  0.362 -0.152 -0.951</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  1.561  0.794  0.013 -0.973 -1.774</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  1.491  1.977  1.304  0.284 -0.236</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  1.249  1.435  0.351 -0.329 -1.273</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  2.071  0.517  0.072 -0.564 -1.551</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  1.333  0.157 -0.374 -0.848 -1.911</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  1.304  1.117  0.512 -0.467 -0.868</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  1.830  1.501  0.639 -0.176 -0.906</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 1.073  1.485  0.567 -0.190 -0.812</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 1.327  2.039  1.529  0.756 -0.283</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 1.481 -0.268 -1.021 -1.534 -2.229</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 0.812  0.641  0.086 -0.832 -1.977</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 1.713  1.850  1.191  0.511 -0.262</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  1.104  0.911  0.093 -0.463 -1.077</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  1.209  0.893  0.392 -0.212 -0.979</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  1.588  0.775  0.037 -0.933 -1.748</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  1.590  2.031  1.202  0.215 -0.356</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  1.277  1.274  0.300 -0.428 -1.344</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  2.178  0.635  0.161 -0.529 -1.515</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  1.209  0.243 -0.284 -0.744 -1.794</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  1.366  1.108  0.531 -0.501 -0.889</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  1.872  1.527  0.596 -0.227 -0.939</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 1.061  1.536  0.564 -0.115 -0.767</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 1.322  2.036  1.527  0.755 -0.282</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 1.476 -0.267 -1.019 -1.531 -2.224</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 0.813  0.641  0.086 -0.832 -1.977</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 1.708  1.847  1.190  0.511 -0.261</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 0.913  2.168  1.401  0.468  0.058</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 2.245  0.286 -0.345 -0.728 -1.687</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17 1.233  1.357  0.673  0.057 -0.916</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18 0.983  1.515  0.625 -0.171 -0.564</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19 0.946  1.415  0.521 -0.227 -0.966</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20 0.847  0.181 -0.828 -1.245 -1.624</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 2.248  0.286 -0.345 -0.728 -1.688</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17 1.231  1.356  0.673  0.058 -0.915</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18 0.983  1.514  0.625 -0.171 -0.564</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19 0.945  1.414  0.520 -0.227 -0.966</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20 0.847  0.181 -0.828 -1.246 -1.624</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $means</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> F1 </span>
@@ -687,34 +687,34 @@ model-based versions of the <code>ESSD</code> and <code>ETSSD</code> statistics 
 <span class="r-out co"><span class="r-pr">#&gt;</span> $D2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            a1     d1     d2     d3     d4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  1.194  0.911  0.177 -0.462 -1.105</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  1.320  0.787  0.362 -0.152 -0.951</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  1.561  0.794  0.013 -0.973 -1.774</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  1.491  1.977  1.304  0.284 -0.236</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  1.249  1.435  0.351 -0.329 -1.273</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  2.071  0.517  0.072 -0.564 -1.551</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  1.333  0.157 -0.374 -0.848 -1.911</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  1.304  1.117  0.512 -0.467 -0.868</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  1.830  1.501  0.639 -0.176 -0.906</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 1.073  1.485  0.567 -0.190 -0.812</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 1.106  1.818  1.282  0.635 -0.498</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 1.562 -0.249 -0.917 -1.667 -2.266</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 0.853  0.595 -0.044 -1.057 -1.890</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 2.147  2.155  1.311  0.566 -0.248</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 0.889  2.101  1.164  0.343 -0.010</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 1.622 -0.395 -0.979 -1.278 -2.255</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17 1.060  2.345  0.587 -0.113 -2.040</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18 0.923  1.860  1.099 -0.508 -0.793</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19 1.051  2.528  0.960 -0.227 -1.976</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20 1.456  0.690 -0.277 -0.806 -1.164</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_1  1.104  0.911  0.093 -0.463 -1.077</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_2  1.209  0.893  0.392 -0.212 -0.979</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_3  1.588  0.775  0.037 -0.933 -1.748</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_4  1.590  2.031  1.202  0.215 -0.356</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  1.277  1.274  0.300 -0.428 -1.344</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  2.178  0.635  0.161 -0.529 -1.515</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  1.209  0.243 -0.284 -0.744 -1.794</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  1.366  1.108  0.531 -0.501 -0.889</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  1.872  1.527  0.596 -0.227 -0.939</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 1.061  1.536  0.564 -0.115 -0.767</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 1.203  1.560  1.149  0.581 -0.260</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12 1.516 -0.250 -0.985 -1.754 -2.146</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13 0.979  0.469 -0.047 -1.011 -1.924</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14 1.724  1.768  1.156  0.523 -0.181</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 0.854  1.960  1.239  0.372 -0.051</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16 1.528 -0.354 -0.813 -1.121 -1.985</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17 1.080  2.387  0.629  0.040 -1.854</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18 0.920  1.904  1.138 -0.526 -0.948</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19 1.082  2.522  1.052  0.024 -1.645</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20 1.467  0.746 -0.157 -0.684 -1.082</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $means</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     F1 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.303 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    F1 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.24 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $cov</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       F1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> F1 1.147</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> F1 1.077</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></span>
@@ -727,84 +727,84 @@ model-based versions of the <code>ESSD</code> and <code>ETSSD</code> statistics 
 <span class="r-in"><span>   which.par<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'a1'</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">'d'</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>   Wald<span class="op">=</span><span class="cn">TRUE</span>, p.adjust<span class="op">=</span><span class="st">'holm'</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         groups       W df     p adj_p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11  D1,D2   5.854  5 0.321     1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12  D1,D2   4.808  5  0.44     1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13  D1,D2   6.854  5 0.232     1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14  D1,D2   4.854  5 0.434     1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15  D1,D2   3.861  5  0.57     1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16  D1,D2  35.919  5     0     0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17  D1,D2 121.671  5     0     0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18  D1,D2  45.135  5     0     0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19  D1,D2  96.182  5     0     0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20  D1,D2  32.769  5     0     0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11  D1,D2   9.360  5 0.096 0.382</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12  D1,D2  10.335  5 0.066 0.331</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13  D1,D2   6.829  5 0.234 0.701</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14  D1,D2   0.929  5 0.968 1.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15  D1,D2   1.607  5   0.9 1.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16  D1,D2  30.337  5     0 0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17  D1,D2 113.095  5     0 0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18  D1,D2  51.260  5     0 0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19  D1,D2  78.475  5     0 0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20  D1,D2  39.556  5     0 0.000</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">DRF</span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   groups n_focal_items   sDRF  uDRF  dDRF  sDRF* uDRF* dDRF*</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  D1,D2            20 -0.195 0.329 0.382 -0.011 0.019 0.022</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   groups n_focal_items sDRF  uDRF  dDRF sDRF* uDRF* dDRF*</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  D1,D2            20    0 0.212 0.239     0 0.012 0.014</span>
 <span class="r-in"><span><span class="fu">DRF</span><span class="op">(</span><span class="va">mod</span>, DIF<span class="op">=</span><span class="cn">TRUE</span>, focal_items<span class="op">=</span><span class="fl">11</span><span class="op">:</span><span class="fl">20</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    groups    item   sDIF  uDIF  dDIF  sDIF* uDIF* dDIF*</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   D1,D2 Item_11 -0.080 0.119 0.131 -0.096 0.143 0.157</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   D1,D2 Item_12  0.011 0.024 0.031  0.013 0.027 0.035</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   D1,D2 Item_13 -0.068 0.069 0.072 -0.111 0.112 0.118</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   D1,D2 Item_14 -0.010 0.121 0.134 -0.009 0.105 0.117</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5   D1,D2 Item_15 -0.083 0.083 0.085 -0.125 0.125 0.128</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6   D1,D2 Item_16 -0.393 0.402 0.522 -0.358 0.366 0.475</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7   D1,D2 Item_17 -0.053 0.219 0.248 -0.067 0.279 0.317</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8   D1,D2 Item_18  0.038 0.093 0.110  0.053 0.131 0.154</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9   D1,D2 Item_19  0.073 0.104 0.122  0.107 0.152 0.179</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10  D1,D2 Item_20  0.370 0.425 0.542  0.448 0.515 0.657</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   D1,D2 Item_11 -0.127 0.127 0.131 -0.147 0.147 0.152</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   D1,D2 Item_12 -0.006 0.011 0.013 -0.006 0.013 0.014</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   D1,D2 Item_13 -0.088 0.120 0.135 -0.136 0.186 0.209</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   D1,D2 Item_14 -0.003 0.015 0.017 -0.003 0.014 0.016</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   D1,D2 Item_15 -0.082 0.082 0.085 -0.128 0.128 0.132</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6   D1,D2 Item_16 -0.330 0.358 0.468 -0.300 0.326 0.426</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7   D1,D2 Item_17  0.005 0.191 0.217  0.007 0.243 0.277</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8   D1,D2 Item_18  0.018 0.104 0.120  0.026 0.149 0.171</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9   D1,D2 Item_19  0.174 0.174 0.185  0.251 0.251 0.267</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10  D1,D2 Item_20  0.438 0.480 0.600  0.528 0.578 0.722</span>
 <span class="r-in"><span><span class="fu">DRF</span><span class="op">(</span><span class="va">mod</span>, DIF.cats<span class="op">=</span><span class="cn">TRUE</span>, focal_items<span class="op">=</span><span class="fl">11</span><span class="op">:</span><span class="fl">20</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    groups    item cat   sDIF  uDIF  dDIF</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   D1,D2 Item_11   1  0.009 0.021 0.024</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   D1,D2 Item_11   2  0.012 0.012 0.012</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   D1,D2 Item_11   3 -0.010 0.015 0.018</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   D1,D2 Item_11   4  0.032 0.032 0.034</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5   D1,D2 Item_11   5 -0.041 0.045 0.056</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6   D1,D2 Item_12   1 -0.004 0.008 0.010</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7   D1,D2 Item_12   2 -0.015 0.015 0.017</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8   D1,D2 Item_12   3  0.031 0.031 0.036</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9   D1,D2 Item_12   4 -0.013 0.013 0.015</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10  D1,D2 Item_12   5  0.001 0.005 0.008</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11  D1,D2 Item_13   1  0.012 0.012 0.015</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12  D1,D2 Item_13   2  0.017 0.017 0.018</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13  D1,D2 Item_13   3  0.010 0.013 0.016</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14  D1,D2 Item_13   4 -0.050 0.050 0.053</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15  D1,D2 Item_13   5  0.011 0.011 0.016</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16  D1,D2 Item_14   1 -0.002 0.028 0.034</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17  D1,D2 Item_14   2  0.011 0.018 0.023</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18  D1,D2 Item_14   3 -0.004 0.012 0.013</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19  D1,D2 Item_14   4 -0.010 0.013 0.015</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20  D1,D2 Item_14   5  0.004 0.034 0.037</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21  D1,D2 Item_15   1  0.006 0.006 0.006</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22  D1,D2 Item_15   2  0.033 0.033 0.034</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23  D1,D2 Item_15   3 -0.014 0.014 0.018</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24  D1,D2 Item_15   4 -0.011 0.011 0.012</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25  D1,D2 Item_15   5 -0.014 0.014 0.015</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26  D1,D2 Item_16   1  0.099 0.103 0.126</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27  D1,D2 Item_16   2  0.004 0.025 0.031</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 28  D1,D2 Item_16   3 -0.008 0.017 0.021</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 29  D1,D2 Item_16   4 -0.001 0.033 0.047</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 30  D1,D2 Item_16   5 -0.095 0.095 0.144</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 31  D1,D2 Item_17   1 -0.147 0.147 0.175</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 32  D1,D2 Item_17   2  0.154 0.154 0.170</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 33  D1,D2 Item_17   3  0.024 0.024 0.024</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 34  D1,D2 Item_17   4  0.132 0.132 0.152</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 35  D1,D2 Item_17   5 -0.162 0.162 0.191</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 36  D1,D2 Item_18   1 -0.055 0.055 0.064</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 37  D1,D2 Item_18   2 -0.039 0.040 0.043</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 38  D1,D2 Item_18   3  0.162 0.162 0.164</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 39  D1,D2 Item_18   4 -0.023 0.023 0.024</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 40  D1,D2 Item_18   5 -0.044 0.044 0.049</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 41  D1,D2 Item_19   1 -0.133 0.133 0.145</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 42  D1,D2 Item_19   2  0.054 0.059 0.083</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 43  D1,D2 Item_19   3  0.078 0.078 0.083</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 44  D1,D2 Item_19   4  0.137 0.137 0.155</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 45  D1,D2 Item_19   5 -0.138 0.138 0.149</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 46  D1,D2 Item_20   1 -0.072 0.098 0.110</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 47  D1,D2 Item_20   2 -0.038 0.040 0.056</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 48  D1,D2 Item_20   3  0.016 0.024 0.028</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 49  D1,D2 Item_20   4  0.000 0.011 0.015</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 50  D1,D2 Item_20   5  0.095 0.102 0.146</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   D1,D2 Item_11   1  0.054 0.054 0.059</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   D1,D2 Item_11   2 -0.004 0.010 0.013</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   D1,D2 Item_11   3 -0.025 0.026 0.032</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   D1,D2 Item_11   4 -0.029 0.030 0.033</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   D1,D2 Item_11   5  0.004 0.014 0.015</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6   D1,D2 Item_12   1 -0.003 0.005 0.006</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7   D1,D2 Item_12   2 -0.004 0.004 0.004</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8   D1,D2 Item_12   3  0.032 0.032 0.038</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9   D1,D2 Item_12   4 -0.036 0.036 0.043</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10  D1,D2 Item_12   5  0.010 0.010 0.015</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11  D1,D2 Item_13   1  0.044 0.046 0.055</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12  D1,D2 Item_13   2 -0.012 0.012 0.014</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13  D1,D2 Item_13   3 -0.005 0.012 0.014</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14  D1,D2 Item_13   4 -0.041 0.041 0.042</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15  D1,D2 Item_13   5  0.014 0.018 0.030</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16  D1,D2 Item_14   1  0.012 0.012 0.014</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17  D1,D2 Item_14   2 -0.005 0.005 0.007</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18  D1,D2 Item_14   3 -0.008 0.008 0.008</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19  D1,D2 Item_14   4 -0.011 0.011 0.012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20  D1,D2 Item_14   5  0.013 0.013 0.014</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21  D1,D2 Item_15   1  0.020 0.020 0.021</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22  D1,D2 Item_15   2  0.003 0.006 0.006</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23  D1,D2 Item_15   3 -0.005 0.008 0.010</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 24  D1,D2 Item_15   4  0.005 0.005 0.005</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25  D1,D2 Item_15   5 -0.022 0.022 0.025</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26  D1,D2 Item_16   1  0.095 0.103 0.126</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27  D1,D2 Item_16   2 -0.012 0.027 0.032</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28  D1,D2 Item_16   3 -0.005 0.014 0.018</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29  D1,D2 Item_16   4 -0.006 0.031 0.041</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30  D1,D2 Item_16   5 -0.073 0.078 0.121</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31  D1,D2 Item_17   1 -0.148 0.148 0.176</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32  D1,D2 Item_17   2  0.149 0.149 0.166</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 33  D1,D2 Item_17   3  0.001 0.005 0.006</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 34  D1,D2 Item_17   4  0.141 0.141 0.155</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 35  D1,D2 Item_17   5 -0.142 0.142 0.165</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 36  D1,D2 Item_18   1 -0.061 0.061 0.070</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 37  D1,D2 Item_18   2 -0.041 0.042 0.045</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 38  D1,D2 Item_18   3  0.173 0.173 0.176</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 39  D1,D2 Item_18   4  0.001 0.008 0.010</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 40  D1,D2 Item_18   5 -0.073 0.073 0.079</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 41  D1,D2 Item_19   1 -0.129 0.129 0.140</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 42  D1,D2 Item_19   2  0.036 0.049 0.068</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 43  D1,D2 Item_19   3  0.043 0.046 0.052</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 44  D1,D2 Item_19   4  0.147 0.147 0.158</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 45  D1,D2 Item_19   5 -0.097 0.097 0.102</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 46  D1,D2 Item_20   1 -0.083 0.105 0.118</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 47  D1,D2 Item_20   2 -0.049 0.049 0.065</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 48  D1,D2 Item_20   3  0.017 0.027 0.031</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 49  D1,D2 Item_20   4  0.007 0.016 0.019</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 50  D1,D2 Item_20   5  0.108 0.114 0.159</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>

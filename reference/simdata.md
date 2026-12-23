@@ -520,31 +520,31 @@ dat <- simdata(a, d, 5000, itemtype = '2PL')
 mod <- mirt(dat, 1)
 coef(mod, simplify=TRUE)$items
 #>                a1           d g u
-#> Item_1  1.5911834  0.09309017 0 1
-#> Item_2  1.6611905  0.77685192 0 1
-#> Item_3  1.6100010  0.04328251 0 1
-#> Item_4  1.5250613 -0.39885626 0 1
-#> Item_5  1.7125908 -0.69911275 0 1
-#> Item_6  0.9352239 -1.71874118 0 1
-#> Item_7  0.9211146  0.73510428 0 1
-#> Item_8  0.9892959 -1.25514297 0 1
-#> Item_9  0.9998687  0.41674560 0 1
-#> Item_10 0.9416163 -1.00436724 0 1
+#> Item_1  1.7086510 -1.75924054 0 1
+#> Item_2  1.7768303 -2.23556619 0 1
+#> Item_3  1.7109893  1.56215051 0 1
+#> Item_4  1.6694121  1.30042734 0 1
+#> Item_5  1.6343618  0.44196240 0 1
+#> Item_6  1.0137887  0.15671558 0 1
+#> Item_7  0.9765600 -0.04994704 0 1
+#> Item_8  0.9676386  0.05084503 0 1
+#> Item_9  0.9933953 -2.29363111 0 1
+#> Item_10 1.0057304 -0.15917430 0 1
 summary(mod)
 #>            F1    h2
-#> Item_1  0.683 0.466
-#> Item_2  0.698 0.488
-#> Item_3  0.687 0.472
-#> Item_4  0.667 0.445
-#> Item_5  0.709 0.503
-#> Item_6  0.482 0.232
-#> Item_7  0.476 0.227
-#> Item_8  0.503 0.253
-#> Item_9  0.507 0.257
-#> Item_10 0.484 0.234
+#> Item_1  0.708 0.502
+#> Item_2  0.722 0.522
+#> Item_3  0.709 0.503
+#> Item_4  0.700 0.490
+#> Item_5  0.693 0.480
+#> Item_6  0.512 0.262
+#> Item_7  0.498 0.248
+#> Item_8  0.494 0.244
+#> Item_9  0.504 0.254
+#> Item_10 0.509 0.259
 #> 
-#> SS loadings:  3.577 
-#> Proportion Var:  0.358 
+#> SS loadings:  3.763 
+#> Proportion Var:  0.376 
 #> 
 #> Factor correlations: 
 #> 
@@ -555,28 +555,28 @@ mod2 <- mirt(dat, 'F1 = 1-10
                    CONSTRAIN = (1-5, a1), (6-10, a1)')
 summary(mod2)
 #>            F1    h2
-#> Item_1  0.689 0.475
-#> Item_2  0.689 0.475
-#> Item_3  0.689 0.475
-#> Item_4  0.689 0.475
-#> Item_5  0.689 0.475
-#> Item_6  0.491 0.241
-#> Item_7  0.491 0.241
-#> Item_8  0.491 0.241
-#> Item_9  0.491 0.241
-#> Item_10 0.491 0.241
+#> Item_1  0.705 0.498
+#> Item_2  0.705 0.498
+#> Item_3  0.705 0.498
+#> Item_4  0.705 0.498
+#> Item_5  0.705 0.498
+#> Item_6  0.503 0.253
+#> Item_7  0.503 0.253
+#> Item_8  0.503 0.253
+#> Item_9  0.503 0.253
+#> Item_10 0.503 0.253
 #> 
-#> SS loadings:  3.576 
-#> Proportion Var:  0.358 
+#> SS loadings:  3.755 
+#> Proportion Var:  0.376 
 #> 
 #> Factor correlations: 
 #> 
 #>    F1
 #> F1  1
 anova(mod2, mod)
-#>           AIC    SABIC       HQ      BIC    logLik    X2 df   p
-#> mod2 58058.43 58098.51 58085.85 58136.64 -29017.22             
-#> mod  58068.01 58134.80 58113.69 58198.35 -29014.01 6.425  8 0.6
+#>           AIC    SABIC       HQ      BIC    logLik    X2 df     p
+#> mod2 54857.31 54897.39 54884.72 54935.52 -27416.66               
+#> mod  54870.85 54937.64 54916.53 55001.19 -27415.42 2.465  8 0.963
 
 #### Convert classical 3PL paramerization into slope-intercept form
 nitems <- 50
@@ -586,8 +586,8 @@ gs <- rbeta(nitems, 5, 17)
 
 # convert first item (only intercepts differ in resulting transformation)
 traditional2mirt(c('a'=as[1], 'b'=bs[1], 'g'=gs[1], 'u'=1), cls='3PL')
-#>         a1          d          g          u 
-#>  1.2795115 -0.1107008  0.2525144  1.0000000 
+#>        a1         d         g         u 
+#> 1.2397964 1.4764225 0.2649534 1.0000000 
 
 # convert all difficulties to intercepts
 ds <- numeric(nitems)
@@ -656,7 +656,7 @@ str(listobj)
 #> List of 3
 #>  $ itemobjects:List of 4
 #>   ..$ :Formal class 'dich' [package "mirt"] with 23 slots
-#>   .. .. ..@ par          : num [1:4] 0.863 -1 -999 999
+#>   .. .. ..@ par          : num [1:4] 0.86 -1 -999 999
 #>   .. .. ..@ SEpar        : num(0) 
 #>   .. .. ..@ parnames     : chr(0) 
 #>   .. .. ..@ est          : logi(0) 
@@ -680,7 +680,7 @@ str(listobj)
 #>   .. .. ..@ prior_1      : num(0) 
 #>   .. .. ..@ prior_2      : num(0) 
 #>   ..$ :Formal class 'dich' [package "mirt"] with 23 slots
-#>   .. .. ..@ par          : num [1:4] 1.25 1.5 -999 999
+#>   .. .. ..@ par          : num [1:4] 0.683 1.5 -999 999
 #>   .. .. ..@ SEpar        : num(0) 
 #>   .. .. ..@ parnames     : chr(0) 
 #>   .. .. ..@ est          : logi(0) 
@@ -704,7 +704,7 @@ str(listobj)
 #>   .. .. ..@ prior_1      : num(0) 
 #>   .. .. ..@ prior_2      : num(0) 
 #>   ..$ :Formal class 'dich' [package "mirt"] with 23 slots
-#>   .. .. ..@ par          : num [1:4] 1.02 0 -999 999
+#>   .. .. ..@ par          : num [1:4] 0.887 0 -999 999
 #>   .. .. ..@ SEpar        : num(0) 
 #>   .. .. ..@ parnames     : chr(0) 
 #>   .. .. ..@ est          : logi(0) 
@@ -729,7 +729,7 @@ str(listobj)
 #>   .. .. ..@ prior_2      : num(0) 
 #>   ..$ :Formal class 'nestlogit' [package "mirt"] with 24 slots
 #>   .. .. ..@ correctcat   : int 1
-#>   .. .. ..@ par          : num [1:10] 0.771 1 -999 999 0 ...
+#>   .. .. ..@ par          : num [1:10] 0.825 1 -999 999 0 ...
 #>   .. .. ..@ SEpar        : num(0) 
 #>   .. .. ..@ parnames     : chr(0) 
 #>   .. .. ..@ est          : logi(0) 
@@ -752,34 +752,34 @@ str(listobj)
 #>   .. .. ..@ prior.type   : int(0) 
 #>   .. .. ..@ prior_1      : num(0) 
 #>   .. .. ..@ prior_2      : num(0) 
-#>  $ data       : num [1:2000, 1:4] 1 1 1 0 0 1 0 1 0 1 ...
+#>  $ data       : num [1:2000, 1:4] 1 1 1 0 0 1 0 0 0 0 ...
 #>   ..- attr(*, "dimnames")=List of 2
 #>   .. ..$ : NULL
 #>   .. ..$ : chr [1:4] "Item_1" "Item_2" "Item_3" "Item_4"
-#>  $ Theta      : num [1:2000, 1] -0.399 1.931 1.621 -0.424 1.343 ...
+#>  $ Theta      : num [1:2000, 1] 2.522 0.674 -1.092 1.079 1.046 ...
 
 # generate dataset from converged model
 mod <- mirt(Science, 1, itemtype = c(rep('gpcm', 3), 'nominal'))
 sim <- simdata(model=mod, N=1000)
 head(sim)
 #>      Comfort Work Future Benefit
-#> [1,]       4    3      3       4
-#> [2,]       3    2      3       3
-#> [3,]       3    2      4       2
-#> [4,]       4    3      4       3
-#> [5,]       3    3      2       3
-#> [6,]       2    3      3       2
+#> [1,]       3    3      3       1
+#> [2,]       3    3      3       4
+#> [3,]       3    3      2       3
+#> [4,]       3    3      3       2
+#> [5,]       2    2      2       1
+#> [6,]       3    2      4       3
 
 Theta <- matrix(rnorm(100))
 sim <- simdata(model=mod, Theta=Theta)
 head(sim)
 #>      Comfort Work Future Benefit
-#> [1,]       3    3      4       4
-#> [2,]       4    2      3       2
-#> [3,]       3    2      3       2
-#> [4,]       3    3      3       3
-#> [5,]       3    3      3       3
-#> [6,]       3    3      4       3
+#> [1,]       3    3      2       2
+#> [2,]       3    1      3       4
+#> [3,]       4    3      4       2
+#> [4,]       4    4      4       4
+#> [5,]       4    3      4       4
+#> [6,]       2    3      2       1
 
 # alternatively, define a suitable object with functions from the mirtCAT package
 # help(generate.mirt_object)
@@ -792,13 +792,13 @@ d <- rnorm(nitems)
 g <- rbeta(nitems, 20, 80)
 pars <- data.frame(a1=a1, d=d, g=g)
 head(pars)
-#>          a1          d         g
-#> 1 1.1271598 -0.6479570 0.2637693
-#> 2 1.3539630 -1.4832170 0.1903528
-#> 3 1.1640507  0.3390045 0.1782070
-#> 4 0.9568311 -1.3578148 0.1389409
-#> 5 1.0394247  0.3835373 0.2361323
-#> 6 1.1479152  1.3522255 0.1990177
+#>         a1          d         g
+#> 1 1.123066 -0.3940475 0.2317602
+#> 2 1.186386 -0.8565929 0.1500817
+#> 3 1.330494 -1.0147977 0.2510944
+#> 4 1.871803  0.3171636 0.2254068
+#> 5 1.478524  0.9888122 0.2000665
+#> 6 1.005544  0.1159062 0.2037687
 
 obj <- generate.mirt_object(pars, '3PL')
 #> Warning: The 'name' column of mod2values() and pars = 'values' objects has been renamed to 'parname'. Please use 'parname' instead; the 'name' alias will be removed in a future version of mirt. This warning is shown once per session.
@@ -813,10 +813,10 @@ t <- -(diffs - rowMeans(diffs))
 dat <- simdata(a, b, 1000, 'ggum', t=t)
 apply(dat, 2, table)
 #>   Item_1 Item_2 Item_3 Item_4 Item_5 Item_6 Item_7 Item_8 Item_9 Item_10
-#> 0    477    496    674    332    438    417    558    458    475     513
-#> 1    299    309    218    388    364    365    288    320    314     305
-#> 2    153    155     79    232    158    175    109    167    162     138
-#> 3     71     40     29     48     40     43     45     55     49      44
+#> 0    613    641    509    471    450    552    372    721    595     401
+#> 1    237    257    280    305    318    280    361    191    264     334
+#> 2    115     80    165    180    182    127    214     70    105     204
+#> 3     35     22     46     44     50     41     53     18     36      61
 # mod <- mirt(dat, 1, 'ggum')
 # coef(mod)
 
@@ -830,20 +830,20 @@ dat <- simdata(a, d, 1000, 'hcm', rho=rho)
 itemstats(dat)
 #> $overall
 #>     N mean.total sd.total std.alpha alpha SEM.alpha mean.r  sd.r
-#>  1000      8.522    2.709     0.131 0.119     2.543  0.015 0.212
+#>  1000     10.163    2.695     0.141 0.126      2.52  0.016 0.119
 #> 
 #> $itemstats
 #>            N K  mean    sd cor_if_rm   smc alpha_if_rm
-#> Item_1  1000 2 0.475 0.500    -0.057 0.073       0.146
-#> Item_2  1000 2 0.343 0.475     0.186 0.128       0.056
-#> Item_3  1000 3 0.574 0.796     0.079 0.188       0.082
-#> Item_4  1000 3 0.989 0.895     0.231 0.223      -0.038
-#> Item_5  1000 3 1.159 0.867    -0.158 0.112       0.234
-#> Item_6  1000 3 0.911 0.874     0.214 0.169      -0.021
-#> Item_7  1000 3 1.001 0.884     0.228 0.169      -0.034
-#> Item_8  1000 3 0.965 0.896    -0.300 0.213       0.323
-#> Item_9  1000 3 0.886 0.895     0.213 0.243      -0.023
-#> Item_10 1000 3 1.219 0.861    -0.110 0.103       0.204
+#> Item_1  1000 2 0.438 0.496     0.032 0.025       0.120
+#> Item_2  1000 2 0.483 0.500     0.081 0.044       0.101
+#> Item_3  1000 3 0.846 0.877    -0.143 0.150       0.235
+#> Item_4  1000 3 1.349 0.814     0.133 0.038       0.053
+#> Item_5  1000 3 1.023 0.887     0.030 0.136       0.122
+#> Item_6  1000 3 1.209 0.870    -0.048 0.089       0.174
+#> Item_7  1000 3 1.313 0.835     0.104 0.034       0.071
+#> Item_8  1000 3 1.047 0.900     0.047 0.155       0.110
+#> Item_9  1000 3 1.148 0.876     0.109 0.106       0.066
+#> Item_10 1000 3 1.307 0.835     0.112 0.023       0.066
 #> 
 # mod <- mirt(dat, 1, 'hcm')
 # list(est=coef(mod, simplify=TRUE)$items, pop=cbind(a, d, log(rho)))

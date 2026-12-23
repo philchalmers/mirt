@@ -86,6 +86,10 @@ PLCI.mirt(
 
 ## Details
 
+The model is refitted with the settings used to estimate `mod` (e.g.,
+`quadpts`, `dentype`, and `survey.weights`), which can be replaced using
+`...`.
+
 The output contains the confidence intervals, and indicates whether each
 limit could be found. Models with equality constraints are supported.
 Not available for projective IRT models from

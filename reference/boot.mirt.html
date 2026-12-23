@@ -124,6 +124,9 @@ computations in parallel (e.g., using the <code>parallel</code> package; see
 <code><a href="https://rdrr.io/pkg/boot/man/boot.html" class="external-link">boot</a></code>). By default, results are returned for the freely estimated parameters in
 the order they appear in <code>mod2values(x)</code>, including parameters that were constrained to
 be equal.</p>
+<p>The model is refitted with the settings used to estimate <code>x</code> (e.g., <code>quadpts</code>,
+<code>dentype</code>, and custom items), which can be replaced using <code>...</code>. Any
+<code>survey.weights</code> and person covariates are resampled together with the rows of the data.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -156,23 +159,23 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Bootstrap Statistics :</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        original       bias    std. error</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> t1*   1.0407954  0.054032865   0.2225398</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> t2*   4.8628793  0.221234997   0.3702111</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> t3*   2.6392720  0.078293514   0.2637887</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> t4*  -1.4655210 -0.025790959   0.1734109</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> t5*   1.2258398  0.053635738   0.2251098</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> t6*   2.9240132  0.089522697   0.2513115</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> t7*   0.9011381  0.072109471   0.1618048</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> t8*  -2.2664362 -0.053458760   0.2180677</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> t9*   2.2997030  0.220599668   0.5354008</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> t10*  5.2439422  0.439489646   0.9325326</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> t11*  2.2180719  0.187180245   0.4344451</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> t12* -1.9670083 -0.075797522   0.3246106</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> t13*  1.0939625  0.029372311   0.1045529</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> t14*  3.3470277  0.114978571   0.3276899</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> t15*  0.9914663  0.007997313   0.1198071</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> t16* -1.6876151 -0.027363548   0.1288879</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        original        bias    std. error</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> t1*   1.0407954 -0.0854971734   0.2383921</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> t2*   4.8628793  0.1085791480   0.6431028</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> t3*   2.6392720 -0.0280039586   0.2733539</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> t4*  -1.4655210  0.0203142938   0.1440760</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> t5*   1.2258398 -0.0915742658   0.1110031</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> t6*   2.9240132 -0.0337034116   0.2179441</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> t7*   0.9011381 -0.0178061392   0.1422009</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> t8*  -2.2664362 -0.0176830290   0.1875844</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> t9*   2.2997030  0.4931234555   0.8541557</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> t10*  5.2439422  0.9122663645   1.5556947</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> t11*  2.2180719  0.3231655445   0.4894587</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> t12* -1.9670083 -0.2877337888   0.5336646</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> t13*  1.0939625 -0.0387830401   0.2525381</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> t14*  3.3470277 -0.0006414797   0.2899443</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> t15*  0.9914663 -0.0035569096   0.1218755</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> t16* -1.6876151  0.0126659831   0.1845617</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="co">#run in parallel using snow back-end using all available cores</span></span></span>

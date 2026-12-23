@@ -31,7 +31,7 @@ lagrange(mod, parnum, SE.type = "Oakes", type = "Richardson", ...)
 
   type of information matrix estimator to use. See
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) for
-  further details
+  further details. Always `'Oakes'` for models with sampling weights
 
 - type:
 
@@ -50,6 +50,16 @@ Not available for projective IRT models from
 these are not fitted by maximizing the likelihood of the observed data;
 use [`wald`](https://philchalmers.github.io/mirt/reference/wald.md)
 instead.
+
+For models with `survey.weights.type = 'sampling'` (see
+[`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md)) the
+statistic and its p-value are corrected for the weights in the same way
+as the likelihood-ratio tests in
+[`anova-method`](https://philchalmers.github.io/mirt/reference/anova-method.md),
+where the information matrix and case-wise scores are evaluated at the
+estimates of the constrained model. The scaling factors and the degrees
+of freedom used for the p-values are stored in the attributes
+`'X2_scale'` and `'p_df'` of the result.
 
 ## References
 
@@ -162,12 +172,12 @@ anova(mod, mod2)
 mod2 <- mirt(dat, 'F = 1-5
                    FREE = (3, a1)', 'Rasch')
 coef(mod2, simplify=TRUE)$items
-#>            a1         d g u
-#> Item.1 1.0000 1.8101757 0 1
-#> Item.2 1.0000 0.7649552 0 1
-#> Item.3 1.8482 1.7774704 0 1
-#> Item.4 1.0000 0.5042513 0 1
-#> Item.5 1.0000 1.9316269 0 1
+#>              a1         d g u
+#> Item.1 1.000000 1.8101786 0 1
+#> Item.2 1.000000 0.7649578 0 1
+#> Item.3 1.848191 1.7774734 0 1
+#> Item.4 1.000000 0.5042544 0 1
+#> Item.5 1.000000 1.9316302 0 1
 anova(mod, mod2)
 #>           AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> mod  5341.802 5352.192 5352.994 5371.248 -2664.901               
@@ -213,14 +223,14 @@ mod_baseline <- multipleGroup(dat, model = 1, itemtype = '2PL', group = group,
 values <- m2v(mod_baseline)
 (i1 <- values[values$item == 'Item_1', ])     # inspect parnum for this item
 #>        group   item class parname parnum value lbound ubound   est const nconst
-#> 1      Focal Item_1  dich      a1      1 0.845   -Inf    Inf  TRUE     1   none
-#> 2      Focal Item_1  dich       d      2 0.920   -Inf    Inf  TRUE     2   none
-#> 3      Focal Item_1  dich       g      3 0.000      0      1 FALSE  none   none
-#> 4      Focal Item_1  dich       u      4 1.000      0      1 FALSE  none   none
-#> 43 Reference Item_1  dich      a1     43 0.845   -Inf    Inf  TRUE     1   none
-#> 44 Reference Item_1  dich       d     44 0.920   -Inf    Inf  TRUE     2   none
-#> 45 Reference Item_1  dich       g     45 0.000      0      1 FALSE  none   none
-#> 46 Reference Item_1  dich       u     46 1.000      0      1 FALSE  none   none
+#> 1      Focal Item_1  dich      a1      1  1.00   -Inf    Inf  TRUE     1   none
+#> 2      Focal Item_1  dich       d      2  1.48   -Inf    Inf  TRUE     2   none
+#> 3      Focal Item_1  dich       g      3  0.00      0      1 FALSE  none   none
+#> 4      Focal Item_1  dich       u      4  1.00      0      1 FALSE  none   none
+#> 43 Reference Item_1  dich      a1     43  1.00   -Inf    Inf  TRUE     1   none
+#> 44 Reference Item_1  dich       d     44  1.48   -Inf    Inf  TRUE     2   none
+#> 45 Reference Item_1  dich       g     45  0.00      0      1 FALSE  none   none
+#> 46 Reference Item_1  dich       u     46  1.00      0      1 FALSE  none   none
 #>    prior.type prior_1 prior_2
 #> 1        none     NaN     NaN
 #> 2        none     NaN     NaN
@@ -238,7 +248,7 @@ parnum_d  <- i1$parnum[i1$parname == 'd'& i1$group == 'Focal']
 # focal group improve fit relative to the constrained baseline?
 lagrange(mod_baseline, list(c(parnum_a1, parnum_d)))
 #>         X2 df p
-#> 1.2 42.223  2 0
+#> 1.2 24.333  2 0
 
 # compare to LR and Wald tests
 mod_nest <- multipleGroup(dat, model = 1, itemtype = '2PL', group = group,
@@ -246,24 +256,24 @@ mod_nest <- multipleGroup(dat, model = 1, itemtype = '2PL', group = group,
                               SE = TRUE)
 anova(mod_baseline, mod_nest)
 #>                   AIC    SABIC       HQ      BIC    logLik     X2 df p
-#> mod_baseline 12017.54 12055.64 12058.58 12125.51 -5986.771            
-#> mod_nest     11978.24 12019.80 12023.01 12096.03 -5965.120 43.302  2 0
+#> mod_baseline 11841.79 11879.89 11882.83 11949.76 -5898.895            
+#> mod_nest     11820.75 11862.31 11865.51 11938.53 -5886.373 25.043  2 0
 wald(mod_nest)
 #>      a1.1       d.2   a1.5.47    d.6.48   a1.9.51   d.10.52  a1.13.55   d.14.56 
-#>     0.914     1.446     1.007     0.430     1.176     0.716     1.208     1.811 
+#>     0.923     1.855     1.100     0.638     0.842    -1.207     1.024    -0.292 
 #>  a1.17.59   d.18.60  a1.21.63   d.22.64  a1.25.67   d.26.68  a1.29.71   d.30.72 
-#>     1.238    -0.756     1.147    -0.313     0.850    -0.301     1.033    -1.009 
+#>     1.116     0.909     0.868    -0.079     0.904    -0.489     0.977     0.981 
 #>  a1.33.75   d.34.76  a1.37.79   d.38.80     a1.43      d.44 MEAN_1.83 COV_11.84 
-#>     1.062     0.400     1.126     1.163     1.003     0.431     0.103     0.782 
+#>     1.428     1.622     1.032     0.796     1.226     1.107     0.073     0.932 
 wald(mod_nest, c('a1.1 = a1.43', 'd.2 = d.44'))
 #>        W df p
-#> 1 39.398  2 0
+#> 1 22.944  2 0
 
 # separate 1-df tests: slope-only DIF vs. intercept-only DIF
 lagrange(mod_baseline, list(parnum_a1, parnum_d))
-#>       X2 df     p
-#> 1  7.446  1 0.006
-#> 2 42.216  1     0
+#>      X2 df p
+#> 1 12.28  1 0
+#> 2 23.73  1 0
 
 # }
 ```

@@ -232,8 +232,8 @@ dat <- rbind(dat1, dat2)
 # DIF (all other items as anchors)
 SIBTEST(dat, group, suspect_set = 6)
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST        focal            29             1 -0.014 0.027 0.265  1 0.606
-#> CSIBTEST       focal            29             1  0.015    NA 0.331  2 0.848
+#> SIBTEST        focal            29             1 -0.029 0.027 1.165  1  0.28
+#> CSIBTEST       focal            29             1  0.031    NA 1.302  2 0.522
 
 # Some plots depicting the above tests
 SIBTEST(dat, group, suspect_set = 6, plot = 'observed')
@@ -246,85 +246,85 @@ SIBTEST(dat, group, suspect_set = 6, plot = 'wdifference')
 # Include CSIBTEST with randomization method
 SIBTEST(dat, group, suspect_set = 6, randomize = TRUE)
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST        focal            29             1 -0.014 0.027 0.265  1 0.606
-#> CSIBTEST       focal            29             1  0.015 0.027          0.827
+#> SIBTEST        focal            29             1 -0.029 0.027 1.165  1  0.28
+#> CSIBTEST       focal            29             1  0.031 0.027          0.237
 
 # remove crossing-location (identical to Li and Stout 1996 definition of CSIBTEST)
 SIBTEST(dat, group, suspect_set = 6, randomize = TRUE, remove_cross=TRUE)
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST        focal            29             1 -0.014 0.027 0.265  1 0.606
-#> CSIBTEST       focal            29             1  0.016 0.026          0.781
+#> SIBTEST        focal            29             1 -0.029 0.027 1.165  1  0.28
+#> CSIBTEST       focal            29             1  0.030 0.027          0.209
 
 # DIF (specific anchors)
 SIBTEST(dat, group, match_set = 1:5, suspect_set = 6)
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST        focal             5             1 -0.008 0.028 0.078  1 0.781
-#> CSIBTEST       focal             5             1  0.004    NA 0.105  2 0.949
+#> SIBTEST        focal             5             1 -0.010 0.028  0.12  1  0.73
+#> CSIBTEST       focal             5             1  0.026    NA 1.323  2 0.516
 SIBTEST(dat, group, match_set = 1:5, suspect_set = 6, randomize=TRUE)
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST        focal             5             1 -0.008 0.028 0.078  1 0.781
-#> CSIBTEST       focal             5             1  0.004 0.028              1
+#>          focal_group n_matched_set n_suspect_set   beta    SE   X2 df     p
+#> SIBTEST        focal             5             1 -0.010 0.028 0.12  1  0.73
+#> CSIBTEST       focal             5             1  0.026 0.028         0.745
 
 # DBF (all and specific anchors, respectively)
 SIBTEST(dat, group, suspect_set = 11:30)
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df    p
-#> SIBTEST        focal            10            20 0.053 0.165 0.102  1 0.75
-#> CSIBTEST       focal            10            20 0.053    NA 0.102  1 0.75
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST        focal            10            20 0.329 0.162 4.153  1 0.042
+#> CSIBTEST       focal            10            20 0.329    NA 4.153  1 0.042
 SIBTEST(dat, group, match_set = 1:5, suspect_set = 11:30)
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df   p
-#> SIBTEST        focal             5            20 0.166 0.197 0.708  1 0.4
-#> CSIBTEST       focal             5            20 0.166    NA 0.708  1 0.4
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST        focal             5            20 0.524 0.194 7.293  1 0.007
+#> CSIBTEST       focal             5            20 0.524    NA 7.293  1 0.007
 
 # DTF
 SIBTEST(dat, group, suspect_set = 11:30)
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df    p
-#> SIBTEST        focal            10            20 0.053 0.165 0.102  1 0.75
-#> CSIBTEST       focal            10            20 0.053    NA 0.102  1 0.75
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST        focal            10            20 0.329 0.162 4.153  1 0.042
+#> CSIBTEST       focal            10            20 0.329    NA 4.153  1 0.042
 SIBTEST(dat, group, match_set = 1:10) #equivalent
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df    p
-#> SIBTEST        focal            10            20 0.053 0.165 0.102  1 0.75
-#> CSIBTEST       focal            10            20 0.053    NA 0.102  1 0.75
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST        focal            10            20 0.329 0.162 4.153  1 0.042
+#> CSIBTEST       focal            10            20 0.329    NA 4.153  1 0.042
 
 # different hyper pars
 dat1 <- simdata(a, d, N, itemtype = 'dich')
 dat2 <- simdata(a, d, N*2, itemtype = 'dich', mu = .5, sigma = matrix(1.5))
 dat <- rbind(dat1, dat2)
 SIBTEST(dat, group, 6:30)
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST        focal             5            25 0.115 0.249 0.214  1 0.644
-#> CSIBTEST       focal             5            25 0.419    NA 2.966  2 0.227
+#>          focal_group n_matched_set n_suspect_set   beta   SE    X2 df     p
+#> SIBTEST        focal             5            25 -0.024 0.26 0.009  1 0.925
+#> CSIBTEST       focal             5            25  0.207   NA 0.632  2 0.729
 SIBTEST(dat, group, 11:30)
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST        focal            10            20 0.098 0.171 0.333  1 0.564
-#> CSIBTEST       focal            10            20 0.321    NA 3.603  2 0.165
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST        focal            10            20 -0.108 0.179 0.367  1 0.544
+#> CSIBTEST       focal            10            20  0.216    NA 2.932  2 0.231
 
 # DIF testing with anchors 1 through 5
 SIBTEST(dat, group, 6, match_set = 1:5)
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST        focal             5             1 0.012 0.027  0.18  1 0.671
-#> CSIBTEST       focal             5             1 0.030    NA 1.246  2 0.536
-SIBTEST(dat, group, 7, match_set = 1:5)
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST        focal             5             1 -0.011 0.029 0.148  1   0.7
-#> CSIBTEST       focal             5             1  0.038    NA 1.764  2 0.414
+#> SIBTEST        focal             5             1 -0.025 0.028 0.766  1 0.381
+#> CSIBTEST       focal             5             1  0.025    NA 0.766  1 0.381
+SIBTEST(dat, group, 7, match_set = 1:5)
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST        focal             5             1 0.023 0.029 0.631  1 0.427
+#> CSIBTEST       focal             5             1 0.058    NA 4.029  2 0.133
 SIBTEST(dat, group, 8, match_set = 1:5)
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST        focal             5             1 -0.026 0.028 0.824  1 0.364
-#> CSIBTEST       focal             5             1  0.026    NA 0.824  1 0.364
+#> SIBTEST        focal             5             1 -0.014 0.028 0.239  1 0.625
+#> CSIBTEST       focal             5             1  0.018    NA 0.391  2 0.822
 
 # DIF testing with all other items as anchors
 SIBTEST(dat, group, 6)
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST        focal            29             1 -0.003 0.027 0.012  1 0.913
-#> CSIBTEST       focal            29             1  0.014    NA 0.261  2 0.878
+#> SIBTEST        focal            29             1 -0.024 0.028 0.727  1 0.394
+#> CSIBTEST       focal            29             1  0.024    NA 0.727  1 0.394
 SIBTEST(dat, group, 7)
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST        focal            29             1 -0.014 0.028 0.241  1 0.623
-#> CSIBTEST       focal            29             1  0.032    NA 1.311  2 0.519
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST        focal            29             1 0.035 0.028 1.545  1 0.214
+#> CSIBTEST       focal            29             1 0.035    NA 1.545  1 0.214
 SIBTEST(dat, group, 8)
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST        focal            29             1 -0.045 0.026 2.883  1 0.089
-#> CSIBTEST       focal            29             1  0.045    NA 2.883  1 0.089
+#> SIBTEST        focal            29             1 -0.005 0.027 0.028  1 0.866
+#> CSIBTEST       focal            29             1  0.006    NA 0.047  2 0.977
 
 ## -------------
 ## systematic differing slopes and intercepts (clear DTF)
@@ -333,13 +333,13 @@ dat2 <- simdata(a + c(numeric(15), rnorm(n-15, 1, .25)), d + c(numeric(15), rnor
   N*2, itemtype = 'dich')
 dat <- rbind(dat1, dat2)
 SIBTEST(dat, group, 6:30)
-#>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df p
-#> SIBTEST        focal             5            25 -2.334 0.264 78.065  1 0
-#> CSIBTEST       focal             5            25  2.334    NA 78.065  1 0
+#>          focal_group n_matched_set n_suspect_set   beta    SE      X2 df p
+#> SIBTEST        focal             5            25 -3.444 0.261 174.381  1 0
+#> CSIBTEST       focal             5            25  3.444    NA 174.381  1 0
 SIBTEST(dat, group, 11:30)
 #>          focal_group n_matched_set n_suspect_set   beta    SE      X2 df p
-#> SIBTEST        focal            10            20 -2.376 0.179 176.396  1 0
-#> CSIBTEST       focal            10            20  2.376    NA 176.396  1 0
+#> SIBTEST        focal            10            20 -3.105 0.171 330.907  1 0
+#> CSIBTEST       focal            10            20  3.105    NA 330.907  1 0
 
 # Some plots depicting the above tests
 SIBTEST(dat, group, suspect_set = 11:30, plot = 'observed')
@@ -352,307 +352,307 @@ SIBTEST(dat, group, suspect_set = 11:30, plot = 'wdifference')
 # DIF testing using valid anchors
 SIBTEST(dat, group, suspect_set = 6, match_set = 1:5)
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST        focal             5             1 -0.013 0.028 0.209  1 0.648
-#> CSIBTEST       focal             5             1  0.060    NA 5.276  2 0.071
+#> SIBTEST        focal             5             1 -0.024 0.028 0.763  1 0.382
+#> CSIBTEST       focal             5             1  0.024    NA 0.763  1 0.382
 SIBTEST(dat, group, suspect_set = 7, match_set = 1:5)
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST        focal             5             1 0.011 0.027  0.17  1  0.68
-#> CSIBTEST       focal             5             1 0.006    NA 0.173  2 0.917
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST        focal             5             1 -0.003 0.028 0.015  1 0.902
+#> CSIBTEST       focal             5             1  0.026    NA 0.875  2 0.646
 SIBTEST(dat, group, suspect_set = 30, match_set = 1:5)
-#>          focal_group n_matched_set n_suspect_set   beta    SE      X2 df p
-#> SIBTEST        focal             5             1 -0.335 0.026 166.911  1 0
-#> CSIBTEST       focal             5             1  0.335    NA 166.911  1 0
+#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df p
+#> SIBTEST        focal             5             1 0.093 0.024 14.535  1 0
+#> CSIBTEST       focal             5             1 0.093    NA 14.535  1 0
 
 # test DIF using specific match_set
 SIBTEST(dat, group, suspect_set = 6:30, match_set = 1:5, DIF=TRUE)
 #> $Item_6
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST        focal             5             1 -0.013 0.028 0.209  1 0.648
-#> CSIBTEST       focal             5             1  0.060    NA 5.276  2 0.071
+#> SIBTEST        focal             5             1 -0.024 0.028 0.763  1 0.382
+#> CSIBTEST       focal             5             1  0.024    NA 0.763  1 0.382
 #> 
 #> $Item_7
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST        focal             5             1 0.011 0.027  0.17  1  0.68
-#> CSIBTEST       focal             5             1 0.006    NA 0.173  2 0.917
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST        focal             5             1 -0.003 0.028 0.015  1 0.902
+#> CSIBTEST       focal             5             1  0.026    NA 0.875  2 0.646
 #> 
 #> $Item_8
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df    p
-#> SIBTEST        focal             5             1 -0.007 0.028 0.071  1 0.79
-#> CSIBTEST       focal             5             1  0.007    NA 0.071  1 0.79
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST        focal             5             1 -0.020 0.028 0.519  1 0.471
+#> CSIBTEST       focal             5             1  0.031    NA 1.251  2 0.535
 #> 
 #> $Item_9
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST        focal             5             1 0.004 0.027 0.022  1 0.882
-#> CSIBTEST       focal             5             1 0.020    NA 0.562  2 0.755
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST        focal             5             1 -0.031 0.027 1.262  1 0.261
+#> CSIBTEST       focal             5             1  0.031    NA 1.262  1 0.261
 #> 
 #> $Item_10
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST        focal             5             1 0.031 0.027 1.309  1 0.253
-#> CSIBTEST       focal             5             1 0.018    NA 1.314  2 0.518
+#>          focal_group n_matched_set n_suspect_set   beta    SE   X2 df    p
+#> SIBTEST        focal             5             1 -0.023 0.027 0.77  1 0.38
+#> CSIBTEST       focal             5             1  0.023    NA 0.77  1 0.38
 #> 
 #> $Item_11
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST        focal             5             1 0.032 0.028 1.292  1 0.256
-#> CSIBTEST       focal             5             1 0.032    NA 1.292  1 0.256
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST        focal             5             1 -0.007 0.028 0.056  1 0.813
+#> CSIBTEST       focal             5             1  0.002    NA 0.068  2 0.967
 #> 
 #> $Item_12
 #>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST        focal             5             1 0.018 0.026 0.448  1 0.503
-#> CSIBTEST       focal             5             1 0.010    NA 0.457  2 0.796
+#> SIBTEST        focal             5             1 0.056 0.027 4.442  1 0.035
+#> CSIBTEST       focal             5             1 0.056    NA 4.442  1 0.035
 #> 
 #> $Item_13
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST        focal             5             1 0.000 0.027     0  1  0.99
-#> CSIBTEST       focal             5             1 0.029    NA 1.135  2 0.567
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST        focal             5             1 -0.015 0.027 0.327  1 0.567
+#> CSIBTEST       focal             5             1  0.045    NA 2.993  2 0.224
 #> 
 #> $Item_14
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST        focal             5             1 0.004 0.028 0.024  1 0.876
-#> CSIBTEST       focal             5             1 0.005    NA 0.032  2 0.984
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST        focal             5             1 -0.007 0.028 0.055  1 0.815
+#> CSIBTEST       focal             5             1  0.011    NA 0.224  2 0.894
 #> 
 #> $Item_15
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST        focal             5             1 -0.008 0.027 0.091  1 0.763
-#> CSIBTEST       focal             5             1  0.012    NA 1.273  2 0.529
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST        focal             5             1 0.032 0.026 1.567  1 0.211
+#> CSIBTEST       focal             5             1 0.046    NA 3.302  2 0.192
 #> 
 #> $Item_16
 #>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df p
-#> SIBTEST        focal             5             1 -0.194 0.028 48.949  1 0
-#> CSIBTEST       focal             5             1  0.194    NA 48.949  1 0
+#> SIBTEST        focal             5             1 -0.207 0.027 57.391  1 0
+#> CSIBTEST       focal             5             1  0.207    NA 57.391  1 0
 #> 
 #> $Item_17
 #>          focal_group n_matched_set n_suspect_set   beta    SE      X2 df p
-#> SIBTEST        focal             5             1 -0.381 0.026 207.053  1 0
-#> CSIBTEST       focal             5             1  0.381    NA 207.053  1 0
+#> SIBTEST        focal             5             1 -0.382 0.026 213.148  1 0
+#> CSIBTEST       focal             5             1  0.382    NA 213.148  1 0
 #> 
 #> $Item_18
-#>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df p
-#> SIBTEST        focal             5             1 -0.122 0.027 20.077  1 0
-#> CSIBTEST       focal             5             1  0.122    NA 20.077  1 0
+#>          focal_group n_matched_set n_suspect_set   beta    SE      X2 df p
+#> SIBTEST        focal             5             1 -0.421 0.026 267.264  1 0
+#> CSIBTEST       focal             5             1  0.421    NA 267.264  1 0
 #> 
 #> $Item_19
-#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df p
-#> SIBTEST        focal             5             1 0.206 0.025 67.462  1 0
-#> CSIBTEST       focal             5             1 0.206    NA 67.462  1 0
+#>          focal_group n_matched_set n_suspect_set   beta    SE      X2 df p
+#> SIBTEST        focal             5             1 -0.303 0.027 126.866  1 0
+#> CSIBTEST       focal             5             1  0.303    NA 126.866  1 0
 #> 
 #> $Item_20
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST        focal             5             1 0.006 0.018 0.104  1 0.747
-#> CSIBTEST       focal             5             1 0.010    NA  0.64  2 0.726
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST        focal             5             1 -0.048 0.016 8.588  1 0.003
+#> CSIBTEST       focal             5             1  0.048    NA 8.588  1 0.003
 #> 
 #> $Item_21
-#>          focal_group n_matched_set n_suspect_set   beta    SE      X2 df p
-#> SIBTEST        focal             5             1 -0.288 0.026 120.661  1 0
-#> CSIBTEST       focal             5             1  0.288    NA 120.661  1 0
+#>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df     p
+#> SIBTEST        focal             5             1 -0.062 0.028  4.885  1 0.027
+#> CSIBTEST       focal             5             1  0.091    NA 10.866  2 0.004
 #> 
 #> $Item_22
-#>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df p
-#> SIBTEST        focal             5             1 -0.259 0.027 89.969  1 0
-#> CSIBTEST       focal             5             1  0.259    NA 89.969  1 0
+#>          focal_group n_matched_set n_suspect_set   beta    SE      X2 df p
+#> SIBTEST        focal             5             1 -0.357 0.027 177.687  1 0
+#> CSIBTEST       focal             5             1  0.357    NA 177.687  1 0
 #> 
 #> $Item_23
 #>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df p
-#> SIBTEST        focal             5             1 -0.235 0.028 72.731  1 0
-#> CSIBTEST       focal             5             1  0.235    NA 72.731  1 0
+#> SIBTEST        focal             5             1 -0.325 0.027 145.33  1 0
+#> CSIBTEST       focal             5             1  0.325    NA 145.33  1 0
 #> 
 #> $Item_24
-#>          focal_group n_matched_set n_suspect_set beta    SE    X2 df     p
-#> SIBTEST        focal             5             1 0.06 0.027 4.759  1 0.029
-#> CSIBTEST       focal             5             1 0.06    NA 4.759  1 0.029
+#>          focal_group n_matched_set n_suspect_set   beta    SE      X2 df p
+#> SIBTEST        focal             5             1 -0.254 0.025 100.408  1 0
+#> CSIBTEST       focal             5             1  0.254    NA 100.408  1 0
 #> 
 #> $Item_25
-#>          focal_group n_matched_set n_suspect_set  beta    SE      X2 df p
-#> SIBTEST        focal             5             1 -0.38 0.026 209.695  1 0
-#> CSIBTEST       focal             5             1  0.38    NA 209.695  1 0
+#>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df p
+#> SIBTEST        focal             5             1 -0.149 0.027 29.682  1 0
+#> CSIBTEST       focal             5             1  0.149    NA 29.682  1 0
 #> 
 #> $Item_26
-#>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df p
-#> SIBTEST        focal             5             1 -0.196 0.025 60.776  1 0
-#> CSIBTEST       focal             5             1  0.196    NA 60.776  1 0
+#>          focal_group n_matched_set n_suspect_set   beta    SE      X2 df p
+#> SIBTEST        focal             5             1 -0.365 0.025 215.902  1 0
+#> CSIBTEST       focal             5             1  0.365    NA 215.902  1 0
 #> 
 #> $Item_27
-#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df p
-#> SIBTEST        focal             5             1 0.152 0.027 30.646  1 0
-#> CSIBTEST       focal             5             1 0.152    NA 30.646  1 0
+#>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df p
+#> SIBTEST        focal             5             1 -0.135 0.026 26.298  1 0
+#> CSIBTEST       focal             5             1  0.135    NA 26.298  1 0
 #> 
 #> $Item_28
-#>          focal_group n_matched_set n_suspect_set   beta    SE      X2 df p
-#> SIBTEST        focal             5             1 -0.311 0.026 138.049  1 0
-#> CSIBTEST       focal             5             1  0.311    NA 138.049  1 0
+#>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df p
+#> SIBTEST        focal             5             1 -0.198 0.027 54.085  1 0
+#> CSIBTEST       focal             5             1  0.198    NA 54.085  1 0
 #> 
 #> $Item_29
-#>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df p
-#> SIBTEST        focal             5             1 -0.129 0.027 22.567  1 0
-#> CSIBTEST       focal             5             1  0.129    NA 22.567  1 0
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df p
+#> SIBTEST        focal             5             1 -0.291 0.027 117.7  1 0
+#> CSIBTEST       focal             5             1  0.291    NA 117.7  1 0
 #> 
 #> $Item_30
-#>          focal_group n_matched_set n_suspect_set   beta    SE      X2 df p
-#> SIBTEST        focal             5             1 -0.335 0.026 166.911  1 0
-#> CSIBTEST       focal             5             1  0.335    NA 166.911  1 0
+#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df p
+#> SIBTEST        focal             5             1 0.093 0.024 14.535  1 0
+#> CSIBTEST       focal             5             1 0.093    NA 14.535  1 0
 #> 
 
 # test DIF using all-other-as-anchors method (not typically recommended)
 SIBTEST(dat, group, suspect_set = 1:30, DIF=TRUE)
 #> $Item_1
-#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df p
-#> SIBTEST        focal            29             1 0.127 0.028 20.939  1 0
-#> CSIBTEST       focal            29             1 0.127    NA 20.939  1 0
+#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df     p
+#> SIBTEST        focal            29             1 0.094 0.026 13.187  1     0
+#> CSIBTEST       focal            29             1 0.093    NA 13.204  2 0.001
 #> 
 #> $Item_2
 #>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST        focal            29             1 0.048 0.029 2.801  1 0.094
-#> CSIBTEST       focal            29             1 0.089    NA 9.376  2 0.009
+#> SIBTEST        focal            29             1 0.086 0.028 9.361  1 0.002
+#> CSIBTEST       focal            29             1 0.086    NA 9.361  1 0.002
 #> 
 #> $Item_3
-#>          focal_group n_matched_set n_suspect_set  beta    SE   X2 df     p
-#> SIBTEST        focal            29             1 0.013 0.026 0.25  1 0.617
-#> CSIBTEST       focal            29             1 0.013    NA 0.25  1 0.617
+#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df p
+#> SIBTEST        focal            29             1 0.113 0.027 17.461  1 0
+#> CSIBTEST       focal            29             1 0.113    NA 17.461  1 0
 #> 
 #> $Item_4
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST        focal            29             1 0.067 0.023 8.472  1 0.004
-#> CSIBTEST       focal            29             1 0.067    NA 8.472  1 0.004
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df    p
+#> SIBTEST        focal            29             1 0.068 0.026 6.648  1 0.01
+#> CSIBTEST       focal            29             1 0.068    NA 6.648  1 0.01
 #> 
 #> $Item_5
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST        focal            29             1 0.054 0.028  3.78  1 0.052
-#> CSIBTEST       focal            29             1 0.071    NA 6.524  2 0.038
+#>          focal_group n_matched_set n_suspect_set beta    SE     X2 df p
+#> SIBTEST        focal            29             1 0.13 0.028 21.085  1 0
+#> CSIBTEST       focal            29             1 0.13    NA 21.085  1 0
 #> 
 #> $Item_6
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST        focal            29             1 0.045 0.027 2.839  1 0.092
-#> CSIBTEST       focal            29             1 0.047    NA 3.679  2 0.159
+#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df p
+#> SIBTEST        focal            29             1 0.097 0.026 13.887  1 0
+#> CSIBTEST       focal            29             1 0.097    NA 13.887  1 0
 #> 
 #> $Item_7
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST        focal            29             1 0.082 0.028 8.455  1 0.004
-#> CSIBTEST       focal            29             1 0.085    NA 9.148  2  0.01
+#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df p
+#> SIBTEST        focal            29             1 0.128 0.027 22.018  1 0
+#> CSIBTEST       focal            29             1 0.128    NA 22.018  1 0
 #> 
 #> $Item_8
-#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df     p
-#> SIBTEST        focal            29             1 0.088 0.028 10.042  1 0.002
-#> CSIBTEST       focal            29             1 0.108    NA 15.424  2     0
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST        focal            29             1 0.085 0.028 9.316  1 0.002
+#> CSIBTEST       focal            29             1 0.085    NA 9.316  1 0.002
 #> 
 #> $Item_9
-#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df     p
-#> SIBTEST        focal            29             1 0.082 0.029  8.256  1 0.004
-#> CSIBTEST       focal            29             1 0.099    NA 12.193  2 0.002
+#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df p
+#> SIBTEST        focal            29             1 0.127 0.029 19.629  1 0
+#> CSIBTEST       focal            29             1 0.127    NA 19.629  1 0
 #> 
 #> $Item_10
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST        focal            29             1 0.076 0.028 7.264  1 0.007
-#> CSIBTEST       focal            29             1 0.076    NA 7.264  1 0.007
+#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df p
+#> SIBTEST        focal            29             1 0.106 0.027 15.782  1 0
+#> CSIBTEST       focal            29             1 0.106    NA 15.782  1 0
 #> 
 #> $Item_11
-#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df     p
-#> SIBTEST        focal            29             1 0.096 0.028 12.036  1 0.001
-#> CSIBTEST       focal            29             1 0.114    NA 17.072  2     0
+#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df p
+#> SIBTEST        focal            29             1 0.124 0.027 20.884  1 0
+#> CSIBTEST       focal            29             1 0.124    NA 20.884  1 0
 #> 
 #> $Item_12
 #>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df p
-#> SIBTEST        focal            29             1 0.105 0.027 14.678  1 0
-#> CSIBTEST       focal            29             1 0.105    NA 14.678  1 0
+#> SIBTEST        focal            29             1 0.183 0.026 48.118  1 0
+#> CSIBTEST       focal            29             1 0.183    NA 48.118  1 0
 #> 
 #> $Item_13
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST        focal            29             1 0.057 0.028 4.098  1 0.043
-#> CSIBTEST       focal            29             1 0.057    NA 4.098  1 0.043
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df p
+#> SIBTEST        focal            29             1 0.123 0.027 20.82  1 0
+#> CSIBTEST       focal            29             1 0.123    NA 20.82  1 0
 #> 
 #> $Item_14
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST        focal            29             1 0.082 0.026 9.589  1 0.002
-#> CSIBTEST       focal            29             1 0.082    NA 9.589  1 0.002
+#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df p
+#> SIBTEST        focal            29             1 0.108 0.028 14.556  1 0
+#> CSIBTEST       focal            29             1 0.108    NA 14.556  1 0
 #> 
 #> $Item_15
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST        focal            29             1 0.023 0.026 0.779  1 0.378
-#> CSIBTEST       focal            29             1 0.023    NA 0.779  1 0.378
+#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df p
+#> SIBTEST        focal            29             1 0.101 0.025 16.584  1 0
+#> CSIBTEST       focal            29             1 0.101    NA 16.584  1 0
 #> 
 #> $Item_16
 #>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df     p
-#> SIBTEST        focal            29             1 -0.092 0.028  10.83  1 0.001
-#> CSIBTEST       focal            29             1  0.094    NA 11.373  2 0.003
+#> SIBTEST        focal            29             1 -0.085 0.026 10.547  1 0.001
+#> CSIBTEST       focal            29             1  0.085    NA 10.547  1 0.001
 #> 
 #> $Item_17
-#>          focal_group n_matched_set n_suspect_set   beta    SE      X2 df p
-#> SIBTEST        focal            29             1 -0.328 0.028 137.581  1 0
-#> CSIBTEST       focal            29             1  0.328    NA 137.581  1 0
+#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df p
+#> SIBTEST        focal            29             1 -0.27 0.027 102.23  1 0
+#> CSIBTEST       focal            29             1  0.27    NA 102.23  1 0
 #> 
 #> $Item_18
-#>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df     p
-#> SIBTEST        focal            29             1 -0.037 0.026  2.017  1 0.155
-#> CSIBTEST       focal            29             1  0.094    NA 14.977  2 0.001
+#>          focal_group n_matched_set n_suspect_set   beta    SE      X2 df p
+#> SIBTEST        focal            29             1 -0.319 0.028 131.585  1 0
+#> CSIBTEST       focal            29             1  0.319    NA 131.585  1 0
 #> 
 #> $Item_19
 #>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df p
-#> SIBTEST        focal            29             1 0.315 0.033 93.742  1 0
-#> CSIBTEST       focal            29             1 0.315    NA 93.742  1 0
+#> SIBTEST        focal            29             1 -0.15 0.027 31.286  1 0
+#> CSIBTEST       focal            29             1  0.15    NA 31.286  1 0
 #> 
 #> $Item_20
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST        focal            29             1 0.069 0.023 8.926  1 0.003
-#> CSIBTEST       focal            29             1 0.069    NA 8.926  1 0.003
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST        focal            29             1 -0.026 0.024 1.234  1 0.267
+#> CSIBTEST       focal            29             1  0.026    NA 1.234  1 0.267
 #> 
 #> $Item_21
-#>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df p
-#> SIBTEST        focal            29             1 -0.225 0.025 80.654  1 0
-#> CSIBTEST       focal            29             1  0.225    NA 80.654  1 0
+#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df p
+#> SIBTEST        focal            29             1 0.112 0.027 17.489  1 0
+#> CSIBTEST       focal            29             1 0.136    NA  27.01  2 0
 #> 
 #> $Item_22
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df p
-#> SIBTEST        focal            29             1 -0.186 0.027 48.41  1 0
-#> CSIBTEST       focal            29             1  0.186    NA 48.41  1 0
+#>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df p
+#> SIBTEST        focal            29             1 -0.242 0.027 80.928  1 0
+#> CSIBTEST       focal            29             1  0.242    NA 80.928  1 0
 #> 
 #> $Item_23
-#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df p
-#> SIBTEST        focal            29             1 -0.14 0.028 24.643  1 0
-#> CSIBTEST       focal            29             1  0.14    NA 24.643  1 0
+#>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df p
+#> SIBTEST        focal            29             1 -0.189 0.027 50.655  1 0
+#> CSIBTEST       focal            29             1  0.189    NA 50.655  1 0
 #> 
 #> $Item_24
-#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df p
-#> SIBTEST        focal            29             1 0.146 0.026 30.882  1 0
-#> CSIBTEST       focal            29             1 0.159    NA 40.395  2 0
+#>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df p
+#> SIBTEST        focal            29             1 -0.198 0.027 54.345  1 0
+#> CSIBTEST       focal            29             1  0.198    NA 54.345  1 0
 #> 
 #> $Item_25
-#>          focal_group n_matched_set n_suspect_set   beta    SE      X2 df p
-#> SIBTEST        focal            29             1 -0.311 0.027 133.904  1 0
-#> CSIBTEST       focal            29             1  0.311    NA 133.904  1 0
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST        focal            29             1 -0.010 0.028 0.131  1 0.717
+#> CSIBTEST       focal            29             1  0.008    NA 0.136  2 0.934
 #> 
 #> $Item_26
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST        focal            29             1 -0.07 0.025 8.026  1 0.005
-#> CSIBTEST       focal            29             1  0.07    NA 8.026  1 0.005
+#>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df p
+#> SIBTEST        focal            29             1 -0.247 0.028 76.663  1 0
+#> CSIBTEST       focal            29             1  0.247    NA 76.663  1 0
 #> 
 #> $Item_27
-#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df p
-#> SIBTEST        focal            29             1 0.269 0.029 86.816  1 0
-#> CSIBTEST       focal            29             1 0.269    NA 86.816  1 0
+#>          focal_group n_matched_set n_suspect_set   beta    SE   X2 df     p
+#> SIBTEST        focal            29             1 -0.036 0.026 1.98  1 0.159
+#> CSIBTEST       focal            29             1  0.036    NA 1.98  1 0.159
 #> 
 #> $Item_28
-#>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df p
-#> SIBTEST        focal            29             1 -0.237 0.027 74.759  1 0
-#> CSIBTEST       focal            29             1  0.237    NA 74.759  1 0
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST        focal            29             1 -0.046 0.029 2.633  1 0.105
+#> CSIBTEST       focal            29             1  0.063    NA 4.897  2 0.086
 #> 
 #> $Item_29
-#>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df     p
-#> SIBTEST        focal            29             1 -0.036 0.027  1.744  1 0.187
-#> CSIBTEST       focal            29             1  0.105    NA 14.901  2 0.001
+#>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df p
+#> SIBTEST        focal            29             1 -0.199 0.026 58.738  1 0
+#> CSIBTEST       focal            29             1  0.199    NA 58.738  1 0
 #> 
 #> $Item_30
-#>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df p
-#> SIBTEST        focal            29             1 -0.264 0.028 87.158  1 0
-#> CSIBTEST       focal            29             1  0.264    NA 87.158  1 0
+#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df p
+#> SIBTEST        focal            29             1 0.228 0.03 59.32  1 0
+#> CSIBTEST       focal            29             1 0.228   NA 59.32  1 0
 #> 
 
 # randomization method is fairly poor when smaller matched-set used
 SIBTEST(dat, group, suspect_set = 30, match_set = 1:5, randomize=TRUE)
-#>          focal_group n_matched_set n_suspect_set   beta    SE      X2 df     p
-#> SIBTEST        focal             5             1 -0.335 0.026 166.911  1     0
-#> CSIBTEST       focal             5             1  0.335 0.026            0.253
+#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df     p
+#> SIBTEST        focal             5             1 0.093 0.024 14.535  1     0
+#> CSIBTEST       focal             5             1 0.093 0.024           0.232
 SIBTEST(dat, group, suspect_set = 30, randomize=TRUE)
-#>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df p
-#> SIBTEST        focal            29             1 -0.264 0.028 87.158  1 0
-#> CSIBTEST       focal            29             1  0.264 0.028           0
+#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df p
+#> SIBTEST        focal            29             1 0.228 0.03 59.32  1 0
+#> CSIBTEST       focal            29             1 0.228 0.03          0
 
 ## ----------------------------------
 # three group SIBTEST test
@@ -672,248 +672,248 @@ dat <- rbind(dat1, dat2, dat3)
 # omnibus test using effects-coding contrast matrix (default)
 SIBTEST(dat, group, suspect_set = 6)
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1 -0.005 -0.005 0.084  2 0.959
-#> GCSIBTEST            29             1  0.004  0.016 1.027         
+#> GSIBTEST             29             1  0.008  0.010 0.264  2 0.876
+#> GCSIBTEST            29             1  0.017  0.023 1.364         
 SIBTEST(dat, group, suspect_set = 6, randomize=TRUE)
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1 -0.005 -0.005 0.084  2 0.959
-#> GCSIBTEST            29             1  0.004  0.016 1.027    0.847
+#> GSIBTEST             29             1  0.008  0.010 0.264  2 0.876
+#> GCSIBTEST            29             1  0.017  0.023 1.364    0.686
 
 # explicit contrasts
 SIBTEST(dat, group, suspect_set = 6, randomize=TRUE,
         C = matrix(c(1,-1,0), 1))
-#>           n_matched_set n_suspect_set   beta    X2 df     p
-#> GSIBTEST             29             1 -0.003  0.02  1 0.888
-#> GCSIBTEST            29             1  0.002 0.009    0.957
+#>           n_matched_set n_suspect_set  beta    X2 df     p
+#> GSIBTEST             29             1 0.010 0.227  1 0.634
+#> GCSIBTEST            29             1 0.017 0.694    0.548
 
 # test all items for DIF
 SIBTEST(dat, group, suspect_set = 1:ncol(dat), DIF=TRUE)
 #> $Item_1
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1  0.017  0.001 1.008  2 0.604
-#> GCSIBTEST            29             1  0.022  0.031 7.502         
+#> GSIBTEST             29             1  0.010  0.019 0.918  2 0.632
+#> GCSIBTEST            29             1  0.008  0.019 0.923         
 #> 
 #> $Item_2
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1 -0.046 -0.022 4.695  2 0.096
-#> GCSIBTEST            29             1  0.038  0.026 3.452         
+#> GSIBTEST             29             1 -0.006 -0.025 1.544  2 0.462
+#> GCSIBTEST            29             1  0.025  0.024 1.785         
 #> 
 #> $Item_3
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1 -0.001 -0.002 0.009  2 0.996
-#> GCSIBTEST            29             1  0.003  0.008 0.298         
+#> GSIBTEST             29             1  0.002 -0.014 0.673  2 0.714
+#> GCSIBTEST            29             1  0.038  0.007 3.821         
 #> 
 #> $Item_4
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1  0.002 -0.005 0.193  2 0.908
-#> GCSIBTEST            29             1  0.012  0.006 0.609         
+#> GSIBTEST             29             1 -0.028 -0.016 3.145  2 0.208
+#> GCSIBTEST            29             1  0.033  0.025 4.985         
 #> 
 #> $Item_5
-#>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1  0.028  0.015 1.807  2 0.405
-#> GCSIBTEST            29             1  0.028  0.029 7.164         
+#>           n_matched_set n_suspect_set beta_1 beta_2     X2 df     p
+#> GSIBTEST             29             1  0.067  0.009 11.977  2 0.003
+#> GCSIBTEST            29             1  0.067  0.019 10.754         
 #> 
 #> $Item_6
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1 -0.005 -0.005 0.084  2 0.959
-#> GCSIBTEST            29             1  0.004  0.016 1.027         
+#> GSIBTEST             29             1  0.008  0.010 0.264  2 0.876
+#> GCSIBTEST            29             1  0.017  0.023 1.364         
 #> 
 #> $Item_7
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1 -0.007  0.015 1.134  2 0.567
-#> GCSIBTEST            29             1  0.012  0.015 0.564         
+#> GSIBTEST             29             1   0.02  0.027 1.805  2 0.405
+#> GCSIBTEST            29             1   0.02  0.027 1.805         
 #> 
 #> $Item_8
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1  0.001  0.007 0.147  2 0.929
-#> GCSIBTEST            29             1  0.019  0.011 0.835         
+#> GSIBTEST             29             1  0.009 -0.016 1.502  2 0.472
+#> GCSIBTEST            29             1  0.033  0.018 2.646         
 #> 
 #> $Item_9
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1  0.046  0.002 6.347  2 0.042
-#> GCSIBTEST            29             1  0.037  0.031 3.719         
+#> GSIBTEST             29             1  0.000  0.019  1.22  2 0.543
+#> GCSIBTEST            29             1  0.002  0.015 0.772         
 #> 
 #> $Item_10
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1 -0.004  0.002 0.084  2 0.959
-#> GCSIBTEST            29             1  0.036  0.014 3.326         
+#> GSIBTEST             29             1  0.007 -0.008 0.596  2 0.742
+#> GCSIBTEST            29             1  0.003  0.038 4.531         
 #> 
 #> $Item_11
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1 -0.017 -0.015 0.788  2 0.674
-#> GCSIBTEST            29             1  0.017  0.017 2.736         
+#> GSIBTEST             29             1 -0.038 -0.002 4.282  2 0.118
+#> GCSIBTEST            29             1  0.038  0.004 4.977         
 #> 
 #> $Item_12
-#>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1  0.026  0.024  2.02  2 0.364
-#> GCSIBTEST            29             1  0.035  0.023 3.074         
+#>           n_matched_set n_suspect_set beta_1 beta_2    X2 df   p
+#> GSIBTEST             29             1   0.03  0.000 3.218  2 0.2
+#> GCSIBTEST            29             1   0.03  0.012 2.398       
 #> 
 #> $Item_13
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1 -0.005      0 0.088  2 0.957
-#> GCSIBTEST            29             1  0.016      0 0.769         
+#> GSIBTEST             29             1  0.034  0.017 2.924  2 0.232
+#> GCSIBTEST            29             1  0.032  0.017 6.327         
 #> 
 #> $Item_14
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1  0.000  0.005 0.085  2 0.959
-#> GCSIBTEST            29             1  0.022  0.031 2.229         
+#> GSIBTEST             29             1  0.012 -0.001 0.478  2 0.787
+#> GCSIBTEST            29             1  0.032  0.009 4.136         
 #> 
 #> $Item_15
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1  0.013  0.025 1.558  2 0.459
-#> GCSIBTEST            29             1  0.011  0.041 4.631         
+#> GSIBTEST             29             1  0.028  0.027 2.449  2 0.294
+#> GCSIBTEST            29             1  0.043  0.037 5.259         
 #> 
 #> $Item_16
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1 -0.003 -0.033 2.934  2 0.231
-#> GCSIBTEST            29             1  0.021  0.033 2.469         
+#> GSIBTEST             29             1  -0.02 -0.022  1.28  2 0.527
+#> GCSIBTEST            29             1   0.02  0.024 1.487         
 #> 
 #> $Item_17
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1  0.001  0.001 0.002  2 0.999
-#> GCSIBTEST            29             1  0.002  0.006 0.088         
+#> GSIBTEST             29             1 -0.016 -0.008 0.601  2 0.741
+#> GCSIBTEST            29             1  0.016  0.017 2.479         
 #> 
 #> $Item_18
-#>           n_matched_set n_suspect_set beta_1 beta_2     X2 df     p
-#> GSIBTEST             29             1  -0.06 -0.023  8.761  2 0.013
-#> GCSIBTEST            29             1   0.06  0.004 10.588         
+#>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
+#> GSIBTEST             29             1 -0.027 -0.030 2.765  2 0.251
+#> GCSIBTEST            29             1  0.032  0.037 4.156         
 #> 
 #> $Item_19
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1 -0.005 -0.025 1.591  2 0.451
-#> GCSIBTEST            29             1  0.029  0.010 4.078         
+#> GSIBTEST             29             1 -0.019  0.025 4.991  2 0.082
+#> GCSIBTEST            29             1  0.019  0.025 1.745         
 #> 
 #> $Item_20
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1  0.011  0.002 0.583  2 0.747
-#> GCSIBTEST            29             1  0.011  0.014 2.621         
+#> GSIBTEST             29             1 -0.007  0.026 5.116  2 0.077
+#> GCSIBTEST            29             1  0.007  0.026 5.116         
 #> 
 #> $Item_21
-#>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1  0.013  0.031 2.247  2 0.325
-#> GCSIBTEST            29             1  0.032  0.031  8.87         
+#>           n_matched_set n_suspect_set beta_1 beta_2    X2 df    p
+#> GSIBTEST             29             1   0.02 -0.016 2.855  2 0.24
+#> GCSIBTEST            29             1   0.02  0.018 1.084        
 #> 
 #> $Item_22
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1  0.010 -0.019 1.868  2 0.393
-#> GCSIBTEST            29             1  0.012  0.019 0.792         
+#> GSIBTEST             29             1  0.023 -0.015 3.167  2 0.205
+#> GCSIBTEST            29             1  0.039  0.017  3.35         
 #> 
 #> $Item_23
-#>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1 -0.007 -0.018 0.745  2 0.689
-#> GCSIBTEST            29             1  0.030  0.018 5.375         
+#>           n_matched_set n_suspect_set beta_1 beta_2     X2 df     p
+#> GSIBTEST             29             1 -0.012 -0.031   2.32  2 0.313
+#> GCSIBTEST            29             1  0.040  0.031 11.677         
 #> 
 #> $Item_24
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1  0.006  0.020 0.891  2 0.641
-#> GCSIBTEST            29             1  0.016  0.025  3.57         
+#> GSIBTEST             29             1  0.029  0.038  3.57  2 0.168
+#> GCSIBTEST            29             1  0.029  0.038 9.925         
 #> 
 #> $Item_25
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1 -0.027  0.015 3.923  2 0.141
-#> GCSIBTEST            29             1  0.027  0.019 1.697         
+#> GSIBTEST             29             1 -0.012  0.000 0.479  2 0.787
+#> GCSIBTEST            29             1  0.012  0.005 0.355         
 #> 
 #> $Item_26
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1  0.010  0.010 0.434  2 0.805
-#> GCSIBTEST            29             1  0.017  0.005 1.637         
+#> GSIBTEST             29             1  0.004  0.006  0.12  2 0.942
+#> GCSIBTEST            29             1  0.000  0.003 0.039         
 #> 
 #> $Item_27
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1  0.023  0.016 1.272  2 0.529
-#> GCSIBTEST            29             1  0.023  0.017 1.288         
+#> GSIBTEST             29             1  0.003  0.020 1.113  2 0.573
+#> GCSIBTEST            29             1  0.031  0.014 2.284         
 #> 
 #> $Item_28
-#>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1 -0.003  0.003 0.087  2 0.957
-#> GCSIBTEST            29             1  0.001  0.016 0.844         
+#>           n_matched_set n_suspect_set beta_1 beta_2    X2 df   p
+#> GSIBTEST             29             1  -0.04 -0.008 4.599  2 0.1
+#> GCSIBTEST            29             1   0.04  0.012 4.357       
 #> 
 #> $Item_29
-#>           n_matched_set n_suspect_set beta_1 beta_2    X2 df    p
-#> GSIBTEST             29             1 -0.007 -0.027  1.69  2 0.43
-#> GCSIBTEST            29             1  0.031  0.027 2.472        
+#>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
+#> GSIBTEST             29             1 -0.044 -0.016 4.383  2 0.112
+#> GCSIBTEST            29             1  0.044  0.029 4.464         
 #> 
 #> $Item_30
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1  0.013 -0.011 1.391  2 0.499
-#> GCSIBTEST            29             1  0.012  0.020 2.593         
+#> GSIBTEST             29             1 -0.024 -0.006 1.555  2 0.459
+#> GCSIBTEST            29             1  0.024  0.012 1.465         
 #> 
 SIBTEST(dat, group, suspect_set = 16:ncol(dat), DIF=TRUE,
         match_set = 1:15) # specific anchors
 #> $Item_16
-#>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             15             1 -0.003 -0.035 3.407  2 0.182
-#> GCSIBTEST            15             1  0.018  0.035 6.656         
+#>           n_matched_set n_suspect_set beta_1 beta_2    X2 df    p
+#> GSIBTEST             15             1 -0.028 -0.022 1.989  2 0.37
+#> GCSIBTEST            15             1  0.028  0.028  7.14        
 #> 
 #> $Item_17
-#>           n_matched_set n_suspect_set beta_1 beta_2    X2 df p
-#> GSIBTEST             15             1  0.000   0.00     0  2 1
-#> GCSIBTEST            15             1  0.019   0.03 2.148     
+#>           n_matched_set n_suspect_set beta_1 beta_2     X2 df     p
+#> GSIBTEST             15             1 -0.022 -0.011  1.093  2 0.579
+#> GCSIBTEST            15             1  0.022  0.048 11.658         
 #> 
 #> $Item_18
-#>           n_matched_set n_suspect_set beta_1 beta_2     X2 df     p
-#> GSIBTEST             15             1 -0.064 -0.027 10.021  2 0.007
-#> GCSIBTEST            15             1  0.064  0.010  11.28         
+#>           n_matched_set n_suspect_set beta_1 beta_2    X2 df    p
+#> GSIBTEST             15             1 -0.040 -0.033 4.813  2 0.09
+#> GCSIBTEST            15             1  0.039  0.033 4.765        
 #> 
 #> $Item_19
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             15             1 -0.013 -0.029 1.915  2 0.384
-#> GCSIBTEST            15             1  0.015  0.027 4.362         
+#> GSIBTEST             15             1  -0.03  0.018 5.712  2 0.057
+#> GCSIBTEST            15             1   0.03  0.014 4.955         
 #> 
 #> $Item_20
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             15             1   0.01 -0.002 0.817  2 0.665
-#> GCSIBTEST            15             1   0.01  0.008  0.54         
+#> GSIBTEST             15             1 -0.010  0.026 5.948  2 0.051
+#> GCSIBTEST            15             1  0.017  0.030 9.981         
 #> 
 #> $Item_21
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             15             1  0.015  0.022 1.116  2 0.572
-#> GCSIBTEST            15             1  0.035  0.022 2.729         
+#> GSIBTEST             15             1  0.005 -0.021 1.666  2 0.435
+#> GCSIBTEST            15             1  0.002  0.042  4.99         
 #> 
 #> $Item_22
-#>           n_matched_set n_suspect_set beta_1 beta_2   X2 df     p
-#> GSIBTEST             15             1  0.005 -0.026 2.51  2 0.285
-#> GCSIBTEST            15             1  0.005  0.026 2.51         
+#>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
+#> GSIBTEST             15             1  0.007 -0.020 1.714  2 0.424
+#> GCSIBTEST            15             1  0.043  0.014 4.505         
 #> 
 #> $Item_23
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             15             1 -0.008 -0.022 1.108  2 0.575
-#> GCSIBTEST            15             1  0.007  0.022 2.045         
+#> GSIBTEST             15             1 -0.016 -0.027 1.796  2 0.407
+#> GCSIBTEST            15             1  0.024  0.026 5.748         
 #> 
 #> $Item_24
-#>           n_matched_set n_suspect_set beta_1 beta_2    X2 df    p
-#> GSIBTEST             15             1  0.003  0.016 0.686  2 0.71
-#> GCSIBTEST            15             1  0.018  0.023 3.804        
+#>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
+#> GSIBTEST             15             1  0.021  0.037 3.176  2 0.204
+#> GCSIBTEST            15             1  0.029  0.037 9.931         
 #> 
 #> $Item_25
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             15             1 -0.033  0.007 4.161  2 0.125
-#> GCSIBTEST            15             1  0.033  0.007 4.161         
+#> GSIBTEST             15             1 -0.028 -0.012 1.859  2 0.395
+#> GCSIBTEST            15             1  0.034  0.012 5.181         
 #> 
 #> $Item_26
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             15             1  0.011  0.007 0.338  2 0.845
-#> GCSIBTEST            15             1  0.011  0.005 0.729         
+#> GSIBTEST             15             1 -0.006  0.004 0.285  2 0.867
+#> GCSIBTEST            15             1  0.025  0.021 2.166         
 #> 
 #> $Item_27
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             15             1  0.021  0.009  0.98  2 0.613
-#> GCSIBTEST            15             1  0.023  0.018 1.286         
+#> GSIBTEST             15             1 -0.007  0.019 1.655  2 0.437
+#> GCSIBTEST            15             1  0.047  0.020 5.214         
 #> 
 #> $Item_28
 #>           n_matched_set n_suspect_set beta_1 beta_2     X2 df     p
-#> GSIBTEST             15             1 -0.009 -0.003  0.235  2 0.889
-#> GCSIBTEST            15             1  0.035  0.028 10.697         
+#> GSIBTEST             15             1 -0.045 -0.013  5.538  2 0.063
+#> GCSIBTEST            15             1  0.045  0.041 18.823         
 #> 
 #> $Item_29
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             15             1 -0.007 -0.032 2.394  2 0.302
-#> GCSIBTEST            15             1  0.018  0.032 5.554         
+#> GSIBTEST             15             1 -0.052 -0.018 6.201  2 0.045
+#> GCSIBTEST            15             1  0.052  0.027 6.007         
 #> 
 #> $Item_30
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             15             1  0.013 -0.012 1.558  2 0.459
-#> GCSIBTEST            15             1  0.013  0.028 1.872         
+#> GSIBTEST             15             1 -0.031 -0.006 2.651  2 0.266
+#> GCSIBTEST            15             1  0.043  0.004 5.516         
 #> 
 
 # post-hoc between two groups only
@@ -921,153 +921,153 @@ pick <- group %in% c('group1', 'group2')
 SIBTEST(subset(dat, pick), group[pick], suspect_set = 1:ncol(dat), DIF=TRUE)
 #> $Item_1
 #>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
-#> SIBTEST       group2            29             1 0.023 0.02 1.399  1 0.237
-#> CSIBTEST      group2            29             1 0.027   NA  1.95  2 0.377
+#> SIBTEST       group2            29             1 0.011 0.02 0.308  1 0.579
+#> CSIBTEST      group2            29             1 0.007   NA 0.385  2 0.825
 #> 
 #> $Item_2
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.045 0.021 4.628  1 0.031
-#> CSIBTEST      group2            29             1  0.041    NA 4.639  2 0.098
+#> SIBTEST       group2            29             1 -0.004 0.021 0.035  1 0.851
+#> CSIBTEST      group2            29             1  0.026    NA   1.7  2 0.427
 #> 
 #> $Item_3
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df    p
-#> SIBTEST       group2            29             1 0.003 0.021 0.027  1 0.87
-#> CSIBTEST      group2            29             1 0.003    NA 0.027  1 0.87
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group2            29             1 0.007 0.021 0.101  1  0.75
+#> CSIBTEST      group2            29             1 0.039    NA 3.451  2 0.178
 #> 
 #> $Item_4
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.002 0.015 0.018  1 0.894
-#> CSIBTEST      group2            29             1  0.015    NA 1.744  2 0.418
+#> SIBTEST       group2            29             1 -0.026 0.015 2.916  1 0.088
+#> CSIBTEST      group2            29             1  0.032    NA  4.27  2 0.118
 #> 
 #> $Item_5
-#>          focal_group n_matched_set n_suspect_set beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 0.03 0.021 1.979  1 0.159
-#> CSIBTEST      group2            29             1 0.03    NA 1.979  1 0.159
+#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df     p
+#> SIBTEST       group2            29             1 0.068 0.021 10.371  1 0.001
+#> CSIBTEST      group2            29             1 0.068    NA 10.371  1 0.001
 #> 
 #> $Item_6
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.002 0.021 0.005  1 0.942
-#> CSIBTEST      group2            29             1  0.003    NA 0.029  2 0.986
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group2            29             1 0.012 0.021 0.324  1 0.569
+#> CSIBTEST      group2            29             1 0.017    NA   0.8  2  0.67
 #> 
 #> $Item_7
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.005 0.021  0.06  1 0.807
-#> CSIBTEST      group2            29             1  0.012    NA 0.342  2 0.843
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group2            29             1 0.021 0.021 1.001  1 0.317
+#> CSIBTEST      group2            29             1 0.021    NA 1.001  1 0.317
 #> 
 #> $Item_8
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df    p
-#> SIBTEST       group2            29             1 -0.002 0.021  0.01  1 0.92
-#> CSIBTEST      group2            29             1  0.019    NA 1.123  2 0.57
+#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
+#> SIBTEST       group2            29             1 0.011 0.02 0.298  1 0.585
+#> CSIBTEST      group2            29             1 0.032   NA 3.733  2 0.155
 #> 
 #> $Item_9
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df    p
-#> SIBTEST       group2            29             1 0.045 0.021 4.696  1 0.03
-#> CSIBTEST      group2            29             1 0.035    NA  4.82  2 0.09
+#>          focal_group n_matched_set n_suspect_set   beta   SE    X2 df     p
+#> SIBTEST       group2            29             1 -0.001 0.02 0.005  1 0.946
+#> CSIBTEST      group2            29             1  0.001   NA 0.006  2 0.997
 #> 
 #> $Item_10
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.007 0.021 0.121  1 0.728
-#> CSIBTEST      group2            29             1  0.036    NA 3.296  2 0.192
+#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
+#> SIBTEST       group2            29             1 0.008 0.02 0.148  1   0.7
+#> CSIBTEST      group2            29             1 0.003   NA 0.195  2 0.907
 #> 
 #> $Item_11
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df    p
-#> SIBTEST       group2            29             1 -0.017 0.021 0.624  1 0.43
-#> CSIBTEST      group2            29             1  0.017    NA 0.624  1 0.43
+#> SIBTEST       group2            29             1 -0.039 0.021 3.532  1 0.06
+#> CSIBTEST      group2            29             1  0.039    NA 3.532  1 0.06
 #> 
 #> $Item_12
-#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
-#> SIBTEST       group2            29             1 0.026 0.02 1.733  1 0.188
-#> CSIBTEST      group2            29             1 0.037   NA 3.391  2 0.183
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group2            29             1 0.031 0.019 2.565  1 0.109
+#> CSIBTEST      group2            29             1 0.031    NA 2.565  1 0.109
 #> 
 #> $Item_13
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.002 0.021 0.009  1 0.925
-#> CSIBTEST      group2            29             1  0.019    NA 1.139  2 0.566
+#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
+#> SIBTEST       group2            29             1 0.034 0.02  2.95  1 0.086
+#> CSIBTEST      group2            29             1 0.035   NA 3.376  2 0.185
 #> 
 #> $Item_14
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.001 0.022 0.001  1 0.973
-#> CSIBTEST      group2            29             1  0.022    NA 1.108  2 0.575
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group2            29             1 0.008 0.022 0.126  1 0.722
+#> CSIBTEST      group2            29             1 0.029    NA 2.304  2 0.316
 #> 
 #> $Item_15
 #>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
-#> SIBTEST       group2            29             1 0.012 0.02 0.357  1  0.55
-#> CSIBTEST      group2            29             1 0.010   NA 0.358  2 0.836
+#> SIBTEST       group2            29             1 0.028 0.02 1.887  1 0.169
+#> CSIBTEST      group2            29             1 0.045   NA  6.66  2 0.036
 #> 
 #> $Item_16
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.005 0.022 0.064  1 0.801
-#> CSIBTEST      group2            29             1  0.016    NA 0.547  2 0.761
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group2            29             1 -0.02 0.021 0.909  1 0.341
+#> CSIBTEST      group2            29             1  0.02    NA 0.909  1 0.341
 #> 
 #> $Item_17
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 0.002 0.021 0.011  1 0.916
-#> CSIBTEST      group2            29             1 0.003    NA 0.025  2 0.987
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST       group2            29             1 -0.017 0.021 0.683  1 0.409
+#> CSIBTEST      group2            29             1  0.015    NA 0.688  2 0.709
 #> 
 #> $Item_18
 #>          focal_group n_matched_set n_suspect_set   beta   SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.059 0.02 8.584  1 0.003
-#> CSIBTEST      group2            29             1  0.059   NA 8.584  1 0.003
+#> SIBTEST       group2            29             1 -0.025 0.02 1.635  1 0.201
+#> CSIBTEST      group2            29             1  0.031   NA 2.382  2 0.304
 #> 
 #> $Item_19
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.01 0.021 0.248  1 0.619
-#> CSIBTEST      group2            29             1  0.02    NA 1.031  2 0.597
+#>          focal_group n_matched_set n_suspect_set   beta   SE    X2 df     p
+#> SIBTEST       group2            29             1 -0.019 0.02 0.881  1 0.348
+#> CSIBTEST      group2            29             1  0.019   NA 0.881  1 0.348
 #> 
 #> $Item_20
 #>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 0.018 0.017 1.224  1 0.268
-#> CSIBTEST      group2            29             1 0.018    NA 1.224  1 0.268
+#> SIBTEST       group2            29             1 0.002 0.017  0.01  1 0.922
+#> CSIBTEST      group2            29             1 0.014    NA 1.094  2 0.579
 #> 
 #> $Item_21
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 0.012 0.021 0.338  1 0.561
-#> CSIBTEST      group2            29             1 0.030    NA  2.06  2 0.357
+#>          focal_group n_matched_set n_suspect_set beta    SE    X2 df     p
+#> SIBTEST       group2            29             1 0.02 0.021 0.892  1 0.345
+#> CSIBTEST      group2            29             1 0.02    NA 0.892  1 0.345
 #> 
 #> $Item_22
 #>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 0.008 0.021 0.141  1 0.707
-#> CSIBTEST      group2            29             1 0.008    NA 0.171  2 0.918
+#> SIBTEST       group2            29             1 0.023 0.021 1.228  1 0.268
+#> CSIBTEST      group2            29             1 0.037    NA 3.035  2 0.219
 #> 
 #> $Item_23
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.007 0.021 0.126  1 0.723
-#> CSIBTEST      group2            29             1  0.031    NA 2.224  2 0.329
+#> SIBTEST       group2            29             1 -0.012 0.021 0.327  1 0.567
+#> CSIBTEST      group2            29             1  0.038    NA 5.615  2  0.06
 #> 
 #> $Item_24
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 0.007 0.022 0.105  1 0.746
-#> CSIBTEST      group2            29             1 0.012    NA 0.578  2 0.749
+#>          focal_group n_matched_set n_suspect_set beta    SE    X2 df     p
+#> SIBTEST       group2            29             1 0.03 0.021 1.929  1 0.165
+#> CSIBTEST      group2            29             1 0.03    NA 1.929  1 0.165
 #> 
 #> $Item_25
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.026 0.021 1.468  1 0.226
-#> CSIBTEST      group2            29             1  0.026    NA 1.468  1 0.226
+#> SIBTEST       group2            29             1 -0.011 0.021 0.264  1 0.607
+#> CSIBTEST      group2            29             1  0.011    NA 0.264  1 0.607
 #> 
 #> $Item_26
 #>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 0.009 0.018 0.219  1  0.64
-#> CSIBTEST      group2            29             1 0.019    NA 3.558  2 0.169
+#> SIBTEST       group2            29             1 0.002 0.018 0.008  1 0.928
+#> CSIBTEST      group2            29             1 0.001    NA 0.008  2 0.996
 #> 
 #> $Item_27
-#>          focal_group n_matched_set n_suspect_set  beta    SE   X2 df     p
-#> SIBTEST       group2            29             1 0.018 0.021 0.73  1 0.393
-#> CSIBTEST      group2            29             1 0.018    NA 0.73  1 0.393
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group2            29             1 0.010 0.021 0.198  1 0.656
+#> CSIBTEST      group2            29             1 0.028    NA 1.982  2 0.371
 #> 
 #> $Item_28
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.002 0.019 0.015  1 0.903
-#> CSIBTEST      group2            29             1  0.000    NA 0.017  2 0.991
+#>          focal_group n_matched_set n_suspect_set   beta   SE    X2 df     p
+#> SIBTEST       group2            29             1 -0.044 0.02 4.763  1 0.029
+#> CSIBTEST      group2            29             1  0.044   NA 4.763  1 0.029
 #> 
 #> $Item_29
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df    p
-#> SIBTEST       group2            29             1 -0.010 0.021 0.206  1 0.65
-#> CSIBTEST      group2            29             1  0.029    NA 1.883  2 0.39
+#>          focal_group n_matched_set n_suspect_set   beta    SE   X2 df     p
+#> SIBTEST       group2            29             1 -0.045 0.021 4.63  1 0.031
+#> CSIBTEST      group2            29             1  0.045    NA 4.63  1 0.031
 #> 
 #> $Item_30
-#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
-#> SIBTEST       group2            29             1 0.012 0.02 0.348  1 0.555
-#> CSIBTEST      group2            29             1 0.012   NA 0.402  2 0.818
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST       group2            29             1 -0.032 0.021 2.494  1 0.114
+#> CSIBTEST      group2            29             1  0.032    NA 2.494  1 0.114
 #> 
 
 # post-hoc pairwise comparison for all groups
@@ -1075,457 +1075,457 @@ SIBTEST(dat, group, suspect_set = 1:ncol(dat), DIF=TRUE, pairwise = TRUE)
 #> $group1_group2
 #> $group1_group2$Item_1
 #>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
-#> SIBTEST       group2            29             1 0.023 0.02 1.399  1 0.237
-#> CSIBTEST      group2            29             1 0.027   NA  1.95  2 0.377
+#> SIBTEST       group2            29             1 0.011 0.02 0.308  1 0.579
+#> CSIBTEST      group2            29             1 0.007   NA 0.385  2 0.825
 #> 
 #> $group1_group2$Item_2
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.045 0.021 4.628  1 0.031
-#> CSIBTEST      group2            29             1  0.041    NA 4.639  2 0.098
+#> SIBTEST       group2            29             1 -0.004 0.021 0.035  1 0.851
+#> CSIBTEST      group2            29             1  0.026    NA   1.7  2 0.427
 #> 
 #> $group1_group2$Item_3
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df    p
-#> SIBTEST       group2            29             1 0.003 0.021 0.027  1 0.87
-#> CSIBTEST      group2            29             1 0.003    NA 0.027  1 0.87
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group2            29             1 0.007 0.021 0.101  1  0.75
+#> CSIBTEST      group2            29             1 0.039    NA 3.451  2 0.178
 #> 
 #> $group1_group2$Item_4
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.002 0.015 0.018  1 0.894
-#> CSIBTEST      group2            29             1  0.015    NA 1.744  2 0.418
+#> SIBTEST       group2            29             1 -0.026 0.015 2.916  1 0.088
+#> CSIBTEST      group2            29             1  0.032    NA  4.27  2 0.118
 #> 
 #> $group1_group2$Item_5
-#>          focal_group n_matched_set n_suspect_set beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 0.03 0.021 1.979  1 0.159
-#> CSIBTEST      group2            29             1 0.03    NA 1.979  1 0.159
+#>          focal_group n_matched_set n_suspect_set  beta    SE     X2 df     p
+#> SIBTEST       group2            29             1 0.068 0.021 10.371  1 0.001
+#> CSIBTEST      group2            29             1 0.068    NA 10.371  1 0.001
 #> 
 #> $group1_group2$Item_6
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.002 0.021 0.005  1 0.942
-#> CSIBTEST      group2            29             1  0.003    NA 0.029  2 0.986
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group2            29             1 0.012 0.021 0.324  1 0.569
+#> CSIBTEST      group2            29             1 0.017    NA   0.8  2  0.67
 #> 
 #> $group1_group2$Item_7
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.005 0.021  0.06  1 0.807
-#> CSIBTEST      group2            29             1  0.012    NA 0.342  2 0.843
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group2            29             1 0.021 0.021 1.001  1 0.317
+#> CSIBTEST      group2            29             1 0.021    NA 1.001  1 0.317
 #> 
 #> $group1_group2$Item_8
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df    p
-#> SIBTEST       group2            29             1 -0.002 0.021  0.01  1 0.92
-#> CSIBTEST      group2            29             1  0.019    NA 1.123  2 0.57
+#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
+#> SIBTEST       group2            29             1 0.011 0.02 0.298  1 0.585
+#> CSIBTEST      group2            29             1 0.032   NA 3.733  2 0.155
 #> 
 #> $group1_group2$Item_9
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df    p
-#> SIBTEST       group2            29             1 0.045 0.021 4.696  1 0.03
-#> CSIBTEST      group2            29             1 0.035    NA  4.82  2 0.09
+#>          focal_group n_matched_set n_suspect_set   beta   SE    X2 df     p
+#> SIBTEST       group2            29             1 -0.001 0.02 0.005  1 0.946
+#> CSIBTEST      group2            29             1  0.001   NA 0.006  2 0.997
 #> 
 #> $group1_group2$Item_10
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.007 0.021 0.121  1 0.728
-#> CSIBTEST      group2            29             1  0.036    NA 3.296  2 0.192
+#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
+#> SIBTEST       group2            29             1 0.008 0.02 0.148  1   0.7
+#> CSIBTEST      group2            29             1 0.003   NA 0.195  2 0.907
 #> 
 #> $group1_group2$Item_11
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df    p
-#> SIBTEST       group2            29             1 -0.017 0.021 0.624  1 0.43
-#> CSIBTEST      group2            29             1  0.017    NA 0.624  1 0.43
+#> SIBTEST       group2            29             1 -0.039 0.021 3.532  1 0.06
+#> CSIBTEST      group2            29             1  0.039    NA 3.532  1 0.06
 #> 
 #> $group1_group2$Item_12
-#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
-#> SIBTEST       group2            29             1 0.026 0.02 1.733  1 0.188
-#> CSIBTEST      group2            29             1 0.037   NA 3.391  2 0.183
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group2            29             1 0.031 0.019 2.565  1 0.109
+#> CSIBTEST      group2            29             1 0.031    NA 2.565  1 0.109
 #> 
 #> $group1_group2$Item_13
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.002 0.021 0.009  1 0.925
-#> CSIBTEST      group2            29             1  0.019    NA 1.139  2 0.566
+#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
+#> SIBTEST       group2            29             1 0.034 0.02  2.95  1 0.086
+#> CSIBTEST      group2            29             1 0.035   NA 3.376  2 0.185
 #> 
 #> $group1_group2$Item_14
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.001 0.022 0.001  1 0.973
-#> CSIBTEST      group2            29             1  0.022    NA 1.108  2 0.575
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group2            29             1 0.008 0.022 0.126  1 0.722
+#> CSIBTEST      group2            29             1 0.029    NA 2.304  2 0.316
 #> 
 #> $group1_group2$Item_15
 #>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
-#> SIBTEST       group2            29             1 0.012 0.02 0.357  1  0.55
-#> CSIBTEST      group2            29             1 0.010   NA 0.358  2 0.836
+#> SIBTEST       group2            29             1 0.028 0.02 1.887  1 0.169
+#> CSIBTEST      group2            29             1 0.045   NA  6.66  2 0.036
 #> 
 #> $group1_group2$Item_16
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.005 0.022 0.064  1 0.801
-#> CSIBTEST      group2            29             1  0.016    NA 0.547  2 0.761
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group2            29             1 -0.02 0.021 0.909  1 0.341
+#> CSIBTEST      group2            29             1  0.02    NA 0.909  1 0.341
 #> 
 #> $group1_group2$Item_17
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 0.002 0.021 0.011  1 0.916
-#> CSIBTEST      group2            29             1 0.003    NA 0.025  2 0.987
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST       group2            29             1 -0.017 0.021 0.683  1 0.409
+#> CSIBTEST      group2            29             1  0.015    NA 0.688  2 0.709
 #> 
 #> $group1_group2$Item_18
 #>          focal_group n_matched_set n_suspect_set   beta   SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.059 0.02 8.584  1 0.003
-#> CSIBTEST      group2            29             1  0.059   NA 8.584  1 0.003
+#> SIBTEST       group2            29             1 -0.025 0.02 1.635  1 0.201
+#> CSIBTEST      group2            29             1  0.031   NA 2.382  2 0.304
 #> 
 #> $group1_group2$Item_19
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.01 0.021 0.248  1 0.619
-#> CSIBTEST      group2            29             1  0.02    NA 1.031  2 0.597
+#>          focal_group n_matched_set n_suspect_set   beta   SE    X2 df     p
+#> SIBTEST       group2            29             1 -0.019 0.02 0.881  1 0.348
+#> CSIBTEST      group2            29             1  0.019   NA 0.881  1 0.348
 #> 
 #> $group1_group2$Item_20
 #>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 0.018 0.017 1.224  1 0.268
-#> CSIBTEST      group2            29             1 0.018    NA 1.224  1 0.268
+#> SIBTEST       group2            29             1 0.002 0.017  0.01  1 0.922
+#> CSIBTEST      group2            29             1 0.014    NA 1.094  2 0.579
 #> 
 #> $group1_group2$Item_21
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 0.012 0.021 0.338  1 0.561
-#> CSIBTEST      group2            29             1 0.030    NA  2.06  2 0.357
+#>          focal_group n_matched_set n_suspect_set beta    SE    X2 df     p
+#> SIBTEST       group2            29             1 0.02 0.021 0.892  1 0.345
+#> CSIBTEST      group2            29             1 0.02    NA 0.892  1 0.345
 #> 
 #> $group1_group2$Item_22
 #>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 0.008 0.021 0.141  1 0.707
-#> CSIBTEST      group2            29             1 0.008    NA 0.171  2 0.918
+#> SIBTEST       group2            29             1 0.023 0.021 1.228  1 0.268
+#> CSIBTEST      group2            29             1 0.037    NA 3.035  2 0.219
 #> 
 #> $group1_group2$Item_23
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.007 0.021 0.126  1 0.723
-#> CSIBTEST      group2            29             1  0.031    NA 2.224  2 0.329
+#> SIBTEST       group2            29             1 -0.012 0.021 0.327  1 0.567
+#> CSIBTEST      group2            29             1  0.038    NA 5.615  2  0.06
 #> 
 #> $group1_group2$Item_24
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 0.007 0.022 0.105  1 0.746
-#> CSIBTEST      group2            29             1 0.012    NA 0.578  2 0.749
+#>          focal_group n_matched_set n_suspect_set beta    SE    X2 df     p
+#> SIBTEST       group2            29             1 0.03 0.021 1.929  1 0.165
+#> CSIBTEST      group2            29             1 0.03    NA 1.929  1 0.165
 #> 
 #> $group1_group2$Item_25
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.026 0.021 1.468  1 0.226
-#> CSIBTEST      group2            29             1  0.026    NA 1.468  1 0.226
+#> SIBTEST       group2            29             1 -0.011 0.021 0.264  1 0.607
+#> CSIBTEST      group2            29             1  0.011    NA 0.264  1 0.607
 #> 
 #> $group1_group2$Item_26
 #>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 0.009 0.018 0.219  1  0.64
-#> CSIBTEST      group2            29             1 0.019    NA 3.558  2 0.169
+#> SIBTEST       group2            29             1 0.002 0.018 0.008  1 0.928
+#> CSIBTEST      group2            29             1 0.001    NA 0.008  2 0.996
 #> 
 #> $group1_group2$Item_27
-#>          focal_group n_matched_set n_suspect_set  beta    SE   X2 df     p
-#> SIBTEST       group2            29             1 0.018 0.021 0.73  1 0.393
-#> CSIBTEST      group2            29             1 0.018    NA 0.73  1 0.393
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group2            29             1 0.010 0.021 0.198  1 0.656
+#> CSIBTEST      group2            29             1 0.028    NA 1.982  2 0.371
 #> 
 #> $group1_group2$Item_28
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 -0.002 0.019 0.015  1 0.903
-#> CSIBTEST      group2            29             1  0.000    NA 0.017  2 0.991
+#>          focal_group n_matched_set n_suspect_set   beta   SE    X2 df     p
+#> SIBTEST       group2            29             1 -0.044 0.02 4.763  1 0.029
+#> CSIBTEST      group2            29             1  0.044   NA 4.763  1 0.029
 #> 
 #> $group1_group2$Item_29
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df    p
-#> SIBTEST       group2            29             1 -0.010 0.021 0.206  1 0.65
-#> CSIBTEST      group2            29             1  0.029    NA 1.883  2 0.39
+#>          focal_group n_matched_set n_suspect_set   beta    SE   X2 df     p
+#> SIBTEST       group2            29             1 -0.045 0.021 4.63  1 0.031
+#> CSIBTEST      group2            29             1  0.045    NA 4.63  1 0.031
 #> 
 #> $group1_group2$Item_30
-#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
-#> SIBTEST       group2            29             1 0.012 0.02 0.348  1 0.555
-#> CSIBTEST      group2            29             1 0.012   NA 0.402  2 0.818
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST       group2            29             1 -0.032 0.021 2.494  1 0.114
+#> CSIBTEST      group2            29             1  0.032    NA 2.494  1 0.114
 #> 
 #> 
 #> $group1_group3
 #> $group1_group3$Item_1
 #>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
-#> SIBTEST       group3            29             1 0.002 0.02 0.006  1 0.937
-#> CSIBTEST      group3            29             1 0.032   NA 4.561  2 0.102
+#> SIBTEST       group3            29             1 0.019 0.02 0.978  1 0.323
+#> CSIBTEST      group3            29             1 0.019   NA 0.978  1 0.323
 #> 
 #> $group1_group3$Item_2
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.022 0.021 1.079  1 0.299
-#> CSIBTEST      group3            29             1  0.024    NA 1.265  2 0.531
+#> SIBTEST       group3            29             1 -0.025 0.021 1.389  1 0.239
+#> CSIBTEST      group3            29             1  0.024    NA 1.438  2 0.487
 #> 
 #> $group1_group3$Item_3
 #>          focal_group n_matched_set n_suspect_set   beta   SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.003 0.02 0.021  1 0.886
-#> CSIBTEST      group3            29             1  0.009   NA  0.21  2   0.9
+#> SIBTEST       group3            29             1 -0.014 0.02 0.449  1 0.503
+#> CSIBTEST      group3            29             1  0.007   NA 1.244  2 0.537
 #> 
 #> $group1_group3$Item_4
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.003 0.016 0.043  1 0.836
-#> CSIBTEST      group3            29             1  0.004    NA 0.079  2 0.961
+#> SIBTEST       group3            29             1 -0.029 0.018 2.573  1 0.109
+#> CSIBTEST      group3            29             1  0.029    NA 2.573  1 0.109
 #> 
 #> $group1_group3$Item_5
 #>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 0.019 0.021 0.757  1 0.384
-#> CSIBTEST      group3            29             1 0.033    NA  2.45  2 0.294
+#> SIBTEST       group3            29             1 0.009 0.021 0.205  1 0.651
+#> CSIBTEST      group3            29             1 0.021    NA  1.75  2 0.417
 #> 
 #> $group1_group3$Item_6
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.006 0.021 0.079  1 0.779
-#> CSIBTEST      group3            29             1  0.017    NA 0.819  2 0.664
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 0.009 0.021 0.189  1 0.664
+#> CSIBTEST      group3            29             1 0.022    NA 1.652  2 0.438
 #> 
 #> $group1_group3$Item_7
 #>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 0.016 0.021 0.589  1 0.443
-#> CSIBTEST      group3            29             1 0.016    NA 0.589  1 0.443
+#> SIBTEST       group3            29             1 0.026 0.021 1.582  1 0.208
+#> CSIBTEST      group3            29             1 0.026    NA 1.582  1 0.208
 #> 
 #> $group1_group3$Item_8
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 0.007 0.021 0.103  1 0.748
-#> CSIBTEST      group3            29             1 0.010    NA  0.26  2 0.878
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 -0.017 0.021 0.691  1 0.406
+#> CSIBTEST      group3            29             1  0.018    NA 0.839  2 0.657
 #> 
 #> $group1_group3$Item_9
 #>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 0.002 0.021 0.013  1 0.911
-#> CSIBTEST      group3            29             1 0.032    NA   2.8  2 0.247
+#> SIBTEST       group3            29             1 0.017 0.021 0.664  1 0.415
+#> CSIBTEST      group3            29             1 0.039    NA 3.468  2 0.177
 #> 
 #> $group1_group3$Item_10
-#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
-#> SIBTEST       group3            29             1 0.002 0.02  0.01  1 0.919
-#> CSIBTEST      group3            29             1 0.015   NA 0.974  2 0.615
+#>          focal_group n_matched_set n_suspect_set   beta   SE    X2 df     p
+#> SIBTEST       group3            29             1 -0.007 0.02  0.12  1 0.729
+#> CSIBTEST      group3            29             1  0.037   NA 4.735  2 0.094
 #> 
 #> $group1_group3$Item_11
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.014 0.021 0.447  1 0.504
-#> CSIBTEST      group3            29             1  0.014    NA 1.612  2 0.447
+#> SIBTEST       group3            29             1 -0.001 0.021 0.003  1 0.954
+#> CSIBTEST      group3            29             1  0.005    NA 0.235  2 0.889
 #> 
 #> $group1_group3$Item_12
-#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
-#> SIBTEST       group3            29             1 0.024 0.02 1.397  1 0.237
-#> CSIBTEST      group3            29             1 0.023   NA 1.453  2 0.484
+#>          focal_group n_matched_set n_suspect_set   beta   SE    X2 df     p
+#> SIBTEST       group3            29             1 -0.001 0.02 0.003  1 0.957
+#> CSIBTEST      group3            29             1  0.011   NA 0.491  2 0.782
 #> 
 #> $group1_group3$Item_13
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.006 0.021 0.092  1 0.762
-#> CSIBTEST      group3            29             1  0.000    NA 0.126  2 0.939
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 0.015 0.021   0.5  1  0.48
+#> CSIBTEST      group3            29             1 0.007    NA 1.778  2 0.411
 #> 
 #> $group1_group3$Item_14
 #>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 0.004 0.021 0.032  1 0.859
-#> CSIBTEST      group3            29             1 0.032    NA 2.534  2 0.282
+#> SIBTEST       group3            29             1 0.001 0.022 0.001  1 0.978
+#> CSIBTEST      group3            29             1 0.009    NA 0.183  2 0.913
 #> 
 #> $group1_group3$Item_15
 #>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
-#> SIBTEST       group3            29             1 0.023 0.02 1.367  1 0.242
-#> CSIBTEST      group3            29             1 0.040   NA 5.532  2 0.063
+#> SIBTEST       group3            29             1 0.029 0.02 1.951  1 0.162
+#> CSIBTEST      group3            29             1 0.033   NA 2.576  2 0.276
 #> 
 #> $group1_group3$Item_16
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.034 0.021 2.489  1 0.115
-#> CSIBTEST      group3            29             1  0.034    NA 2.489  1 0.115
+#> SIBTEST       group3            29             1 -0.022 0.021 1.066  1 0.302
+#> CSIBTEST      group3            29             1  0.024    NA 1.418  2 0.492
 #> 
 #> $group1_group3$Item_17
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 0.000 0.021     0  1 0.985
-#> CSIBTEST      group3            29             1 0.007    NA 0.141  2 0.932
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 -0.009 0.021 0.167  1 0.683
+#> CSIBTEST      group3            29             1  0.016    NA 1.098  2 0.578
 #> 
 #> $group1_group3$Item_18
 #>          focal_group n_matched_set n_suspect_set   beta   SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.022 0.02 1.216  1  0.27
-#> CSIBTEST      group3            29             1  0.001   NA  2.58  2 0.275
+#> SIBTEST       group3            29             1 -0.030 0.02 2.245  1 0.134
+#> CSIBTEST      group3            29             1  0.037   NA 3.379  2 0.185
 #> 
 #> $group1_group3$Item_19
-#>          focal_group n_matched_set n_suspect_set   beta   SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.025 0.02 1.525  1 0.217
-#> CSIBTEST      group3            29             1  0.010   NA 1.879  2 0.391
+#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
+#> SIBTEST       group3            29             1 0.024 0.02 1.517  1 0.218
+#> CSIBTEST      group3            29             1 0.024   NA 1.517  1 0.218
 #> 
 #> $group1_group3$Item_20
 #>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 0.003 0.015 0.034  1 0.854
-#> CSIBTEST      group3            29             1 0.014    NA 1.113  2 0.573
+#> SIBTEST       group3            29             1 0.029 0.016 3.309  1 0.069
+#> CSIBTEST      group3            29             1 0.029    NA 3.309  1 0.069
 #> 
 #> $group1_group3$Item_21
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 0.031 0.021 2.216  1 0.137
-#> CSIBTEST      group3            29             1 0.031    NA 2.216  1 0.137
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 -0.017 0.021 0.615  1 0.433
+#> CSIBTEST      group3            29             1  0.020    NA  0.91  2 0.634
 #> 
 #> $group1_group3$Item_22
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.018 0.021 0.676  1 0.411
-#> CSIBTEST      group3            29             1  0.018    NA 0.676  1 0.411
+#> SIBTEST       group3            29             1 -0.012 0.021 0.329  1 0.566
+#> CSIBTEST      group3            29             1  0.015    NA 1.466  2  0.48
 #> 
 #> $group1_group3$Item_23
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.019 0.021 0.823  1 0.364
-#> CSIBTEST      group3            29             1  0.019    NA 0.823  1 0.364
+#> SIBTEST       group3            29             1 -0.032 0.021 2.318  1 0.128
+#> CSIBTEST      group3            29             1  0.032    NA 2.318  1 0.128
 #> 
 #> $group1_group3$Item_24
 #>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 0.018 0.021  0.75  1 0.386
-#> CSIBTEST      group3            29             1 0.026    NA 1.727  2 0.422
+#> SIBTEST       group3            29             1 0.038 0.021 3.233  1 0.072
+#> CSIBTEST      group3            29             1 0.038    NA 3.233  1 0.072
 #> 
 #> $group1_group3$Item_25
 #>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 0.013 0.021 0.392  1 0.532
-#> CSIBTEST      group3            29             1 0.018    NA 0.746  2 0.689
+#> SIBTEST       group3            29             1 0.001 0.021 0.002  1 0.966
+#> CSIBTEST      group3            29             1 0.004    NA 0.065  2 0.968
 #> 
 #> $group1_group3$Item_26
 #>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 0.010 0.018 0.304  1 0.581
-#> CSIBTEST      group3            29             1 0.005    NA 0.325  2  0.85
+#> SIBTEST       group3            29             1 0.007 0.018 0.142  1 0.707
+#> CSIBTEST      group3            29             1 0.003    NA 0.142  2 0.932
 #> 
 #> $group1_group3$Item_27
 #>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 0.017 0.021 0.649  1 0.421
-#> CSIBTEST      group3            29             1 0.025    NA 1.722  2 0.423
+#> SIBTEST       group3            29             1 0.020 0.021 0.895  1 0.344
+#> CSIBTEST      group3            29             1 0.013    NA 1.058  2 0.589
 #> 
 #> $group1_group3$Item_28
-#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
-#> SIBTEST       group3            29             1 0.001 0.02 0.003  1 0.954
-#> CSIBTEST      group3            29             1 0.009   NA 0.349  2  0.84
+#>          focal_group n_matched_set n_suspect_set   beta   SE    X2 df     p
+#> SIBTEST       group3            29             1 -0.011 0.02 0.307  1  0.58
+#> CSIBTEST      group3            29             1  0.013   NA 0.493  2 0.781
 #> 
 #> $group1_group3$Item_29
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.028 0.021 1.764  1 0.184
-#> CSIBTEST      group3            29             1  0.028    NA 1.764  1 0.184
+#> SIBTEST       group3            29             1 -0.017 0.021 0.666  1 0.414
+#> CSIBTEST      group3            29             1  0.026    NA 1.698  2 0.428
 #> 
 #> $group1_group3$Item_30
 #>          focal_group n_matched_set n_suspect_set   beta   SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.011 0.02 0.316  1 0.574
-#> CSIBTEST      group3            29             1  0.025   NA 1.705  2 0.426
+#> SIBTEST       group3            29             1 -0.005 0.02 0.052  1 0.819
+#> CSIBTEST      group3            29             1  0.013   NA 0.828  2 0.661
 #> 
 #> 
 #> $group2_group3
 #> $group2_group3$Item_1
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.020 0.019 1.056  1 0.304
-#> CSIBTEST      group3            29             1  0.003    NA 1.628  2 0.443
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 0.008 0.019 0.199  1 0.656
+#> CSIBTEST      group3            29             1 0.004    NA 0.471  2  0.79
 #> 
 #> $group2_group3$Item_2
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 0.023 0.021 1.233  1 0.267
-#> CSIBTEST      group3            29             1 0.023    NA 1.233  1 0.267
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 -0.020 0.021 0.864  1 0.353
+#> CSIBTEST      group3            29             1  0.019    NA 0.908  2 0.635
 #> 
 #> $group2_group3$Item_3
-#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
-#> SIBTEST       group3            29             1 0.000 0.02     0  1 0.993
-#> CSIBTEST      group3            29             1 0.003   NA 0.122  2 0.941
+#>          focal_group n_matched_set n_suspect_set   beta   SE    X2 df     p
+#> SIBTEST       group3            29             1 -0.015 0.02 0.512  1 0.474
+#> CSIBTEST      group3            29             1  0.015   NA 0.512  1 0.474
 #> 
 #> $group2_group3$Item_4
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 0.005 0.015  0.12  1 0.729
-#> CSIBTEST      group3            29             1 0.001    NA 0.339  2 0.844
+#>          focal_group n_matched_set n_suspect_set beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 0.01 0.018 0.287  1 0.592
+#> CSIBTEST      group3            29             1 0.01    NA 0.287  1 0.592
 #> 
 #> $group2_group3$Item_5
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.01 0.021  0.23  1 0.631
-#> CSIBTEST      group3            29             1  0.00    NA 0.241  2 0.886
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 -0.057 0.021 7.632  1 0.006
+#> CSIBTEST      group3            29             1  0.057    NA 7.632  1 0.006
 #> 
 #> $group2_group3$Item_6
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.006 0.021 0.078  1 0.779
-#> CSIBTEST      group3            29             1  0.006    NA 0.078  1 0.779
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 0.003 0.021 0.018  1 0.893
+#> CSIBTEST      group3            29             1 0.032    NA 2.461  2 0.292
 #> 
 #> $group2_group3$Item_7
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 0.019 0.021 0.791  1 0.374
-#> CSIBTEST      group3            29             1 0.019    NA 0.791  1 0.374
+#>          focal_group n_matched_set n_suspect_set  beta   SE  X2 df     p
+#> SIBTEST       group3            29             1 0.006 0.02 0.1  1 0.752
+#> CSIBTEST      group3            29             1 0.006   NA 0.1  1 0.752
 #> 
 #> $group2_group3$Item_8
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 0.007 0.021 0.102  1  0.75
-#> CSIBTEST      group3            29             1 0.013    NA  0.84  2 0.657
+#>          focal_group n_matched_set n_suspect_set   beta   SE    X2 df     p
+#> SIBTEST       group3            29             1 -0.028 0.02 1.918  1 0.166
+#> CSIBTEST      group3            29             1  0.028   NA 1.918  1 0.166
 #> 
 #> $group2_group3$Item_9
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.045 0.021 4.764  1 0.029
-#> CSIBTEST      group3            29             1  0.045    NA 4.764  1 0.029
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 0.021 0.021 1.086  1 0.297
+#> CSIBTEST      group3            29             1 0.042    NA 4.123  2 0.127
 #> 
 #> $group2_group3$Item_10
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 0.008 0.021 0.139  1 0.709
-#> CSIBTEST      group3            29             1 0.014    NA 0.468  2 0.791
+#>          focal_group n_matched_set n_suspect_set   beta   SE    X2 df     p
+#> SIBTEST       group3            29             1 -0.014 0.02 0.485  1 0.486
+#> CSIBTEST      group3            29             1  0.001   NA   0.9  2 0.638
 #> 
 #> $group2_group3$Item_11
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.001 0.021 0.001  1 0.978
-#> CSIBTEST      group3            29             1  0.017    NA 0.866  2 0.648
+#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
+#> SIBTEST       group3            29             1 0.032 0.02 2.452  1 0.117
+#> CSIBTEST      group3            29             1 0.032   NA 2.452  1 0.117
 #> 
 #> $group2_group3$Item_12
-#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
-#> SIBTEST       group3            29             1 0.000 0.02     0  1 0.991
-#> CSIBTEST      group3            29             1 0.002   NA 0.007  2 0.996
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 -0.03 0.019 2.384  1 0.123
+#> CSIBTEST      group3            29             1  0.03    NA 2.384  1 0.123
 #> 
 #> $group2_group3$Item_13
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 0.002 0.021 0.014  1 0.907
-#> CSIBTEST      group3            29             1 0.008    NA 0.204  2 0.903
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 -0.021 0.021 1.026  1 0.311
+#> CSIBTEST      group3            29             1  0.014    NA 1.039  2 0.595
 #> 
 #> $group2_group3$Item_14
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 0.005 0.021 0.051  1 0.822
-#> CSIBTEST      group3            29             1 0.011    NA 1.915  2 0.384
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 -0.009 0.021 0.187  1 0.665
+#> CSIBTEST      group3            29             1  0.036    NA 3.447  2 0.178
 #> 
 #> $group2_group3$Item_15
 #>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
-#> SIBTEST       group3            29             1 0.011 0.02 0.335  1 0.563
-#> CSIBTEST      group3            29             1 0.049   NA 6.682  2 0.035
+#> SIBTEST       group3            29             1 0.003 0.02 0.021  1 0.884
+#> CSIBTEST      group3            29             1 0.015   NA 0.535  2 0.765
 #> 
 #> $group2_group3$Item_16
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.031 0.021 2.131  1 0.144
-#> CSIBTEST      group3            29             1  0.029    NA 2.194  2 0.334
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 0.000 0.021     0  1 0.997
+#> CSIBTEST      group3            29             1 0.028    NA 1.875  2 0.392
 #> 
 #> $group2_group3$Item_17
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.004 0.021 0.029  1 0.864
-#> CSIBTEST      group3            29             1  0.001    NA  0.03  2 0.985
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 0.007 0.021 0.109  1 0.741
+#> CSIBTEST      group3            29             1 0.042    NA 4.255  2 0.119
 #> 
 #> $group2_group3$Item_18
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 0.038 0.021 3.351  1 0.067
-#> CSIBTEST      group3            29             1 0.038    NA 3.351  1 0.067
+#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
+#> SIBTEST       group3            29             1 0.001 0.02 0.001  1  0.97
+#> CSIBTEST      group3            29             1 0.011   NA 0.828  2 0.661
 #> 
 #> $group2_group3$Item_19
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.021 0.021  1.06  1 0.303
-#> CSIBTEST      group3            29             1  0.006    NA 3.523  2 0.172
+#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
+#> SIBTEST       group3            29             1 0.044 0.02 4.833  1 0.028
+#> CSIBTEST      group3            29             1 0.044   NA 4.833  1 0.028
 #> 
 #> $group2_group3$Item_20
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.017 0.017 0.992  1 0.319
-#> CSIBTEST      group3            29             1  0.017    NA 0.992  1 0.319
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 0.034 0.018 3.582  1 0.058
+#> CSIBTEST      group3            29             1 0.033    NA 3.611  2 0.164
 #> 
 #> $group2_group3$Item_21
-#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 0.016 0.021 0.578  1 0.447
-#> CSIBTEST      group3            29             1 0.034    NA 4.188  2 0.123
+#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 -0.038 0.021 3.201  1 0.074
+#> CSIBTEST      group3            29             1  0.038    NA 3.201  1 0.074
 #> 
 #> $group2_group3$Item_22
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.033 0.021 2.372  1 0.124
-#> CSIBTEST      group3            29             1  0.033    NA 2.372  1 0.124
+#> SIBTEST       group3            29             1 -0.038 0.021 3.343  1 0.067
+#> CSIBTEST      group3            29             1  0.038    NA 3.343  1 0.067
 #> 
 #> $group2_group3$Item_23
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.009 0.021 0.178  1 0.673
-#> CSIBTEST      group3            29             1  0.024    NA 1.949  2 0.377
+#> SIBTEST       group3            29             1 -0.019 0.021 0.838  1  0.36
+#> CSIBTEST      group3            29             1  0.016    NA 0.983  2 0.612
 #> 
 #> $group2_group3$Item_24
 #>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 0.008 0.022 0.151  1 0.698
-#> CSIBTEST      group3            29             1 0.018    NA 0.683  2 0.711
+#> SIBTEST       group3            29             1 0.016 0.021 0.552  1 0.457
+#> CSIBTEST      group3            29             1 0.006    NA 0.951  2 0.622
 #> 
 #> $group2_group3$Item_25
-#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
-#> SIBTEST       group3            29             1 0.043 0.02 4.495  1 0.034
-#> CSIBTEST      group3            29             1 0.043   NA 4.495  1 0.034
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 0.012 0.021 0.322  1  0.57
+#> CSIBTEST      group3            29             1 0.001    NA 0.655  2 0.721
 #> 
 #> $group2_group3$Item_26
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.003 0.019 0.025  1 0.875
-#> CSIBTEST      group3            29             1  0.023    NA  3.11  2 0.211
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 0.002 0.018 0.015  1 0.903
+#> CSIBTEST      group3            29             1 0.003    NA 0.033  2 0.984
 #> 
 #> $group2_group3$Item_27
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.002 0.021 0.007  1 0.933
-#> CSIBTEST      group3            29             1  0.013    NA 0.373  2  0.83
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 0.013 0.021 0.356  1 0.551
+#> CSIBTEST      group3            29             1 0.001    NA 0.527  2 0.768
 #> 
 #> $group2_group3$Item_28
-#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
-#> SIBTEST       group3            29             1 0.002 0.02 0.013  1 0.909
-#> CSIBTEST      group3            29             1 0.008   NA 0.354  2 0.838
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 0.041 0.021 3.883  1 0.049
+#> CSIBTEST      group3            29             1 0.036    NA 3.886  2 0.143
 #> 
 #> $group2_group3$Item_29
-#>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.018 0.022 0.722  1 0.395
-#> CSIBTEST      group3            29             1  0.026    NA 1.466  2 0.481
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 0.024 0.021 1.319  1 0.251
+#> CSIBTEST      group3            29             1 0.029    NA 1.853  2 0.396
 #> 
 #> $group2_group3$Item_30
-#>          focal_group n_matched_set n_suspect_set   beta   SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.029 0.02 1.973  1  0.16
-#> CSIBTEST      group3            29             1  0.032   NA 2.615  2 0.271
+#>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
+#> SIBTEST       group3            29             1 0.023 0.021 1.163  1 0.281
+#> CSIBTEST      group3            29             1 0.023    NA 1.163  1 0.281
 #> 
 #> 
 
@@ -1537,68 +1537,68 @@ dat <- rbind(dat1, dat2, dat3)
 
 SIBTEST(dat, group, suspect_set = 16)
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1  0.008 -0.034 4.642  2 0.098
-#> GCSIBTEST            29             1  0.059  0.034 8.205         
+#> GSIBTEST             29             1  0.020 -0.021 3.992  2 0.136
+#> GCSIBTEST            29             1  0.034  0.023 2.861         
 SIBTEST(dat, group, suspect_set = 16, randomize=TRUE)
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1  0.008 -0.034 4.642  2 0.098
-#> GCSIBTEST            29             1  0.059  0.034 8.205    0.125
+#> GSIBTEST             29             1  0.020 -0.021 3.992  2 0.136
+#> GCSIBTEST            29             1  0.034  0.023 2.861    0.418
 
 SIBTEST(dat, group, suspect_set = 19)
 #>           n_matched_set n_suspect_set beta_1 beta_2     X2 df p
-#> GSIBTEST             29             1 -0.136 -0.025 52.967  2 0
-#> GCSIBTEST            29             1  0.130  0.009 61.401     
+#> GSIBTEST             29             1 -0.156  0.025 95.455  2 0
+#> GCSIBTEST            29             1  0.156  0.025 69.042     
 SIBTEST(dat, group, suspect_set = 19, randomize=TRUE)
 #>           n_matched_set n_suspect_set beta_1 beta_2     X2 df p
-#> GSIBTEST             29             1 -0.136 -0.025 52.967  2 0
-#> GCSIBTEST            29             1  0.130  0.009 61.401    0
+#> GSIBTEST             29             1 -0.156  0.025 95.455  2 0
+#> GCSIBTEST            29             1  0.156  0.025 69.042    0
 
 SIBTEST(dat, group, suspect_set = c(16, 19), DIF=TRUE)
 #> $Item_16
 #>           n_matched_set n_suspect_set beta_1 beta_2    X2 df     p
-#> GSIBTEST             29             1  0.008 -0.034 4.642  2 0.098
-#> GCSIBTEST            29             1  0.059  0.034 8.205         
+#> GSIBTEST             29             1  0.020 -0.021 3.992  2 0.136
+#> GCSIBTEST            29             1  0.034  0.023 2.861         
 #> 
 #> $Item_19
 #>           n_matched_set n_suspect_set beta_1 beta_2     X2 df p
-#> GSIBTEST             29             1 -0.136 -0.025 52.967  2 0
-#> GCSIBTEST            29             1  0.130  0.009 61.401     
+#> GSIBTEST             29             1 -0.156  0.025 95.455  2 0
+#> GCSIBTEST            29             1  0.156  0.025 69.042     
 #> 
 SIBTEST(dat, group, suspect_set = c(16, 19), DIF=TRUE, pairwise=TRUE)
 #> $group1_group2
 #> $group1_group2$Item_16
 #>          focal_group n_matched_set n_suspect_set  beta    SE    X2 df     p
-#> SIBTEST       group2            29             1 0.008 0.021 0.154  1 0.695
-#> CSIBTEST      group2            29             1 0.057    NA 9.536  2 0.008
+#> SIBTEST       group2            29             1 0.021 0.021 1.002  1 0.317
+#> CSIBTEST      group2            29             1 0.033    NA 5.342  2 0.069
 #> 
 #> $group1_group2$Item_19
-#>          focal_group n_matched_set n_suspect_set   beta    SE     X2 df p
-#> SIBTEST       group2            29             1 -0.138 0.021 45.595  1 0
-#> CSIBTEST      group2            29             1  0.141    NA 47.776  2 0
+#>          focal_group n_matched_set n_suspect_set   beta   SE     X2 df p
+#> SIBTEST       group2            29             1 -0.156 0.02 58.184  1 0
+#> CSIBTEST      group2            29             1  0.156   NA 58.184  1 0
 #> 
 #> 
 #> $group1_group3
 #> $group1_group3$Item_16
 #>          focal_group n_matched_set n_suspect_set   beta    SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.034 0.021 2.489  1 0.115
-#> CSIBTEST      group3            29             1  0.034    NA 2.489  1 0.115
+#> SIBTEST       group3            29             1 -0.022 0.021 1.066  1 0.302
+#> CSIBTEST      group3            29             1  0.024    NA 1.418  2 0.492
 #> 
 #> $group1_group3$Item_19
-#>          focal_group n_matched_set n_suspect_set   beta   SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.025 0.02 1.525  1 0.217
-#> CSIBTEST      group3            29             1  0.010   NA 1.879  2 0.391
+#>          focal_group n_matched_set n_suspect_set  beta   SE    X2 df     p
+#> SIBTEST       group3            29             1 0.024 0.02 1.517  1 0.218
+#> CSIBTEST      group3            29             1 0.024   NA 1.517  1 0.218
 #> 
 #> 
 #> $group2_group3
 #> $group2_group3$Item_16
 #>          focal_group n_matched_set n_suspect_set   beta   SE    X2 df     p
-#> SIBTEST       group3            29             1 -0.039 0.02 3.721  1 0.054
-#> CSIBTEST      group3            29             1  0.040   NA 4.185  2 0.123
+#> SIBTEST       group3            29             1 -0.043 0.02 4.407  1 0.036
+#> CSIBTEST      group3            29             1  0.052   NA 6.585  2 0.037
 #> 
 #> $group2_group3$Item_19
 #>          focal_group n_matched_set n_suspect_set  beta   SE     X2 df p
-#> SIBTEST       group3            29             1 0.112 0.02 30.503  1 0
-#> CSIBTEST      group3            29             1 0.118   NA 37.348  2 0
+#> SIBTEST       group3            29             1 0.177 0.02 79.847  1 0
+#> CSIBTEST      group3            29             1 0.177   NA 79.847  1 0
 #> 
 #> 
 

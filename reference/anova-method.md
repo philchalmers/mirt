@@ -73,11 +73,50 @@ the likelihood of the observed data, and therefore likelihood-based
 statistics are not meaningful. Use
 [`wald`](https://philchalmers.github.io/mirt/reference/wald.md) instead.
 
+## Sampling weights
+
+With `survey.weights.type = 'sampling'` (see
+[`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md)) the
+difference between the weighted log-likelihoods does not follow a
+chi-squared distribution, and is usually too large. The reported X2 is
+therefore divided by the scaling factor \$\$c = \frac{tr(A_1^{-1} B_1) -
+tr(A_0^{-1} B_0)}{df}\$\$ where \\A\\ is the weighted information
+matrix, \\B = \sum_i w_i^2 s_i s_i'\\ is based on the case-wise scores,
+and the subscripts are for the less (1) and more (0) constrained models.
+This gives X2 the same mean as the chi-squared distribution when the
+more constrained model is correct (Rao & Scott, 1984; Satorra & Bentler,
+2001).
+
+When the weights affect some parameters more than others the scaled X2
+is also more variable than a chi-squared variable. The p-value is
+therefore based on \\X2 \cdot \nu / df\\ with \\\nu\\ degrees of
+freedom, which matches the variance as well (the second-order correction
+of Rao & Scott, 1984), where \\\nu \le df\\ is computed from the
+case-wise scores of both models. This is not done when `bounded = TRUE`.
+The values of \\c\\ and \\\nu\\ are stored in the attributes
+`'X2_scale'` and `'p_df'` of the result, and multiplying X2 by \\c\\
+gives the uncorrected value.
+
+The matrices are available when the models were fitted with `SE = TRUE`,
+and are otherwise computed by
+[`anova()`](https://rdrr.io/r/stats/anova.html), which takes longer. If
+this is not possible, or \\c\\ is not positive, then the design effect
+\\\sum w^2 / \sum w\\ is used in its place and a message is printed. The
+information criteria are not corrected.
+
 ## References
 
 Chalmers, R. P. (2012). mirt: A Multidimensional Item Response Theory
 Package for the R Environment. *Journal of Statistical Software, 48*(6),
 1-29. [doi:10.18637/jss.v048.i06](https://doi.org/10.18637/jss.v048.i06)
+
+Rao, J. N. K., & Scott, A. J. (1984). On chi-squared tests for multiway
+contingency tables with cell proportions estimated from survey data.
+*The Annals of Statistics, 12*, 46-60.
+
+Satorra, A., & Bentler, P. M. (2001). A scaled difference chi-square
+test statistic for moment structure analysis. *Psychometrika, 66*,
+507-514.
 
 ## Examples
 
@@ -146,6 +185,21 @@ anova(mod1b, mod2b)
 #>            AIC    SABIC       HQ      BIC    logLik   logPost df
 #> mod1b 5339.571 5358.620 5360.089 5393.556 -2658.786 -2659.705 NA
 #> mod2b 5348.307 5374.282 5376.286 5421.923 -2659.153 -2664.007  4
+
+# sampling weights, where X2 is corrected
+w <- rep(c(.5, 1.5), length.out = nrow(dat))
+rasch <- mirt(dat, 1, itemtype = 'Rasch', survey.weights = w,
+              survey.weights.type = 'sampling', SE = TRUE)
+twopl <- mirt(dat, 1, survey.weights = w,
+              survey.weights.type = 'sampling', SE = TRUE)
+(res <- anova(rasch, twopl))
+#>            AIC    SABIC       HQ      BIC    logLik    X2 df     p
+#> rasch 5336.767 5347.157 5347.959 5366.213 -2662.383               
+#> twopl 5333.682 5350.998 5352.334 5382.759 -2656.841 8.525  4 0.081
+attr(res, 'X2_scale') # X2 was divided by this value
+#> [1] 1.300311
+attr(res, 'p_df')     # degrees of freedom used for the p-value
+#> [1] 3.632106
 
 # }
 ```
