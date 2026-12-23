@@ -472,7 +472,12 @@ mirt(
   frequency weights, so the log-likelihood and standard errors reflect a
   sample size of `sum(survey.weights)`; to use them as sampling weights
   rescale them to sum to the number of cases (a message is printed when
-  they do not)
+  they do not).
+  [`itemfit`](https://philchalmers.github.io/mirt/reference/itemfit.md),
+  [`M2`](https://philchalmers.github.io/mirt/reference/M2.md), and
+  [`residuals()`](https://rdrr.io/r/stats/residuals.html) use the
+  weights in the same way, so with sampling weights their p-values will
+  be too small
 
 - quadpts:
 
@@ -918,7 +923,8 @@ mirt(
 
 - ...:
 
-  additional arguments to be passed
+  additional arguments to be passed. Names that are not used by the
+  estimation functions give a warning (see `warn` in `technical`)
 
 ## Value
 
@@ -2762,13 +2768,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.206  0.023  0.035  0.130  0.000  0.001 
+#>  0.204  0.023  0.039  0.106  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.097  0.017  0.034  0.030  0.000  0.000 
+#>  0.097  0.018  0.034  0.031  0.000  0.001 
 
 # }
 
