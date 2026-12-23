@@ -117,12 +117,14 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
         #     stop('M2 can not be calculated for data with missing values.', call.=FALSE)
         adj <- obj@Data$mins
         dat <- t(t(obj@Data$data) - adj)
-        N.full <- nrow(dat)
-        N <- colSums(!is.na(dat))
-        cN <- crossprod_miss(!is.na(dat), !is.na(dat))
-        p  <- colMeans(dat, na.rm = TRUE)
-        cross <- crossprod_miss(dat, dat)
-        p <- c(p, cross[lower.tri(cross)]/cN[lower.tri(cross)])
+        w <- fit_weights(obj)
+        if(is.null(w)) w <- rep(1, nrow(dat))
+        N.full <- sum(w)
+        N <- colSums(w * !is.na(dat))
+        cN <- crossprod_miss(w * !is.na(dat), !is.na(dat))
+        pbar <- colSums(w * dat, na.rm = TRUE) / N
+        cross <- crossprod_miss(w * dat, dat)
+        p <- c(pbar, cross[lower.tri(cross)]/cN[lower.tri(cross)])
         prodlist <- attr(obj@ParObjects$pars, 'prodlist')
         K <- obj@Data$K
         pars <- obj@ParObjects$pars
@@ -226,7 +228,7 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
             E2[is.na(E2)] <- 0
             E2 <- E2 + t(E2)
             diag(E2) <- E11
-            R <- cov2cor(cross/cN - outer(colMeans(dat, na.rm=TRUE), colMeans(dat, na.rm=TRUE)))
+            R <- cov2cor(cross/cN - outer(pbar, pbar))
             Kr <- cov2cor(E2 - outer(E1, E1))
             SRMSR <- sqrt( sum((R[lower.tri(R)] - Kr[lower.tri(Kr)])^2) / sum(lower.tri(R)))
             if(residmat){
@@ -299,7 +301,7 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
                 E2[is.na(E2)] <- 0
                 E2 <- E2 + t(E2)
                 diag(E2) <- E11
-                R <- cov2cor(cross/cN - outer(colMeans(dat, na.rm=TRUE), colMeans(dat, na.rm=TRUE)))
+                R <- cov2cor(cross/cN - outer(pbar, pbar))
                 Kr <- cov2cor(E2 - outer(E1, E1))
                 SRMSR <- sqrt( sum((R[lower.tri(R)] - Kr[lower.tri(Kr)])^2) / sum(lower.tri(R)))
             } else SRMSR <- NULL
@@ -338,8 +340,8 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
                     else itemloc[i]:(itemloc[i+1]-1)
                 fulldata[was_na[,i], pick] <- NA
             }
-            N <- colSums(!is.na(fulldata))[-itemloc]
-            p <- c(colMeans(fulldata[,-itemloc], na.rm=TRUE),
+            N <- colSums(w * !is.na(fulldata))[-itemloc]
+            p <- c(colSums(w * fulldata[,-itemloc], na.rm=TRUE) / N,
                    cross[lower.tri(cross)]/cN[lower.tri(cross)])
         } else {
             # M2 TODO
@@ -409,12 +411,12 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
             pr <- which(lower.tri(diag(nitems)), arr.ind=TRUE)
             O <- cbind(obsI[ , map1, drop=FALSE], obsI[ , pr[,1L], drop=FALSE] &
                            obsI[ , pr[,2L], drop=FALSE]) * 1
-            Nkl <- crossprod(O)
+            Nkl <- crossprod(w * O, O)
             Xi2 <- Xi2 * Nkl / sqrt(outer(Nstar, Nstar))
         }
         ret <- list(Xi2=Xi2, delta=delta, estpars=estpars,
                     p=sqrt(Nstar)*p, e=sqrt(Nstar)*e, SRMSR=SRMSR, N=Nstar,
-                    N.ratio=Nstar/N.full)
+                    N.ratio=Nstar/N.full, N.full=N.full)
         ret
     }
 
@@ -428,7 +430,7 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
                  call.=FALSE)
     }
     if(missing(obj)) missingMsg('obj')
-    warn_survey_weights(obj, 'M2')
+    message_fit_weights(obj, 'M2')
     if(is(obj, 'MixedClass'))
         stop('MixedClass objects are not yet supported', call.=FALSE)
     if(is(obj, 'MixtureClass'))
@@ -454,7 +456,7 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
             }
             pars[[g]]@Data <- list(data=obj@Data$data[obj@Data$group == obj@Data$groupNames[g], ],
                                    mins=obj@Data$mins, K=obj@Data$K,
-                                   fulldata=list(obj@Data$fulldata[[g]]))
+                                   fulldata=list(obj@Data$fulldata[[g]]), sw=obj@Data$sw[g])
             if(is(obj, 'MixtureClass')) pars[[g]]@Data$data <- extract.mirt(obj, 'data')
             ret[[g]] <- M2internal(pars[[g]], calcNull=FALSE, quadpts=quadpts, theta_lim=theta_lim,
                                    residmat=residmat, QMC=QMC, discrete=discrete, type=type, ...)
@@ -512,7 +514,7 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
         stop('Statistic cannot be calculated (too few degrees of freedom)',
              call.=FALSE)
     deltac <- tmp[,(qrd$rank + 1L):ncol(tmp), drop=FALSE]
-    N <- nrow(extract.mirt(obj, 'data'))
+    N <- sum(sapply(ret, function(x) x$N.full))
     C2 <- try(deltac %*% solve(t(deltac) %*% Xi2 %*% deltac) %*% t(deltac), TRUE)
     if(is(C2, 'try-error'))
         stop('Could not invert orthogonal complement matrix', call.=FALSE)
@@ -538,10 +540,11 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
     }
     if(calcNull){
         null.mod <- try(computeNullModel(data=obj@Data$data, group=obj@Data$group,
-                                         key=obj@Internals$key))
+                                         key=obj@Internals$key,
+                                         survey.weights=obj@Internals$survey.weights))
         if(is(null.mod, 'try-error'))
             stop('Null model did not converge or is not supported', call.=FALSE)
-        null.fit <- M2(null.mod, calcNull=FALSE, type=type, quadpts=2)
+        null.fit <- suppressMessages(M2(null.mod, calcNull=FALSE, type=type, quadpts=2))
         if(null.fit$X2 > newret$X2){
             newret$TLI <- tli(X2=newret$X2, X2.null=null.fit$X2, df=newret$df,
                               df.null=null.fit$df)

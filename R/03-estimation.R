@@ -1205,7 +1205,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
         warning(c('Full table of responses is very sparse. ',
                 'Goodness-of-fit statistics may be very inaccurate'), call.=FALSE)
     if(!opts$NULL.MODEL && opts$method != 'MIXED' && opts$calcNull && nmissingtabdata == 0L){
-        null.mod <- try(unclass(computeNullModel(data=data, key=key,
+        null.mod <- try(unclass(computeNullModel(data=data, key=key, survey.weights=survey.weights,
                                                  group=if(length(pars) > 1L) group else NULL)))
         if(is(null.mod, 'try-error')){
             if(opts$warn)

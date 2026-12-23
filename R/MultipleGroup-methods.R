@@ -392,21 +392,24 @@ setMethod(
 setMethod(
     f = "residuals",
     signature = signature(object = 'MultipleGroupClass'),
-    definition = function(object, verbose = FALSE, ...)
+    definition = function(object, type = 'LD', verbose = FALSE, ...)
     {
         crm_unsupported(object, 'residuals')
+        if(type %in% c('LD', 'LDG2')) message_fit_weights(object, 'residuals')
         ret <- vector('list', length(object@Data$groupNames))
         names(ret) <- object@Data$groupNames
         for(g in 1L:length(ret)){
             cmod <- object@ParObjects$pars[[g]]
+            attr(cmod, 'fit_message') <- FALSE
             cmod@Data <- object@Data
             cmod@Data$data <- object@Data$data[object@Data$group == object@Data$groupNames[g], ]
             cmod@Data$Freq[[1L]] <- cmod@Data$Freq[[g]]
+            if(length(object@Data$sw)) cmod@Data$sw <- object@Data$sw[g]
             # adaptive (AQEM) node counts are too small for a fixed grid
             cmod@Options$quadpts <- if(object@Options$method == 'AQEM') NaN
                 else object@Options$quadpts
             cmod@Internals$bfactor <- object@Internals$bfactor
-            ret[[g]] <- residuals(cmod, verbose = verbose, ...)
+            ret[[g]] <- residuals(cmod, type = type, verbose = verbose, ...)
         }
         ret
     }

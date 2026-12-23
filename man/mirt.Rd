@@ -323,7 +323,9 @@ algorithm. Default is 5000}
 data (EM estimation only). If not specified, all cases are weighted equally (the standard IRT
 approach). The weights act as frequency weights, so the log-likelihood and standard errors
 reflect a sample size of \code{sum(survey.weights)}; to use them as sampling weights rescale
-them to sum to the number of cases (a message is printed when they do not)}
+them to sum to the number of cases (a message is printed when they do not).
+\code{\link{itemfit}}, \code{\link{M2}}, and \code{residuals()} use the weights in the same way, so with
+sampling weights their p-values will be too small}
 
 \item{quadpts}{number of quadrature points per dimension (must be larger than 2).
 By default the number of quadrature uses the following scheme:

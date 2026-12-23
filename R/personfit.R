@@ -109,7 +109,6 @@ personfit <- function(x, method = 'EAP', Theta = NULL, stats.only = TRUE, return
     if(missing(x)) missingMsg('x')
     if(is(x, 'DiscreteClass') || is(x, 'MixedClass'))
         stop('personfit() not supported for supplied class', call.=FALSE)
-    warn_survey_weights(x, 'personfit')
     if(is(x, 'DiscreteClass'))
         stop('Discrete latent structures not yet supported', call.=FALSE)
     if(is(x, 'MixtureClass'))

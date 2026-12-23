@@ -2298,16 +2298,6 @@ BL.LL <- function(p, est, longpars, pars, ngroups, J, Theta, PrepList, specific,
     LL
 }
 
-warn_survey_weights <- function(obj, fun){
-    w <- obj@Internals$survey.weights
-    # zero weights alone (e.g., technical = list(zeroExtreme = TRUE)) only drop patterns
-    if(length(w) && length(unique(w[w != 0])) > 1L)
-        warning(fun, "() does not use the survey.weights supplied when fitting the model. ",
-                "The observed responses are treated as unweighted, so the statistics can ",
-                "indicate misfit that is only due to the weighting", call.=FALSE)
-    invisible(NULL)
-}
-
 # Refit a model under the same likelihood (used
 # when post-estimation functions rebuild a model, e.g. lagrange() and DIF()).
 refit_settings <- function(mod){
@@ -2410,7 +2400,7 @@ lca_prior <- function(Theta, Etable){
     return(prior)
 }
 
-makeObstables <- function(dat, K, which.items){
+makeObstables <- function(dat, K, which.items, w = NULL){
     ret <- vector('list', ncol(dat))
     sumscore <- rowSums(dat)
     for(i in seq_len(length(ret))){
@@ -2418,7 +2408,8 @@ makeObstables <- function(dat, K, which.items){
         ret[[i]] <- matrix(0, sum(K-1L)+1L, K[i])
         colnames(ret[[i]]) <- paste0(1L:K[i]-1L)
         rownames(ret[[i]]) <- paste0(1L:nrow(ret[[i]])-1L)
-        split <- by(sumscore, dat[,i], table)
+        split <- if(is.null(w)) by(sumscore, dat[,i], table)
+            else by(data.frame(w, sumscore), dat[,i], function(x) tapply(x$w, x$sumscore, sum))
         for(j in seq_len(length(split))){
             m <- match(names(split[[j]]), rownames(ret[[i]]))
             ret[[i]][m,j] <- split[[j]]
@@ -2580,18 +2571,21 @@ MGC2SC <- function(x, which){
     tmp@Data$rowID <- 1L:nrow(tmp@Data$data)
     tmp@Data$Freq[[1L]] <- tmp@Data$Freq[[which]]
     tmp@Data$fulldata[[1L]] <- x@Data$fulldata[[which]]
+    if(length(x@Data$sw)) tmp@Data$sw <- x@Data$sw[which]
     tmp@Data$ngroups <- 1L
     tmp@Model$model <- x@Model$model
     tmp
 }
 
-computeNullModel <- function(data, key, group=NULL){
+computeNullModel <- function(data, key, group=NULL, survey.weights=NULL){
     if(!is.null(group) && !all(group == 'all')){
         null.mod <- suppressMessages(multipleGroup(data, 1L, group=group, verbose=FALSE,
-                                  key=key, quadpts=3, technical=list(NULL.MODEL=TRUE)))
+                                  key=key, quadpts=3, survey.weights=survey.weights,
+                                  technical=list(NULL.MODEL=TRUE)))
     } else {
         null.mod <- suppressMessages(mirt(data, 1L, verbose=FALSE,
-                                          key=key, quadpts=3, technical=list(NULL.MODEL=TRUE)))
+                                          key=key, quadpts=3, survey.weights=survey.weights,
+                                  technical=list(NULL.MODEL=TRUE)))
     }
     null.mod
 }
@@ -2852,6 +2846,7 @@ removeMissing <- function(obj){
         ind2 <- obj@Data$rowID[whc]
         pick2 <- ind2 %in% names(pick)
         obj@Data$fulldata[[g]] <- obj@Data$fulldata[[g]][!pick2, , drop=FALSE]
+        if(length(obj@Data$sw)) obj@Data$sw[[g]] <- obj@Data$sw[[g]][!pick2]
     }
     obj@Data$group <- obj@Data$group[-pick]
     if(is(obj, 'MultipleGroupClass')){

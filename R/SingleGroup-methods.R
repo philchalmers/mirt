@@ -781,7 +781,9 @@ setMethod(
     {
         crm_unsupported(object, 'residuals')
         dots <- list(...)
-        warn_survey_weights(object, 'residuals')
+        w <- fit_weights(object)
+        if(type %in% c('LD', 'LDG2') && is.null(attr(object, 'fit_message')))
+            message_fit_weights(object, 'residuals')
         if(.hasSlot(object@Model$lrPars, 'beta'))
             stop('Latent regression models not yet supported', call.=FALSE)
         discrete <- use_dentype_estimate <- FALSE
@@ -856,7 +858,7 @@ setMethod(
                             Theta2 <- cbind(object@ParObjects$pars[[j]]@fixed.design[rep(1, nrow(Theta)), , drop=FALSE], Theta)
                         P1 <- ProbTrace(x=object@ParObjects$pars[[i]], Theta=Theta1)
                         P2 <- ProbTrace(x=object@ParObjects$pars[[j]], Theta=Theta2)
-                        tab <- table(data[,i], data[,j], useNA = 'no')
+                        tab <- weighted_table(data[,i], data[,j], w)
                         Etab <- matrix(0,K[i],K[j])
                         NN <- sum(tab)
                         for(k in seq_len(K[i]))
@@ -914,8 +916,8 @@ setMethod(
             return(invisible(res))
         } else if(type == 'exp'){
             r <- object@Data$Freq[[1L]]
-            res <- (r - object@Internals$Pl * nrow(object@Data$data)) /
-                             sqrt(object@Internals$Pl * nrow(object@Data$data))
+            if(!is.null(w)) N <- sum(w)
+            res <- (r - object@Internals$Pl * N) / sqrt(object@Internals$Pl * N)
             expected <- N * object@Internals$Pl
             tabdata <- object@Data$tabdata
             ISNA <- is.na(rowSums(tabdata))
@@ -1004,8 +1006,10 @@ setMethod(
                             Thetastar <- cbind(ej@fixed.design[rep(1, nrow(Theta)), , drop=FALSE], Theta)
                         EJ <- expected.item(ej, Theta=Thetastar)
                         dat[,2L] <- object@Data$data[ ,j] - EJ
-                        tmpdat <- na.omit(dat)
-                        res[i,j] <- res[j,i] <- cor(tmpdat)[1L,2L]
+                        res[i,j] <- res[j,i] <- if(is.null(w)) cor(na.omit(dat))[1L,2L] else {
+                            obs <- !is.na(rowSums(dat))
+                            stats::cov.wt(dat[obs, ], wt=w[obs] / sum(w[obs]), cor=TRUE)$cor[1L,2L]
+                        }
                     }
                 }
             }
@@ -1023,14 +1027,14 @@ setMethod(
             stopifnot(nfact == 1L)
             nitems <- extract.mirt(object, 'nitems')
             technical$omp <- FALSE
-            as_drop <- myLapply(seq_len(nitems), function(item, mod, technical, ...){
+            as_drop <- myLapply(seq_len(nitems), function(item, mod, technical, w, ...){
                 itemtype <- extract.mirt(mod, 'itemtype')[-item]
                 tmpdat <- extract.mirt(mod, 'data')[,-item]
                 tmpmod <- mirt(tmpdat, 1L, itemtype=itemtype, SE=TRUE, verbose=FALSE,
-                               technical=technical, ...)
+                               technical=technical, survey.weights=w, ...)
                 ret <- sapply(coef(tmpmod, printSE=TRUE)[1:ncol(tmpdat)], function(x) x[1L:2L, 'a1'])
                 ret
-            }, mod=object, technical=technical, ...)
+            }, mod=object, technical=technical, w=w, ...)
             as <- sapply(coef(object)[1:nitems], function(x) x[1L, 'a1'])
             retmat <- matrix(NA, nitems, nitems)
             colnames(retmat) <- rownames(retmat) <- extract.mirt(object, 'itemnames')

@@ -285,6 +285,8 @@ itemfit <- function(x, fit_stats = 'S_X2',
     PV_itemfit <- function(mod, which.items = 1:extract.mirt(mod, 'nitems'),
                            draws = 100, p.adjust, ...){
         pv <- fscores(mod, plausible.draws = draws, ...)
+        attr(mod, 'fit_message') <- FALSE
+        w <- fit_weights(mod)
         draws <- length(pv)
         df.X2 <- Q1 <- matrix(NA, length(which.items), draws)
         for (i in seq_len(draws)){
@@ -295,7 +297,7 @@ itemfit <- function(x, fit_stats = 'S_X2',
         }
         Q1_m <- rowMeans(Q1)
         df.X2_m <- rowMeans(df.X2)
-        RMSEA.X2_m <- rmsea(Q1_m, df.X2_m, N=nrow(pv[[1L]]))
+        RMSEA.X2_m <- rmsea(Q1_m, df.X2_m, N=if(is.null(w)) nrow(pv[[1L]]) else sum(w))
         p.Q1 <- pchisq(Q1_m, df.X2_m, lower.tail = FALSE)
         p.Q1 <- ifelse(df.X2_m == 0, NaN, p.Q1)
         ret <- data.frame(PV_Q1=Q1_m, df.PV_Q1=df.X2_m, RMSEA.PV_Q1=RMSEA.X2_m,
@@ -432,7 +434,11 @@ itemfit <- function(x, fit_stats = 'S_X2',
     }
 
     if(missing(x)) missingMsg('x')
-    warn_survey_weights(x, 'itemfit')
+    if(is.null(attr(x, 'fit_message'))) message_fit_weights(x, 'itemfit')
+    if(any(c('PV_Q1*', 'X2*', 'X2*_df') %in% fit_stats) && !all(unlist(x@Data$sw) %in% c(0, 1)))
+        warning('PV_Q1*, X2*, and X2*_df do not use the survey.weights supplied when fitting ',
+                'the model. The statistics can indicate misfit that is only due to the weighting',
+                call.=FALSE)
     if(!is.null(empirical.plot))
         stopifnot("Model must be unidimensional to use empirical.plot option"=
                       extract.mirt(x, 'nfact') == 1L)
@@ -501,6 +507,7 @@ itemfit <- function(x, fit_stats = 'S_X2',
                     tmpTheta[[i]] <- Theta[[i]][x@Data$groupNames[g] == x@Data$group, , drop=FALSE]
             } else tmpTheta <- Theta[x@Data$groupNames[g] == x@Data$group, , drop=FALSE]
             tmp_obj <- MGC2SC(x, g)
+            attr(tmp_obj, 'fit_message') <- FALSE
             ret[[g]] <- itemfit(tmp_obj, fit_stats=fit_stats, group.size=group.size, group.bins=group.bins,
                                 group.fun=group.fun, mincell=mincell, mincell.X2=mincell.X2,
                                 empirical.plot=empirical.plot,
@@ -534,6 +541,10 @@ itemfit <- function(x, fit_stats = 'S_X2',
     }
     if((return.tables && fit_stats == 'S_X2') || discrete) Zh <- X2 <- FALSE
     ret <- data.frame(item=colnames(x@Data$data)[which.items])
+    weighted <- !is.null(w <- fit_weights(x))
+    if(!weighted) w <- rep(1, nrow(x@Data$data))
+    case_w <- w # original row order
+    Nw <- sum(w)
     itemloc <- x@Model$itemloc
     pars <- x@ParObjects$pars
     if(Zh || infit){
@@ -562,16 +573,16 @@ itemfit <- function(x, fit_stats = 'S_X2',
             }
             log_itemtrace <- log(itemtrace)
             LL <- log_itemtrace * fulldata
-            Lmatrix <- matrix(LL[as.logical(fulldata)], N, J)
+            Lmatrix <- matrix((w * LL)[as.logical(fulldata)], N, J)
             mu <- sigma2 <- rep(0, J)
             for(item in which.items){
                 P <- itemtrace[ ,itemloc[item]:(itemloc[item+1L]-1L)]
                 log_P <- log_itemtrace[ ,itemloc[item]:(itemloc[item+1L]-1L)]
-                mu[item] <- sum(P * log_P)
+                mu[item] <- sum(w * P * log_P)
                 for(i in seq_len(ncol(P)))
                     for(j in seq_len(ncol(P)))
                         if(i != j)
-                            sigma2[item] <- sigma2[item] + sum(P[,i] * P[,j] *
+                            sigma2[item] <- sigma2[item] + sum(w * P[,i] * P[,j] *
                                                                    log_P[,i] * log(P[,i]/P[,j]))
             }
             tmp <- (colSums(Lmatrix) - mu) / sqrt(sigma2)
@@ -579,19 +590,19 @@ itemfit <- function(x, fit_stats = 'S_X2',
         }
         if(infit){
             dat_is_na <- apply(extract.mirt(x, 'data'), 2L, is.na)
-            N <- colSums(!dat_is_na)
+            N <- colSums(w * !dat_is_na)
             attr(x, 'inoutfitreturn') <- TRUE
             pf <- personfit(x, method=method, Theta=Theta)
             pf$resid[dat_is_na] <- 0
             pf$C[dat_is_na] <- 0
             z2 <- pf$resid^2 / pf$W
-            outfit <- colSums(z2, na.rm = TRUE) / N
-            q.outfit <- sqrt(colSums((pf$C / pf$W^2) / N^2, na.rm=TRUE) - 1 / N)
+            outfit <- colSums(w * z2, na.rm = TRUE) / N
+            q.outfit <- sqrt(colSums(w * pf$C / pf$W^2, na.rm=TRUE) / N^2 - 1 / N)
             q.outfit[q.outfit > 1.4142] <- 1.4142
             z.outfit <- (outfit^(1/3) - 1) * (3/q.outfit) + (q.outfit/3)
-            infit <- colSums(pf$W * z2, na.rm=TRUE) / colSums(pf$W, na.rm=TRUE)
-            q.infit <- sqrt(colSums(pf$C - pf$W^2, na.rm=TRUE) /
-                                colSums(pf$W, na.rm=TRUE)^2)
+            infit <- colSums(w * pf$W * z2, na.rm=TRUE) / colSums(w * pf$W, na.rm=TRUE)
+            q.infit <- sqrt(colSums(w * (pf$C - pf$W^2), na.rm=TRUE) /
+                                colSums(w * pf$W, na.rm=TRUE)^2)
             q.infit[q.infit > 1.4142] <- 1.4142
             z.infit <- (infit^(1/3) - 1) * (3/q.infit) + (q.infit/3)
             ret$outfit <- outfit[which.items]
@@ -621,6 +632,7 @@ itemfit <- function(x, fit_stats = 'S_X2',
         pick <- !is.na(x@Data$data)
         pick <- pick[ord, ]
         Theta <- Theta[ord, , drop = FALSE]
+        w <- w[ord]
         den <- dnorm(Theta, 0, .5)
         den <- den / sum(den)
         cumTheta <- cumsum(den)
@@ -649,6 +661,12 @@ itemfit <- function(x, fit_stats = 'S_X2',
                     Groups <- c(rep(1, floor(c1/2)), Groups)
                     Groups <- c(Groups, rep(ngroups, c1 - floor(c1/2)))
                 }
+                if(weighted){
+                    # bins with (nearly) equal total weight
+                    wi <- w[pick[,i]]
+                    Groups <- ceiling((cumsum(wi) - wi/2) / sum(wi) * ngroups)
+                    Groups <- pmin(pmax(Groups, 1), ngroups)
+                }
             }
             if(return.tables){
                 Etable <- vector('list', ngroups)
@@ -659,12 +677,15 @@ itemfit <- function(x, fit_stats = 'S_X2',
             for(j in unique(Groups)){
                 tmpdat <- fulldata[pick[,i], , drop=FALSE]
                 dat <- tmpdat[Groups == j, itemloc[i]:(itemloc[i+1] - 1), drop = FALSE]
-                if(nrow(dat) <= 1L) next
+                wj <- w[pick[,i]][Groups == j]
+                N <- sum(wj)
+                if(N <= 1) next
                 colnames(dat) <- paste0("cat_", 1:x@Data$K[i])
-                r <- colSums(dat)
-                N <- nrow(dat)
+                r <- colSums(wj * dat)
                 tmpTheta <- Theta[pick[,i], , drop=FALSE]
-                mtheta <- matrix(group.fun(tmpTheta[Groups == j,]), nrow=1)
+                mtheta <- if(weighted && identical(group.fun, mean))
+                    matrix(stats::weighted.mean(tmpTheta[Groups == j,], wj), nrow=1)
+                else matrix(group.fun(tmpTheta[Groups == j,]), nrow=1)
                 if(!is.null(empirical.plot)){
                     tmp <- r/N
                     empirical.plot_points[j, ] <- c(mtheta, N, tmp)
@@ -784,7 +805,7 @@ itemfit <- function(x, fit_stats = 'S_X2',
         if(X2){
             ret$X2 <- X2.value[which.items]
             ret$df.X2 <- df.X2[which.items]
-            ret$RMSEA.X2 <- rmsea(ret$X2, ret$df.X2, N=nrow(fulldata))
+            ret$RMSEA.X2 <- rmsea(ret$X2, ret$df.X2, N=Nw)
             ret$p.X2 <- suppressWarnings(pchisq(ret$X2, ret$df.X2, lower.tail=FALSE))
             ret$df.X2[ret$df.X2 <= 0] <- 0
             ret$p.X2[ret$df.X2 <= 0] <- NaN
@@ -793,7 +814,7 @@ itemfit <- function(x, fit_stats = 'S_X2',
         if(G2){
             ret$G2 <- G2.value[which.items]
             ret$df.G2 <- df.G2[which.items]
-            ret$RMSEA.G2 <- rmsea(ret$G2, ret$df.G2, N=nrow(fulldata))
+            ret$RMSEA.G2 <- rmsea(ret$G2, ret$df.G2, N=Nw)
             ret$p.G2 <- suppressWarnings(pchisq(ret$G2, ret$df.G2, lower.tail=FALSE))
             ret$df.G2[ret$df.G2 <= 0] <- 0
             ret$p.G2[ret$df.G2 <= 0] <- NaN
@@ -811,7 +832,8 @@ itemfit <- function(x, fit_stats = 'S_X2',
                  call.=FALSE)
         dat <- t(t(dat) - adj)
         S_X2 <- df.S_X2 <- rep(NA, J)
-        O <- makeObstables(dat, x@Data$K, which.items=which.items)
+        O <- makeObstables(dat, x@Data$K, which.items=which.items,
+                           w=if(weighted) case_w else NULL)
         Nk <- rowSums(O[[which(sapply(O, is.matrix))[1L]]])
         dots <- list(...)
         QMC <- ifelse(is.null(dots$QMC), FALSE, dots$QMC)
@@ -884,7 +906,7 @@ itemfit <- function(x, fit_stats = 'S_X2',
         S_X2[df.S_X2 == 0] <- NaN
         ret$S_X2 <- S_X2[which.items]
         ret$df.S_X2 <- df.S_X2[which.items]
-        ret$RMSEA.S_X2 <- rmsea(ret$S_X2, ret$df.S_X2, N=nrow(dat))
+        ret$RMSEA.S_X2 <- rmsea(ret$S_X2, ret$df.S_X2, N=Nw)
         ret$p.S_X2 <- suppressWarnings(pchisq(ret$S_X2, ret$df.S_X2, lower.tail=FALSE))
         ret$p.S_X2 <- p.adjust(ret$p.S_X2, method=p.adjust)
     }
