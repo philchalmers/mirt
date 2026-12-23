@@ -262,11 +262,13 @@ SE.Oakes <- function(pick, pars, L, constrain, est, shortpars, longpars,
                 lrPars@beta[] <- matrix(lrPars@par, lrPars@nfixed, lrPars@nfact)
                 lrPars@mus <- lrPars@X %*% lrPars@beta
             }
-            tmp <- updatePrior(pars=pars, gTheta=gTheta, lrPars=lrPars,
-                               list=list, ngroups=ngroups, nfact=nfact,
-                               J=J, dentype=dentype, sitems=sitems, cycles=100L,
-                               rlist=rlist, full=full, MC=FALSE, qmc_logden=qmc_logden)
-            prior <- tmp$prior; Prior <- tmp$Prior; Priorbetween <- tmp$Priorbetween
+            if(!(dentype %in% c('EH', 'EHW') || !is.null(list$customPriorFun))){
+                tmp <- updatePrior(pars=pars, gTheta=gTheta, lrPars=lrPars,
+                                   list=list, ngroups=ngroups, nfact=nfact,
+                                   J=J, dentype=dentype, sitems=sitems, cycles=100L,
+                                   rlist=rlist, full=full, MC=FALSE, qmc_logden=qmc_logden)
+                prior <- tmp$prior; Prior <- tmp$Prior; Priorbetween <- tmp$Priorbetween
+            }
             Elist <- Estep(pars=pars, Data=Data, gTheta=gTheta, prior=prior, Prior=Prior,
                            Priorbetween=Priorbetween, specific=specific, sitems=sitems,
                            ngroups=ngroups, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
