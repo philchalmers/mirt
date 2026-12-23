@@ -11,7 +11,9 @@ lagrange(mod, parnum, SE.type = "Oakes", type = "Richardson", ...)
 
 \item{parnum}{a vector, or list of vectors, containing one or more parameter
 locations/sets of locations to be tested.
-See objects returned from \code{\link{mod2values}} for the locations}
+See objects returned from \code{\link{mod2values}} for the locations. Parameters that are
+constrained to be equal are released from their equality set; if every member of a set is
+listed then the degrees of freedom are reduced by 1}
 
 \item{SE.type}{type of information matrix estimator to use. See \code{\link{mirt}} for
 further details}

@@ -6,7 +6,9 @@
 #' @param mod an estimated model
 #' @param parnum a vector, or list of vectors, containing one or more parameter
 #'   locations/sets of locations to be tested.
-#'   See objects returned from \code{\link{mod2values}} for the locations
+#'   See objects returned from \code{\link{mod2values}} for the locations. Parameters that are
+#'   constrained to be equal are released from their equality set; if every member of a set is
+#'   listed then the degrees of freedom are reduced by 1
 #' @param SE.type type of information matrix estimator to use. See \code{\link{mirt}} for
 #'   further details
 #' @param type type of numerical algorithm passed to \code{\link{numerical_deriv}} to
@@ -137,7 +139,6 @@ lagrange <- function(mod, parnum, SE.type = 'Oakes', type = 'Richardson', ...){
     ObJeCtIvE <- extract.mirt(mod, 'logLik')
     group <- extract.mirt(mod, 'group')
     parnum <- as.list(parnum)
-    df <- sapply(parnum, length)
     MG <- is(mod, 'MultipleGroupClass')
     dat <- extract.mirt(mod, 'data')
     # reuse the original estimation settings (itemtype, dentype, quadpts, weights, ...),
@@ -148,11 +149,28 @@ lagrange <- function(mod, parnum, SE.type = 'Oakes', type = 'Richardson', ...){
     if(MG) base_args$group <- group
     large <- refit(MG, base_args, large='return')
     model <- extract.mirt(mod, "model")
+    # equality constraints are supplied through the 'const' column of the parameter table, so
+    # drop them from the syntax as otherwise they would be re-imposed on the freed parameters
+    if(is(model, 'mirt.model'))
+        model$x <- model$x[!(model$x[ ,1L] %in% c('CONSTRAIN', 'CONSTRAINB')), , drop=FALSE]
     parprior <- extract.mirt(mod, "parprior")
     PrepList <- do.call(mirt::mirt, c(list(data=dat, model=model, Return_PrepList=TRUE),
                                       settings[names(settings) != 'covdata' &
                                                    names(settings) != 'formula']))
     sv0 <- mod2values(mod)
+    # equality sets that the tested parameters are released from. Fixed parameters are omitted
+    # as their sets do not contribute an estimated parameter
+    released <- lapply(parnum, function(pn){
+        sets <- unique(sv0$const[pn][sv0$est[pn]])
+        lapply(sets[sets != 'none'], function(s){
+            members <- which(sv0$const == s)
+            list(tested=which(pn %in% members), rest=setdiff(members, pn))
+        })
+    })
+    # releasing every member of a set tests one fewer constraint than there are parameters
+    df <- mapply(function(pn, sets)
+        length(pn) - sum(vapply(sets, function(s) !length(s$rest), logical(1L))),
+        parnum, released)
     X2 <- mySapply(seq_len(length(parnum)), function(i, mod, dat, model, parprior, MG, group,
                                               PrepList, large, sv0, ObJeCtIvE, type,
                                               settings, SE.type, ...){
@@ -176,9 +194,18 @@ lagrange <- function(mod, parnum, SE.type = 'Oakes', type = 'Richardson', ...){
         g <- grads(mod=mod, pn=pn, dat=dat, model=model, parprior=parprior, MG=MG, group=group,
                    PrepList=PrepList, large=large, sv=sv, ObJeCtIvE=ObJeCtIvE, type=type,
                    settings=settings, ...)
-        vcov <- solve(info)
-        h <- vcov[nms, nms, drop=FALSE]
-        as.numeric(g %*% h %*% g)
+        # at the constrained solution the gradients within an equality set sum to zero, so
+        # members still constrained have a gradient equal and opposite to the released members
+        score <- setNames(numeric(ncol(info)), colnames(info))
+        score[nms] <- g
+        locs <- lapply(strsplit(sub('^.*?((\\.[0-9]+)+)$', '\\1', names(score), perl=TRUE),
+                                '.', fixed=TRUE), function(x) as.integer(x[-1L]))
+        for(s in released[[i]]){
+            if(!length(s$rest)) next
+            pick <- vapply(locs, function(x) s$rest[1L] %in% x, logical(1L))
+            score[pick] <- score[pick] - sum(g[s$tested])
+        }
+        as.numeric(score %*% solve(info) %*% score)
     }, mod=mod, dat=dat, model=model, parprior=parprior, MG=MG, group=group, type=type,
     PrepList=PrepList, large=large, sv0=sv0, ObJeCtIvE=ObJeCtIvE, settings=settings,
     SE.type=SE.type, ...)

@@ -35,6 +35,9 @@ test_that('lagrange() DIF score tests match an independent computation', {
     expect_equal(LL(p0), extract.mirt(mod, 'logLik'), tolerance=1e-6)
     g <- numerical_deriv(p0, LL)
     H <- numerical_deriv(p0, LL, gradient=FALSE)
-    score <- g[9]^2 * solve(-H)[9, 9]
+    # d1 in G1 and G2 were equated, so both gradients are non-zero (and sum to zero)
+    expect_equal(g[8], -g[9], tolerance=1e-3)
+    S <- replace(numeric(length(g)), 8:9, g[8:9])
+    score <- drop(S %*% solve(-H) %*% S)
     expect_equal(joint$X2[2], score, tolerance=1e-3)
 })
