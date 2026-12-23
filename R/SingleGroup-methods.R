@@ -512,6 +512,31 @@ setMethod(
 #' projected expected counts rather than by maximizing the likelihood of the observed data, and
 #' therefore likelihood-based statistics are not meaningful. Use \code{\link{wald}} instead.
 #'
+#' @section Sampling weights:
+#'
+#' With \code{survey.weights.type = 'sampling'} (see \code{\link{mirt}}) the difference between the
+#' weighted log-likelihoods does not follow a chi-squared distribution, and is usually too large. The
+#' reported X2 is therefore divided by the scaling factor
+#' \deqn{c = \frac{tr(A_1^{-1} B_1) - tr(A_0^{-1} B_0)}{df}}
+#' where \eqn{A} is the weighted information matrix, \eqn{B = \sum_i w_i^2 s_i s_i'} is based on the
+#' case-wise scores, and the subscripts are for the less (1) and more (0) constrained models. This gives
+#' X2 the same mean as the chi-squared distribution when the more constrained model is correct
+#' (Rao & Scott, 1984; Satorra & Bentler, 2001).
+#'
+#' When the weights affect some parameters more than others the scaled X2 is also more variable than
+#' a chi-squared variable. The p-value is therefore based on
+#' \eqn{X2 \cdot \nu / df} with \eqn{\nu} degrees of freedom, which matches the variance as well
+#' (the second-order correction of Rao & Scott, 1984), where
+#' \eqn{\nu \le df} is computed from the case-wise scores of both models. This is not done when
+#' \code{bounded = TRUE}. The values of \eqn{c} and \eqn{\nu} are stored in the attributes
+#' \code{'X2_scale'} and \code{'p_df'} of the result, and multiplying X2 by \eqn{c} gives the
+#' uncorrected value.
+#'
+#' The matrices are available when the models were fitted with \code{SE = TRUE}, and are otherwise
+#' computed by \code{anova()}, which takes longer. If this is not possible, or
+#' \eqn{c} is not positive, then the design effect \eqn{\sum w^2 / \sum w} is used in its place and a
+#' message is printed. The information criteria are not corrected.
+#'
 #' @param object an object of class \code{SingleGroupClass},
 #'   \code{MultipleGroupClass}, or \code{MixedClass}, reflecting the most constrained model fitted
 #' @param object2 a second model estimated from any of the mirt package estimation methods
@@ -531,6 +556,13 @@ setMethod(
 #' Chalmers, R. P. (2012). mirt: A Multidimensional Item Response Theory
 #' Package for the R Environment. \emph{Journal of Statistical Software, 48}(6), 1-29.
 #' \doi{10.18637/jss.v048.i06}
+#'
+#' Rao, J. N. K., & Scott, A. J. (1984). On chi-squared tests for multiway contingency tables with
+#' cell proportions estimated from survey data. \emph{The Annals of Statistics, 12}, 46-60.
+#'
+#' Satorra, A., & Bentler, P. M. (2001). A scaled difference chi-square test statistic for moment
+#' structure analysis. \emph{Psychometrika, 66}, 507-514.
+#'
 #' @aliases anova,SingleGroupClass-method
 #' @aliases  anova,MultipleGroupClass-method anova,MixedClass-method anova,DiscreteClass-method
 #' @aliases  anova,MixtureClass-method
@@ -576,6 +608,16 @@ setMethod(
 #' mod2b <- mirt(dat, model2, itemtype = '3PL')
 #' anova(mod1b, mod2b)
 #'
+#' # sampling weights, where X2 is corrected
+#' w <- rep(c(.5, 1.5), length.out = nrow(dat))
+#' rasch <- mirt(dat, 1, itemtype = 'Rasch', survey.weights = w,
+#'               survey.weights.type = 'sampling', SE = TRUE)
+#' twopl <- mirt(dat, 1, survey.weights = w,
+#'               survey.weights.type = 'sampling', SE = TRUE)
+#' (res <- anova(rasch, twopl))
+#' attr(res, 'X2_scale') # X2 was divided by this value
+#' attr(res, 'p_df')     # degrees of freedom used for the p-value
+#'
 #' }
 setMethod(
     f = "anova",
@@ -607,8 +649,12 @@ setMethod(
                 if(i > 1L)
                     ret[[i]] <- ret[[i]][2L, ]
             }
+            X2_scale <- unlist(lapply(ret, attr, which='X2_scale'))
+            p_df <- unlist(lapply(ret, attr, which='p_df'))
             ret <- do.call(rbind, ret)
             rownames(ret) <- c(nms1, nms2, nms3)
+            attr(ret, 'X2_scale') <- X2_scale
+            attr(ret, 'p_df') <- p_df
             return(ret)
         }
         if(missing(object2)){
@@ -639,16 +685,24 @@ setMethod(
             ret$df <- c(NA, abs(df))
         } else {
             X2 <- 2*object2@Fit$logLik - 2*object@Fit$logLik
+            LR <- sampling_LR(object, object2)
+            if(!is.null(LR)) X2 <- X2 / LR[['scale']]
             ret$X2 <- c(NA, X2)
             ret$df <- c(NA, df)
             ret$p <- c(NA, 1 - pchisq(X2,abs(df)))
             if(bounded)
                 ret$p[2L] <- 1 - mixX2(X2, df=abs(df), mix=mix)
+            else if(!is.null(LR))
+                ret$p[2L] <- pchisq(X2 * LR[['df']] / abs(df), LR[['df']], lower.tail=FALSE)
             ret$p[ret$X2 < 0] <- NaN
             ret$p[ret$df <= 0] <- NaN
         }
         rownames(ret) <- c(nms1, nms2)
         ret <- as.mirt_df(ret)
+        if(any(names(ret) == 'X2') && !is.null(LR)){
+            attr(ret, 'X2_scale') <- LR[['scale']]
+            attr(ret, 'p_df') <- LR[['df']]
+        }
         ret
     }
 )

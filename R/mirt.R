@@ -562,9 +562,9 @@
 #'       weighted Oakes information and \eqn{B = \sum_i w_i^2 s_i s_i'} is based on the case-wise scores;
 #'       other \code{SE.type}s are not adjusted. The limited- and full-information fit statistics
 #'       are divided by the design effect \eqn{\sum w^2 / \sum w}, which is a first-order
-#'       approximation. Strata and clusters are not included, and likelihood-ratio tests and
-#'       information criteria are not adjusted, so use \code{\link{wald}} tests to compare
-#'       nested models
+#'       approximation. Likelihood-ratio tests are corrected for the weights (see
+#'       \code{\link{anova-method}}). Strata and clusters are not included, and
+#'       information criteria are not adjusted
 #'   }
 #' @param GenRandomPars logical; use random starting values instead of the default ones? Refitting a
 #'   model with different starting values helps to check whether the same solution is found

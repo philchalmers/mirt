@@ -54,6 +54,33 @@ Not available for projective IRT models from \code{\link{pirt}}, as these are fi
 projected expected counts rather than by maximizing the likelihood of the observed data, and
 therefore likelihood-based statistics are not meaningful. Use \code{\link{wald}} instead.
 }
+\section{Sampling weights}{
+
+
+With \code{survey.weights.type = 'sampling'} (see \code{\link{mirt}}) the difference between the
+weighted log-likelihoods does not follow a chi-squared distribution, and is usually too large. The
+reported X2 is therefore divided by the scaling factor
+\deqn{c = \frac{tr(A_1^{-1} B_1) - tr(A_0^{-1} B_0)}{df}}
+where \eqn{A} is the weighted information matrix, \eqn{B = \sum_i w_i^2 s_i s_i'} is based on the
+case-wise scores, and the subscripts are for the less (1) and more (0) constrained models. This gives
+X2 the same mean as the chi-squared distribution when the more constrained model is correct
+(Rao & Scott, 1984; Satorra & Bentler, 2001).
+
+When the weights affect some parameters more than others the scaled X2 is also more variable than
+a chi-squared variable. The p-value is therefore based on
+\eqn{X2 \cdot \nu / df} with \eqn{\nu} degrees of freedom, which matches the variance as well
+(the second-order correction of Rao & Scott, 1984), where
+\eqn{\nu \le df} is computed from the case-wise scores of both models. This is not done when
+\code{bounded = TRUE}. The values of \eqn{c} and \eqn{\nu} are stored in the attributes
+\code{'X2_scale'} and \code{'p_df'} of the result, and multiplying X2 by \eqn{c} gives the
+uncorrected value.
+
+The matrices are available when the models were fitted with \code{SE = TRUE}, and are otherwise
+computed by \code{anova()}, which takes longer. If this is not possible, or
+\eqn{c} is not positive, then the design effect \eqn{\sum w^2 / \sum w} is used in its place and a
+message is printed. The information criteria are not corrected.
+}
+
 \examples{
 
 \donttest{
@@ -94,10 +121,26 @@ model2 <- 'F = 1-5
 mod2b <- mirt(dat, model2, itemtype = '3PL')
 anova(mod1b, mod2b)
 
+# sampling weights, where X2 is corrected
+w <- rep(c(.5, 1.5), length.out = nrow(dat))
+rasch <- mirt(dat, 1, itemtype = 'Rasch', survey.weights = w,
+              survey.weights.type = 'sampling', SE = TRUE)
+twopl <- mirt(dat, 1, survey.weights = w,
+              survey.weights.type = 'sampling', SE = TRUE)
+(res <- anova(rasch, twopl))
+attr(res, 'X2_scale') # X2 was divided by this value
+attr(res, 'p_df')     # degrees of freedom used for the p-value
+
 }
 }
 \references{
 Chalmers, R. P. (2012). mirt: A Multidimensional Item Response Theory
 Package for the R Environment. \emph{Journal of Statistical Software, 48}(6), 1-29.
 \doi{10.18637/jss.v048.i06}
+
+Rao, J. N. K., & Scott, A. J. (1984). On chi-squared tests for multiway contingency tables with
+cell proportions estimated from survey data. \emph{The Annals of Statistics, 12}, 46-60.
+
+Satorra, A., & Bentler, P. M. (2001). A scaled difference chi-square test statistic for moment
+structure analysis. \emph{Psychometrika, 66}, 507-514.
 }

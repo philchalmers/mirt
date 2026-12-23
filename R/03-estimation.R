@@ -1010,6 +1010,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
     opts$times$end.time.Estimate <- proc.time()[3L]
     if(opts$logLik_if_converged && !ESTIMATE$converge) opts$draws <- 0
     opts$times$start.time.SE <- proc.time()[3L]
+    sampling_info <- NULL
     if(!opts$NULL.MODEL && opts$SE){
         tmp <- ESTIMATE
         if(opts$verbose && !(opts$method %in% c('MHRM', 'MIXED', 'SEM')) &&
@@ -1022,6 +1023,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
                 opts$SE.type <- 'sandwich'
                 acov <- try(solve(info), silent=TRUE)
                 if(!is(acov, 'try-error')){
+                    sampling_info <- list(bread=acov, scores=attr(ESTIMATE$meat, 'scores'))
                     robust <- try(solve(acov %*% ESTIMATE$meat %*% acov), silent=TRUE)
                     info[] <- if(is(robust, 'try-error')) NA else (robust + t(robust)) / 2
                 }
@@ -1311,6 +1313,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
                       shortpars=as.numeric(ESTIMATE$shortpars), key=key,
                       bfactor=list(), CUSTOM.IND=CUSTOM.IND, SLOW.IND=SLOW.IND,
                       survey.weights=survey.weights, survey.weights.type=survey.weights.type,
+                      sampling_info=sampling_info,
                       theta_lim = opts$theta_lim,
                       customGroup=customGroup, customItems=customItems,
                       monopoly.k=monopoly.k, gpcm_mats=gpcm_mats, item_args=split_args$input)
