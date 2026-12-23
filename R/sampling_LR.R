@@ -88,7 +88,7 @@ sampling_info <- function(mod){
     specific <- attr(model, 'specific')
     if(extract.mirt(mod, 'dentype') == 'bfactor' && !is.null(specific)){
         fun <- mirt::bfactor
-        args$method <- NULL # fixed for bifactor models
+        args$method <- args$BFACTOR <- NULL # set by bfactor()
         args <- c(args, list(model=specific, model2=model))
     } else args$model <- model
     mod2 <- try(suppressWarnings(suppressMessages(do.call(fun, args))), silent=TRUE)
