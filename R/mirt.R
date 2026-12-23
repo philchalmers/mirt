@@ -58,6 +58,8 @@
 #' therefore recommended to use a prior that ranges from negative infinity to positive infinity,
 #' such as the normal prior via the \code{'norm'} input (see \code{\link{mirt.model}}).
 #' For example, a normal prior with a mean of -1.5 is centred at a guessing probability of about .18.
+#' Suggested priors for each \code{itemtype} are listed at
+#' \code{\link{itemtypes}}.
 #'
 #' @section Hierarchical priors:
 #'
@@ -166,363 +168,53 @@
 #'
 #' @section IRT Models:
 #'
-#' This section contains the equations for each \code{itemtype}, and is mainly intended as a
-#' reference. In general, the slopes (\eqn{a}) describe how strongly an item is related to each latent
-#' trait (\eqn{\theta}), and the intercepts (\eqn{d}) describe how easy the item, or a response
-#' category, is. Two latent traits are used in most of the equations below, \eqn{\psi} represents
-#' all of the item's parameters, and \eqn{K} is the total
-#' number of categories (using \eqn{k} for specific category instances).
+#' The equations for each \code{itemtype}, along with advice on when to use them, what to watch for, and
+#' which prior distributions to consider, are in the guide on the \code{\link{itemtypes}} help page. In brief:
 #'
 #' \describe{
-#'   \item{Rasch}{
-#'     All items are equally related to the latent trait (the slopes are fixed to 1) and only
-#'     differ in their difficulty. The variance of \eqn{\theta} is freely estimated. If
-#'     the data have more than two categories then a partial credit model is used instead (see
-#'     'gpcm' below).
-#'      \deqn{P(x = 1|\theta, d) = \frac{1}{1 + exp(-(\theta + d))}}
-#'   }
-#'   \item{1-4PL}{
-#'     Models for dichotomous items. The 1PL model estimates the difficulty of each item, the 2PL adds a
-#'     slope, the 3PL adds a lower bound for guessing (\eqn{g}), and the 4PL adds an upper bound
-#'     (\eqn{u}). Hence, depending on the model \eqn{u} may be equal to 1 (e.g., 3PL), \eqn{g} may be equal to 0 (e.g., 2PL),
-#'     or the \code{a}s may be fixed to 1 (e.g., 1PL).
-#'     \deqn{P(x = 1|\theta, \psi) = g + \frac{(u - g)}{
-#'       1 + exp(-(a_1 * \theta_1 + a_2 * \theta_2 + d))}}
-#'   }
-#'   \item{5PL}{
-#'     Extends the 4PL model to allow for asymmetric response curves. Currently restricted to
-#'     unidimensional models
-#'     \deqn{P(x = 1|\theta, \psi) = g + \frac{(u - g)}{
-#'       1 + exp(-(a_1 * \theta_1 + d))^S}}
-#'     where \eqn{S} allows for asymmetry in the response function and
-#'     is transformation constrained to be greater than 0 (i.e., \code{log(S)} is estimated rather than \code{S})
-#'   }
-#'   \item{CLL}{
-#'     Complementary log-log model (see Shim, Bonifay, and Wiedermann, 2022)
-#'     \deqn{P(x = 1|\theta, b) = 1 - exp(-exp(\theta - b))}
-#'     Currently restricted to unidimensional dichotomous data.
-#'   }
-#'   \item{graded}{
-#'     For ordered response categories, such as rating scales. Models the probability of responding in
-#'     each category or higher using 2PL models with a common slope,
-#'     \deqn{P(x = k | \theta, \psi) = P(x \ge k | \theta, \phi) - P(x \ge k + 1 | \theta, \phi)}
-#'     Note that \eqn{P(x \ge 1 | \theta, \phi) = 1} while \eqn{P(x \ge K + 1 | \theta, \phi) = 0}
-#'   }
-#'   \item{ULL}{
-#'     The unipolar log-logistic model (ULL; Lucke, 2015) is defined the same as
-#'     the graded response model, however
-#'     \deqn{P(x \le k | \theta, \psi) = \frac{\lambda_k\theta^\eta}{1 + \lambda_k\theta^\eta}}.
-#'     Internally the \eqn{\lambda} parameters are exponentiated to keep them positive, and
-#'     therefore the reported estimates should be interpreted in log units
-#'   }
-#'   \item{grsm}{
-#'     A more constrained version of the graded model where graded spacing is equal across item
-#'     blocks and only adjusted by a single 'difficulty' parameter (c) while the latent variance
-#'     of \eqn{\theta} is freely estimated (see Muraki, 1990 for this exact form).
-#'     This is restricted to unidimensional models only.
-#'   }
-#'   \item{gpcm/nominal}{The (generalized) partial credit model is an alternative to the graded
-#'     model for ordered categories, while the nominal model is suitable for
-#'     categories with no known order. For the gpcm the \eqn{d} values are treated as fixed and ordered values
-#'     from \eqn{0:(K-1)} (in the nominal model \eqn{d_0} is also set to 0). Additionally, for
-#'     identification in the nominal model \eqn{ak_0 = 0}, \eqn{ak_{(K-1)} = (K - 1)}.
-#'     \deqn{P(x = k | \theta, \psi) =
-#'     \frac{exp(ak_{k-1} * (a_1 * \theta_1 + a_2 * \theta_2) + d_{k-1})}
-#'     {\sum_{k=1}^K exp(ak_{k-1} * (a_1 * \theta_1 + a_2 * \theta_2) + d_{k-1})}}
-#'
-#'     For the partial credit model (when \code{itemtype = 'Rasch'}; unidimensional only) the above
-#'     model is further constrained so that \eqn{ak = (0,1,\ldots, K-1)}, \eqn{a_1 = 1}, and the
-#'     latent variance of \eqn{\theta_1} is freely estimated. Alternatively, the partial credit model
-#'     can be obtained by constraining all the slope parameters in the gpcms to be equal.
-#'     More specific scoring functions may be included by passing a suitable list of matrices
-#'     to the \code{gpcm_mats} element of \code{item_args}.
-#'
-#'     In the nominal model this parametrization helps to identify the empirical ordering of the
-#'     categories by inspecting the \eqn{ak} values. Larger values indicate that the item category
-#'     is more positively related to the latent trait(s) being measured. For instance, if an item
-#'     was truly ordinal (such as a Likert scale), and had 4 response categories, we would expect
-#'     to see \eqn{ak_0 < ak_1 < ak_2 < ak_3} following estimation. If on the other hand
-#'     \eqn{ak_0 > ak_1} then it would appear that the second category is less related to the
-#'     trait than the first, and therefore the second category should be understood as the
-#'     'lowest score'.
-#'
-#'     NOTE: The nominal model can become numerically unstable if poor choices for the high and low
-#'     values are chosen, resulting in \code{ak} values greater than \code{abs(10)} or more. It is
-#'     recommended to choose high and low anchors that cause the estimated parameters to fall
-#'     between 0 and \eqn{K - 1} either by theoretical means or by re-estimating
-#'     the model with better values following convergence.
-#'   }
-#'    \item{gpcmIRT and rsm}{
-#'      The gpcmIRT model is the classical generalized partial credit model for unidimensional response
-#'      data. It will obtain the same fit as the \code{gpcm} presented above, however the parameterization
-#'      allows for the Rasch/generalized rating scale model as a special case.
-#'
-#'      E.g., for a K = 4 category response model,
-#'
-#'      \deqn{P(x = 0 | \theta, \psi) = exp(0) / G}
-#'      \deqn{P(x = 1 | \theta, \psi) = exp(a(\theta - b1) + c) / G}
-#'      \deqn{P(x = 2 | \theta, \psi) = exp(a(2\theta - b1 - b2) + 2c) / G}
-#'      \deqn{P(x = 3 | \theta, \psi) = exp(a(3\theta - b1 - b2 - b3) + 3c) / G}
-#'      where
-#'      \deqn{G = exp(0) + exp(a(\theta - b1) + c) + exp(a(2\theta - b1 - b2) + 2c) +
-#'        exp(a(3\theta - b1 - b2 - b3) + 3c)}
-#'      Here \eqn{a} is the slope parameter, the \eqn{b} parameters are the threshold
-#'      values for each adjacent category, and \eqn{c} is the so-called difficulty parameter when
-#'      a rating scale model is fitted (otherwise, \eqn{c = 0} and it drops out of the computations).
-#'
-#'      The gpcmIRT can be constrained to the partial credit IRT model by either constraining all the
-#'      slopes to be equal, or setting the slopes to 1 and freeing the latent variance parameter.
-#'
-#'      Finally, the rsm is a more constrained version of the (generalized) partial
-#'      credit model where the spacing is equal
-#'      across item blocks and only adjusted by a single 'difficulty' parameter (c). Note that this
-#'      is analogous to the relationship between the graded model and the grsm (with an additional
-#'      constraint regarding the fixed discrimination parameters).
-#'    }
-#'    \item{sequential/Tutz/gsequential}{
-#'     For items that are completed in ordered steps, where each step can only be reached by passing
-#'     the previous one. The multidimensional sequential response model has the form
-#'     \deqn{P(x = k | \theta, \psi) = \prod (1 - F(a_1 \theta_1 + a_2 \theta_2 + d_{sk}))
-#'       F(a_1 \theta_1 + a_2 \theta_2 + d_{jk})}
-#'     where \eqn{F(\cdot)} is the cumulative logistic function. More formally, with
-#'     \eqn{z_j = a_1 \theta_1 + a_2 \theta_2 + d_j} for the \eqn{j = 1, \dots, K-1} steps,
-#'     \deqn{F(z_j) = P(x \ge j | x \ge j - 1, \theta, \psi)}
-#'     is the probability of continuing past step \eqn{j} given that it was reached, so that
-#'     \eqn{P(x = k | \theta, \psi) = [1 - F(z_{k+1})] \prod_{j \le k} F(z_j)}
-#'     (the bracketed term is omitted for the highest category).
-#'     The Tutz variant of this model (Tutz, 1990) (via \code{itemtype = 'Tutz'})
-#'     assumes that the slope terms are all equal to 1 and the latent
-#'     variance terms are estimated (i.e., is a Rasch variant).
-#'
-#'     The continuation ratio (CR) model is a special case of this model: the default
-#'     \code{'sequential'} item is the (forward, logit) CR model, and \code{'Tutz'} is the
-#'     one-parameter CR model. Other members of the CR family are available through
-#'     \code{item_args}. The \code{link} element changes \eqn{F(\cdot)} to the
-#'     cumulative normal (\code{'probit'}) or complementary log-log
-#'     (\code{F(z) = 1 - exp(-exp(z))}; \code{'cloglog'}) function, where the forward cloglog
-#'     CR model is equivalent to a graded model with a cloglog link (Laara and Matthews, 1985).
-#'     Setting \code{direction = 'backward'} instead defines the steps from the top
-#'     of the scale, \eqn{F(z_j) = P(x = j | x \le j, \theta, \psi)}, so that
-#'     \eqn{P(x = k | \theta, \psi) = F(z_k) \prod_{j > k} [1 - F(z_j)]}, where
-#'     \eqn{F(z_0) = 1}.
-#'
-#'     Finally, \code{itemtype = 'gsequential'} is the generalized CR model, where each step
-#'     has its own slopes, \eqn{z_j = a_{1j} \theta_1 + a_{2j} \theta_2 + d_j}. The slope
-#'     for factor \eqn{f} at step \eqn{j} is labeled \code{af_j} (e.g., \code{a1_2}).
-#'     The traditional IRT parameterization (\code{coef(mod, IRTpars = TRUE)}) for
-#'     unidimensional sequential items uses the step difficulties \eqn{b_j = -d_j / a_j}
-#'   }
-#'   \item{ideal}{
-#'     For items that people are most likely to endorse when their trait level is close to the location
-#'     of the item, and less likely when it is either lower or higher. The ideal point model has the form, with the upper bound constraint on \eqn{d} set to 0:
-#'     \deqn{P(x = 1 | \theta, \psi) = exp(-0.5 * (a_1 * \theta_1 + a_2 * \theta_2 + d)^2)}
-#'   }
-#'   \item{partcomp}{For items that require several traits at once, where a high level on
-#'     one trait cannot fully make up for a low level on another. Partially non-compensatory models consist of the product of 2PL probability curves.
-#'     \deqn{P(x = 1 | \theta, \psi) = g + (1 - g) (\frac{1}{1 + exp(-(a_1 * \theta_1 + d_1))}^c_1 *
-#'     \frac{1}{1 + exp(-(a_2 * \theta_2 + d_2))}^c_2)}
-#'
-#'     where \eqn{c_1} and \eqn{c_2} are binary indicator variables reflecting whether the item should include
-#'     the selected component (1) or not (0). Note that constraining the slopes to
-#'     be equal across items will reduce the model to Embretson's (Whitely's) multicomponent model (1980).
-#'   }
-#'   \item{PCgraded}{Generalization of the partially non-compensatory models to graded response models
-#'     as described in Chalmers (2020). Note that for numerical stability reasons the intercepts
-#'     per dimension are expressed in a deviation form to satisfy the ordered-intercept constraint
-#'     during optimization. The setup is generally the same as \code{partcomp} in terms of model
-#'     declaration, while in the \code{K=2} case this reduces to the partially non-compensatory
-#'     2PL as a special case.
-#'   }
-#'   \item{2-4PLNRM}{Nested logistic curves for modeling distractor items. Requires a scoring key.
-#'     The model is broken into two components for the probability of endorsement. For successful
-#'     endorsement the probability trace is the 1-4PL model, while for unsuccessful endorsement:
-#'     \deqn{P(x = 0 | \theta, \psi) =
-#'     (1 - P_{1-4PL}(x = 1 | \theta, \psi)) * P_{nominal}(x = k | \theta, \psi)}
-#'     which is the product of the complement of the dichotomous trace line with the nominal
-#'     response model. In the nominal model, the slope parameters defined above are constrained
-#'     to be 1's, while the last value of the \eqn{ak} is freely estimated.
-#'   }
-#'   \item{mcm}{Multiple-choice model of Thissen and Steinberg (1984). The \eqn{K} observed
-#'     response options are augmented with a latent "don't know" (DK) category, \eqn{h = 0}, whose
-#'     members guess among the options with probabilities \eqn{\pi_k}. Using the multidimensional
-#'     nominal parameterization,
-#'     \deqn{P(x = k | \theta, \psi) = \frac{exp(ak_k (a' \theta) + d_k) +
-#'     \pi_k exp(ak_0 (a' \theta) + d_0)}{\sum_{h=0}^{K} exp(ak_h (a' \theta) + d_h)},
-#'     \quad \pi_k = \frac{exp(t_k)}{\sum_{j=1}^{K} exp(t_j)}}
-#'     For identification \eqn{ak_0 = d_0 = t_1 = 0}, and the \eqn{ak} value for the keyed
-#'     option is fixed to \eqn{K} to set the metric of the slopes. If \code{key} is not supplied
-#'     for an item then its most frequently selected option is used as the anchor. Note that this
-#'     choice only changes the parameterization, not the fitted model. Using \code{coef(mod, IRTpars = TRUE)}
-#'     returns the original Thissen and Steinberg (1984) parameterization for unidimensional
-#'     models, where the \eqn{a_h} and \eqn{c_h} contrasts sum to zero (with \eqn{h=0} being the
-#'     DK category) and \eqn{d_k = \pi_k}.
-#'     NOTE: the DK parameters are only weakly identified (they are informed mainly by the
-#'     region of the latent trait where the DK category dominates), so the likelihood is
-#'     often flat, can have multiple modes, and ML estimates may drift to the boundary
-#'     (e.g., \eqn{|t_k| \rightarrow \infty}). Weakly informative priors on the \eqn{t} and
-#'     \eqn{d} parameters, such as \code{PRIOR = (1-J, t2, norm, 0, 1), (1-J, d1, norm, 0, 2)}
-#'     (for each \eqn{t_k} and \eqn{d_k}) in \code{\link{mirt.model}}, are therefore recommended
-#'   }
-#'   \item{btm and btmspline}{Binomial trials model (Spray, 1990) for the number of successes,
-#'     \eqn{x = 0, \ldots, n}, in \eqn{n} independent attempts (e.g., repeated trials of a
-#'     psychomotor task), where each attempt succeeds with probability \eqn{p(\theta)}:
-#'     \deqn{P(x = k | \theta, \psi) = {n \choose k} p(\theta)^k (1 - p(\theta))^{n-k}}
-#'     For \code{'btm'}, \eqn{logit(p(\theta)) = a'\theta + d} (Spray's one-parameter model
-#'     is obtained by fixing the slopes, e.g., to 1 while freeing the latent variance), and
-#'     \code{coef(mod, IRTpars = TRUE)} returns \eqn{b = -d/a}. For \code{'btmspline'},
-#'     \eqn{logit(p(\theta))} is a spline function of a unidimensional \eqn{\theta},
-#'     defined via \code{spline_args} as for the \code{'spline'} itemtype (e.g., use
-#'     \code{fun = 'iSpline'} for a monotonic function). The data must contain the
-#'     counts of successes, and \eqn{n} is taken to be the largest observed count for the item.
-#'     If the number of attempts is larger than any observed count then
-#'     declare all the item categories using \code{technical = list(customK = ...)} (where
-#'     \code{customK} is \eqn{n + 1} for binomial trials items)
-#'   }
-#'   \item{poisson, rpcm, negbin, and cmp}{Count data models for unbounded counts
-#'     \eqn{x = 0, 1, 2, \ldots} (e.g., the number of words read or ideas generated in a fixed
-#'     time), with the log-linear mean function
-#'     \deqn{\log(\mu(\theta)) = a'\theta + d}
-#'     For \code{'poisson'} (two-parameter Poisson counts model) \eqn{x} is Poisson with mean
-#'     \eqn{\mu(\theta)}, while \code{'rpcm'} is the Rasch Poisson counts model (Rasch, 1960), where
-#'     the slopes are fixed to 1 and the latent variance is freely estimated (as with \code{'Rasch'}).
-#'     \code{'negbin'} is the negative binomial counts model (Hung, 2012), with
-#'     \eqn{Var(x | \theta) = \mu(\theta) + \alpha \mu(\theta)^2} for overdispersed counts, where
-#'     \eqn{\alpha \ge 0} is estimated and \eqn{\alpha = 0} is the Poisson model. \code{'cmp'} is the
-#'     mean-parameterized Conway-Maxwell-Poisson counts model (Huang, 2017; Forthmann, Guhne, and
-#'     Doebler, 2020; Beisemann, 2022)
-#'     \deqn{P(x = k | \theta, \psi) = \frac{\lambda(\theta)^k}{(k!)^\nu Z(\lambda(\theta), \nu)}}
-#'     where \eqn{\lambda(\theta)} is chosen so that \eqn{E(x | \theta) = \mu(\theta)}, and the
-#'     dispersion \eqn{\nu} (estimated as \code{log_nu}) gives overdispersion when \eqn{\nu < 1} and
-#'     underdispersion when \eqn{\nu > 1}. \code{coef(mod, IRTpars = TRUE)} returns \eqn{b = -d/a}
-#'     (for unidimensional items), \eqn{\alpha}, and \eqn{\nu}.
-#'     The data must contain the raw counts. Internally the categories are the counts
-#'     \eqn{0, \ldots, n} (\eqn{n} = largest observed count) plus a final category for
-#'     \eqn{P(x > n)}, so the likelihood is exact while the post-estimation functions (e.g.,
-#'     \code{\link{expected.item}}, \code{\link{iteminfo}}, and \code{\link{itemplot}}) treat
-#'     counts above \eqn{n} as \eqn{n + 1}. Use \code{technical = list(customK = ...)} to
-#'     include more categories in these functions. These itemtypes use a default \code{TOL} of
-#'     \code{1e-5}, as count data log-likelihoods are steep
-#'   }
-#'   \item{ibm}{Inverse binomial model (Spray, 1990) for repeated, independent attempts that
-#'     continue until a fixed number of successes, \eqn{r}, is reached. The response is the
-#'     number of failures, \eqn{x = 0, 1, 2, \ldots}, before the \eqn{r}-th success:
-#'     \deqn{P(x = k | \theta, \psi) = {k + r - 1 \choose k} p(\theta)^r (1 - p(\theta))^k}
-#'     where \eqn{logit(p(\theta)) = a'\theta + d} is the success probability, so that larger
-#'     values of \eqn{a'\theta} imply fewer failures (if the number of attempts was recorded
-#'     instead, subtract \eqn{r}). The number of required successes must be given for each
-#'     item via \code{item_args} (e.g., \code{item_args = list(item1 = list(size = 5))}).
-#'     As the counts are unbounded, the item categories are the counts
-#'     \eqn{0, \ldots, m - 1} along with a final category for the tail probability
-#'     \eqn{P(x \ge m)}, where \eqn{m} is one more than the largest observed count; hence, the
-#'     likelihood of the observed counts is exact. Because the number of failures can be very
-#'     large for low \eqn{\theta} values, counts larger than a cap (the \code{cap} element of
-#'     \code{item_args}, default 100) are treated as right-censored, \eqn{x \ge cap}, in which
-#'     case \eqn{m = cap}. This also matches designs where the attempts stop after a fixed
-#'     number of failures. Use \code{cap = Inf} to model every count exactly.
-#'     As with \code{'btm'},
-#'     \code{coef(mod, IRTpars = TRUE)} returns \eqn{b = -d/a}
-#'   }
-#'   \item{crm}{Continuous response model (Samejima, 1973) for responses in an open interval
-#'     \eqn{(L, U)}, such as visual analogue scales, in the parameterization of Wang and Zeng
-#'     (1998). The responses are transformed to \eqn{z = logit((x - L)/(U - L))}, and
-#'     \deqn{f(z | \theta, \psi) = \frac{a}{\alpha\sqrt{2\pi}}
-#'       \exp\left(-\frac{a^2}{2}\left(\theta - b - \frac{z}{\alpha}\right)^2\right)}
-#'     so that \eqn{z} is normally distributed with mean \eqn{\alpha(\theta - b)} and standard
-#'     deviation \eqn{\alpha / a}, where \eqn{a > 0} and \eqn{\alpha > 0}. The bounds default
-#'     to \eqn{L = 0} and \eqn{U = 1} and are set for each item via \code{item_args}
-#'     (e.g., \code{item_args = list(item1 = list(bounds = c(0, 100)))}); responses must lie
-#'     strictly between the bounds. The log-likelihood includes the Jacobian of the
-#'     transformation, so it is on the scale of the supplied responses. The parameters are
-#'     labelled \code{a1}, \code{b}, and \code{alpha} (\code{a}, \code{b}, and \code{alpha} with
-#'     \code{coef(mod, IRTpars = TRUE)}). Currently limited to unidimensional models estimated
-#'     with \code{method = 'EM'} or \code{'MHRM'} (which may include discrete items, multiple
-#'     groups, and latent regression predictors), or with \code{\link{mixedmirt}}, where
-#'     item-level fixed and random effects shift the mean of \eqn{z}.
-#'     With \code{'MHRM'} the log-likelihood is computed by quadrature, and
-#'     \code{SE.type = 'FMHRM'} is recommended as the information matrix accumulated during the
-#'     (often short) MH-RM run can underestimate the information matrix elements and resulting
-#'     standard errors.
-#'
-#'     The Fisher information for \eqn{\theta} is the constant \eqn{a^2}. \code{fscores()}
-#'     (EAP, MAP, ML, WLE, and plausible values), \code{iteminfo()}, \code{testinfo()},
-#'     \code{expected.item()} and \code{expected.test()} (expected responses on the scale of
-#'     the supplied responses), \code{plot()}, \code{itemplot()} (where \code{type = 'trace'}
-#'     shows conditional quantiles of the responses), \code{simdata()}, and
-#'     \code{imputeMissing()} support these items. Item fit, \code{M2()}, \code{residuals()},
-#'     the DIF/DRF functions, and the goodness-of-fit statistics based on the response
-#'     patterns (\code{G2}, \code{RMSEA}, etc) are not defined
-#'   }
-#'   \item{ggum}{The (multidimensional) generalized graded unfolding model is an
-#'     ideal point model for ordinal response data (see 'ideal' above). The form is
-#'     \deqn{P(z=k|\theta,\psi)=\frac{exp\left[\left(z\sqrt{\sum_{d=1}^{D}
-#'     a_{id}^{2}(\theta_{jd}-b_{id})^{2}}\right)+\sum_{k=0}^{z}\psi_{ik}\right]+
-#'     exp\left[\left((M-z)\sqrt{\sum_{d=1}^{D}a_{id}^{2}(\theta_{jd}-b_{id})^{2}}\right)+
-#'     \sum_{k=0}^{z}\psi_{ik}\right]}{\sum_{w=0}^{C}\left(exp\left[\left(w
-#'     \sqrt{\sum_{d=1}^{D}a_{id}^{2}(\theta_{jd}-b_{id})^{2}}\right)+
-#'     \sum_{k=0}^{z}\psi_{ik}\right]+exp\left[\left((M-w)
-#'     \sqrt{\sum_{d=1}^{D}a_{id}^{2}(\theta_{jd}-b_{id})^{2}}\right)+
-#'     \sum_{k=0}^{z}\psi_{ik}\right]\right)}}
-#'     where \eqn{\theta_{jd}} is the location of the \eqn{j}th individual on the \eqn{d}th dimension,
-#'     \eqn{b_{id}} is the difficulty location of the \eqn{i}th item on the \eqn{d}th dimension,
-#'     \eqn{a_{id}} is the discrimination of the \eqn{j}th individual on the \eqn{d}th dimension
-#'     (where the discrimination values are constrained to be positive),
-#'     \eqn{\psi_{ik}} is the \eqn{k}th subjective response category threshold for the \eqn{i}th item,
-#'     assumed to be symmetric about the item and constant across dimensions, where
-#'     \eqn{\psi_{ik} = \sum_{d=1}^D a_{id} t_{ik}}
-#'     \eqn{z = 1,2,\ldots, C} (where \eqn{C} is the number of categories minus 1),
-#'     and \eqn{M = 2C + 1}.
-#'     }
-#'
-#'   \item{(g)hcm, (g)alm, (g)sslm, and (g)paralla}{Following Luo (2001), this family of response models
-#'     can be characterized under the same ordinal response functioning structure, differing only in their
-#'     linking functions (\eqn{\psi(x)}). For example, for a two-dimensional model the equation used is
-#'     \deqn{p_k =
-#'       \frac{\psi (\rho_k)}{\psi (\rho_k) + \psi (a_1 \theta_1 + a_2 \theta_2 + d)} }
-#'     which is expressed in slope-intercept form to accommodate multidimensionality.
-#'     The "generalized" versions of this family estimate the slope and \code{rho}
-#'     parameters, which allow each item
-#'     to differ in the steepness of the unfolding model functions; otherwise, slopes are fixed to the
-#'     value of 1, though the \code{rho} parameters must be set to 0 manually.
-#'     For ordered polytomous items the response function follows the Guttman-scaling logic
-#'     \deqn{P_1 = q_1\cdot q_2 \cdot q_3 \cdots q_k}
-#'     \deqn{P_2 = p_1\cdot q_2 \cdot q_3 \cdots q_k}
-#'     \deqn{P_3 = p_1\cdot p_2 \cdot q_3 \cdots q_k}
-#'     \deqn{\cdots}
-#'     \deqn{P_K = p_1\cdot p_2 \cdot p_3 \cdots p_k}
-#'     Note that for estimation purposes the \code{rho} parameters are expressed in log units so that they
-#'     remain positive during estimation. Hence, the parameterization used herein is
-#'     \deqn{p_k =
-#'       \frac{\psi (exp(\rho^*_k))}{\psi (exp(\rho^*_k))) + \psi (a_1 \theta_1 + a_2 \theta_2 + d)} }
-#'     where \eqn{\rho^*_k} is in natural log units. Currently supported models in this family are the:
-#'     \itemize{
-#'       \item (generalized) hyperbolic cosine model (\eqn{\psi (x) = cosh(x)}),
-#'       \item (generalized) absolute logistic model (\eqn{\psi (x) = exp(|x|)}),
-#'       \item (generalized) simple squared logistic model (\eqn{\psi (x) = exp(x^2)}), and
-#'       \item (generalized) parallellogram analysis model (\eqn{\psi (x) = x^2}), respectively.
-#'     }
-#'      all of which are available for dichotomous and ordered polytomous response option items.
-#'   }
-#'
-#'   \item{spline}{Spline response models let the data determine the shape of the response curves, which may be
-#'     non-linear and non-monotonic. The form is
-#'     \deqn{P(x = 1|\theta, \eta) = \frac{1}{1 + exp(-(\eta_1 * X_1 + \eta_2 * X_2 + \cdots + \eta_n * X_n))}}
-#'     where the \eqn{X_n} are from the spline design matrix \eqn{X} organized from the grid of \eqn{\theta}
-#'     values. B-splines with a natural or polynomial basis are supported, and the \code{intercept} input is
-#'     set to \code{TRUE} by default.}
-#'
-#'   \item{monospline}{A spline response curve that can only increase with the trait. The structure of the monotone spline is the same as the \code{'spline'} type, however
-#'   is built from a constrained version of an I-spline from \code{\link[splines2]{iSpline}}, which are cumulative
-#'   sums of B-splines. In this case, the intercept is left as an unconstrained parameter to be estimated,
-#'   however all other terms are constrained to
-#'   be positive. For this model to work correctly \code{intercept} must always be \code{TRUE}.}
-#'
-#'   \item{monopoly}{A flexible response curve that can only increase with the trait. Monotone polynomial model for polytomous response data of the form
-#'     \deqn{P(x = k | \theta, \psi) =
-#'     \frac{exp(\sum_1^k (m^*(\psi) + \xi_{c-1})}
-#'     {\sum_1^C exp(\sum_1^K (m^*(\psi) + \xi_{c-1}))}}
-#'     where \eqn{m^*(\psi)} is the monotone polynomial function without the intercept.
-#'     }
+#'   \item{Dichotomous items}{\code{'2PL'} is the usual starting point, and \code{'Rasch'} assumes that all
+#'     items are equally related to the trait. \code{'3PL'}, \code{'3PLu'}, and \code{'4PL'} add lower
+#'     and/or upper bounds, which generally require prior distributions to be estimated well.
+#'     \code{'5PL'} and \code{'CLL'} allow for asymmetric response curves}
+#'   \item{Multiple-choice items}{The nested logit models (\code{'2PLNRM'} to \code{'4PLNRM'}) and
+#'     \code{'mcm'} use the response option that was selected, and require the \code{key} input (optional for
+#'     \code{'mcm'}). Prior distributions are strongly recommended for \code{'mcm'}}
+#'   \item{Ordered categories}{\code{'graded'} and \code{'gpcm'} are the usual choices for rating scales and
+#'     partial credit. \code{'grsm'} and \code{'rsm'} assume that a block of items shares the same category
+#'     spacing, and \code{'sequential'}, \code{'Tutz'}, and \code{'gsequential'} are for items that are
+#'     completed in steps. \code{'ULL'} is for traits where zero means that the trait is absent; use a large
+#'     \code{quadpts} with this model (e.g., 1501)}
+#'   \item{Unordered categories}{\code{'nominal'} estimates the order of the categories. The first and last
+#'     categories set the scale, so estimation is most stable when these are the categories expected to be
+#'     the lowest and highest}
+#'   \item{Items that need several traits at once}{In \code{'PC1PL'}, \code{'PC2PL'}, \code{'PC3PL'}, and
+#'     \code{'PCgraded'}, a high level on one trait cannot fully make up for a low level on another}
+#'   \item{Unfolding (ideal point) items}{\code{'ideal'}, \code{'ggum'}, \code{'hcm'}, \code{'alm'},
+#'     \code{'sslm'}, \code{'paralla'}, and their generalized versions are for items that people
+#'     endorse when their trait level is close to the location of the item, and not when it is much lower or
+#'     higher}
+#'   \item{Flexible response curves}{\code{'spline'} lets the data determine the shape of the curve, while
+#'     \code{'monospline'} and \code{'monopoly'} only allow curves that increase with the trait}
+#'   \item{Repeated trials and counts}{\code{'btm'} and \code{'btmspline'} model the number of successes in a fixed
+#'     number of attempts, and \code{'ibm'} the number of failures before a fixed number of successes.
+#'     \code{'poisson'}, \code{'rpcm'}, \code{'negbin'}, and \code{'cmp'} model counts without a fixed maximum.
+#'     The data must contain the raw counts. The number of attempts (binomial trials) is taken
+#'     to be the largest observed count; if larger counts were possible, declare all of the categories with
+#'     \code{technical = list(customK = ...)}. For the unbounded counts, functions such as
+#'     \code{\link{itemplot}} and \code{\link{iteminfo}} combine the counts above the largest observed one, and
+#'     \code{customK} can be used to include more}
+#'   \item{Continuous responses}{\code{'crm'} is for responses in a bounded interval, such as visual analogue
+#'     scales. It is limited to unidimensional models estimated with \code{method = 'EM'} or \code{'MHRM'}, or with
+#'     \code{\link{mixedmirt}}. Use \code{SE.type = 'FMHRM'} with the latter methods. Item fit, \code{M2()},
+#'     \code{residuals()}, the DIF/DRF functions, and the goodness-of-fit statistics based on the
+#'     response patterns are not available}
 #' }
+#'
+#' In the output, the slopes (\code{a1}, \code{a2}, ...) describe how strongly an item is related to each
+#' latent trait, and the intercepts (\code{d}, \code{d1}, ...) describe how easy the item, or a response
+#' category, is. The \code{'Rasch'}, \code{'rsm'}, \code{'Tutz'}, \code{'PC1PL'}, and \code{'rpcm'} itemtypes
+#' fix the slopes to 1 and estimate the variances of the latent traits, though the variances are only freed
+#' automatically when every item uses one of these itemtypes.
 #'
 #' @section HTML help files, exercises, and examples:
 #'
@@ -544,7 +236,7 @@
 #'   a matrix with columns equal to the number of items and rows equal to the number of
 #'   latent classes. The \code{NULL} default uses the 2PL model for dichotomous items and
 #'   the graded response model for polytomous items. The available types are listed below (see the IRT
-#'   Models section for their equations):
+#'   Models section for advice on choosing between them, and for a link to their equations):
 #'   \itemize{
 #'     \item \code{'Rasch'} - Rasch/partial credit model by constraining slopes to 1 and freely estimating
 #'       the variance parameters (alternatively, can be specified by applying equality constraints to the
@@ -884,7 +576,8 @@
 #'   will use the same predictors for all latent traits
 #' @param key a numeric vector giving the correct response to each item. Required when using nested
 #'   logit item types, and must be the same length as the number of items. For \code{itemtype = 'mcm'}
-#'   the key defines which option's slope is used to set the metric (see above).
+#'   the key defines which option's slope is used to set the metric, and the most frequently
+#'   selected option is used if it is not supplied.
 #'   Items that are not nested logit or \code{'mcm'}
 #'   will ignore this vector, so use \code{NA} in item locations that are not applicable
 #' @param calcNull logical; fit the null (independence) model as well, which provides additional fit
@@ -1229,7 +922,7 @@
 #' an EM algorithm. \emph{Applied Psychological Measurement, 22}(4), 333-344.
 #'
 #' Whitely, S. E. (1980). Multicomponent latent trait models for ability tests.
-#' \emph{Psychometrika, 45}(4), 470-494.
+#' \emph{Psychometrika, 45}(4), 479-494.
 #'
 #' Wood, R., Wilson, D. T., Gibbons, R. D., Schilling, S. G., Muraki, E., &
 #' Bock, R. D. (2003). \emph{TESTFACT 4 for Windows: Test Scoring, Item Statistics,

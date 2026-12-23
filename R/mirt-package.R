@@ -13,6 +13,9 @@
 #'     variables}
 #' }
 #'
+#' The item response models that these functions can fit, and advice on choosing between them, are
+#' described in \code{\link{itemtypes}}.
+#'
 #' After fitting a model, common next steps are to inspect the parameters
 #' (\code{\link{coef-method}} and \code{\link{summary-method}}), evaluate the fit
 #' (\code{\link{M2}}, \code{\link{itemfit}}, and \code{\link{personfit}}), plot the results
