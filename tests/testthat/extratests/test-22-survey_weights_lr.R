@@ -27,8 +27,8 @@ test_that('survey.weights works with latent regression models (#291)', {
 
     m_rep <- mirt(dat_rep, 1, covdata = cov_rep, formula = ~ x + z,
                   SE = TRUE, SE.type = 'Oakes', TOL = 1e-6, verbose = FALSE)
-    m_wt  <- mirt(dat, 1, covdata = covdata, formula = ~ x + z,
-                  survey.weights = k, SE = TRUE, SE.type = 'Oakes', TOL = 1e-6, verbose = FALSE)
+    suppressMessages(m_wt  <- mirt(dat, 1, covdata = covdata, formula = ~ x + z,
+                  survey.weights = k, SE = TRUE, SE.type = 'Oakes', TOL = 1e-6, verbose = FALSE))
     expect_false(isTRUE(all.equal(extract.mirt(m_wt, 'parvec'), extract.mirt(m_unw, 'parvec'))))
     expect_equal(extract.mirt(m_wt, 'parvec'), extract.mirt(m_rep, 'parvec'), tolerance = 1e-4)
     expect_equal(as.numeric(logLik(m_wt)), as.numeric(logLik(m_rep)), tolerance = 1e-4)
@@ -37,8 +37,8 @@ test_that('survey.weights works with latent regression models (#291)', {
     # Numerical (Richardson) SEs also match replicated dataset
     m_rep_rich <- mirt(dat_rep, 1, covdata = cov_rep, formula = ~ x + z,
                        SE = TRUE, SE.type = 'Richardson', TOL = 1e-6, verbose = FALSE)
-    m_wt_rich  <- mirt(dat, 1, covdata = covdata, formula = ~ x + z,
-                       survey.weights = k, SE = TRUE, SE.type = 'Richardson', TOL = 1e-6, verbose = FALSE)
+    suppressMessages(m_wt_rich  <- mirt(dat, 1, covdata = covdata, formula = ~ x + z,
+                       survey.weights = k, SE = TRUE, SE.type = 'Richardson', TOL = 1e-6, verbose = FALSE))
     expect_equal(sqrt(diag(vcov(m_wt_rich))), sqrt(diag(vcov(m_rep_rich))), tolerance = 1e-4)
 
     # Sample-size-normalized weights preserve point estimates and scale logLik & vcov
@@ -53,8 +53,8 @@ test_that('survey.weights works with latent regression models (#291)', {
     # 3. Rasch latent regression (freely estimated residual variance COV_11)
     m_rasch_rep <- mirt(dat_rep, 1, itemtype = 'Rasch', covdata = cov_rep, formula = ~ x + z,
                         SE = TRUE, TOL = 1e-6, verbose = FALSE)
-    m_rasch_wt  <- mirt(dat, 1, itemtype = 'Rasch', covdata = covdata, formula = ~ x + z,
-                        survey.weights = k, SE = TRUE, TOL = 1e-6, verbose = FALSE)
+    suppressMessages(m_rasch_wt  <- mirt(dat, 1, itemtype = 'Rasch', covdata = covdata, formula = ~ x + z,
+                        survey.weights = k, SE = TRUE, TOL = 1e-6, verbose = FALSE))
     expect_equal(extract.mirt(m_rasch_wt, 'parvec'), extract.mirt(m_rasch_rep, 'parvec'), tolerance = 1e-4)
     expect_equal(sqrt(diag(vcov(m_rasch_wt))), sqrt(diag(vcov(m_rasch_rep))), tolerance = 1e-4)
 
@@ -78,8 +78,8 @@ test_that('survey.weights works with latent regression models (#291)', {
 
     m2_rep <- mirt(dat2_rep, spec2, itemtype = 'Rasch', covdata = cov2_rep, formula = ~ x + z,
                    quadpts = 15, TOL = 1e-5, verbose = FALSE)
-    m2_wt  <- mirt(dat2, spec2, itemtype = 'Rasch', covdata = cov2, formula = ~ x + z,
-                   survey.weights = k2, quadpts = 15, TOL = 1e-5, verbose = FALSE)
+    suppressMessages(m2_wt  <- mirt(dat2, spec2, itemtype = 'Rasch', covdata = cov2, formula = ~ x + z,
+                   survey.weights = k2, quadpts = 15, TOL = 1e-5, verbose = FALSE))
     expect_equal(extract.mirt(m2_wt, 'parvec'), extract.mirt(m2_rep, 'parvec'), tolerance = 5e-4)
     expect_equal(as.numeric(logLik(m2_wt)), as.numeric(logLik(m2_rep)), tolerance = 5e-4)
 
@@ -87,9 +87,9 @@ test_that('survey.weights works with latent regression models (#291)', {
     m2_qmc_rep <- mirt(dat2_rep, spec2_qmc, itemtype = '2PL', covdata = cov2_rep, formula = ~ x + z,
                        method = 'QMCEM', quadpts = 1000, TOL = 1e-4, verbose = FALSE,
                        technical = list(warn = FALSE))
-    m2_qmc_wt  <- mirt(dat2, spec2_qmc, itemtype = '2PL', covdata = cov2, formula = ~ x + z,
+    suppressMessages(m2_qmc_wt  <- mirt(dat2, spec2_qmc, itemtype = '2PL', covdata = cov2, formula = ~ x + z,
                        survey.weights = k2, method = 'QMCEM', quadpts = 1000, TOL = 1e-4,
-                       verbose = FALSE, technical = list(warn = FALSE))
+                       verbose = FALSE, technical = list(warn = FALSE)))
     expect_equal(extract.mirt(m2_qmc_wt, 'parvec'), extract.mirt(m2_qmc_rep, 'parvec'), tolerance = 1e-3)
 
     # 5. NA scrubbing alignment (NA in covdata and all-NA response rows)
@@ -108,7 +108,7 @@ test_that('survey.weights works with latent regression models (#291)', {
     dat <- expand.table(LSAT7)
     set.seed(1)
     w <- runif(nrow(dat), .5, 2)
-    mod <- mirt(dat, 1, survey.weights = w, verbose = FALSE)
+    suppressMessages(mod <- mirt(dat, 1, survey.weights = w, verbose = FALSE))
     expect_message(itemfit(mod), 'survey.weights')
     expect_message(M2(mod), 'survey.weights')
     expect_message(residuals(mod, verbose = FALSE), 'survey.weights')
