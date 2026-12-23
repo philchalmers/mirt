@@ -14,6 +14,11 @@ normal (Gaussian) distribution}
 
 \item{...}{additional arguments passed to the density function}
 }
+\value{
+a single reliability estimate, generally between 0 and 1. When using the default normal
+  density the mean and variance of the latent trait are taken from \code{mod}, unless \code{mean}
+  or \code{sd} are supplied through \code{...}
+}
 \description{
 Given an estimated model and a prior density function, compute the marginal reliability
 (Thissen and Wainer, 2001). This is only available for unidimensional tests.

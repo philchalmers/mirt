@@ -9,6 +9,10 @@
 #'   normal (Gaussian) distribution
 #' @param ... additional arguments passed to the density function
 #'
+#' @return a single reliability estimate, generally between 0 and 1. When using the default normal
+#'   density the mean and variance of the latent trait are taken from \code{mod}, unless \code{mean}
+#'   or \code{sd} are supplied through \code{...}
+#'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
 #' @references
 #' Chalmers, R. P. (2012). mirt: A Multidimensional Item Response Theory
@@ -78,9 +82,14 @@ marginal_rxx <- function(mod, density = dnorm, ...){
     stopifnot(is(mod, 'SingleGroupClass'))
     cfs <- coef(mod, simplify=TRUE)
     var_theta <- as.vector(cfs$cov)
-    fn <- function(theta, mod, den, ...){
-        TI <- testinfo(mod, matrix(theta))
-        TI / (TI + var_theta) * den(theta, ...)
+    dots <- list(...)
+    if(identical(density, dnorm)){
+        if(is.null(dots$mean)) dots$mean <- as.vector(cfs$means)
+        if(is.null(dots$sd)) dots$sd <- sqrt(var_theta)
     }
-    integrate(fn, lower = -Inf, upper=Inf, mod=mod, den=density, ...)$value
+    fn <- function(theta){
+        TI <- testinfo(mod, matrix(theta))
+        TI / (TI + 1/var_theta) * do.call(density, c(list(theta), dots))
+    }
+    integrate(fn, lower = -Inf, upper=Inf)$value
 }
