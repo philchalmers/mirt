@@ -282,7 +282,10 @@ to 0, where applicable}
     \item \code{'empiricalhist'} or \code{'EH'} estimates latent distribution using an empirical histogram described by
       Bock and Aitkin (1981). Only applicable for unidimensional models estimated with the EM algorithm.
       For this option, the number of cycles, TOL, and quadpts are adjusted accommodate for
-      less precision during estimation (namely: \code{TOL = 3e-5}, \code{NCYCLES = 2000}, \code{quadpts = 121})
+      less precision during estimation (namely: \code{TOL = 3e-5}, \code{NCYCLES = 2000}, \code{quadpts = 121}).
+      Standard errors account for the estimation of the histogram, and freely estimated latent
+      means and variances are treated as moments of the histogram. This applies to every
+      \code{SE.type} except \code{'complete'}, \code{'Fisher'}, and \code{'SEM'}
     \item \code{'empiricalhist_Woods'} or \code{'EHW'} estimates latent distribution using an empirical histogram described by
       Bock and Aitkin (1981), with the same specifications as in \code{dentype = 'empiricalhist'},
       but with the extrapolation-interpolation method described by Woods (2007). NOTE: to improve stability

@@ -36,6 +36,7 @@ SE.Numerical <- function(pars, Theta, theta, dentype, itemloc, PrepList, ESTIMAT
     Hess[est, est] <- -hess
     Hess <- updateHess(h=Hess, L=Ls$L)
     info <- as.matrix(Hess[infological, infological])
+    info <- add_histogram_info(info, ESTIMATE$histogram)
     ESTIMATE <- loadESTIMATEinfo(info=info, ESTIMATE=ESTIMATE, constrain=constrain, warn=warn)
     return(ESTIMATE)
 }
@@ -196,12 +197,14 @@ SE.simple <- function(PrepList, ESTIMATE, Theta, constrain, Ls, N, type,
     Igrad <- Igrad[ESTIMATE$estindex_unique, ESTIMATE$estindex_unique]
     IgradP <- IgradP[ESTIMATE$estindex_unique, ESTIMATE$estindex_unique]
     Ihess <- complete
+    if(!is.null(ESTIMATE$histogram) && type %in% c('sandwich', 'sandwich.Louis'))
+        Igrad <- ESTIMATE$histogram$meat
     if(type == 'Louis'){
-        info <- -Ihess - IgradP + Igrad
+        info <- add_histogram_info(-Ihess - IgradP + Igrad, ESTIMATE$histogram)
     } else if(type == 'crossprod'){
-        info <- Igrad + Iprior
+        info <- add_histogram_info(Igrad + Iprior, ESTIMATE$histogram, ESTIMATE$histogram$crossprod)
     } else if(type == 'sandwich.Louis'){
-        tmp <- solve(-Ihess - IgradP + Igrad)
+        tmp <- solve(add_histogram_info(-Ihess - IgradP + Igrad, ESTIMATE$histogram))
         info <- solve(tmp %*% (Igrad + Iprior) %*% tmp)
     } else if(type == 'sandwich'){
         tmp <- -solve(ESTIMATE$hess)
@@ -244,18 +247,16 @@ squared_freq <- function(Data, g, full){
     ret
 }
 
-# Middle of the sandwich covariance for sampling weights, sum(w^2 * score %*% t(score)). The
-# case-wise scores are central differences of the marginal log-likelihood, so all item types,
-# latent densities, and latent regression models are supported
-sampling_meat <- function(pars, L, constrain, est, shortpars, longpars, gTheta, list, ngroups,
-                          J, dentype, sitems, rlist, full, Data, specific, itemloc, CUSTOM.IND,
-                          prior, Prior, Priorbetween, nfact, lrPars, estindex_unique,
-                          qmc_logden = NULL){
-    # mixtures have one marginal likelihood for all of the classes
-    groups <- if(dentype == 'mixture') 1L else seq_len(ngroups)
-    freq2 <- lapply(groups, function(g) squared_freq(Data, g, full))
-    logl <- function(pick, d){
-        longpars[which(est)[pick]] <- shortpars[pick] + d
+# Case-wise scores (parameters by row, response patterns with positive weight by column),
+# computed as central differences of the marginal log-likelihood so that all item types,
+# latent densities, and latent regression models are supported. With counts = TRUE the
+# derivatives of the expected number of cases at each quadrature node are added as columns
+casewise_scores <- function(pars, constrain, est, shortpars, longpars, gTheta, list, ngroups,
+                            J, dentype, sitems, rlist, full, Data, specific, itemloc, CUSTOM.IND,
+                            prior, Prior, Priorbetween, nfact, lrPars, pick, groups,
+                            qmc_logden = NULL, counts = FALSE){
+    logl <- function(p, d){
+        longpars[which(est)[p]] <- shortpars[p] + d
         longpars <- longpars_constrain(longpars, constrain)
         pars <- reloadPars(longpars=longpars, pars=pars, ngroups=ngroups, J=J)
         if(length(lrPars)){
@@ -275,16 +276,182 @@ sampling_meat <- function(pars, L, constrain, est, shortpars, longpars, gTheta, 
                        ngroups=ngroups, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
                        dentype=dentype, rlist=rlist, full=full, Etable=list$Etable,
                        omp_threads=list$omp_threads)
-        unlist(lapply(groups, function(g) logExpected(Elist$rlist[[g]])))
+        ret <- unlist(lapply(groups, function(g) logExpected(Elist$rlist[[g]])))[pick]
+        if(counts) ret <- c(ret, unlist(lapply(groups, function(g) Elist$rlist[[g]]$r1g)))
+        ret
     }
-    freq2 <- unlist(freq2)
-    pick <- freq2 > 0
     delta <- list$delta
     scores <- mySapply(seq_len(length(shortpars)), function(p)
-        (logl(p, delta) - logl(p, -delta))[pick] / (2 * delta))
+        (logl(p, delta) - logl(p, -delta)) / (2 * delta))
     # mySapply() stacks the parameters by row
-    scores <- matrix(scores, nrow=length(shortpars))
+    matrix(scores, nrow=length(shortpars))
+}
+
+# Middle of the sandwich covariance for sampling weights, sum(w^2 * score %*% t(score)).
+# With empirical histograms the scores are first adjusted for the estimated histogram
+sampling_meat <- function(pars, L, ngroups, dentype, full, Data, estindex_unique,
+                          histogram = NULL, ...){
+    # mixtures have one marginal likelihood for all of the classes
+    groups <- if(dentype == 'mixture') 1L else seq_len(ngroups)
+    freq2 <- unlist(lapply(groups, function(g) squared_freq(Data, g, full)))
+    pick <- freq2 > 0
+    scores <- if(!is.null(histogram)) histogram$scores
+        else casewise_scores(pars=pars, ngroups=ngroups, dentype=dentype, full=full, Data=Data,
+                             pick=pick, groups=groups, ...)
     scores %*% (freq2[pick] * t(scores)) + prior_info(pars, L, estindex_unique)
+}
+
+# Combinations of the histograms' location and scale that the item parameters do not identify.
+# Shifting or rescaling theta in some of the groups is not identified when the free item
+# parameters can reproduce its effect on every item trace line. The columns of the returned
+# matrix are the unidentified directions, with rows for the shift and the scale of group 1,
+# then of group 2, and so on. Moments in 'fixed' are known and are therefore left out
+histogram_unidentified <- function(pars, constrain, est, shortpars, longpars, gTheta, ngroups,
+                                   J, itemloc, CUSTOM.IND, fixed, h = 1e-4){
+    traces <- function(pars, Theta)
+        lapply(seq_len(ngroups), function(g)
+            as.vector(computeItemtrace(pars=pars[[g]], Theta=Theta[[g]], itemloc=itemloc,
+                                       CUSTOM.IND=CUSTOM.IND)))
+    X <- sapply(seq_len(length(shortpars)), function(p){
+        tr <- lapply(c(h, -h), function(d){
+            longpars[which(est)[p]] <- shortpars[p] + d
+            longpars <- longpars_constrain(longpars, constrain)
+            unlist(traces(reloadPars(longpars=longpars, pars=pars, ngroups=ngroups, J=J), gTheta))
+        })
+        (tr[[1L]] - tr[[2L]]) / (2 * h)
+    })
+    moved <- function(fn) mapply(function(up, down) (up - down) / (2 * h),
+                                 traces(pars, lapply(gTheta, fn, d=h)),
+                                 traces(pars, lapply(gTheta, fn, d=-h)), SIMPLIFY=FALSE)
+    shift <- moved(function(Theta, d) Theta + d)
+    scale <- moved(function(Theta, d) Theta * (1 + d))
+    group <- rep(seq_len(ngroups), lengths(shift))
+    Y <- matrix(0, length(group), 2L * ngroups)
+    for(g in seq_len(ngroups)){
+        Y[group == g, 2L * g - 1L] <- shift[[g]]
+        Y[group == g, 2L * g] <- scale[[g]]
+    }
+    ret <- matrix(0, 2L * ngroups, 0L)
+    if(all(fixed)) return(ret)
+    size <- sqrt(colSums(Y^2))
+    sv <- svd(qr.resid(qr(X), t(t(Y) / size)[ , !fixed, drop=FALSE]), nu=0L)
+    null <- sv$v[ , sv$d < 1e-4, drop=FALSE]
+    ret <- matrix(0, 2L * ngroups, ncol(null))
+    ret[!fixed, ] <- null / size[!fixed]
+    ret
+}
+
+# Effect of estimating the empirical histograms (EH and EHW) on the information matrix. With
+# posterior weights p_i, a histogram direction pi * h has the case-wise score p_i'h and the
+# information P'P. With C the information shared by the items and the histogram, the
+# information about the item parameters that is lost is
+#   C (P'P)^- C'
+# where C is S'P for the cross-product of the item scores S, and otherwise minus the
+# derivative of the expected number of cases at each node.
+#
+# The mass of each histogram is fixed, as is its mean and variance whenever the items do not
+# identify them (EHW standardizes, while in EH they stay at their starting values). In the EM
+# algorithm a direction with relative information e moves towards its maximum by a factor of e
+# in each cycle, so directions with almost no information also stay at their starting values,
+# and are excluded with 'tol'.
+#
+# Freely estimated latent means and variances are moments of the histograms. Their
+# (co)variances follow from the delta method.
+#
+# Returns the additive changes to the observed information and to the cross-product of the
+# scores (see add_histogram_info()), and the case-wise scores and their cross-product after
+# removing the influence of the histograms (the middle of the sandwich covariance)
+histogram_info <- function(pars, constrain, est, longpars, infological, gTheta, ngroups, J,
+                           dentype, Data, itemloc, CUSTOM.IND, Prior, tol = .003, ...){
+    parnames <- which(infological)
+    gparnum <- lapply(seq_len(ngroups), function(g) pars[[g]][[J+1L]]@parnum[1L:2L])
+    moments <- parnames %in% unlist(gparnum)
+    est[unlist(gparnum)] <- FALSE
+    shortpars <- longpars[est]
+    pick <- lapply(seq_len(ngroups), function(g) Data$Freq[[g]] > 0)
+    group <- rep(seq_len(ngroups), sapply(pick, sum))
+    freq <- unlist(lapply(seq_len(ngroups), function(g) Data$Freq[[g]][pick[[g]]]))
+    scores <- matrix(0, length(parnames), length(freq))
+    counts <- matrix(0, length(parnames), sum(sapply(gTheta, nrow)))
+    if(length(shortpars)){
+        tmp <- casewise_scores(
+            pars=pars, constrain=constrain, est=est, shortpars=shortpars, longpars=longpars,
+            gTheta=gTheta, ngroups=ngroups, J=J, dentype=dentype, Data=Data, itemloc=itemloc,
+            CUSTOM.IND=CUSTOM.IND, Prior=Prior, pick=unlist(pick), groups=seq_len(ngroups),
+            counts=TRUE, ...)
+        scores[!moments, ] <- tmp[ , seq_along(freq)]
+        counts[!moments, ] <- tmp[ , -seq_along(freq)]
+    }
+    fixed <- if(dentype == 'EHW')
+        !unlist(lapply(seq_len(ngroups), function(g) pars[[g]][[J+1L]]@est[1L:2L]))
+        else logical(2L * ngroups)
+    unidentified <- histogram_unidentified(pars=pars, constrain=constrain, est=est,
+                                           shortpars=shortpars, longpars=longpars, gTheta=gTheta,
+                                           ngroups=ngroups, J=J, itemloc=itemloc,
+                                           CUSTOM.IND=CUSTOM.IND, fixed=fixed)
+    unidentified <- cbind(unidentified, diag(2L * ngroups)[ , fixed, drop=FALSE])
+    # directions are scaled to have an information of 1 if theta were observed
+    P <- C <- restrict <- functional <- vector('list', ngroups)
+    node_group <- rep(seq_len(ngroups), sapply(gTheta, nrow))
+    for(g in seq_len(ngroups)){
+        den <- as.vector(Prior[[g]])
+        nodes <- den > 1e-12
+        den <- den[nodes] / sum(den[nodes])
+        N <- sum(Data$Freq[[g]])
+        theta <- gTheta[[g]][nodes, 1L]
+        itemtrace <- computeItemtrace(pars=pars[[g]], Theta=gTheta[[g]], itemloc=itemloc,
+                                      CUSTOM.IND=CUSTOM.IND)[nodes, , drop=FALSE]
+        logpost <- Data$tabdatalong[pick[[g]], , drop=FALSE] %*% t(log(pmax(itemtrace, 1e-300)))
+        logpost <- t(t(logpost) + log(den))
+        post <- exp(logpost - apply(logpost, 1L, max))
+        P[[g]] <- matrix(0, length(freq), length(den))
+        P[[g]][group == g, ] <- t(t(post / rowSums(post)) / sqrt(den * N))
+        C[[g]] <- t(-counts[ , node_group == g, drop=FALSE][ , nodes, drop=FALSE]) / sqrt(den * N)
+        mass <- matrix(0, length(den), ngroups)
+        mass[ , g] <- 1
+        restrict[[g]] <- sqrt(den * N) *
+            cbind(mass, cbind(theta, theta^2) %*% unidentified[2L * g - 1:0, , drop=FALSE])
+        functional[[g]] <- sqrt(den / N) *
+            cbind(theta, (theta - sum(den * theta))^2) %*% t(outer(parnames[moments], gparnum[[g]], '=='))
+    }
+    P <- do.call(cbind, P)
+    restrict <- qr(do.call(rbind, restrict))
+    functional <- do.call(rbind, functional)
+    basis <- qr.Q(restrict, complete=TRUE)[ , -seq_len(restrict$rank), drop=FALSE]
+    P <- P %*% basis
+    eig <- eigen(crossprod(sqrt(freq) * P), symmetric=TRUE)
+    keep <- eig$values > tol
+    basis <- basis %*% eig$vectors[ , keep, drop=FALSE]
+    P <- P %*% eig$vectors[ , keep, drop=FALSE]
+    C <- t(crossprod(basis, do.call(rbind, C)))
+    SP <- scores %*% (freq * P)
+    PPinv <- 1 / eig$values[keep]
+    H <- PPinv * crossprod(basis, functional)
+    Uinv <- try(solve(crossprod(H, eig$values[keep] * H)), silent=TRUE)
+    if(is(Uinv, 'try-error')) Uinv <- matrix(0, ncol(H), ncol(H)) # moments not identified
+    change <- function(C){
+        ret <- -C %*% (PPinv * t(C))
+        if(any(moments)){
+            B <- diag(length(parnames))[ , moments, drop=FALSE] + C %*% H
+            ret <- ret + B %*% Uinv %*% t(B)
+        }
+        ret
+    }
+    scores <- scores - C %*% (PPinv * t(P))
+    if(any(moments)){
+        B <- diag(length(parnames))[ , moments, drop=FALSE] + C %*% H
+        scores <- scores + B %*% Uinv %*% t(P %*% H)
+    }
+    list(info=change(C), crossprod=change(SP), moments=moments, scores=scores,
+         meat=scores %*% (freq * t(scores)))
+}
+
+# Include the histogram's part of the information, given an information matrix (or the
+# cross-product of the scores) that treated the histogram as known
+add_histogram_info <- function(info, histogram, change = histogram$info){
+    if(is.null(histogram)) return(info)
+    info[histogram$moments, ] <- info[ , histogram$moments] <- 0
+    info + change
 }
 
 SE.Oakes <- function(pick, pars, L, constrain, est, shortpars, longpars,

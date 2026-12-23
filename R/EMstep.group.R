@@ -645,6 +645,15 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
     # plain normal density, so the complete-data latent Hessian plus its missing information
     # is the observed information (as for mixtures)
     plain_gaussian <- dentype == 'Gaussian' && !full && !QMC && list$SE.type == 'Oakes'
+    histogram <- if(dentype %in% c('EH', 'EHW') && list$SE &&
+                    list$SE.type %in% c('Oakes', 'sandwich', 'Louis', 'sandwich.Louis', 'crossprod',
+                                        'Richardson', 'forward', 'central'))
+        histogram_info(pars=pars, constrain=constrain, est=est,
+                       longpars=longpars, infological=infological, gTheta=gTheta, list=list,
+                       ngroups=ngroups, J=J, dentype=dentype, sitems=sitems, rlist=rlist,
+                       full=full, Data=Data, specific=specific, itemloc=itemloc,
+                       CUSTOM.IND=CUSTOM.IND, prior=prior, Prior=Prior, Priorbetween=Priorbetween,
+                       nfact=nfact, lrPars=lrPars) else NULL
     if(list$SE.type %in% c('SEM', 'Oakes', 'complete', 'sandwich', 'Louis', 'sandwich.Louis') && list$SE){
         h <- matrix(0, nfullpars, nfullpars)
         ind1 <- 1L
@@ -719,7 +728,9 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
             if(verbose)
                 catf('\n\nCalculating information matrix...\n')
             complete_info <- hess
-            shortpars <- longpars[estpars & !redun_constr]
+            # latent means/variances of empirical histograms are added by histogram_info()
+            if(!is.null(histogram)) est[which(infological)[histogram$moments]] <- FALSE
+            shortpars <- longpars[if(is.null(histogram)) infological else est]
             tmp <- updatePrior(pars=pars, gTheta=gTheta,
                                list=list, ngroups=ngroups, nfact=nfact,
                                J=J, dentype=dentype, sitems=sitems, cycles=cycles,
@@ -762,11 +773,18 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                                        omp_threads=list$omp_threads, qmc_logden=qmc_logden_se)
             }
             if(list$symmetric) missing_info <- (missing_info + t(missing_info))/2
+            if(!is.null(histogram) && any(histogram$moments)){
+                tmp <- matrix(0, nrow(complete_info), ncol(complete_info))
+                tmp[!histogram$moments, !histogram$moments] <- missing_info
+                missing_info <- tmp
+                shortpars <- longpars[infological]
+            }
             pars <- reloadPars(longpars=longpars, pars=pars,
                                ngroups=ngroups, J=J)
             is.latent <- grepl('MEAN_', names(shortpars)) | grepl('COV_', names(shortpars))
             if(dentype != 'mixture' && !plain_gaussian) missing_info[is.latent, is.latent] <- 0
             hess <- complete_info + missing_info
+            if(!is.null(histogram)) hess <- -add_histogram_info(-hess, histogram)
         }
         meat <- if(isTRUE(Data$sampling_weights) && list$SE.type == 'Oakes')
             sampling_meat(pars=pars, L=L, constrain=constrain, est=est, shortpars=shortpars,
@@ -774,11 +792,12 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                           dentype=dentype, sitems=sitems, rlist=rlist, full=full, Data=Data,
                           specific=specific, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
                           prior=prior, Prior=Prior, Priorbetween=Priorbetween, nfact=nfact,
-                          lrPars=lrPars, estindex_unique=estindex_unique,
+                          lrPars=lrPars, estindex_unique=estindex_unique, histogram=histogram,
                           qmc_logden=qmc_logden_se) else NULL
         ret <- list(pars=pars, cycles = cycles, info=matrix(0), longpars=longpars, converge=converge,
                     logLik=LL, rlist=rlist, SElogLik=0, L=L, infological=infological, Moptim=Moptim,
                     estindex_unique=estindex_unique, correction=correction, hess=hess, meat=meat,
+                    histogram=histogram[c('info', 'crossprod', 'meat', 'moments')],
                     Prior=Prior, prior=prior, Priorbetween=Priorbetween,
                     estpars=estpars & !redun_constr, redun_constr=redun_constr, ngroups=ngroups,
                     LBOUND=LBOUND, UBOUND=UBOUND, EMhistory=na.omit(EMhistory), random=list(),
@@ -790,7 +809,9 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
     } else {
         ret <- list(pars=pars, cycles = cycles, info=matrix(0), longpars=longpars, converge=converge,
                     logLik=LL, rlist=rlist, SElogLik=0, L=L, infological=infological, Moptim=Moptim,
-                    estindex_unique=estindex_unique, correction=correction, hess=hess, random=list(),
+                    estindex_unique=estindex_unique, correction=correction, hess=hess,
+                    histogram=histogram[c('info', 'crossprod', 'meat', 'moments')],
+                    random=list(),
                     Prior=Prior, time=c(Estep=as.numeric(Estep.time), Mstep=as.numeric(Mstep.time)),
                     prior=prior, Priorbetween=Priorbetween, sitems=sitems, collectLL=collectLL,
                     shortpars=longpars[estpars & !redun_constr], lrPars=lrPars, EMhistory=na.omit(EMhistory),
