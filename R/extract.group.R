@@ -53,14 +53,29 @@ extract.group <- function(x, group){
     nfact <- extract.mirt(x, 'nfact')
     K <- extract.mirt(x, 'K')
     groupvec <- extract.mirt(x, 'group')
-    itemtype <- extract.mirt(x, 'itemtype')
     mins <- extract.mirt(x, 'mins')
     pick <- if(is(x, 'MultipleGroupClass'))
         groupvec == groupNames[group] else rep(TRUE, length(groupvec))
     if(!any(pick)) pick <- rep(TRUE, nrow(dat))
-    item_args <- extract.mirt(x, 'item_args')
-    sv <- mirt(dat[pick, ], nfact, itemtype=itemtype, item_args=item_args,
-                pars = 'values', technical = list(customK = K))
+    # reuse the original estimation settings for the selected group
+    settings <- refit_settings(x)
+    if(is(x, 'MixtureClass')) settings$dentype <- NULL
+    if(is.list(settings$customGroup)) settings$customGroup <- settings$customGroup[[group]]
+    if(!is.null(settings$survey.weights))
+        settings$survey.weights <- settings$survey.weights[pick]
+    model <- nfact
+    if(!is.null(settings$BFACTOR)){
+        # only the factor definitions are required, as the remainder is within the parameter table
+        model <- extract.mirt(x, 'model')
+        model$x <- model$x[!(gsub('\\s*\\[.*', '', model$x[ ,1L]) %in% mirt.model_keywords()), ,
+                           drop=FALSE]
+    }
+    # a single node is sufficient if the original model did not use quadrature
+    no_quad <- is.null(settings$quadpts) && is.null(x@Options$technical$customTheta)
+    if(no_quad) settings$quadpts <- 1L
+    technical <- refit_technical(x, list(customK=K))
+    sv <- do.call(mirt::mirt, c(list(data=dat[pick, , drop=FALSE], model=model, pars='values',
+                                     technical=technical), settings))
     sv$value <- vals$value
     sv$est <- vals$est
     constrain <- extract.mirt(x, 'constrain')
@@ -70,8 +85,15 @@ extract.group <- function(x, group){
         for(i in length(constrain):1L)
             if(!all(constrain[[i]] %in% parnum)) constrain[[i]] <- NULL
     }
-    mod <- mirt(dat[pick, ], nfact, itemtype=itemtype, item_args=item_args,
-                pars = sv, technical = list(customK = K, warn=FALSE, mins=mins),
-                TOL = NaN, quadpts=1L, constrain=constrain)
+    technical <- c(technical, list(warn=FALSE, mins=mins))
+    customPriorFun <- refit_prior(x, group)
+    if(!is.null(customPriorFun)) technical$customPriorFun <- customPriorFun
+    mod <- do.call(mirt::mirt, c(list(data=dat[pick, , drop=FALSE], model=model, pars=sv,
+                                      technical=technical, TOL=NaN, constrain=constrain),
+                                 settings))
+    mod@Call <- match.call()
+    if(no_quad) mod@Options$quadpts <- NaN
+    if(!is.null(customPriorFun)) # only required to evaluate the estimated histogram
+        mod@Options$customPriorFun <- mod@Options$technical$customPriorFun <- NULL
     return(mod)
 }

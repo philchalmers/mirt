@@ -991,15 +991,21 @@ setMethod(
             tabdata <- t(t(tabdata) + extract.mirt(object, 'mins'))
             colnames(tabdata) <- colnames(extract.mirt(object, 'data'))
             sv <- mod2values(object)
-            itemtype <- extract.mirt(object, 'itemtype')
             nfact <- extract.mirt(object, 'nfact')
             tmpdat <- matrix(0, nrow=2, ncol=nitems)
             colnames(tmpdat) <- colnames(tabdata)
-            large <- mirt(tmpdat, nfact, itemtype=itemtype, pars=sv, TOL=NaN, large='return')
+            settings <- refit_dots(refit_settings(object),
+                                   drop=c('survey.weights', 'survey.weights.type'))
+            model <- if(is.null(settings$BFACTOR)) nfact else extract.mirt(object, 'model')
+            technical <- list()
+            technical$customPriorFun <- refit_prior(object)
+            technical <- refit_technical(object, technical)
+            args <- c(list(model=model, pars=sv, TOL=NaN, technical=technical), settings)
+            large <- do.call(mirt::mirt, c(list(data=tmpdat, large='return'), args))
             large$tabdata <- poly2dich(tabdata)
             large$Freq$all <- rep(1L, nrow(tabdata))
             large$tabdata2 <- matrix(1L)
-            full_object <- mirt(tabdata, nfact, itemtype=itemtype, pars=sv, TOL=NaN, large=large)
+            full_object <- do.call(mirt::mirt, c(list(data=tabdata, large=large), args))
             Pl <- full_object@Internals$Pl
             r <- integer(length(Pl))
             ro <- object@Data$Freq[[1L]]
@@ -1060,16 +1066,17 @@ setMethod(
             stopifnot(nfact == 1L)
             nitems <- extract.mirt(object, 'nitems')
             technical$omp <- FALSE
-            as_drop <- myLapply(seq_len(nitems), function(item, mod, technical, w, wtype, ...){
-                itemtype <- extract.mirt(mod, 'itemtype')[-item]
+            technical <- refit_technical(object, technical)
+            as_drop <- myLapply(seq_len(nitems), function(item, mod, technical, ...){
                 tmpdat <- extract.mirt(mod, 'data')[,-item]
-                tmpmod <- mirt(tmpdat, 1L, itemtype=itemtype, SE=TRUE, verbose=FALSE,
-                               technical=technical, survey.weights=w,
-                               survey.weights.type=wtype, ...)
+                settings <- refit_drop_item(refit_settings(mod), item=item,
+                                            itemnames=extract.mirt(mod, 'itemnames'))
+                tmpmod <- do.call(mirt::mirt, c(list(data=tmpdat, model=1L, SE=TRUE, verbose=FALSE,
+                                                     technical=technical),
+                                                refit_dots(settings, list(...))))
                 ret <- sapply(coef(tmpmod, printSE=TRUE)[1:ncol(tmpdat)], function(x) x[1L:2L, 'a1'])
                 ret
-            }, mod=object, technical=technical, w=w,
-            wtype=extract.mirt(object, 'survey.weights.type'), ...)
+            }, mod=object, technical=technical, ...)
             as <- sapply(coef(object)[1:nitems], function(x) x[1L, 'a1'])
             retmat <- matrix(NA, nitems, nitems)
             colnames(retmat) <- rownames(retmat) <- extract.mirt(object, 'itemnames')

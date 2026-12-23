@@ -701,7 +701,7 @@ updatePrior <- function(pars, gTheta, list, ngroups, nfact, J,
             }
         }
     }
-    if(dentype %in% c('EH', 'EHW')){
+    if(dentype %in% c('EH', 'EHW') && is.null(list$customPriorFun)){
         if(cycles > 1L){
             for(g in seq_len(ngroups)){
                 rr <- if(dentype == 'EHW') standardizeQuadrature(gTheta[[g]], pars[[g]][[J+1L]]@rr,
@@ -719,7 +719,9 @@ updatePrior <- function(pars, gTheta, list, ngroups, nfact, J,
         }
     } else if(!is.null(list$customPriorFun)){
         for(g in seq_len(ngroups)){
-            d <- list$customPriorFun(gTheta[[g]], Etable=rlist[[g]][[1L]])
+            fun <- list$customPriorFun
+            if(is.list(fun)) fun <- fun[[g]] # one function for each group
+            d <- fun(gTheta[[g]], Etable=rlist[[g]][[1L]])
             Prior[[g]] <- if(!is.null(qmc_logden) && !is.null(qmc_logden[[g]]))
                 qmc_importance_prior(log(d), qmc_logden[[g]], full=FALSE)
             else d / sum(d)
@@ -2002,6 +2004,7 @@ make.mixed.design <- function(item.formula, itemdesign, data){
         mixed.design <- list(random=NULL, fixed=mm, from='mirt',
                              lr.random=NULL, lr.fixed=NULL, has_idesign=has_idesign)
         attr(mixed.design, 'itemdesign') <- itemdesignold
+        attr(mixed.design, 'formula') <- list(item.formula=item.formula)
     }
     mixed.design
 }
@@ -2333,15 +2336,24 @@ BL.LL <- function(p, est, longpars, pars, ngroups, J, Theta, PrepList, specific,
     LL
 }
 
-# Refit a model under the same likelihood (used
-# when post-estimation functions rebuild a model, e.g. lagrange() and DIF()).
+# Refit a model under the same likelihood (used when post-estimation functions rebuild a
+# model, e.g. lagrange(), DIF(), boot.mirt(), PLCI.mirt(), itemfit()). Models from bfactor()
+# return BFACTOR = TRUE, which requests the dimension reduction algorithm when passed to
+# mirt() or multipleGroup() together with the original model object.
 refit_settings <- function(mod){
     opts <- mod@Options
     dentype <- opts$odentype
     if(identical(dentype, 'Davidian'))
         dentype <- paste0('Davidian-', opts$dcIRT_nphi)
-    if(length(dentype) != 1L || !(dentype %in% c('EH', 'EHW') || grepl('^Davidian-', dentype)))
+    if(identical(dentype, 'mixture'))
+        dentype <- paste0('mixture-', extract.mirt(mod, 'ngroups'))
+    if(length(dentype) != 1L || !(dentype %in% c('EH', 'EHW') ||
+                                  grepl('^(Davidian|mixture)-', dentype)))
         dentype <- NULL
+    # the number of nodes is NaN for stochastic methods, and is ignored with customTheta
+    quadpts <- opts$quadpts
+    if(!isTRUE(is.finite(quadpts)) || !is.null(opts$technical$customTheta))
+        quadpts <- NULL
     # models saved by earlier versions do not hold these settings in item_args
     item_args <- as.list(extract.mirt(mod, 'item_args'))
     for(nm in c('gpcm_mats', 'monopoly.k')){
@@ -2349,19 +2361,25 @@ refit_settings <- function(mod){
         if(is.null(item_args[[nm]]) && length(value) && !(is.numeric(value) && all(value == 1)))
             item_args[[nm]] <- value
     }
+    # stored in a list with one element per group
+    customGroup <- extract.mirt(mod, 'customGroup')
+    if(is.list(customGroup) && length(customGroup) == 1L) customGroup <- customGroup[[1L]]
+    if(is(mod, 'DiscreteClass')) customGroup <- NULL # rebuilt by mdirt()
     ret <- list(itemtype=extract.mirt(mod, 'itemtype'),
                 dentype=dentype,
-                quadpts=opts$quadpts,
+                quadpts=quadpts,
                 method=if(opts$method %in% c('EM', 'QMCEM', 'AQEM')) opts$method else NULL,
+                BFACTOR=if(identical(opts$dentype, 'bfactor')) TRUE else NULL,
                 key=extract.mirt(mod, 'key'),
                 item_args=item_args,
                 customItems=extract.mirt(mod, 'customItems'),
-                customGroup=extract.mirt(mod, 'customGroup'))
-    if(is(mod, 'SingleGroupClass') || is(mod, 'MultipleGroupClass'))
+                customItemsData=refit_userdata(mod),
+                customGroup=customGroup)
+    if(!is(mod, 'MixedClass'))
         ret$survey.weights <- extract.mirt(mod, 'survey.weights')
     if(!is.null(ret$survey.weights))
         ret$survey.weights.type <- extract.mirt(mod, 'survey.weights.type')
-    if(is(mod, 'SingleGroupClass')){
+    if(is(mod, 'SingleGroupClass') || is(mod, 'DiscreteClass')){
         if(length(mod@ParObjects$lrPars)){
             formula <- mod@ParObjects$lrPars@formula
             if(is.list(formula) && length(formula) == 1L) formula <- formula[[1L]]
@@ -2369,7 +2387,86 @@ refit_settings <- function(mod){
             ret$covdata <- extract.mirt(mod, 'covdata')
         }
     }
+    item.formula <- mod@Model$formulas$item.formula
+    if(!is.null(item.formula)){
+        # items without a design were padded with NAs
+        itemdesign <- extract.mirt(mod, 'itemdesign')
+        ret$itemdesign <- itemdesign[rowSums(!is.na(itemdesign)) > 0, , drop=FALSE]
+        ret$item.formula <- item.formula
+    }
     ret[!vapply(ret, function(x) is.null(x) || (is.list(x) && !length(x)), logical(1L))]
+}
+
+# customItemsData input, which is stored within the item objects
+refit_userdata <- function(mod){
+    pars <- extract.mirt(mod, 'pars')
+    if(!is(pars[[1L]], 'AllItemsClass')) pars <- pars[[1L]]@ParObjects$pars
+    ret <- lapply(pars[seq_len(extract.mirt(mod, 'nitems'))], function(x)
+        if(is(x, 'custom') && isTRUE(x@useuserdata)) x@userdata[[1L]] else NULL)
+    if(all(vapply(ret, is.null, logical(1L)))) NULL else ret
+}
+
+# elements of technical = list() that define the likelihood, added to the inputs in
+# technical (which take precedence)
+refit_technical <- function(mod, technical = list()){
+    keep <- c('customTheta', 'theta_lim', 'customPriorFun', 'QMC.type', 'MAXQUAD', 'NCYCLES')
+    org <- mod@Options$technical
+    org <- org[names(org) %in% setdiff(keep, names(technical))]
+    c(technical, org)
+}
+
+# settings with the inputs supplied through ... taking precedence
+refit_dots <- function(settings, dots = list(), drop = NULL)
+    c(settings[!(names(settings) %in% c(names(dots), drop))], dots)
+
+# As refit_settings(), but after removing one of the items
+refit_drop_item <- function(settings, item, itemnames){
+    J <- length(itemnames)
+    drop <- function(x) if(length(x) == J) x[-item] else x
+    for(nm in intersect(names(settings), c('itemtype', 'key', 'customItemsData')))
+        settings[[nm]] <- drop(settings[[nm]])
+    if(!is.null(settings$item_args)){
+        args <- settings$item_args
+        args <- args[names(args) != itemnames[item]]
+        shared <- names(args) %in% setdiff(names(shared_item_args()), itemnames)
+        args[shared] <- lapply(args[shared], drop)
+        settings$item_args <- args
+    }
+    if(!is.null(settings$itemdesign) && !is.null(rownames(settings$itemdesign)))
+        settings$itemdesign <- settings$itemdesign[rownames(settings$itemdesign) !=
+                                                       itemnames[item], , drop=FALSE]
+    settings
+}
+
+# Empirical histograms are not part of the parameter table, so models evaluated at fixed
+# parameter values need the estimated histogram as a customPriorFun (one for each group).
+# Returns NULL for the other latent densities
+refit_prior <- function(mod, groups = seq_along(mod@Internals$Prior)){
+    if(!isTRUE(mod@Options$odentype %in% c('EH', 'EHW'))) return(NULL)
+    grid <- as.vector(mod@Model$Theta)
+    lapply(mod@Internals$Prior[groups], function(prior){
+        prior <- as.vector(prior)
+        force(grid)
+        function(Theta, Etable)
+            pmax(stats::approx(grid, prior, xout=as.vector(Theta), yleft=0, yright=0)$y, 1e-300)
+    })
+}
+
+# parametric bootstrap data from the latent density of the fitted model
+refit_simdata <- function(mod, N = nrow(extract.mirt(mod, 'data'))){
+    Theta <- NULL
+    lrPars <- mod@ParObjects$lrPars
+    Prior <- if(length(mod@Internals$Prior)) mod@Internals$Prior[[1L]] else NULL
+    if(length(lrPars)){
+        Theta <- lrPars@mus + mirt_rmvnorm(nrow(lrPars@mus),
+                                           sigma=coef(mod, simplify=TRUE)$cov, check=TRUE)
+    } else if(mod@Options$dentype %in% c('EH', 'EHW', 'Davidian', 'custom') &&
+              length(Prior) == nrow(mod@Model$Theta)){
+        nodes <- mod@Model$Theta[ , seq_len(extract.mirt(mod, 'nfact')), drop=FALSE]
+        Theta <- nodes[sample.int(nrow(nodes), N, replace=TRUE, prob=as.vector(Prior)), ,
+                       drop=FALSE]
+    }
+    if(is.null(Theta)) simdata(model=mod, N=N) else simdata(model=mod, Theta=Theta)
 }
 
 select_quadpts <- function(nfact) switch(as.character(nfact),

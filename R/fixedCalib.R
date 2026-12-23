@@ -196,11 +196,15 @@ fixedCalib <- function(data, model = 1, old_mod, PAU = 'MWU', NEMC = "MEM",
     technical$message <- FALSE
 
     if(PAU %in% c('OWU', 'MWU')){
-        FC_mod_den <- SimDesign::manageWarnings(mirt(data=extract.mirt(old_mod, 'data'),
-                           model=extract.mirt(old_mod, 'model'),
-                           pars=sv, dentype = 'EH', verbose=FALSE,
-                           technical = list(NCYCLES = 1L, message = FALSE),
-                           ...), suppress = "EM cycles terminated after 1 iterations.")
+        # item settings from old_mod, while the grid must match the models fitted below
+        settings <- refit_dots(refit_settings(old_mod),
+                               drop=c('dentype', 'quadpts', 'method', 'customGroup'))
+        old_args <- c(list(data=extract.mirt(old_mod, 'data'), model=extract.mirt(old_mod, 'model'),
+                           pars=sv, dentype='EH', verbose=FALSE,
+                           technical=list(NCYCLES = 1L, message = FALSE)),
+                      refit_dots(list(...), settings, drop='survey.weights'))
+        FC_mod_den <- SimDesign::manageWarnings(do.call(mirt::mirt, old_args),
+                           suppress = "EM cycles terminated after 1 iterations.")
         global_prior <- FC_mod_den@Internals$Prior[[1L]]
         den <- if(PAU == 'OWU') custom_den_const else custom_den_EH
         # names preserved to avoid new starting value issues

@@ -118,8 +118,8 @@ lagrange <- function(mod, parnum, SE.type = 'Oakes', type = 'Richardson', ...){
         sv2$value[pn] <- par
         args <- c(list(data=dat, model=model, pars=sv2, verbose=FALSE, parprior=parprior,
                        PrepList=PrepList, large=large, TOL=NaN, calcNull=FALSE,
-                       technical=list(message=FALSE, warn=FALSE, parallel=FALSE,
-                                      Etable=FALSE, omp=FALSE)), settings)
+                       technical=refit_technical(mod, list(message=FALSE, warn=FALSE, parallel=FALSE,
+                                                           Etable=FALSE, omp=FALSE))), settings)
         if(MG) args$group <- group
         mod2 <- refit(MG, args, ...)
         ret <- extract.mirt(mod2, 'logLik')
@@ -147,9 +147,10 @@ lagrange <- function(mod, parnum, SE.type = 'Oakes', type = 'Richardson', ...){
     MG <- is(mod, 'MultipleGroupClass')
     dat <- extract.mirt(mod, 'data')
     # reuse the original estimation settings (itemtype, dentype, quadpts, weights, ...),
-    # letting arguments supplied in ... take precedence
+    # letting arguments supplied in ... take precedence. Freed slopes in bfactor() models can break
+    # the structure required by the dimension reduction, so the full quadrature grid is used
     settings <- refit_settings(mod)
-    settings <- settings[!(names(settings) %in% names(list(...)))]
+    settings <- settings[!(names(settings) %in% c('BFACTOR', names(list(...))))]
     base_args <- c(list(data=dat, model=1), settings)
     if(MG) base_args$group <- group
     large <- refit(MG, base_args, large='return')
@@ -189,7 +190,8 @@ lagrange <- function(mod, parnum, SE.type = 'Oakes', type = 'Richardson', ...){
         sv2$est[pn] <- TRUE
         nms <- paste0(as.character(sv2$parname[pn]), '.', pn)
         info_args <- c(list(data=dat, model=model, pars=sv2, TOL=NaN, SE=TRUE, SE.type=SE.type,
-                            large=large, technical=list(infoAsVcov=TRUE, warn=FALSE),
+                            large=large,
+                            technical=refit_technical(mod, list(infoAsVcov=TRUE, warn=FALSE)),
                             verbose=FALSE), settings)
         if(MG) info_args$group <- group
         info <- vcov(refit(MG, info_args))

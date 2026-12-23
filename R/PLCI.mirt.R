@@ -5,6 +5,9 @@
 #' intervals based on standard errors, these do not need to be symmetric around the estimate, and are
 #' often more accurate, particularly in smaller samples. However, they take longer to compute.
 #'
+#' The model is refitted with the settings used to estimate \code{mod} (e.g., \code{quadpts},
+#' \code{dentype}, and \code{survey.weights}), which can be replaced using \code{...}.
+#'
 #' The output contains the confidence intervals, and indicates whether each limit could be found.
 #' Models with equality constraints are supported. Not available for projective IRT
 #' models from \code{\link{pirt}}, as these are not fitted by maximizing the likelihood of the
@@ -139,7 +142,7 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
                                  PrepList=PrepList, constrain=constrain, ...), silent=TRUE)
         sv2 <- got.LL$vals
         got.LL <- got.LL$LL
-        as <- matrix(sv2$value[sv2$parname %in% paste0('a', 1L:30L)], ncol(dat))
+        as <- sv2$value[sv2$parname %in% paste0('a', 1L:30L)]
         if(sum(asigns * sign(as)) < 0L) return(-1e10)
         ret <- (got.LL - get.LL)
         if(print_debug) cat('parnum = ', which, '; value = ', round(value, 3),
@@ -266,10 +269,15 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
     if(length(parprior) == 0L) parprior <- NULL
     sv <- mod2values(mod)
     itemtype <- extract.mirt(mod, 'itemtype')
-    PrepList <- mirt(mod@Data$data, mod@Model$model, itemtype=itemtype,
-                     Return_PrepList=TRUE, ...)
-    large <- mirt(mod@Data$data, mod@Model$model, large = 'return')
-    as <- matrix(sv$value[sv$parname %in% paste0('a', 1L:30L)], ncol(dat))
+    # reuse the original estimation settings (dentype, quadpts, weights, ...), letting
+    # arguments supplied in ... take precedence
+    settings <- refit_dots(refit_settings(mod), list(...), drop='itemtype')
+    settings$technical <- refit_technical(mod, as.list(settings$technical))
+    est_args <- c(list(data=dat, model=model, itemtype=itemtype),
+                  settings[names(settings) != 'print_debug'])
+    PrepList <- do.call(mirt::mirt, c(est_args, list(Return_PrepList=TRUE)))
+    large <- do.call(mirt::mirt, c(est_args, list(large='return')))
+    as <- sv$value[sv$parname %in% paste0('a', 1L:30L)]
     asigns <- sign(as)
     if(!is.null(parnum)){
         tmp <- sv$parnum %in% parnum
@@ -296,13 +304,13 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
     if(lower && upper)
         parnums <- rep(parnums, each = 2)
     X <- 1L:length(parnums)
-    result <- mySapply(X=X, FUN=LLpar, progress=verbose,
+    result <- do.call(mySapply, c(list(X=X, FUN=LLpar, progress=verbose,
                        parnums=parnums, asigns=asigns,
                        dat=dat, constrain=constraints, itemtype=itemtype,
                        model=model, large=large, sv=sv, get.LL=get.LL, parprior=parprior,
                        PrepList=PrepList, inf2val=inf2val, maxLL=LL,
                        direction=direction, search_bound=search_bound,
-                       step=step, NealeMiller=NealeMiller, ...)
+                       step=step, NealeMiller=NealeMiller), settings))
     lowerCIs <- lowerconv <- upperCIs <- upperconv <- NA
     if(lower){
         lowerCIs <- result[direction == 'lower', 'CI']

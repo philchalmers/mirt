@@ -55,19 +55,19 @@ boot.LR <- function(mod, mod2, R = 1000, verbose=interactive()){
     }
     LR <- anova(mod, mod2)$X2[2L]
     results <- mySapply(1L:R, function(r, mod, mod2){
+        # refit with the original estimation settings. The simulated data are not weighted
+        refit <- function(dat, mod){
+            settings <- refit_dots(refit_settings(mod),
+                                   drop=c('survey.weights', 'survey.weights.type'))
+            do.call(mirt::mirt, c(list(data=dat, model=extract.mirt(mod, 'model'), verbose=FALSE,
+                                       technical=refit_technical(mod, list(warn=FALSE, message=FALSE,
+                                                                           omp=FALSE))), settings))
+        }
         while(TRUE){
-            dat <- simdata(model=mod)
-            m0 <- mirt(dat, extract.mirt(mod, 'model'),
-                       itemtype=extract.mirt(mod, 'itemtype'),
-                       customItems = extract.mirt(mod, 'customItems'),
-                       customGroup = extract.mirt(mod, 'customGroup'),
-                       verbose=FALSE, technical=list(warn=FALSE, message=FALSE, omp=FALSE))
+            dat <- refit_simdata(mod)
+            m0 <- refit(dat, mod)
             if(!extract.mirt(m0, 'converged')) next
-            m1 <- mirt(dat, extract.mirt(mod2, 'model'),
-                       itemtype=extract.mirt(mod2, 'itemtype'),
-                       customItems = extract.mirt(mod, 'customItems'),
-                       customGroup = extract.mirt(mod, 'customGroup'),
-                       verbose=FALSE, technical=list(warn=FALSE, message=FALSE, omp=FALSE))
+            m1 <- refit(dat, mod2)
             if(!extract.mirt(m1, 'converged')) next
             lr0 <- anova(m0, m1)$X2[2L]
             if(lr0 <= 0) next

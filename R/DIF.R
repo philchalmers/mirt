@@ -296,6 +296,7 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
             mirt_model$x <- mirt_model$x[mirt_model$x[,"Type"] != 'CONSTRAINB',
                                          , drop=FALSE]
         technical$omp <- FALSE
+        technical <- refit_technical(model, technical)
         whcgroup <- which(extract.mirt(model, 'groupNames') %in% groups2test)
         parnum <- list()
         for(i in seq_len(length(which.par))){
@@ -482,9 +483,10 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
     # supplied to DIF() through ... take precedence
     refit_args <- refit_settings(MGmodel)
     refit_args <- refit_args[!(names(refit_args) %in%
-                                   c('itemtype', 'customItems', 'customGroup', names(list(...))))]
-    if(ISBIFACTOR)
-        refit_args <- refit_args[!(names(refit_args) %in% c('dentype', 'quadpts'))]
+                                   c('itemtype', 'customItems', 'customGroup', 'BFACTOR',
+                                     names(list(...))))]
+    if(ISBIFACTOR) # not accepted by bfactor()
+        refit_args <- refit_args[!(names(refit_args) %in% c('dentype', 'method'))]
     res <- myLapply(X=items2test, FUN=loop_test, progress=verbose, groups2test=groups2test,
                     model=MGmodel, which.par=which.par, values=values,
                     Wald=Wald, drop=drop, itemnames=itemnames, invariance=invariance,

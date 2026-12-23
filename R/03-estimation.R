@@ -110,7 +110,8 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
             par <- if(!is.null(dots$structure)){
                 if(is.null(opts$technical$customTheta))
                     stop('customTheta must be defined when using structure input', call.=FALSE)
-                opts$structure <- model.matrix(dots$structure, as.data.frame(opts$technical$customTheta))
+                opts$structure <- if(is.matrix(dots$structure)) dots$structure
+                    else model.matrix(dots$structure, as.data.frame(opts$technical$customTheta))
                 tmpnfact <- ncol(opts$technical$customTheta)
                 numeric(ncol(opts$structure))
             } else if(is.null(opts$technical$customTheta)){
@@ -690,12 +691,12 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
             warning('Multiple-group model may not be identified without providing anchor items',
                     call.=FALSE)
         for(j in seq_len(Data$ngroups)){
-            if(opts$dentype != 'mixture')
-                tmp <- apply(subset(Data$data, Data$group == Data$groupNames[j]), 2L,
-                             function(x) length(unique(na.omit(x)))) == Data$K |
-                    sapply(PrepList[[j]]$pars[seq_len(Data$nitems)], is, 'btm') |
-                    sapply(PrepList[[j]]$pars[seq_len(Data$nitems)], is, 'btmspline') |
-                    sapply(PrepList[[j]]$pars[seq_len(Data$nitems)], is, 'countIRT')
+            if(opts$dentype == 'mixture') break
+            tmp <- apply(subset(Data$data, Data$group == Data$groupNames[j]), 2L,
+                         function(x) length(unique(na.omit(x)))) == Data$K |
+                sapply(PrepList[[j]]$pars[seq_len(Data$nitems)], is, 'btm') |
+                sapply(PrepList[[j]]$pars[seq_len(Data$nitems)], is, 'btmspline') |
+                sapply(PrepList[[j]]$pars[seq_len(Data$nitems)], is, 'countIRT')
             for(i in which(!tmp)){
                 if(any(PrepList[[j]]$pars[[i]]@est) && !isTRUE(opts$technical$IGNOREWARNINGS))
                     stop(paste0('Multiple Group model will not be identified without ',

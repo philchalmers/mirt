@@ -55,6 +55,9 @@ intervals based on standard errors, these do not need to be symmetric around the
 often more accurate, particularly in smaller samples. However, they take longer to compute.
 }
 \details{
+The model is refitted with the settings used to estimate \code{mod} (e.g., \code{quadpts},
+\code{dentype}, and \code{survey.weights}), which can be replaced using \code{...}.
+
 The output contains the confidence intervals, and indicates whether each limit could be found.
 Models with equality constraints are supported. Not available for projective IRT
 models from \code{\link{pirt}}, as these are not fitted by maximizing the likelihood of the

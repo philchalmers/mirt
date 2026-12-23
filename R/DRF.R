@@ -575,17 +575,19 @@ DRF <- function(mod, draws = NULL, focal_items = 1L:extract.mirt(mod, 'nitems'),
     } else Theta <- Theta_nodes
     max_score <- sum(mod@Data$mins + mod@Data$K - 1L)
 
-    large <- multipleGroup(extract.mirt(mod, 'data'), 1, group=extract.mirt(mod, 'group'),
-                           large='return')
-    details <- list(data = extract.mirt(mod, 'data'),
-                    model = extract.mirt(mod, 'model'),
-                    group = extract.mirt(mod, 'group'),
-                    constrain = extract.mirt(mod, 'constrain'),
-                    itemtype = extract.mirt(mod, 'itemtype'),
-                    customItems = extract.mirt(mod, 'customItems'),
-                    customGroup = extract.mirt(mod, 'customGroup'),
-                    technical = list(theta_lim=theta_lim, omp=FALSE),
-                    quadpts=quadpts, large=large, TOL = NaN)
+    # original estimation settings, evaluated on the grid defined by theta_lim and quadpts
+    settings <- refit_dots(refit_settings(mod), drop=c('method', 'quadpts', 'BFACTOR'))
+    large <- do.call(mirt::multipleGroup,
+                     c(list(data=extract.mirt(mod, 'data'), model=1, group=extract.mirt(mod, 'group'),
+                            large='return'), settings))
+    technical <- list(theta_lim=theta_lim, omp=FALSE)
+    technical$customPriorFun <- refit_prior(mod)
+    details <- c(list(data = extract.mirt(mod, 'data'),
+                      model = extract.mirt(mod, 'model'),
+                      group = extract.mirt(mod, 'group'),
+                      constrain = extract.mirt(mod, 'constrain'),
+                      pars = mod2values(mod), technical = technical,
+                      quadpts=quadpts, large=large, TOL = NaN), settings)
     if(plot) Theta_nodes <- matrix(seq(theta_lim[1L], theta_lim[2L], length.out=1000))
     oCM <- lapply(1L, fn, omod=mod, Theta_nodes=Theta_nodes, best_fitting=best_fitting,
                   max_score=max_score, Theta=Theta, plot=plot, den.type=den.type, whc_grp=whc_grp,
@@ -600,11 +602,7 @@ DRF <- function(mod, draws = NULL, focal_items = 1L:extract.mirt(mod, 'nitems'),
         pars <- lapply(1L:length(groupNames), function(ind)
             mod@ParObjects$pars[[ind]]@ParObjects$pars)
         .mirtClusterEnv$param_set <- param_set
-        try(with(details, multipleGroup(data=data, model=model, group=group, itemtype=itemtype, large=large,
-                                    quadpts=quadpts, TOL=TOL,
-                                    customItems = extract.mirt(mod, 'customItems'),
-                                    customGroup = extract.mirt(mod, 'customGroup'),
-                                    pars=mod2values(mod), technical=technical)), TRUE)
+        try(do.call(mirt::multipleGroup, details[names(details) != 'constrain']), TRUE)
         rslist <- .mirtClusterEnv$rslist
         on.exit({.mirtClusterEnv$rslist <- .mirtClusterEnv$param_set <- NULL
             reloadPars(longpars=longpars, pars=pars, ngroups=length(groupNames),
@@ -732,12 +730,8 @@ calc_DRFs <- function(mod, Theta, DIF, DIF.cats, plot, max_score, focal_items, d
           else den1
     } else {
         if(is.null(rs)){
-            mod2 <- with(details, multipleGroup(data=data, model=model, group=group,
-                                                itemtype=itemtype, large=large,
-                                                constrain=constrain, quadpts=quadpts, TOL=TOL,
-                                                customItems = customItems,
-                                                customGroup = customGroup,
-                                                pars=mod2values(mod), technical=technical))
+            details$pars <- mod2values(mod) # includes any imputed parameter sets
+            mod2 <- do.call(mirt::multipleGroup, details)
             r1 <- rowSums(mod2@Internals$Etable[[whc_grp[1L]]]$r1)
             r2 <- rowSums(mod2@Internals$Etable[[whc_grp[2L]]]$r1)
         } else {

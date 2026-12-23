@@ -179,16 +179,20 @@ RMSD_DIF <- function(pooled_mod, flag = 0, probfun = TRUE, dentype = 'norm'){
         stopifnot(nfact == 1L)
         sv <- mod2values(smod)
         sv$est <- FALSE
+        sv$const <- sv$nconst <- 'none' # not applicable to fixed parameters
 
         # make wider grid for better numerical integration
         Theta <- matrix(seq(-6,6,length.out = 201))
 
         tmpdat <- subset(dat, group == which.group)
         tmpdat <- tmpdat[,apply(tmpdat, 2, function(x) all(is.na(x)))]
-        mod_g <- mirt(subset(dat, group == which.group), nfact,
-                      itemtype = extract.mirt(smod, 'itemtype'),
-                      pars = sv, technical = list(customTheta=Theta,
-                                                  customK=extract.mirt(pooled_mod, 'K')))
+        # evaluated at the wider grid, regardless of the original quadrature method
+        settings <- refit_dots(refit_settings(smod), drop=c('method', 'quadpts', 'BFACTOR'))
+        technical <- list(customTheta=Theta, customK=extract.mirt(pooled_mod, 'K'))
+        technical$customPriorFun <- refit_prior(smod)
+        mod_g <- do.call(mirt::mirt, c(list(data=subset(dat, group == which.group), model=nfact,
+                                            pars=sv, technical=refit_technical(smod, technical)),
+                                       settings))
         Etable <- mod_g@Internals$Etable[[1]]$r1
 
         # standard normal dist for theta

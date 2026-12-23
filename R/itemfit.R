@@ -309,6 +309,14 @@ itemfit <- function(x, fit_stats = 'S_X2',
                           p.PV_Q1=p.adjust(p.Q1, method=p.adjust))
         ret
     }
+    # Refit to parametric bootstrap data with the original estimation settings. These data are not
+    # weighted, and arguments supplied in ... take precedence
+    refit_boot <- function(dat, mod, sv, technical, ...){
+        settings <- refit_dots(refit_settings(mod), list(...),
+                               drop=c('survey.weights', 'survey.weights.type'))
+        do.call(mirt::mirt, c(list(data=dat, model=extract.mirt(mod, 'model'), pars=sv, verbose=FALSE,
+                                   technical=refit_technical(mod, technical)), settings))
+    }
     boot_PV <- function(mod, org, is_NA, which.items = 1:extract.mirt(mod, 'nitems'),
                         itemtype, boot = 1000, draws = 30, verbose = FALSE, p.adjust, ...){
         pb_fun <- function(ind, mod, N, sv, which.items, draws, itemtype, model, ...){
@@ -318,11 +326,10 @@ itemfit <- function(x, fit_stats = 'S_X2',
                 count <- count + 1L
                 if(count == 20)
                     stop('20 consecutive parametric bootstraps failed for PV_Q1*', call.=FALSE)
-                dat <- simdata(model=mod, N=N)
+                dat <- refit_simdata(mod, N=N)
                 dat[is_NA] <- NA
                 if(!all(apply(dat, 2, function(x) length(na.omit(unique(x)))) == K)) next
-                mod2 <- mirt(dat, extract.mirt(mod, 'nfact'), itemtype=itemtype,
-                             verbose=FALSE, pars=sv, technical=list(warn=FALSE))
+                mod2 <- refit_boot(dat, mod=mod, sv=sv, technical=list(warn=FALSE))
                 if(!extract.mirt(mod2, 'converged')) next
                 tmp <- PV_itemfit(mod2, which.items=which.items, draws=draws, ...)
                 ret <- tmp$p.PV_Q1
@@ -351,15 +358,20 @@ itemfit <- function(x, fit_stats = 'S_X2',
         X2star <- function(mod, which.items, ETrange, ETpoints, itemtype, ...){
             sv <- mod2values(mod)
             sv$est <- FALSE
+            sv$const <- sv$nconst <- 'none' # not applicable to fixed parameters
             nfact <- extract.mirt(mod, 'nfact')
             Theta <- thetaComb(seq(ETrange[1L], ETrange[2L], length.out=ETpoints),
                                nfact=nfact)
             dat <- extract.mirt(mod, 'data')
-            Emod <- mirt(dat, nfact, itemtype=itemtype,
-                         pars=sv, verbose=FALSE,
-                         technical=list(customTheta=Theta,
-                                        storeEtable=TRUE, warn=FALSE,
-                                        customK=extract.mirt(mod, 'K')), ...)
+            # evaluated at the supplied nodes, regardless of the original quadrature method
+            settings <- refit_dots(refit_settings(mod), list(...),
+                                   drop=c('survey.weights', 'survey.weights.type',
+                                          'method', 'quadpts', 'BFACTOR'))
+            technical <- list(customTheta=Theta, storeEtable=TRUE, warn=FALSE,
+                              customK=extract.mirt(mod, 'K'))
+            technical$customPriorFun <- refit_prior(mod)
+            Emod <- do.call(mirt::mirt, c(list(data=dat, model=nfact, pars=sv, verbose=FALSE,
+                                               technical=refit_technical(mod, technical)), settings))
             Etable <- Emod@Internals$Etable[[1]]$r1
             itemloc <- extract.mirt(mod, 'itemloc')
             X2 <- rep(NA, ncol(dat))
@@ -384,16 +396,14 @@ itemfit <- function(x, fit_stats = 'S_X2',
                            ETpoints, ...){
             count <- 0L
             K <- extract.mirt(mod, 'K')
-            nfact <- extract.mirt(mod, 'nfact')
             while(TRUE){
                 count <- count + 1L
                 if(count == 20)
                     stop('20 consecutive parametric bootstraps failed for X2*', call.=FALSE)
-                dat <- simdata(model=mod, N=N)
+                dat <- refit_simdata(mod, N=N)
                 dat[is_NA] <- NA
                 if(!all(apply(dat, 2, function(x) length(na.omit(unique(x)))) == K)) next
-                mod2 <- mirt(dat, nfact, itemtype=itemtype, verbose=FALSE, pars=sv,
-                             technical=list(warn=FALSE, omp=FALSE), ...)
+                mod2 <- refit_boot(dat, mod=mod, sv=sv, technical=list(warn=FALSE, omp=FALSE), ...)
                 if(!extract.mirt(mod2, 'converged')) next
                 ret <- X2star(mod2, which.items=which.items, ETrange=ETrange,
                               ETpoints=ETpoints, itemtype=itemtype, ...)

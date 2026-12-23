@@ -11,6 +11,10 @@
 #' the order they appear in \code{mod2values(x)}, including parameters that were constrained to
 #' be equal.
 #'
+#' The model is refitted with the settings used to estimate \code{x} (e.g., \code{quadpts},
+#' \code{dentype}, and custom items), which can be replaced using \code{...}. Any
+#' \code{survey.weights} and person covariates are resampled together with the rows of the data.
+#'
 #' @aliases boot.mirt
 #' @param x an estimated model object
 #' @param R number of bootstrap samples to draw (passed to the \code{boot()} function)
@@ -66,51 +70,23 @@
 #'
 #' }
 boot.mirt <- function(x, R = 100, boot.fun = NULL, technical = NULL, ...){
-    boot.draws <- function(orgdat, ind, boot.fun, invariance,
-                           npars, constrain, parprior, model, itemtype, group,
-                           class, LR, obj, DTF = NULL, technical, ...) {
+    boot.draws <- function(orgdat, ind, boot.fun, npars, group, class, settings,
+                           DTF = NULL, technical, ...) {
         ngroup <- length(unique(group))
-        dat <- orgdat[ind, ]
+        dat <- orgdat[ind, , drop=FALSE]
         rownames(dat) <- NULL
         g <- group[ind]
         if(length(unique(g)) != ngroup) return(rep(NA, npars))
-        mod <- NULL
-        if(class == 'MixedClass'){
-            fm <- obj@Model$formulas
-            itemdesign <- if(length(obj@Data$itemdesign)) obj@Data$itemdesign else NULL
-            covdata <- if(length(obj@Data$covdata)) obj@Data$covdata[ind, , drop=FALSE] else NULL
-            mod <- try(mixedmirt(data=dat, model=model, covdata=covdata, itemtype=itemtype,
-                                 itemdesign=itemdesign, fixed=fm$fixed, random=fm$random,
-                                 lr.fixed=fm$lr.fixed, lr.random=fm$lr.random,
-                                 constrain=constrain, parprior=parprior, draws=1,
-                                 verbose=FALSE, technical=technical,
-                                 SE=FALSE, ...))
-        } else if(class == 'DiscreteClass'){
-            mod <- try(mdirt(data=dat, model=model, itemtype=itemtype, group=g,
-                             constrain=constrain, parprior=parprior,
-                             verbose=FALSE, technical=technical,
-                             SE=FALSE, ...))
-        } else {
-            if(class == 'MultipleGroupClass'){
-                mod <- try(multipleGroup(data=dat, model=model, itemtype=itemtype, group=g,
-                                     constrain=constrain, parprior=parprior, invariance=invariance,
-                                     calcNull=FALSE, verbose=FALSE, technical=technical,
-                                     method=x@Options$method, draws=1, SE=FALSE, ...))
-            } else {
-                if(.hasSlot(LR, 'beta')){
-                    formula <- LR@formula
-                    if(length(formula) == 1L) formula <- formula[[1]]
-                    df <- LR@df[ind, ]
-                } else {
-                    formula = ~ 1
-                    df <- NULL
-                }
-                mod <- try(mirt(data=dat, model=model, itemtype=itemtype, constrain=constrain,
-                            parprior=parprior, calcNull=FALSE, verbose=FALSE,
-                            technical=technical, formula=formula,
-                            covdata=df, method=x@Options$method, draws=1, SE=FALSE, ...))
-            }
-        }
+        # the original estimation settings, where the weights and covariates follow the resampled rows
+        if(!is.null(settings$survey.weights))
+            settings$survey.weights <- settings$survey.weights[ind]
+        if(!is.null(settings$covdata))
+            settings$covdata <- settings$covdata[ind, , drop=FALSE]
+        args <- c(list(data=dat, verbose=FALSE, SE=FALSE, technical=technical), settings)
+        if(!is.null(g)) args$group <- g
+        fun <- switch(class, MixedClass=mirt::mixedmirt, DiscreteClass=mirt::mdirt,
+                      MultipleGroupClass=, MixtureClass=mirt::multipleGroup, mirt::mirt)
+        mod <- try(do.call(fun, args))
         if(!is.null(DTF)){
             if(is(mod, 'try-error')) return(rep(NA, 4L))
             return(calc_DTFs(mod=mod, Theta = DTF$Theta, max_score = DTF$max_score, plot='none',
@@ -126,18 +102,51 @@ boot.mirt <- function(x, R = 100, boot.fun = NULL, technical = NULL, ...){
     if(x@Options$exploratory)
         warning('Note: bootstrapped standard errors for slope parameters in exploratory
                        models are not meaningful.', call.=FALSE)
-    dat <- x@Data$data
-    itemtype <- x@Model$itemtype
+    dat <- extract.mirt(x, 'data')
     class <- class(x)
-    group <- if(class == 'MultipleGroupClass') x@Data$group else NULL
-    model <- x@Model$model
-    parprior <- x@Model$parprior
-    constrain <- x@Model$constrain
-    customGroup <- extract.mirt(x, 'customGroup')
-    customItems <- extract.mirt(x, 'customItems')
-    LR <- x@Model$lrPars
-    if(length(parprior) == 0L) parprior <- NULL
-    if(length(constrain) == 0L) constrain <- NULL
+    group <- if(class %in% c('MultipleGroupClass', 'DiscreteClass')) x@Data$group else NULL
+    # reuse the original estimation settings, letting arguments supplied in ... take precedence
+    settings <- refit_settings(x)
+    settings$model <- x@Model$model
+    settings$constrain <- if(length(x@Model$constrain)) x@Model$constrain
+    settings$parprior <- if(length(x@Model$parprior)) x@Model$parprior
+    if(is.null(technical)) technical <- list()
+    technical$parallel <- FALSE
+    technical <- refit_technical(x, technical)
+    if(is.null(technical$nconstrain)) technical$nconstrain <- x@Model$nconstrain
+    if(class == 'MixedClass'){
+        fm <- x@Model$formulas
+        settings$dentype <- settings$quadpts <- settings$method <- NULL
+        settings <- c(settings, list(fixed=fm$fixed, random=fm$random, lr.fixed=fm$lr.fixed,
+                                     lr.random=fm$lr.random, draws=1))
+        if(length(x@Data$itemdesign)) settings$itemdesign <- x@Data$itemdesign
+        if(length(x@Data$covdata)) settings$covdata <- x@Data$covdata
+    } else if(class == 'DiscreteClass'){
+        settings$quadpts <- NULL
+        settings$customTheta <- technical$customTheta
+        technical$customTheta <- NULL
+        settings$structure <- x@Options$structure
+        settings$item.Q <- x@Options$item.Q
+    } else {
+        settings$calcNull <- FALSE
+        settings$draws <- 1
+        settings$method <- x@Options$method
+        if(class == 'MultipleGroupClass')
+            settings$invariance <- extract.mirt(x, 'invariance')
+        if(class == 'MixtureClass')
+            settings$group <- rep('full', nrow(dat))
+    }
+    # start from the estimates so that the order of the latent classes is retained
+    if(class %in% c('DiscreteClass', 'MixtureClass')){
+        settings$pars <- mod2values(x)
+        settings$constrain <- technical$nconstrain <- NULL
+        # starting at the solution can trigger M-step warnings
+        if(is.null(technical$warn)) technical$warn <- FALSE
+    }
+    # arguments for boot() stay in ..., while the remainder replace the original settings
+    dots <- list(...)
+    settings <- refit_dots(settings, dots[!(names(dots) %in% c(names(formals(boot::boot)), 'DTF'))])
+    boot_args <- dots[names(dots) %in% c(names(formals(boot::boot)), 'DTF')]
     structure <- mod2values(x)
     longpars <- structure$value
     npars <- sum(structure$est)
@@ -150,13 +159,9 @@ boot.mirt <- function(x, R = 100, boot.fun = NULL, technical = NULL, ...){
             longpars
         }
     } else npars <- length(boot.fun(x))
-    if(is.null(technical)) technical <- list(parallel=FALSE)
-    else technical$parallel <- FALSE
-    boots <- boot::boot(dat, boot.draws, R=R, npars=npars,
-                        constrain=constrain, class=class, invariance=invariance,
-                        customGroup=customGroup, customItems=customItems,
-                        parprior=parprior, model=model, itemtype=itemtype, group=group, LR=LR,
-                        obj=x, technical=technical, boot.fun=boot.fun, ...)
+    boots <- do.call(boot::boot, c(list(data=dat, statistic=boot.draws, R=R, npars=npars,
+                                        class=class, group=group, settings=settings,
+                                        technical=technical, boot.fun=boot.fun), boot_args))
     boots$call <- match.call()
     if(!is.null(DTF)) return(boots)
     names(boots$t0) <- paste(paste(structure$item[structure$est],

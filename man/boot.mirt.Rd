@@ -34,6 +34,10 @@ computations in parallel (e.g., using the \code{parallel} package; see
 \code{\link[boot]{boot}}). By default, results are returned for the freely estimated parameters in
 the order they appear in \code{mod2values(x)}, including parameters that were constrained to
 be equal.
+
+The model is refitted with the settings used to estimate \code{x} (e.g., \code{quadpts},
+\code{dentype}, and custom items), which can be replaced using \code{...}. Any
+\code{survey.weights} and person covariates are resampled together with the rows of the data.
 }
 \examples{
 
