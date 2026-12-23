@@ -362,7 +362,7 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
                        customItems=quote(customItems_), customGroup=quote(customGroup_),
                        large=quote(large), itemtype=quote(itemtype_), verbose=FALSE,
                        technical=quote(technical)),
-                  refit_args, list(...))
+                  refit_args, known_dots(list(...)))
         newmodel <- do.call(if(ISBIFACTOR) 'bfactor' else 'multipleGroup', args,
                             envir=environment())
         aov <- if(drop) anova(model, newmodel) else anova(newmodel, model)
@@ -550,7 +550,7 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
                                            invariance=quote(invariance), constrain=quote(constrain),
                                            customItems=quote(customItems_),
                                            customGroup=quote(customGroup_), verbose=FALSE),
-                                      refit_args, list(...)), envir=environment())
+                                      refit_args, known_dots(list(...))), envir=environment())
             pick <- !keep
             if(drop) pick <- !pick
             tmp <- myLapply(X=items2test[pick], FUN=loop_test, progress=verbose, model=updatedModel,

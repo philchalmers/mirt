@@ -998,7 +998,8 @@
 #'   for the convergence tolerance in the M-step (default is \code{TOL/1000}), while the default
 #'   number of iterations for the Newton-Raphson optimizer is 50 (modified with the \code{'maxit'}
 #'   control input)
-#' @param ... additional arguments to be passed
+#' @param ... additional arguments to be passed. Names that are not used by the estimation
+#'   functions give a warning (see \code{warn} in \code{technical})
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
 #' @seealso  \code{\link{bfactor}},  \code{\link{multipleGroup}},  \code{\link{mixedmirt}},
 #'   \code{\link{expand.table}}, \code{\link{key2binary}}, \code{\link{mod2values}},
@@ -2033,6 +2034,7 @@ mirt <- function(data, model = 1, itemtype = NULL, guess = 0, upper = 1, SE = FA
                  item_args = list(), control = list(), technical = list(), ...)
 {
     Call <- match.call()
+    check_dots(names(list(...)), 'mirt', technical)
     latent.regression <- latentRegression_obj(data=data, covdata=covdata,
                                               dentype=dentype, formula=formula, method=method,
                                               survey.weights=survey.weights)

@@ -560,7 +560,8 @@ control input)}
     properties when the traits are highly correlated. Default is \code{TRUE}}
 }}
 
-\item{...}{additional arguments to be passed}
+\item{...}{additional arguments to be passed. Names that are not used by the estimation
+functions give a warning (see \code{warn} in \code{technical})}
 }
 \value{
 function returns an object of class \code{SingleGroupClass}

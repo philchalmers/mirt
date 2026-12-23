@@ -381,6 +381,7 @@ bfactor <- function(data, model, model2 = paste0('G = 1-', ncol(data)),
 {
     Call <- match.call()
     dots <- list(...)
+    check_dots(names(dots), 'bfactor', dots$technical)
     if(!is.null(dots$dentype))
         stop('bfactor does not currently support changing the dentype input', call.=FALSE)
     if(!is.null(dots$method))

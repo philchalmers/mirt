@@ -396,6 +396,7 @@ mixedmirt <- function(data, covdata = NULL, model = 1, fixed = ~ 1, random = NUL
 {
     Call <- match.call()
     dots <- list(...)
+    check_dots(names(dots), 'mixedmirt', technical)
     opars <- pars
     if(!is.null(dots$method))
         stop('method cannot be changed in mixedmirt() function', call.=FALSE)

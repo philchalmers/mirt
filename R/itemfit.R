@@ -351,7 +351,7 @@ itemfit <- function(x, fit_stats = 'S_X2',
             Emod <- mirt(dat, nfact, itemtype=itemtype,
                          pars=sv, verbose=FALSE,
                          technical=list(customTheta=Theta,
-                                        storeEtable=TRUE,
+                                        storeEtable=TRUE, warn=FALSE,
                                         customK=extract.mirt(mod, 'K')), ...)
             Etable <- Emod@Internals$Etable[[1]]$r1
             itemloc <- extract.mirt(mod, 'itemloc')

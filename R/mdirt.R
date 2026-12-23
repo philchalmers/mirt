@@ -325,6 +325,7 @@ mdirt <- function(data, model, customTheta = NULL, structure = NULL, item.Q = NU
 {
     Call <- match.call()
     dots <- list(...)
+    check_dots(names(dots), 'mdirt', technical)
     if(!is.null(dots$dentype))
         stop('mdirt does not support changing the dentype input', call.=FALSE)
     latent.regression <- latentRegression_obj(data=data, covdata=covdata, formula=formula,

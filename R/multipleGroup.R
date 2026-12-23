@@ -595,6 +595,7 @@ multipleGroup <- function(data, model = 1, group, itemtype = NULL,
 {
     Call <- match.call()
     dots <- list(...)
+    check_dots(names(dots), 'multipleGroup', dots$technical)
     ignore_invariance_warn <-
         ifelse(is.null(dots$ignore_invariance_warn), FALSE, dots$ignore_invariance_warn)
     if(nruns > 1) GenRandomPars <- TRUE
