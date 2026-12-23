@@ -1,6 +1,8 @@
-# Extract parameter variance covariance matrix
+# Covariance matrix of the parameter estimates
 
-Extract parameter variance covariance matrix
+Returns the estimated covariance matrix of the freely estimated
+parameters. The square roots of the diagonal elements are the standard
+errors. Requires that the model was fitted with `SE = TRUE`.
 
 ## Usage
 

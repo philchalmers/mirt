@@ -1,16 +1,13 @@
-# Create a user defined item with correct generic functions
+# Create a user-defined item type
 
-Initializes the proper S4 class and methods necessary for
-[`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md)
-functions to use in estimation. To use the defined objects pass to the
-`mirt(..., customItems = list())` command, and ensure that the classes
-are properly labelled and unique in the list. Additionally, the input
-`mirt(..., customItemsData = list())` can also be included to specify
-additional item-level information to better recycle custom-item
-definitions (e.g., for supplying varying Q-matrices), where the `list`
-input must have the same length as the number of items. For further
-examples regarding how this function can be used for fitting
-unfolding-type models see Liu and Chalmers (2018).
+Defines a new type of item for use when none of the `itemtype`s built
+into [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) are
+suitable. At a minimum, you supply starting values for the parameters
+and a function that returns the probability of each response category.
+The object returned can then be passed to the estimation functions with
+`mirt(..., customItems = list())`, where each element in the list has a
+unique name that is also used in the `itemtype` input (see the examples
+below).
 
 ## Usage
 
@@ -35,7 +32,7 @@ createItem(
 
 - name:
 
-  a character indicating the item class name to be defined
+  a character string giving the name of the new item type
 
 - par:
 
@@ -48,16 +45,8 @@ createItem(
 
 - P:
 
-  the probability trace function for all categories (first column is
-  category 1, second category two, etc). First input contains a vector
-  of all the item parameters, the second input must be a matrix called
-  `Theta`, the third input must be the number of categories called
-  `ncat`, and (optionally) a fourth argument termed `itemdata` may be
-  included containing further users specification information. The last
-  optional input is to be utilized within the estimation functions such
-  as [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) via
-  the list input `customItemsData` to more naturally recycle custom-item
-  definitions. Therefore, these inputs must be of the form
+  the probability function for the item, written in one of the following
+  forms:
 
   `function(par, Theta, ncat){...}`
 
@@ -65,27 +54,34 @@ createItem(
 
   `function(par, Theta, ncat, itemdata){...}`
 
-  to be valid; however, the names of the arguements is not relavent.
+  where `par` is the vector of item parameters, `Theta` is a matrix of
+  latent trait values, `ncat` is the number of response categories, and
+  `itemdata` (optional) is the additional information supplied for the
+  item through the `customItemsData` input in estimation functions such
+  as [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md).
+  Other argument names may be used, provided that they are in this
+  order.
 
-  Finally, this function must return a `matrix` object of category
-  probabilities, where the columns represent each respective category
+  The function must return a `matrix` of probabilities with one row for
+  each row in `Theta` and one column for each response category (first
+  column is category 1, second is category 2, etc)
 
 - gr:
 
-  gradient function (vector of first derivatives) of the log-likelihood
-  used in estimation. The function must be of the form `gr(x, Theta)`,
-  where `x` is the object defined by `createItem()` and `Theta` is a
-  matrix of latent trait parameters. Tabulated (EM) or raw (MHRM) data
-  are located in the `x@dat` slot, and are used to form the complete
-  data log-likelihood. If not specified a numeric approximation will be
-  used
+  an optional function returning the gradient (vector of first
+  derivatives) of the log-likelihood, which can make the estimation
+  faster. The function must be of the form `gr(x, Theta)`, where `x` is
+  the object defined by `createItem()` and `Theta` is a matrix of latent
+  trait parameters. Tabulated (EM) or raw (MHRM) data are located in the
+  `x@dat` slot, and are used to form the complete data log-likelihood.
+  If not specified a numeric approximation will be used
 
 - hss:
 
-  Hessian function (matrix of second derivatives) of the log-likelihood
-  used in estimation. If not specified a numeric approximation will be
-  used (required for the MH-RM algorithm only). The input is identical
-  to the `gr` argument
+  an optional function returning the Hessian (matrix of second
+  derivatives) of the log-likelihood. If not specified a numeric
+  approximation will be used (required for the MH-RM algorithm only).
+  The input is identical to the `gr` argument
 
 - gen:
 
@@ -102,42 +98,41 @@ createItem(
 
 - ubound:
 
-  optional vector indicating the lower bounds of the parameters. If not
+  optional vector indicating the upper bounds of the parameters. If not
   specified then the bounds will be set to Inf
 
 - derivType:
 
-  if the `gr` term is not specified this type will be used to obtain the
-  gradient numerically or symbolically. Default is the 'Richardson'
-  extrapolation method; see
+  how to compute the gradient when `gr` is not specified. Default is the
+  numerical `'Richardson'` extrapolation method; see
   [`numerical_deriv`](https://philchalmers.github.io/mirt/reference/numerical_deriv.md)
-  for details and other options. If `'symbolic'` is supplied then the
-  gradient will be computed using a symbolical approach (potentially the
-  most accurate method, though may fail depending on how the `P`
-  function was defined)
+  for details and other options. Can also be `'symbolic'` to derive the
+  gradient directly from the code in `P`, which is potentially the most
+  accurate method, though it may fail depending on how `P` was written
 
 - derivType.hss:
 
-  if the `hss` term is not specified this type will be used to obtain
-  the Hessian numerically. Default is the 'Richardson' extrapolation
-  method; see
-  [`numerical_deriv`](https://philchalmers.github.io/mirt/reference/numerical_deriv.md)
-  for details and other options. If `'symbolic'` is supplied then the
-  Hessian will be computed using a symbolical approach (potentially the
-  most accurate method, though may fail depending on how the `P`
-  function was defined)
+  same as `derivType`, but for computing the Hessian when `hss` is not
+  specified
 
 - bytecompile:
 
-  logical; where applicable, byte compile the functions provided?
-  Default is `TRUE` to provide
+  logical; where applicable, byte compile the functions provided so that
+  they run faster? Default is `TRUE`
 
 ## Details
 
-The [`summary()`](https://rdrr.io/r/base/summary.html) function will not
-return proper standardized loadings since the function is not sure how
-to handle them (no slopes could be defined at all!). Instead loadings of
-.001 are filled in as place-holders.
+If the same item definition should be reused with different information
+for each item (e.g., with different Q-matrices), this information can be
+supplied with `mirt(..., customItemsData = list())`, where the list has
+the same length as the number of items. For further examples of how this
+function can be used, such as for fitting unfolding-type models, see Liu
+and Chalmers (2018).
+
+Note that [`summary()`](https://rdrr.io/r/base/summary.html) cannot
+compute standardized loadings for user-defined items, because these may
+not have any slope parameters. Loadings of .001 are shown as
+place-holders instead.
 
 ## References
 

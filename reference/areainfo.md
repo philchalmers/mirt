@@ -1,7 +1,10 @@
-# Function to calculate the area under a selection of information curves
+# Area under the information curve
 
-Compute the area of a test or item information function over a definite
-integral range.
+Computes how much information a test, or a selection of its items,
+provides within a given range of the latent trait. This is useful for
+judging how well a test measures people in a region of interest (e.g.,
+between -1 and 1), and what proportion of the total information falls
+there. Only available for unidimensional models.
 
 ## Usage
 
@@ -20,22 +23,23 @@ areainfo(
 - x:
 
   an object of class 'SingleGroupClass', or an object of class
-  'MultipleGroupClass' if a suitable `group` input were supplied
+  'MultipleGroupClass' if a suitable `group` input is supplied
 
 - theta_lim:
 
-  range of integration to be computed
+  a vector of two values giving the lower and upper limits of the latent
+  trait range of interest
 
 - which.items:
 
-  an integer vector indicating which items to include in the expected
-  information function. Default uses all possible items
+  an integer vector indicating which items to include. Default uses all
+  items
 
 - group:
 
-  group argument to pass to
-  [`extract.group`](https://philchalmers.github.io/mirt/reference/extract.group.md)
-  function. Required when the input object is a multiple-group model
+  the group to use, passed to
+  [`extract.group`](https://philchalmers.github.io/mirt/reference/extract.group.md).
+  Required when the input object is a multiple-group model
 
 - ...:
 
@@ -44,11 +48,11 @@ areainfo(
 
 ## Value
 
-a `data.frame` with the lower and upper integration range, the
-information area within the range (Info), the information area over the
-range -10 to 10 (Total.Info), proportion of total information given the
-integration range (Info.Proportion), and the number of items included
-(nitems)
+a `data.frame` with the lower and upper limits of the range
+(`LowerBound` and `UpperBound`), the information within this range
+(`Info`), the total information across the whole latent trait
+(`TotalInfo`), the proportion of the total information that falls within
+the range (`Proportion`), and the number of items included (`nitems`)
 
 ## References
 

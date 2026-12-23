@@ -1,11 +1,11 @@
-# Create all possible combinations of vector input
+# Create all possible combinations of a set of values
 
-This function constructs all possible k-way combinations of an input
-vector. It is primarily useful when used in conjunction with the
+Returns a matrix containing every combination of the supplied values.
+This is primarily useful for defining the latent classes in the
 [`mdirt`](https://philchalmers.github.io/mirt/reference/mdirt.md)
-function, though users may have other uses for it as well. See
-[`expand.grid`](https://rdrr.io/r/base/expand.grid.html) for more
-flexible combination formats.
+function (e.g., all combinations of having or not having several
+skills). See [`expand.grid`](https://rdrr.io/r/base/expand.grid.html)
+for more flexible combination formats.
 
 ## Usage
 
@@ -17,17 +17,17 @@ thetaComb(theta, nfact, intercept = FALSE)
 
 - theta:
 
-  the vector from which all possible combinations should be obtained
+  the vector of values to combine
 
 - nfact:
 
-  the number of observations (and therefore the number of columns to
-  return in the matrix of combinations)
+  the number of values in each combination (and therefore the number of
+  columns in the matrix returned)
 
 - intercept:
 
-  logical; should a vector of 1's be appended to the first column of the
-  result to include an intercept design component? Default is `FALSE`
+  logical; should a column of 1's be added as the first column of the
+  result to include an intercept? Default is `FALSE`
 
 ## Value
 

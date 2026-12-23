@@ -1,10 +1,9 @@
-# Second-order test of convergence
+# Check whether a model has properly converged (second-order test)
 
-Test whether terminated estimation criteria for a given model passes the
-second order test by checking the positive definiteness of the resulting
-Hessian matrix. This function, which accepts the symmetric
-Hessian/information matrix as the input, returns `TRUE` if the matrix is
-positive definite and `FALSE` otherwise.
+Tests whether the solution that was found is a (possibly local) maximum
+of the likelihood, as opposed to a point where the estimation merely
+stopped. This is done by checking that the Hessian, or information
+matrix, is positive definite.
 
 ## Usage
 
@@ -17,24 +16,26 @@ secondOrderTest(mat, ..., method = "eigen")
 - mat:
 
   symmetric matrix to test for positive definiteness (typically the
-  Hessian at the highest point of model estimator, such as MLE or MAP)
+  information matrix evaluated at the parameter estimates, such as the
+  inverse of [`vcov()`](https://rdrr.io/r/stats/vcov.html))
 
 - ...:
 
   arguments passed to either
   [`eigen`](https://rdrr.io/r/base/eigen.html),
-  [`chol`](https://rdrr.io/r/base/chol.html), or `'det'` for the
-  positiveness of the eigen values, positiveness of leading minors via
-  the Cholesky decomposition, or evaluation of whether the determinant
-  is greater than 0
+  [`chol`](https://rdrr.io/r/base/chol.html), or
+  [`det`](https://rdrr.io/r/base/det.html), depending on the `method`
 
 - method:
 
-  method to use to test positive definiteness. Default is `'eigen'`
+  how to test for positive definiteness. Can be `'eigen'` (default) to
+  check that all eigenvalues are positive, `'chol'` to check that a
+  Cholesky decomposition can be computed, or `'det'` to check that the
+  determinant is greater than 0
 
 ## Value
 
-a matrix with all possible combinations
+`TRUE` if the matrix is positive definite, and `FALSE` otherwise
 
 ## References
 

@@ -5,13 +5,13 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Compute model residuals — residuals,MixedClass-method"><meta name="description" content="Return model implied residuals for linear dependencies between items or at the person level.
-If the latent trait density was approximated (e.g., Davidian curves, Empirical histograms, etc)
-then passing use_dentype_estimate = TRUE will use the internally saved quadrature and
-density components (where applicable)."><meta property="og:description" content="Return model implied residuals for linear dependencies between items or at the person level.
-If the latent trait density was approximated (e.g., Davidian curves, Empirical histograms, etc)
-then passing use_dentype_estimate = TRUE will use the internally saved quadrature and
-density components (where applicable)."></head><body>
+</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Compute model residuals — residuals,MixedClass-method"><meta name="description" content="Locates where a fitted model does not describe the data well. By default, this examines whether any
+pairs of items are more strongly related to each other than the model predicts (local dependence),
+which may indicate, for example, that items have similar content or that another
+factor is needed. Residuals for each response pattern are also available."><meta property="og:description" content="Locates where a fitted model does not describe the data well. By default, this examines whether any
+pairs of items are more strongly related to each other than the model predicts (local dependence),
+which may indicate, for example, that items have similar content or that another
+factor is needed. Residuals for each response pattern are also available."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -77,10 +77,10 @@ density components (where applicable)."></head><body>
     </div>
 
     <div class="ref-description section level2">
-    <p>Return model implied residuals for linear dependencies between items or at the person level.
-If the latent trait density was approximated (e.g., Davidian curves, Empirical histograms, etc)
-then passing <code>use_dentype_estimate = TRUE</code> will use the internally saved quadrature and
-density components (where applicable).</p>
+    <p>Locates where a fitted model does not describe the data well. By default, this examines whether any
+pairs of items are more strongly related to each other than the model predicts (local dependence),
+which may indicate, for example, that items have similar content or that another
+factor is needed. Residuals for each response pattern are also available.</p>
     </div>
 
     <div class="section level2">
@@ -129,14 +129,15 @@ detected and utilized for better accuracy. Latent regression models and
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
-<dd><p>type of residuals to be displayed.
-Can be either <code>'LD'</code> or <code>'LDG2'</code> for a local dependence matrix based on the
-X2 or G2 statistics (Chen &amp; Thissen, 1997), <code>'Q3'</code> for the statistic proposed by
-Yen (1984), <code>'JSI'</code> for the jack-knife statistic proposed Edwards et al. (2018),
-<code>'exp'</code> for the expected values for the frequencies of every response pattern,
-and <code>'expfull'</code> for the expected values for every theoretically observable response pattern.
-For the 'LD' and 'LDG2' types, the upper diagonal elements represent the standardized
-residuals in the form of signed Cramers V coefficients</p></dd>
+<dd><p>type of residuals to be displayed. The following describe the dependence between each
+  pair of items: <code>'LD'</code> (default) or <code>'LDG2'</code> for a local dependence matrix based on the
+  X2 or G2 statistics (Chen &amp; Thissen, 1997), <code>'Q3'</code> for the correlation between the residuals
+  (Yen, 1984), and <code>'JSI'</code> for the jack-knife slope index (Edwards et al., 2018).
+  For the 'LD' and 'LDG2' types, the upper diagonal elements represent the standardized
+  residuals in the form of signed Cramers V coefficients.</p>
+<p>The remaining types compare the observed and expected frequencies of the response patterns:
+  <code>'exp'</code> for every observed response pattern,
+  and <code>'expfull'</code> for every response pattern that is theoretically possible</p></dd>
 
 
 <dt id="arg-p-adjust">p.adjust<a class="anchor" aria-label="anchor" href="#arg-p-adjust"></a></dt>
@@ -168,7 +169,7 @@ default number of nodes is 5000</p></dd>
 
 
 <dt id="arg-printvalue">printvalue<a class="anchor" aria-label="anchor" href="#arg-printvalue"></a></dt>
-<dd><p>a numeric value to be specified when using the <code>res='exp'</code>
+<dd><p>a numeric value to be specified when using the <code>type = 'exp'</code>
 option. Only prints patterns that have standardized residuals greater than
 <code>abs(printvalue)</code>. The default (NULL) prints all response patterns</p></dd>
 
@@ -183,16 +184,15 @@ tables for each item combination?</p></dd>
 
 
 <dt id="arg-theta">Theta<a class="anchor" aria-label="anchor" href="#arg-theta"></a></dt>
-<dd><p>a matrix of factor scores used for statistics that require empirical estimates (i.e., Q3).
+<dd><p>a matrix of factor scores used for statistics that require trait estimates (i.e., Q3).
 If supplied, arguments typically passed to <code><a href="fscores.html">fscores()</a></code> will be ignored and these values will
 be used instead</p></dd>
 
 
 <dt id="arg-suppress">suppress<a class="anchor" aria-label="anchor" href="#arg-suppress"></a></dt>
-<dd><p>a numeric value indicating which parameter local dependency combinations
-to flag as being too high (for LD, LDG2, and Q3 the standardize correlations are used; for
-JSI, the z-ratios are used). Absolute values for the standardized estimates greater than
-this value will be returned, while all values less than this value will be set to missing</p></dd>
+<dd><p>a numeric value used to highlight the pairs of items with the largest residuals.
+Values that are smaller than this (in absolute value) will be set to missing. The standardized
+values are used for LD, LDG2, and Q3, and the z-ratios for JSI</p></dd>
 
 
 <dt id="arg-theta-lim">theta_lim<a class="anchor" aria-label="anchor" href="#arg-theta-lim"></a></dt>
@@ -205,7 +205,8 @@ or generated automatically if not available</p></dd>
 
 
 <dt id="arg-fold">fold<a class="anchor" aria-label="anchor" href="#arg-fold"></a></dt>
-<dd><p>logical; apply the sum 'folding' described by Edwards et al. (2018) for the JSI statistic?</p></dd>
+<dd><p>logical; apply the 'folding' described by Edwards et al. (2018) for the JSI statistic,
+so that a single value is given for each pair of items?</p></dd>
 
 
 <dt id="arg-upper">upper<a class="anchor" aria-label="anchor" href="#arg-upper"></a></dt>
@@ -218,6 +219,12 @@ should the <code>suppress</code> argument be applied to?</p></dd>
 for details)</p></dd>
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>If the shape of the latent trait distribution was estimated (e.g., using Davidian curves or
+empirical histograms), pass <code>use_dentype_estimate = TRUE</code> to use this estimate in the
+computations (where applicable).</p>
+    </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Chalmers, R. P. (2012). mirt: A Multidimensional Item Response Theory

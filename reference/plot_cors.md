@@ -1,7 +1,8 @@
-# Correlation matrix plot
+# Plot a correlation matrix
 
-Heatmap version of correlation matrix to visualize bivariate
-correlations.
+Draws a correlation matrix as a heatmap, making it easier to spot
+patterns among many variables. Other matrices, such as factor loadings,
+can be plotted as well (see `symmetric`).
 
 ## Usage
 

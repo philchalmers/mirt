@@ -5,17 +5,17 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Expected item responses given latent trait estimates — expected.responses"><meta name="description" content="Given latent trait estimates, such as those returned from fscores, compute the
-model-implied expected response to each item for each person. Comparing these to the
-observed responses helps locate which items were answered in an unusual way given
-the person's estimated trait level (e.g., a person with a high trait estimate who selected a
-very low category on one item). Whereas personfit summarizes the
-fit of a complete response pattern, this function describes the individual responses."><meta property="og:description" content="Given latent trait estimates, such as those returned from fscores, compute the
-model-implied expected response to each item for each person. Comparing these to the
-observed responses helps locate which items were answered in an unusual way given
-the person's estimated trait level (e.g., a person with a high trait estimate who selected a
-very low category on one item). Whereas personfit summarizes the
-fit of a complete response pattern, this function describes the individual responses."></head><body>
+</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Expected item responses given latent trait estimates — expected.responses"><meta name="description" content="Computes the response that each person would be expected to give to each item, based on
+their latent trait estimate (e.g., from fscores). Comparing these to the
+observed responses helps locate which items were answered in an unusual way (e.g., a person with a
+high trait estimate who selected a very low category on one item). Whereas
+personfit summarizes the fit of a person's whole response pattern, this function
+describes the individual responses."><meta property="og:description" content="Computes the response that each person would be expected to give to each item, based on
+their latent trait estimate (e.g., from fscores). Comparing these to the
+observed responses helps locate which items were answered in an unusual way (e.g., a person with a
+high trait estimate who selected a very low category on one item). Whereas
+personfit summarizes the fit of a person's whole response pattern, this function
+describes the individual responses."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -81,12 +81,12 @@ fit of a complete response pattern, this function describes the individual respo
     </div>
 
     <div class="ref-description section level2">
-    <p>Given latent trait estimates, such as those returned from <code><a href="fscores.html">fscores</a></code>, compute the
-model-implied expected response to each item for each person. Comparing these to the
-observed responses helps locate which items were answered in an unusual way given
-the person's estimated trait level (e.g., a person with a high trait estimate who selected a
-very low category on one item). Whereas <code><a href="personfit.html">personfit</a></code> summarizes the
-fit of a complete response pattern, this function describes the individual responses.</p>
+    <p>Computes the response that each person would be expected to give to each item, based on
+their latent trait estimate (e.g., from <code><a href="fscores.html">fscores</a></code>). Comparing these to the
+observed responses helps locate which items were answered in an unusual way (e.g., a person with a
+high trait estimate who selected a very low category on one item). Whereas
+<code><a href="personfit.html">personfit</a></code> summarizes the fit of a person's whole response pattern, this function
+describes the individual responses.</p>
     </div>
 
     <div class="section level2">
@@ -171,18 +171,19 @@ These must match the inputs that were passed to <code><a href="fscores.html">fsc
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>When <code>aberrant = TRUE</code> each observed response is evaluated using the probability of a
-response at least as extreme, in the direction of the misfit, treating
-<code>Theta</code> as known. For an observed response \(x\) with expected value
+    <p>Use <code>aberrant = TRUE</code> to list only the unexpected responses. For each observed response this
+finds the probability of a response at least as extreme, in the same direction, for a person with
+the given trait estimate. For dichotomous items this is simply the probability of the observed
+response. More formally, for an observed response \(x\) with expected value
 \(E(X|\theta)\) this is \(P(X \le x | \theta)\) when \(x &lt; E(X|\theta)\), and
-\(P(X \ge x | \theta)\) otherwise. For dichotomous items this is simply the probability of the
-observed response. These probabilities are reported because standardized residuals are far
-from normally distributed for single items; for instance, a standardized residual beyond 2
-in absolute value for a dichotomous item only requires a response with a probability below .20.</p>
+\(P(X \ge x | \theta)\) otherwise. These probabilities are easier to interpret than
+standardized residuals, which can look large for single items even when the response is not
+unusual; for instance, a standardized residual beyond 2 in absolute value for a dichotomous item
+only requires a response with a probability below .20.</p>
 <p>The flagged responses are intended for screening rather than as formal tests. Many responses
-are evaluated at once, so some will be flagged even when the model is correct, and as each
-response also contributed to its person's trait estimate the probabilities tend to be
-conservative, particularly in short tests.</p>
+are evaluated at once, so some will be flagged even when the model is correct. Also, because each
+response contributed to its person's trait estimate, unusual responses can look
+less unusual than they are, particularly in short tests.</p>
 <p>Expected values assume that the item categories are ordered, and are therefore not meaningful for
 unordered items (e.g., <code>itemtype = 'nominal'</code> applied to unordered categories). For count
 itemtypes with no upper bound (e.g., <code>'poisson'</code>) all counts larger than those observed

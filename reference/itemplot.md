@@ -1,8 +1,9 @@
-# Displays item surface and information plots
+# Plot individual items
 
-`itemplot` displays various item based IRT plots, with special options
-for plotting items that contain several 0 slope parameters. Supports up
-to three dimensional models.
+Draws plots that show how an item behaves across the latent trait, such
+as the probability of each response category, the expected score, and
+the amount of information the item provides. Items from models with up
+to three dimensions can be plotted.
 
 ## Usage
 
@@ -46,18 +47,19 @@ itemplot(
 
 - type:
 
-  plot type to use, information (`'info'`), standard errors (`'SE'`),
-  item trace lines (`'trace'`), cumulative probability plots to indicate
-  thresholds (`'threshold'`), information and standard errors
-  (`'infoSE'`) or information and trace lines (`'infotrace'`), category
+  type of plot to draw. Can be item trace lines, i.e., the probability
+  of each category (`'trace'`), cumulative probability plots to indicate
+  thresholds (`'threshold'`), expected score (`'score'`), information
+  (`'info'`), standard errors (`'SE'`), information and standard errors
+  (`'infoSE'`), information and trace lines (`'infotrace'`), category
   and total information (`'infocat'`), relative efficiency lines
-  (`'RE'`), expected score `'score'`, or information and trace line
-  contours (`'infocontour'` and `'tracecontour'`; not supported for
-  `MultipleGroupClass` objects)
+  (`'RE'`), or information and trace line contours (`'infocontour'` and
+  `'tracecontour'`; not supported for `MultipleGroupClass` objects)
 
 - degrees:
 
-  the degrees argument to be used if there are two or three factors. See
+  the angles at which to evaluate the information if there are two or
+  three factors. See
   [`iteminfo`](https://philchalmers.github.io/mirt/reference/iteminfo.md)
   for more detail. A new vector will be required for three dimensional
   models to override the default
@@ -73,14 +75,15 @@ itemplot(
 
 - CEdraws:
 
-  draws number of draws to use for confidence envelope
+  number of draws to use for the confidence envelope
 
 - drop.zeros:
 
-  logical; drop slope values that are numerically close to zero to
-  reduce dimensionality? Useful in objects returned from
+  logical; drop the dimensions on which the item has a slope of (near)
+  zero? Useful for objects returned from
   [`bfactor`](https://philchalmers.github.io/mirt/reference/bfactor.md)
-  or other confirmatory models that contain several zero slopes
+  or other confirmatory models, where each item only loads on some of
+  the factors
 
 - theta_lim:
 
@@ -89,14 +92,14 @@ itemplot(
 
 - empirical_proportions:
 
-  logical; for unidimensional models, include the empirical proportion
-  estimates from the E-table when `type = 'trace'`?
+  logical; for unidimensional models, include the observed (empirical)
+  proportions when `type = 'trace'`?
 
 - shiny:
 
   logical; run interactive display for item plots using the `shiny`
-  interface. This primarily is an instructive tool for demonstrating how
-  item response curves behave when adjusting their parameters
+  interface. This is primarily a teaching tool for demonstrating how
+  item response curves change when adjusting their parameters
 
 - rot:
 
@@ -109,8 +112,8 @@ itemplot(
 
 - npts:
 
-  number of quadrature points to be used for plotting features. Larger
-  values make plots look smoother
+  number of points used to draw the plot. Larger values make plots look
+  smoother
 
 - par.settings:
 

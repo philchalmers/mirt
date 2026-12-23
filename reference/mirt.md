@@ -1,16 +1,10 @@
-# Full-Information Item Factor Analysis (Multidimensional Item Response Theory)
+# Fit unidimensional and multidimensional item response theory (IRT) models
 
-`mirt` fits a maximum likelihood (or maximum a posteriori) factor
-analysis model to any mixture of dichotomous, polytomous, and continuous
-response data under the multidimensional item response theory paradigm.
-Various modal estimators are currently supported, such as Cai's (2010)
-Metropolis-Hastings Robbins-Monro (MHRM) algorithm, the EM algorithm
-approach outlined by Bock and Aitkin (1981) using rectangular or
-quasi-Monte Carlo integration grids, stochastic EM (i.e., the first two
-stages of the MH-RM algorithm), and adaptive quadrature (Schilling and
-Bock, 2005). Unidimensional and multidimensional dominance/compensatory
-response models or unfolding/pairwise comparison models can be specified
-independently via the `itemtype` argument.
+`mirt` fits IRT models to dichotomous, polytomous, and other types of
+item response data, using one or more latent traits. It estimates
+properties of the items, such as how difficult they are and how strongly
+they relate to the latent trait(s). The fitted model can then be used to
+evaluate the items and test, and to score people.
 
 ## Usage
 
@@ -61,29 +55,34 @@ mirt(
 
 - data:
 
-  a `matrix` or `data.frame` that consists of numerically ordered data,
-  organized in the form of integers, with missing data coded as `NA` (to
-  convert from an ordered factor `data.frame` see
-  [`data.matrix`](https://rdrr.io/r/base/data.matrix.html))
+  a `matrix` or `data.frame` of item responses, with one row per person
+  and one column per item. Responses must be numeric (typically
+  integers), with missing data coded as `NA`. To convert text or factor
+  responses to integers see
+  [`likert2int`](https://philchalmers.github.io/mirt/reference/likert2int.md)
+  and [`data.matrix`](https://rdrr.io/r/base/data.matrix.html), and to
+  score multiple-choice tests see
+  [`key2binary`](https://philchalmers.github.io/mirt/reference/key2binary.md)
 
 - model:
 
-  a string to be passed (or an object returned from)
-  [`mirt.model`](https://philchalmers.github.io/mirt/reference/mirt.model.md),
-  declaring how the IRT model is to be estimated (loadings, constraints,
-  priors, etc). For exploratory IRT models, a single numeric value
-  indicating the number of factors to extract is also supported. Default
-  is 1, indicating that a unidimensional model will be fit unless
-  otherwise specified
+  the structure of the model. Can be 1 (default) for a unidimensional
+  model, a number greater than 1 for an exploratory model with this many
+  factors, or a string using the
+  [`mirt.model`](https://philchalmers.github.io/mirt/reference/mirt.model.md)
+  syntax (or an object returned from this function) to declare which
+  items measure which factors, along with constraints, prior
+  distributions, etc
 
 - itemtype:
 
-  type of items to be modeled, declared as either a) a single value to
-  be recycled for each item, b) a vector for each respective item, or c)
-  if applicable, a matrix with columns equal to the number of items and
-  rows equal to the number of latent classes. The `NULL` default assumes
-  that the items follow a graded or 2PL structure, however they may be
-  changed to the following:
+  type of model to use for each item. Can be a) a single value to be
+  used for all items, b) a vector with one value per item, or c) if
+  applicable, a matrix with columns equal to the number of items and
+  rows equal to the number of latent classes. The `NULL` default uses
+  the 2PL model for dichotomous items and the graded response model for
+  polytomous items. The available types are listed below (see the IRT
+  Models section for their equations):
 
   - `'Rasch'` - Rasch/partial credit model by constraining slopes to 1
     and freely estimating the variance parameters (alternatively, can be
@@ -202,55 +201,56 @@ mirt(
   - `'monopoly'` - monotonic polynomial model for unidimensional tests
     for dichotomous and polytomous response data (Falk and Cai, 2016)
 
-  Additionally, user defined item classes can also be defined using the
+  Other types of items can be defined using the
   [`createItem`](https://philchalmers.github.io/mirt/reference/createItem.md)
   function
 
 - guess:
 
-  fixed pseudo-guessing parameters. Can be entered as a single value to
-  assign a global guessing parameter or may be entered as a numeric
-  vector corresponding to each item
+  fixed guessing (lower bound) parameters. Can be a single value to use
+  for all items, or a numeric vector with one value per item
 
 - upper:
 
-  fixed upper bound parameters for 4-PL model. Can be entered as a
-  single value to assign a global guessing parameter or may be entered
-  as a numeric vector corresponding to each item
+  fixed upper bound parameters. Can be a single value to use for all
+  items, or a numeric vector with one value per item
 
 - SE:
 
-  logical; estimate the standard errors by computing the parameter
-  information matrix? See `SE.type` for the type of estimates available
+  logical; compute the standard errors of the parameters? These are
+  required for confidence intervals and
+  [`wald`](https://philchalmers.github.io/mirt/reference/wald.md) tests.
+  See `SE.type` for the methods available
 
 - covdata:
 
-  a data.frame of data used for latent regression models
+  a data.frame of person-level covariates used to predict the latent
+  traits (latent regression)
 
 - formula:
 
-  an R formula (or list of formulas) indicating how the latent traits
-  can be regressed using external covariates in `covdata`. If a named
-  list of formulas is supplied (where the names correspond to the latent
-  trait names in `model`) then specific regression effects can be
-  estimated for each factor. Supplying a single formula will estimate
-  the regression parameters for all latent traits by default
+  an R formula (or list of formulas) indicating how the covariates in
+  `covdata` predict the latent traits (e.g., `~ age + gender`). If a
+  named list of formulas is supplied (where the names correspond to the
+  latent trait names in `model`) then specific regression effects can be
+  estimated for each factor. Supplying a single formula will use the
+  same predictors for all latent traits
 
 - itemdesign:
 
-  a `data.frame` with rows equal to the number of items and columns
-  containing any item-design effects. If items should be included in the
-  design structure (i.e., should be left in their canonical structure)
-  then fewer rows can be used, however the `rownames` must be defined
-  and matched with `colnames` in the `data` input. The item design
-  matrix is constructed with the use of `item.formula`. Providing this
-  input will fix the associated `'d'` intercepts to 0, where applicable
+  a `data.frame` with one row per item and columns containing properties
+  of the items (e.g., the content area or item format) that are used to
+  predict the item intercepts. To include only some of the items use
+  fewer rows, where the `rownames` must then be defined and matched with
+  `colnames` in the `data` input. Used in combination with
+  `item.formula`. Providing this input will fix the associated `'d'`
+  intercepts to 0, where applicable
 
 - item.formula:
 
-  an R formula used to specify any intercept decomposition (e.g., the
-  LLTM; Fischer, 1983). Note that only the right-hand side of the
-  formula is required for compensatory models.
+  an R formula indicating how the variables in `itemdesign` predict the
+  item intercepts (e.g., the LLTM; Fischer, 1983). Note that only the
+  right-hand side of the formula is required for compensatory models.
 
   For non-compensatory `itemtype`s (e.g., `'PC1PL'`) the formula must
   include the name of the latent trait in the left hand side of the
@@ -259,10 +259,9 @@ mirt(
 
 - SE.type:
 
-  type of estimation method to use for calculating the parameter
-  information matrix for computing standard errors and
-  [`wald`](https://philchalmers.github.io/mirt/reference/wald.md) tests.
-  Can be:
+  how the standard errors are computed (more specifically, the parameter
+  information matrix they are based on). The default, `'Oakes'`, is
+  suitable for most models. Can be:
 
   - `'Richardson'`, `'forward'`, or `'central'` for the numerical
     Richardson, forward difference, and central difference evaluation of
@@ -302,13 +301,12 @@ mirt(
   the EM algorithm only `'Oakes'`, `'Richardson'`, `'forward'`, and
   `'central'` are available.
 
-  Note that both the `'SEM'` method becomes very sensitive if the ML
-  solution has has not been reached with sufficient precision, and may
-  be further sensitive if the history of the EM cycles is not
-  stable/sufficient for convergence of the respective estimates.
-  Increasing the number of iterations (increasing `NCYCLES` and
-  decreasing `TOL`, see below) will help to improve the accuracy, and
-  can be run in parallel if a
+  Note that the `'SEM'` method becomes very sensitive if the ML solution
+  has not been reached with sufficient precision, and may be further
+  sensitive if the history of the EM cycles is not stable/sufficient for
+  convergence of the respective estimates. Increasing the number of
+  iterations (increasing `NCYCLES` and decreasing `TOL`, see below) will
+  help to improve the accuracy, and can be run in parallel if a
   [`mirtCluster`](https://philchalmers.github.io/mirt/reference/mirtCluster.md)
   object has been defined (this will be used for Oakes' method as well).
   Additionally, inspecting the symmetry of the ACOV matrix for
@@ -317,53 +315,42 @@ mirt(
 
 - method:
 
-  a character object specifying the estimation algorithm to be used. The
-  default is `'EM'`, for the standard EM algorithm with fixed
-  quadrature, `'AQEM'` for the EM algorithm with adaptive Gauss-Hermite
-  quadrature (Schilling and Bock, 2005), `'QMCEM'` for quasi-Monte Carlo
-  EM estimation, or `'MCEM'` for Monte Carlo EM estimation. The option
-  `'MHRM'` may also be passed to use the MH-RM algorithm, `'SEM'` for
-  the Stochastic EM algorithm (first two stages of the MH-RM stage using
-  an optimizer other than a single Newton-Raphson iteration), and `'BL'`
-  for the Bock and Lieberman approach (generally not recommended for
-  longer tests).
+  a character string specifying the estimation algorithm. The default
+  `'EM'` is generally effective for models with 1-3 factors, while the
+  other methods are mainly intended for models with 3 or more factors.
+  Can be:
 
-  The `'EM'` is generally effective with 1-3 factors, but methods such
-  as the `'QMCEM'`, `'MCEM'`, `'SEM'`, or `'MHRM'` should be used when
-  the dimensions are 3 or more. Note that when the optimizer is
-  stochastic the associated `SE.type` is automatically changed to
-  `SE.type = 'MHRM'` by default to avoid the use of quadrature.
+  - `'EM'` for the standard EM algorithm with fixed quadrature (Bock and
+    Aitkin, 1981)
 
-  With `'AQEM'` every unique response pattern receives its own grid of
-  Gauss-Hermite nodes, centred on that pattern's posterior and scaled by
-  its posterior dispersion, and the grids follow the posteriors as the
-  parameters change. Because the nodes sit where each posterior has its
-  mass, far fewer nodes per dimension are needed than with fixed
-  quadrature (see `quadpts`), which makes `'AQEM'` useful for models
-  with 3 or more factors and for long tests, where the posteriors are
-  too concentrated for a fixed grid. Each EM cycle is more expensive
-  than with `'EM'`, however, because the number of nodes in the M-step
-  is the number of unique response patterns times `quadpts^nfact`. Two
-  adaptation rules are available through `technical = list(AQ_type)`:
-  `'mean'` (default when `quadpts >= 3`) centres each grid at the
-  posterior mean and scales it by the posterior covariance, refined by
-  fixed-point iteration (Naylor and Smith, 1982; Rabe-Hesketh, Skrondal,
-  and Pickles, 2005), while `'mode'` (default when `quadpts < 3`) uses
-  the posterior mode and the curvature of the log-posterior at the mode
-  (Liu and Pierce, 1994; Pinheiro and Bates, 1995), and is the only rule
-  that works with 2 nodes per dimension (generally only adequate for
-  long tests). `'AQEM'` currently supports Gaussian latent trait
-  distributions in single and multiple-group models (not
-  [`bfactor()`](https://philchalmers.github.io/mirt/reference/bfactor.md),
-  latent regression, latent product terms, non-Gaussian `dentype`s, or
-  spline items), and the `'Oakes'`, `'complete'`, and numerical
-  `SE.type`s
+  - `'QMCEM'` for quasi-Monte Carlo EM estimation
+
+  - `'MCEM'` for Monte Carlo EM estimation
+
+  - `'AQEM'` for the EM algorithm with adaptive quadrature (Schilling
+    and Bock, 2005), which is also useful for long tests. See the
+    section on adaptive quadrature for details
+
+  - `'MHRM'` for the Metropolis-Hastings Robbins-Monro algorithm (Cai,
+    2010a, 2010b)
+
+  - `'SEM'` for the Stochastic EM algorithm (i.e., the first two stages
+    of the MH-RM algorithm, using an optimizer other than a single
+    Newton-Raphson iteration)
+
+  - `'BL'` for the Bock and Lieberman (1970) approach (generally not
+    recommended for longer tests)
+
+  Note that when the estimation is stochastic the `SE.type` is
+  automatically changed to `SE.type = 'MHRM'` by default to avoid the
+  use of quadrature
 
 - optimizer:
 
-  a character indicating which numerical optimizer to use. By default,
-  the EM algorithm will use the `'BFGS'` when there are no upper and
-  lower bounds box-constraints and `'nlminb'` when there are.
+  a character string indicating which numerical optimizer to use. Most
+  users do not need to change this. By default, the EM algorithm will
+  use the `'BFGS'` when there are no upper and lower bounds
+  box-constraints and `'nlminb'` when there are.
 
   Other options include the Newton-Raphson (`'NR'`), which can be more
   efficient than the `'BFGS'` (steps use the absolute eigenvalues of the
@@ -385,47 +372,47 @@ mirt(
   constraints were specified in the model definition only the parameter
   with the lowest `parnum` in the `pars = 'values'` data.frame is used
   in the estimation vector passed to the objective function, and group
-  hyper-parameters are omitted. Equality an inequality functions should
+  hyper-parameters are omitted. Equality and inequality functions should
   be of the form `function(p, optim_args)`, where `optim_args` is a list
-  of internally parameters that largely can be ignored when defining
+  of internal parameters that largely can be ignored when defining
   constraints (though use of
   [`browser()`](https://rdrr.io/r/base/browser.html) here may be
   helpful)
 
 - dentype:
 
-  type of density form to use for the latent trait parameters. Current
-  options include
+  the shape of the latent trait distribution. The default assumes a
+  normal distribution, while the other options can be used when this is
+  not realistic. Can be:
 
-  - `'Gaussian'` (default) assumes a multivariate Gaussian distribution
-    with an associated mean vector and variance-covariance matrix
+  - `'Gaussian'` (default) assumes a (multivariate) normal distribution,
+    with means and a variance-covariance matrix
 
-  - `'empiricalhist'` or `'EH'` estimates latent distribution using an
-    empirical histogram described by Bock and Aitkin (1981). Only
+  - `'empiricalhist'` or `'EH'` estimates the shape of the distribution
+    using an empirical histogram (Bock and Aitkin, 1981). Only
     applicable for unidimensional models estimated with the EM
     algorithm. For this option, the number of cycles, TOL, and quadpts
-    are adjusted accommodate for less precision during estimation
+    are adjusted to accommodate for less precision during estimation
     (namely: `TOL = 3e-5`, `NCYCLES = 2000`, `quadpts = 121`). Standard
     errors account for the estimation of the histogram, and freely
     estimated latent means and variances are treated as moments of the
     histogram. This applies to every `SE.type` except `'complete'`,
     `'Fisher'`, and `'SEM'`
 
-  - `'empiricalhist_Woods'` or `'EHW'` estimates latent distribution
-    using an empirical histogram described by Bock and Aitkin (1981),
-    with the same specifications as in `dentype = 'empiricalhist'`, but
-    with the extrapolation-interpolation method described by Woods
-    (2007). NOTE: to improve stability in the presence of extreme
-    response styles (i.e., all highest or lowest in each item) the
-    `technical` option `zeroExtreme = TRUE` may be required to
-    down-weight the contribution of these problematic patterns
+  - `'empiricalhist_Woods'` or `'EHW'` is the same as `'EH'`, but uses
+    the extrapolation-interpolation method described by Woods (2007) for
+    the tails of the distribution. NOTE: to improve stability in the
+    presence of extreme response styles (i.e., all highest or lowest in
+    each item) the `technical` option `zeroExtreme = TRUE` may be
+    required to down-weight the contribution of these problematic
+    patterns
 
-  - `'Davidian-#'` estimates semi-parametric Davidian curves described
-    by Woods and Lin (2009), where the `#` placeholder represents the
-    number of Davidian parameters to estimate (e.g., `'Davidian-6'` will
-    estimate 6 smoothing parameters). By default, the number of
-    `quadpts` is increased to 121, and this method is only applicable
-    for unidimensional models estimated with the EM algorithm
+  - `'Davidian-#'` estimates a smooth curve for the distribution
+    (Davidian curves; Woods and Lin, 2009), where the `#` placeholder
+    represents the number of Davidian parameters to estimate (e.g.,
+    `'Davidian-6'` will estimate 6 smoothing parameters). By default,
+    the number of `quadpts` is increased to 121, and this method is only
+    applicable for unidimensional models estimated with the EM algorithm
 
   - `'mixture-#'` estimates a mixture of `#` latent classes, each with
     its own Gaussian latent density and item parameters (e.g.,
@@ -439,30 +426,27 @@ mirt(
 
 - pars:
 
-  a data.frame with the structure of how the starting values, parameter
-  numbers, estimation logical values, etc, are defined. The user may
-  observe how the model defines the values by using `pars = 'values'`,
-  and this object can in turn be modified and input back into the
-  estimation with `pars = mymodifiedpars`
+  a data.frame containing the starting values, and whether each
+  parameter is estimated, among other information. Use `pars = 'values'`
+  to return this data.frame without fitting the model. It can then be
+  modified and passed back with `pars = mymodifiedpars`
 
 - constrain:
 
-  a list of user declared equality constraints. To see how to define the
-  parameters correctly use `pars = 'values'` initially to see how the
-  parameters are labeled. To constrain parameters to be equal create a
-  list with separate concatenated vectors signifying which parameters to
-  constrain. For example, to set parameters 1 and 5 equal, and also set
-  parameters 2, 6, and 10 equal use
-  `constrain = list(c(1,5), c(2,6,10))`. Constraints can also be
-  specified using the
+  a list of equality constraints, where each element is a vector
+  containing the numbers of the parameters that should be equal. For
+  example, to set parameters 1 and 5 equal, and also set parameters 2,
+  6, and 10 equal use `constrain = list(c(1,5), c(2,6,10))`. Use
+  `pars = 'values'` to look up the parameter numbers. Constraints can
+  also be specified using the
   [`mirt.model`](https://philchalmers.github.io/mirt/reference/mirt.model.md)
   syntax (recommended)
 
 - calcNull:
 
-  logical; calculate the Null model for additional fit statistics (e.g.,
-  TLI)? Only applicable if the data contains no NA's and the data is not
-  overly sparse
+  logical; fit the null (independence) model as well, which provides
+  additional fit statistics (e.g., TLI)? Only applicable if the data
+  contains no NA's and the data is not overly sparse
 
 - draws:
 
@@ -471,17 +455,16 @@ mirt(
 
 - survey.weights:
 
-  a optional numeric vector of survey weights to apply for each case in
-  the data (EM estimation only). If not specified, all cases are
-  weighted equally (the standard IRT approach). The weights act as
-  frequency weights, so the log-likelihood and standard errors reflect a
-  sample size of `sum(survey.weights)` (a message is printed when this
-  is not the number of cases).
+  an optional numeric vector containing a weight for each person in the
+  data (EM estimation only). If not specified, everyone is weighted
+  equally. By default these are treated as frequency weights, so the
+  log-likelihood and standard errors reflect a sample size of
+  `sum(survey.weights)` (a message is printed when this is not the
+  number of cases). For sampling weights see `survey.weights.type`. The
+  weights are also used by
   [`itemfit`](https://philchalmers.github.io/mirt/reference/itemfit.md),
   [`M2`](https://philchalmers.github.io/mirt/reference/M2.md), and
-  [`residuals()`](https://rdrr.io/r/stats/residuals.html) use the
-  weights in the same way. See `survey.weights.type` for sampling
-  weights
+  [`residuals()`](https://rdrr.io/r/stats/residuals.html)
 
 - survey.weights.type:
 
@@ -506,8 +489,9 @@ mirt(
 
 - quadpts:
 
-  number of quadrature points per dimension (must be larger than 2). By
-  default the number of quadrature uses the following scheme:
+  number of quadrature points per dimension (must be larger than 2).
+  More points give more accurate results, but take longer. By default
+  this is based on the number of factors:
   `switch(as.character(nfact), '1'=61, '2'=31, '3'=15, '4'=9, '5'=7, 3)`.
   However, if the method input is set to `'QMCEM'` and this argument is
   left blank then the default number of quasi-Monte Carlo integration
@@ -518,7 +502,8 @@ mirt(
 
 - TOL:
 
-  convergence threshold for EM or MH-RM; defaults are .0001 and .001. If
+  convergence threshold; estimation stops when the parameters change by
+  less than this value. Defaults are .0001 for EM and .001 for MH-RM. If
   `SE.type = 'SEM'` and this value is not specified, the default is set
   to `1e-5`. To evaluate the model using only the starting values pass
   `TOL = NaN`, and to evaluate the starting values without the
@@ -526,26 +511,25 @@ mirt(
 
 - gpcm_mats:
 
-  a list of matrices specifying how the scoring coefficients in the
-  (generalized) partial credit model should be constructed. If omitted,
-  the standard gpcm format will be used (i.e., `seq(0, k, by = 1)` for
-  each trait). This input should be used if traits should be scored
-  different for each category (e.g., `matrix(c(0:3, 1,0,0,0), 4, 2)` for
-  a two-dimensional model where the first trait is scored like a gpcm,
-  but the second trait is only positively indicated when the first
-  category is selected). Can be used when `itemtype`s are `'gpcm'` or
-  `'Rasch'`, but only when the respective element in `gpcm_mats` is not
-  `NULL`
+  a list of matrices, one per item, specifying the scores given to each
+  category in the (generalized) partial credit model. If omitted, the
+  standard gpcm format will be used (i.e., `seq(0, k, by = 1)` for each
+  trait). This input should be used if traits should be scored different
+  for each category (e.g., `matrix(c(0:3, 1,0,0,0), 4, 2)` for a
+  two-dimensional model where the first trait is scored like a gpcm, but
+  the second trait is only positively indicated when the first category
+  is selected). Can be used when `itemtype`s are `'gpcm'` or `'Rasch'`,
+  but only when the respective element in `gpcm_mats` is not `NULL`
 
 - grsm.block:
 
-  an optional numeric vector indicating where the blocking should occur
-  when using the grsm, NA represents items that do not belong to the
-  grsm block (other items that may be estimated in the test data). For
-  example, to specify two blocks of 3 with a 2PL item for the last item:
-  `grsm.block = c(rep(1,3), rep(2,3), NA)`. If NULL the all items are
-  assumed to be within the same group and therefore have the same number
-  of item categories
+  an optional numeric vector indicating which items belong to the same
+  block when using the grsm, where items in a block share the same
+  category spacing. NA represents items that do not belong to a grsm
+  block. For example, to specify two blocks of 3 with a 2PL item for the
+  last item: `grsm.block = c(rep(1,3), rep(2,3), NA)`. If NULL then all
+  items are assumed to be within the same block and therefore must have
+  the same number of item categories
 
 - rsm.block:
 
@@ -553,43 +537,38 @@ mirt(
 
 - monopoly.k:
 
-  a vector of values (or a single value to repeated for each item) which
-  indicate the degree of the monotone polynomial fitted, where the
-  monotone polynomial corresponds to `monopoly.k * 2 + 1` (e.g.,
+  a vector of values (or a single value to be repeated for each item)
+  which indicate how flexible the monotone polynomial is, where the
+  degree of the polynomial is `monopoly.k * 2 + 1` (e.g.,
   `monopoly.k = 2` fits a 5th degree polynomial). Default is
   `monopoly.k = 1`, which fits a 3rd degree polynomial
 
 - key:
 
-  a numeric vector of the response scoring key. Required when using
-  nested logit item types, and must be the same length as the number of
-  items used. For `itemtype = 'mcm'` the key defines which option's
+  a numeric vector giving the correct response to each item. Required
+  when using nested logit item types, and must be the same length as the
+  number of items. For `itemtype = 'mcm'` the key defines which option's
   slope is used to set the metric (see above). Items that are not nested
   logit or `'mcm'` will ignore this vector, so use `NA` in item
   locations that are not applicable
 
 - large:
 
-  a `logical` indicating whether unique response patterns should be
-  obtained prior to performing the estimation so as to avoid repeating
-  computations on identical patterns. The default `TRUE` provides the
-  correct degrees of freedom for the model since all unique patterns are
-  tallied (typically only affects goodness of fit statistics such as G2,
-  but also will influence nested model comparison methods such as
-  `anova(mod1, mod2)`), while `FALSE` will use the number of rows in
-  `data` as a placeholder for the total degrees of freedom. As such,
-  model objects should only be compared if all flags were set to `TRUE`
-  or all were set to `FALSE`
+  a `logical` indicating whether to skip the step where identical
+  response patterns are combined. This step avoids repeating
+  computations, but can be slow for very large datasets. The default
+  `FALSE` combines the patterns, and provides the correct degrees of
+  freedom for the model, while `TRUE` treats each row in `data` as a
+  unique pattern. This affects goodness of fit statistics such as G2,
+  and nested model comparisons such as `anova(mod1, mod2)`. As such,
+  model objects should only be compared if they were all fitted using
+  the same setting
 
-  Alternatively, if the collapse table of frequencies is desired for the
-  purpose of saving computations (i.e., only computing the collapsed
-  frequencies for the data onte-time) then a character vector can be
-  passed with the arguement `large = 'return'` to return a list of all
-  the desired table information used by `mirt`. This list object can
-  then be reused by passing it back into the `large` argument to avoid
-  re-tallying the data again (again, useful when the dataset are very
-  large and computing the tabulated data is computationally burdensome).
-  This strategy is shown below:
+  Alternatively, use `large = 'return'` to return the table of combined
+  patterns without fitting a model. This object can be passed back into
+  the `large` argument when fitting models, so that the patterns are
+  only combined once (again, only useful when the dataset is very
+  large). This strategy is shown below:
 
   Compute organized data
 
@@ -601,25 +580,28 @@ mirt(
 
 - GenRandomPars:
 
-  logical; generate random starting values prior to optimization instead
-  of using the fixed internal starting values?
+  logical; use random starting values instead of the default ones?
+  Refitting a model with different starting values helps to check
+  whether the same solution is found
 
 - accelerate:
 
-  a character vector indicating the type of acceleration to use. Default
-  is `'Ramsay'`, but may also be `'squarem'` for the SQUAREM procedure
-  (specifically, the gSqS3 approach) described in Varadhan and Roldand
-  (2008). To disable the acceleration, pass `'none'`
+  method used to speed up the EM algorithm. Default is `'Ramsay'`, but
+  may also be `'squarem'` for the SQUAREM procedure (specifically, the
+  gSqS3 approach) described in Varadhan and Roland (2008). To disable
+  the acceleration, pass `'none'`
 
 - verbose:
 
-  logical; print observed- (EM) or complete-data (MHRM) log-likelihood
-  after each iteration cycle? Default is TRUE
+  logical; print the progress of the estimation, including the
+  log-likelihood after each iteration? Default is TRUE in interactive
+  sessions
 
 - solnp_args:
 
-  a list of arguments to be passed to the `solnp::solnp()` function for
-  equality constraints, inequality constraints, etc
+  a list of arguments to be passed to the
+  [`Rsolnp::solnp()`](https://rdrr.io/pkg/Rsolnp/man/solnp.html)
+  function for equality constraints, inequality constraints, etc
 
 - nloptr_args:
 
@@ -629,21 +611,19 @@ mirt(
 
 - spline_args:
 
-  a named list of lists containing information to be passed to the `bs`
-  (default) `ns`, and
-  [`iSpline`](https://wwenjie.org/splines2/reference/iSpline.html) for
-  each spline/monospline itemtype. Each element must refer to the name
-  of the itemtype with the spline, while the internal list names refer
-  to the arguments which are passed. For example, if item 2 were called
-  'read2', and item 5 were called 'read5', both of which were of
-  itemtype 'spline' but item 5 should use the `ns` form, then a modified
-  list for each input might be of the form:
+  a named list of lists containing the settings for items that use the
+  `'spline'` or `'monospline'` itemtypes. The names refer to the items,
+  and each internal list contains arguments to be passed to `bs`
+  (default), `ns`, or
+  [`iSpline`](https://wwenjie.org/splines2/reference/iSpline.html). For
+  example, if items called 'read2' and 'read5' were both of itemtype
+  'spline', but 'read5' should use the `ns` form, then the input might
+  be of the form:
 
   `spline_args = list(read2 = list(degree = 4), read5 = list(fun = 'ns', knots = c(-2, 2)))`
 
-  This code input changes the `bs()` splines function to have a
-  `degree = 4` input, while the second element changes to the `ns()`
-  function with knots set a `c(-2, 2)`
+  This changes the `bs()` function for 'read2' to use `degree = 4`,
+  while 'read5' uses the `ns()` function with knots at `c(-2, 2)`
 
 - item_args:
 
@@ -704,8 +684,8 @@ mirt(
 
 - technical:
 
-  a list containing lower level technical parameters for estimation. May
-  be:
+  a list containing lower level technical settings for the estimation.
+  Most users will not need to change these. May be:
 
   NCYCLES
 
@@ -713,8 +693,9 @@ mirt(
 
   MAXQUAD
 
-  :   maximum number of quadrature, which you can increase if you have
-      more than 4GB or RAM on your PC; default 20000
+  :   maximum number of quadrature points in total, which you can
+      increase if you have more than 4GB of RAM on your PC; default
+      20000
 
   theta_lim
 
@@ -722,8 +703,8 @@ mirt(
       `c(-6, 6)`. This may also be passed directly as an argument (e.g.,
       `mirt(..., theta_lim = c(-4, 4))`). Note that when
       `itemtype = 'ULL'` a log-normal distribution is used and the range
-      is change to `c(.01, and 6^2)`, where the second term is the
-      square of the `theta_lim` input instead
+      is changed to `c(.01, 6^2)`, where the second term is the square
+      of the `theta_lim` input instead
 
   set.seed
 
@@ -745,10 +726,9 @@ mirt(
 
   :   ratio of values used to define the S-EM window based on the
       observed likelihood differences across EM iterations. The default
-      is `c(0, 1 - SEtol)`, which provides nearly the very full S-EM
-      window (i.e., nearly all EM cycles used). To use the a smaller SEM
-      window change the window to to something like `c(.9, .999)` to
-      start at a point farther into the EM history
+      is `c(0, 1 - SEtol)`, which uses nearly all of the EM cycles. To
+      use a smaller window change this to something like `c(.9, .999)`
+      to start at a point farther into the EM history
 
   warn
 
@@ -888,7 +868,7 @@ mirt(
   :   type of quasi-Monte Carlo sequence to use. Defaults to `'Halton'`
       sequence, though can be `'shift'` for the Cranley-Patterson
       rotation, or `'scramble'` to create a randomized-digit Halton set.
-      The ladder two approaches are random and therefore depend on the
+      The latter two approaches are random and therefore depend on the
       `.Random.seed` state
 
   AQ_type
@@ -953,156 +933,192 @@ mirt(
 
 ## Value
 
-function returns an object of class `SingleGroupClass`
-([SingleGroupClass-class](https://philchalmers.github.io/mirt/reference/SingleGroupClass-class.md))
+an object of class `SingleGroupClass`
+([SingleGroupClass-class](https://philchalmers.github.io/mirt/reference/SingleGroupClass-class.md)),
+or `MixtureClass`
+([MixtureClass-class](https://philchalmers.github.io/mirt/reference/MixtureClass-class.md))
+for mixture models
 
 ## Details
 
-Models containing 'explanatory' person or item level predictors can only
-be included by using the
-[`mixedmirt`](https://philchalmers.github.io/mirt/reference/mixedmirt.md)
-function, though latent regression models can be fit using the `formula`
-input in this function. Tests that form a two-tier or bi-factor
-structure should be estimated with the
-[`bfactor`](https://philchalmers.github.io/mirt/reference/bfactor.md)
-function, which uses a dimension reduction EM algorithm for modeling
-item parcels. Multiple group analyses (useful for DIF and DTF testing)
-are also available using the
-[`multipleGroup`](https://philchalmers.github.io/mirt/reference/multipleGroup.md)
-function.
+For most analyses only the first few inputs are needed: the response
+`data`, the `model` (e.g., the number of latent traits), and the
+`itemtype`, which determines the type of IRT model used for each item.
+For example, `mirt(data, 1)` fits a model with one latent trait, using a
+2PL model for dichotomous items and a graded response model for
+polytomous items. Use `SE = TRUE` if standard errors, confidence
+intervals, or Wald tests are required.
+
+Related functions are available for more specialized models:
+
+- [`multipleGroup`](https://philchalmers.github.io/mirt/reference/multipleGroup.md)
+  for comparing groups of people, such as when testing for differential
+  item functioning
+
+- [`bfactor`](https://philchalmers.github.io/mirt/reference/bfactor.md)
+  for bifactor and two-tier models, where groups of items share
+  something in addition to the main trait(s)
+
+- [`mixedmirt`](https://philchalmers.github.io/mirt/reference/mixedmirt.md)
+  for models with person and item covariates or random effects.
+  Covariates that only predict the latent traits (latent regression) can
+  also be included in `mirt` with the `covdata` and `formula` inputs
+
+- [`mdirt`](https://philchalmers.github.io/mirt/reference/mdirt.md) for
+  latent class and other discrete latent variable models
 
 ## Confirmatory and Exploratory IRT
 
-Specification of the confirmatory item factor analysis model follows
-many of the rules in the structural equation modeling framework for
-confirmatory factor analysis. The variances of the latent factors are
-automatically fixed to 1 to help facilitate model identification. All
-parameters may be fixed to constant values or set equal to other
-parameters using the appropriate declarations. Confirmatory models may
-also contain 'explanatory' person or item level predictors, though
-including predictors is currently limited to the
-[`mixedmirt`](https://philchalmers.github.io/mirt/reference/mixedmirt.md)
-function.
+In a confirmatory model you specify which items measure which latent
+traits, using the
+[`mirt.model`](https://philchalmers.github.io/mirt/reference/mirt.model.md)
+syntax. By default the latent traits have a mean of 0, a variance of 1,
+and are uncorrelated, though these can be changed, and any parameter may
+be fixed to a constant or set equal to other parameters.
 
-When specifying a single number greater than 1 as the `model` input to
-mirt an exploratory IRT model will be estimated. Rotation and target
-matrix options are available if they are passed to generic functions
-such as
+In an exploratory model the structure is found from the data. This is
+requested by passing a single number greater than 1 to the `model`
+input, indicating how many latent traits to extract. The results can
+then be rotated to make them easier to interpret, which is done after
+the model has been fitted by functions such as
 [`summary-method`](https://philchalmers.github.io/mirt/reference/summary-method.md)
 and
 [`fscores`](https://philchalmers.github.io/mirt/reference/fscores.md).
-Factor means and variances are fixed to ensure proper identification.
 
-If the model is an exploratory item factor analysis estimation will
-begin by computing a matrix of quasi-polychoric correlations. A factor
-analysis with `nfact` is then extracted and item parameters are
-estimated by \\a\_{ij} = f\_{ij}/u_j\\, where \\f\_{ij}\\ is the factor
+For exploratory models the starting values are obtained from a factor
+analysis of a matrix of quasi-polychoric correlations. Slopes are
+computed as \\a\_{ij} = f\_{ij}/u_j\\, where \\f\_{ij}\\ is the factor
 loading for the *j*th item on the *i*th factor, and \\u_j\\ is the
 square root of the factor uniqueness, \\\sqrt{1 - h_j^2}\\. The initial
-intercept parameters are determined by calculating the inverse normal of
-the item facility (i.e., item easiness), \\q_j\\, to obtain \\d_j = q_j
-/ u_j\\. A similar implementation is also used for obtaining initial
-values for polytomous items.
+intercepts are \\d_j = q_j / u_j\\, where \\q_j\\ is the inverse normal
+of the item facility (i.e., item easiness). A similar approach is used
+for polytomous items.
 
 ## A note on upper and lower bound parameters
 
-Internally the \\g\\ and \\u\\ parameters are transformed using a logit
-transformation (\\log(x/(1-x))\\), and can be reversed by using \\1 /
-(1 + exp(-x))\\ following convergence. This also applies when computing
-confidence intervals for these parameters, and is done so automatically
-if `coef(mod, rawug = FALSE)`.
+The lower bound (guessing; \\g\\) and upper bound (\\u\\) parameters are
+probabilities, but are estimated on the logit scale, \\log(x/(1-x))\\.
+They are converted back to probabilities when viewing the results,
+including their confidence intervals, with `coef(mod)`. Use
+`coef(mod, rawug = TRUE)` to view the logit values instead.
 
-As such, when applying prior distributions to these parameters it is
-recommended to use a prior that ranges from negative infinity to
-positive infinity, such as the normally distributed prior via the
+This matters when using prior distributions, as these apply to the logit
+values. It is therefore recommended to use a prior that ranges from
+negative infinity to positive infinity, such as the normal prior via the
 `'norm'` input (see
 [`mirt.model`](https://philchalmers.github.io/mirt/reference/mirt.model.md)).
+For example, a normal prior with a mean of -1.5 is centred at a guessing
+probability of about .18.
 
 ## Hierarchical priors
 
-With the EM-based methods the means and SDs of `norm` and `lnorm` priors
-may be estimated rather than fixed, by naming them in `PRIOR` and
-declaring the names in `HYPER` (see
+Rather than choosing the mean and SD of a prior distribution yourself,
+these can be estimated from the data when using the EM-based methods. To
+do so, name them in `PRIOR` and declare the names in `HYPER` (see
 [`mirt.model`](https://philchalmers.github.io/mirt/reference/mirt.model.md)).
 For example, `PRIOR = (1-20, a1, lnorm, mu_a, sd_a)` with
-`HYPER = (mu_a, none), (sd_a, none)` shrinks the 20 slopes toward a
-common estimated centre by an amount estimated from the data. The prior
-means are updated to their conditional posterior mode and the SDs by a
-marginal (empirical Bayes) EM step after each M-step; item standard
-errors treat the final hyperparameter values as fixed.
+`HYPER = (mu_a, none), (sd_a, none)` pulls the 20 slopes toward a common
+value, where both this value and the amount of pull are estimated. Item
+standard errors treat the final values of the means and SDs as fixed.
+
+## Adaptive quadrature
+
+The standard EM algorithm evaluates the model on one grid of latent
+trait values that is shared by everyone. With `method = 'AQEM'` each
+unique response pattern instead receives its own grid, placed around the
+trait values that are most plausible for that pattern (Schilling and
+Bock, 2005). Far fewer points per dimension are then needed, which is
+useful for models with 3 or more factors and for long tests. Each EM
+cycle takes longer than with `'EM'`, however, because the number of
+nodes in the M-step is the number of unique response patterns times
+`quadpts^nfact`.
+
+Two adaptation rules are available through `technical = list(AQ_type)`.
+The `'mean'` rule (default when `quadpts >= 3`) centres each grid at the
+posterior mean and scales it by the posterior covariance, refined by
+fixed-point iteration (Naylor and Smith, 1982; Rabe-Hesketh, Skrondal,
+and Pickles, 2005). The `'mode'` rule (default when `quadpts < 3`) uses
+the posterior mode and the curvature of the log-posterior at the mode
+(Liu and Pierce, 1994; Pinheiro and Bates, 1995), and is the only rule
+that works with 2 nodes per dimension (generally only adequate for long
+tests).
+
+`'AQEM'` currently supports Gaussian latent trait distributions in
+single and multiple-group models (not
+[`bfactor()`](https://philchalmers.github.io/mirt/reference/bfactor.md),
+latent regression, latent product terms, non-Gaussian `dentype`s, or
+spline items), and the `'Oakes'`, `'complete'`, and numerical
+`SE.type`s.
 
 ## Convergence for quadrature methods
 
-Unrestricted full-information factor analysis is known to have problems
-with convergence, and some items may need to be constrained or removed
-entirely to allow for an acceptable solution. As a general rule
-dichotomous items with means greater than .95, or items that are only
-.05 greater than the guessing parameter, should be considered for
-removal from the analysis or treated with prior parameter distributions.
-The same type of reasoning is applicable when including upper bound
-parameters as well. For polytomous items, if categories are rarely
-endorsed then this will cause similar issues. Also, increasing the
-number of quadrature points per dimension, or using the quasi-Monte
-Carlo integration method, may help to stabilize the estimation process
-in higher dimensions. Finally, solutions that are not well defined also
-will have difficulty converging, and can indicate that the model has
-been misspecified (e.g., extracting too many dimensions).
+If a model does not converge, or gives extreme estimates, consider the
+following:
+
+- Inspect the items (e.g., using
+  [`itemstats`](https://philchalmers.github.io/mirt/reference/itemstats.md)).
+  Dichotomous items that nearly everyone answers correctly (means above
+  .95), or that are only answered correctly at the guessing rate (within
+  .05), provide little information to estimate their parameters. The
+  same is true for polytomous items with rarely selected categories.
+  Such items may need to be constrained, given prior distributions, or
+  removed
+
+- Simplify the model. Poor convergence can indicate that the model does
+  not suit the data, such as when extracting too many dimensions
+
+- For models with several dimensions, increase the number of quadrature
+  points (`quadpts`), or use a different estimation `method` such as
+  `'QMCEM'`
 
 ## Convergence for MH-RM method
 
-For the MH-RM algorithm, when the number of iterations grows very high
-(e.g., greater than 1500) or when `Max Change = .2500` values are
-repeatedly printed to the console too often (indicating that the
-parameters were being constrained since they are naturally moving in
-steps greater than 0.25) then the model may either be ill defined or
-have a very flat likelihood surface, and genuine maximum-likelihood
-parameter estimates may be difficult to find. Standard errors are
-computed following the model convergence by passing `SE = TRUE`, to
-perform an addition MH-RM stage but treating the maximum-likelihood
-estimates as fixed points.
+For the MH-RM algorithm, a very high number of iterations (e.g., greater
+than 1500), or `Max Change = .2500` being printed repeatedly to the
+console, suggest that the model is poorly defined or that the data
+contain little information about some of the parameters. The latter
+message indicates that the parameters are trying to move in steps larger
+than the maximum allowed (0.25). When `SE = TRUE`, the standard errors
+are computed in an additional stage after the model has converged.
 
 ## Additional helper functions
 
-Additional functions are available in the package which can be useful
-pre- and post-estimation. These are:
+The following functions are useful before and after fitting a model:
 
 - [`mirt.model`](https://philchalmers.github.io/mirt/reference/mirt.model.md):
 
-  Define the IRT model specification use special syntax. Useful for
-  defining between and within group parameter constraints, prior
-  parameter distributions, and specifying the slope coefficients for
-  each factor
+  Define which items measure which latent traits, along with parameter
+  constraints, prior distributions, and more
 
 - [`coef-method`](https://philchalmers.github.io/mirt/reference/coef-method.md):
 
-  Extract raw coefficients from the model, along with their standard
-  errors and confidence intervals
+  Extract the item parameters, along with their standard errors or
+  confidence intervals
 
 - [`summary-method`](https://philchalmers.github.io/mirt/reference/summary-method.md):
 
-  Extract standardized loadings from model. Accepts a `rotate` argument
-  for exploratory item response model
+  Extract standardized factor loadings, with an optional rotation for
+  exploratory models
 
 - [`anova-method`](https://philchalmers.github.io/mirt/reference/anova-method.md):
 
-  Compare nested models using likelihood ratio statistics as well as
-  information criteria such as the AIC and BIC
+  Compare models using likelihood ratio tests and information criteria
+  such as the AIC and BIC
 
 - [`residuals-method`](https://philchalmers.github.io/mirt/reference/residuals-method.md):
 
-  Compute pairwise residuals between each item using methods such as the
-  LD statistic (Chen & Thissen, 1997), as well as response pattern
-  residuals
+  Find pairs of items that are more strongly related than the model
+  predicts (local dependence; Chen & Thissen, 1997), as well as response
+  pattern residuals
 
 - [`plot-method`](https://philchalmers.github.io/mirt/reference/plot-method.md):
 
-  Plot various types of test level plots including the test score and
-  information functions and more
+  Plot the expected test scores, test information, and more
 
 - [`itemplot`](https://philchalmers.github.io/mirt/reference/itemplot.md):
 
-  Plot various types of item level plots, including the score, standard
-  error, and information functions, and more
+  Plot individual items, including their response curves, information,
+  and more
 
 - [`createItem`](https://philchalmers.github.io/mirt/reference/createItem.md):
 
@@ -1111,64 +1127,66 @@ pre- and post-estimation. These are:
 
 - [`imputeMissing`](https://philchalmers.github.io/mirt/reference/imputeMissing.md):
 
-  Impute missing data given some computed Theta matrix
+  Fill in missing responses with plausible values
 
 - [`fscores`](https://philchalmers.github.io/mirt/reference/fscores.md):
 
-  Find predicted scores for the latent traits using estimation methods
-  such as EAP, MAP, ML, WLE, and EAPsum
+  Estimate each person's score on the latent traits
 
 - [`wald`](https://philchalmers.github.io/mirt/reference/wald.md):
 
-  Compute Wald statistics follow the convergence of a model with a
-  suitable information matrix
+  Test hypotheses about the parameters (requires `SE = TRUE`)
 
 - [`M2`](https://philchalmers.github.io/mirt/reference/M2.md):
 
-  Limited information goodness of fit test statistic based to determine
-  how well the model fits the data
+  Evaluate how well the model fits the data overall
 
 - [`itemfit`](https://philchalmers.github.io/mirt/reference/itemfit.md)
   and
   [`personfit`](https://philchalmers.github.io/mirt/reference/personfit.md):
 
-  Goodness of fit statistics at the item and person levels, such as the
-  S-X2, infit, outfit, and more
+  Evaluate how well the model fits individual items and people
 
 - [`boot.mirt`](https://philchalmers.github.io/mirt/reference/boot.mirt.md):
 
-  Compute estimated parameter confidence intervals via the bootstrap
-  methods
+  Compute standard errors using the bootstrap
 
 - [`mirtCluster`](https://philchalmers.github.io/mirt/reference/mirtCluster.md):
 
-  Define a cluster for the package functions to use for capitalizing on
-  multi-core architecture to utilize available CPUs when possible. Will
-  help to decrease estimation times for tasks that can be run in
+  Use several processor cores to speed up tasks that can be run in
   parallel
 
 ## IRT Models
 
-The parameter labels use the follow convention, here using two factors
-and \\K\\ as the total number of categories (using \\k\\ for specific
-category instances).
+This section contains the equations for each `itemtype`, and is mainly
+intended as a reference. In general, the slopes (\\a\\) describe how
+strongly an item is related to each latent trait (\\\theta\\), and the
+intercepts (\\d\\) describe how easy the item, or a response category,
+is. Two latent traits are used in most of the equations below, \\\psi\\
+represents all of the item's parameters, and \\K\\ is the total number
+of categories (using \\k\\ for specific category instances).
 
 - Rasch:
 
-  Only one intercept estimated, and the latent variance of \\\theta\\ is
-  freely estimated. If the data have more than two categories then a
-  partial credit model is used instead (see 'gpcm' below). \$\$P(x =
-  1\|\theta, d) = \frac{1}{1 + exp(-(\theta + d))}\$\$
+  All items are equally related to the latent trait (the slopes are
+  fixed to 1) and only differ in their difficulty. The variance of
+  \\\theta\\ is freely estimated. If the data have more than two
+  categories then a partial credit model is used instead (see 'gpcm'
+  below). \$\$P(x = 1\|\theta, d) = \frac{1}{1 + exp(-(\theta + d))}\$\$
 
 - 1-4PL:
 
-  Depending on the model \\u\\ may be equal to 1 (e.g., 3PL), \\g\\ may
+  Models for dichotomous items. The 1PL model estimates the difficulty
+  of each item, the 2PL adds a slope, the 3PL adds a lower bound for
+  guessing (\\g\\), and the 4PL adds an upper bound (\\u\\). Hence,
+  depending on the model \\u\\ may be equal to 1 (e.g., 3PL), \\g\\ may
   be equal to 0 (e.g., 2PL), or the `a`s may be fixed to 1 (e.g., 1PL).
   \$\$P(x = 1\|\theta, \psi) = g + \frac{(u - g)}{ 1 + exp(-(a_1 \*
   \theta_1 + a_2 \* \theta_2 + d))}\$\$
 
 - 5PL:
 
+  Extends the 4PL model to allow for asymmetric response curves.
   Currently restricted to unidimensional models \$\$P(x = 1\|\theta,
   \psi) = g + \frac{(u - g)}{ 1 + exp(-(a_1 \* \theta_1 + d))^S}\$\$
   where \\S\\ allows for asymmetry in the response function and is
@@ -1183,10 +1201,11 @@ category instances).
 
 - graded:
 
-  The graded model consists of sequential 2PL models, \$\$P(x = k \|
-  \theta, \psi) = P(x \ge k \| \theta, \phi) - P(x \ge k + 1 \| \theta,
-  \phi)\$\$ Note that \\P(x \ge 1 \| \theta, \phi) = 1\\ while \\P(x \ge
-  K + 1 \| \theta, \phi) = 0\\
+  For ordered response categories, such as rating scales. Models the
+  probability of responding in each category or higher using 2PL models
+  with a common slope, \$\$P(x = k \| \theta, \psi) = P(x \ge k \|
+  \theta, \phi) - P(x \ge k + 1 \| \theta, \phi)\$\$ Note that \\P(x \ge
+  1 \| \theta, \phi) = 1\\ while \\P(x \ge K + 1 \| \theta, \phi) = 0\\
 
 - ULL:
 
@@ -1194,8 +1213,8 @@ category instances).
   as the graded response model, however \$\$P(x \le k \| \theta, \psi) =
   \frac{\lambda_k\theta^\eta}{1 + \lambda_k\theta^\eta}\$\$. Internally
   the \\\lambda\\ parameters are exponentiated to keep them positive,
-  and should therefore the reported estimates should be interpreted in
-  log units
+  and therefore the reported estimates should be interpreted in log
+  units
 
 - grsm:
 
@@ -1207,21 +1226,23 @@ category instances).
 
 - gpcm/nominal:
 
-  For the gpcm the \\d\\ values are treated as fixed and ordered values
-  from \\0:(K-1)\\ (in the nominal model \\d_0\\ is also set to 0).
-  Additionally, for identification in the nominal model \\ak_0 = 0\\,
-  \\ak\_{(K-1)} = (K - 1)\\. \$\$P(x = k \| \theta, \psi) =
-  \frac{exp(ak\_{k-1} \* (a_1 \* \theta_1 + a_2 \* \theta_2) +
-  d\_{k-1})} {\sum\_{k=1}^K exp(ak\_{k-1} \* (a_1 \* \theta_1 + a_2 \*
-  \theta_2) + d\_{k-1})}\$\$
+  The (generalized) partial credit model is an alternative to the graded
+  model for ordered categories, while the nominal model is suitable for
+  categories with no known order. For the gpcm the \\d\\ values are
+  treated as fixed and ordered values from \\0:(K-1)\\ (in the nominal
+  model \\d_0\\ is also set to 0). Additionally, for identification in
+  the nominal model \\ak_0 = 0\\, \\ak\_{(K-1)} = (K - 1)\\. \$\$P(x = k
+  \| \theta, \psi) = \frac{exp(ak\_{k-1} \* (a_1 \* \theta_1 + a_2 \*
+  \theta_2) + d\_{k-1})} {\sum\_{k=1}^K exp(ak\_{k-1} \* (a_1 \*
+  \theta_1 + a_2 \* \theta_2) + d\_{k-1})}\$\$
 
   For the partial credit model (when `itemtype = 'Rasch'`;
   unidimensional only) the above model is further constrained so that
   \\ak = (0,1,\ldots, K-1)\\, \\a_1 = 1\\, and the latent variance of
   \\\theta_1\\ is freely estimated. Alternatively, the partial credit
-  model can be obtained by containing all the slope parameters in the
-  gpcms to be equal. More specific scoring function may be included by
-  passing a suitable list or matrices to the `gpcm_mats` input argument.
+  model can be obtained by constraining all the slope parameters in the
+  gpcms to be equal. More specific scoring functions may be included by
+  passing a suitable list of matrices to the `gpcm_mats` input argument.
 
   In the nominal model this parametrization helps to identify the
   empirical ordering of the categories by inspecting the \\ak\\ values.
@@ -1230,16 +1251,16 @@ category instances).
   item was truly ordinal (such as a Likert scale), and had 4 response
   categories, we would expect to see \\ak_0 \< ak_1 \< ak_2 \< ak_3\\
   following estimation. If on the other hand \\ak_0 \> ak_1\\ then it
-  would appear that the second category is less related to to the trait
+  would appear that the second category is less related to the trait
   than the first, and therefore the second category should be understood
   as the 'lowest score'.
 
-  NOTE: The nominal model can become numerical unstable if poor choices
-  for the high and low values are chosen, resulting in `ak` values
-  greater than `abs(10)` or more. It is recommended to choose high and
-  low anchors that cause the estimated parameters to fall between 0 and
-  \\K - 1\\ either by theoretical means or by re-estimating the model
-  with better values following convergence.
+  NOTE: The nominal model can become numerically unstable if poor
+  choices for the high and low values are chosen, resulting in `ak`
+  values greater than `abs(10)` or more. It is recommended to choose
+  high and low anchors that cause the estimated parameters to fall
+  between 0 and \\K - 1\\ either by theoretical means or by
+  re-estimating the model with better values following convergence.
 
 - gpcmIRT and rsm:
 
@@ -1274,19 +1295,20 @@ category instances).
 
 - sequential/Tutz/gsequential:
 
-  The multidimensional sequential response model has the form \$\$P(x =
-  k \| \theta, \psi) = \prod (1 - F(a_1 \theta_1 + a_2 \theta_2 +
-  d\_{sk})) F(a_1 \theta_1 + a_2 \theta_2 + d\_{jk})\$\$ where
-  \\F(\cdot)\\ is the cumulative logistic function. More formally, with
-  \\z_j = a_1 \theta_1 + a_2 \theta_2 + d_j\\ for the \\j = 1, \dots,
-  K-1\\ steps, \$\$F(z_j) = P(x \ge j \| x \ge j - 1, \theta, \psi)\$\$
-  is the probability of continuing past step \\j\\ given that it was
-  reached, so that \\P(x = k \| \theta, \psi) = \[1 - F(z\_{k+1})\]
-  \prod\_{j \le k} F(z_j)\\ (the bracketed term is omitted for the
-  highest category). The Tutz variant of this model (Tutz, 1990) (via
-  `itemtype = 'Tutz'`) assumes that the slope terms are all equal to 1
-  and the latent variance terms are estimated (i.e., is a Rasch
-  variant).
+  For items that are completed in ordered steps, where each step can
+  only be reached by passing the previous one. The multidimensional
+  sequential response model has the form \$\$P(x = k \| \theta, \psi) =
+  \prod (1 - F(a_1 \theta_1 + a_2 \theta_2 + d\_{sk})) F(a_1 \theta_1 +
+  a_2 \theta_2 + d\_{jk})\$\$ where \\F(\cdot)\\ is the cumulative
+  logistic function. More formally, with \\z_j = a_1 \theta_1 + a_2
+  \theta_2 + d_j\\ for the \\j = 1, \dots, K-1\\ steps, \$\$F(z_j) = P(x
+  \ge j \| x \ge j - 1, \theta, \psi)\$\$ is the probability of
+  continuing past step \\j\\ given that it was reached, so that \\P(x =
+  k \| \theta, \psi) = \[1 - F(z\_{k+1})\] \prod\_{j \le k} F(z_j)\\
+  (the bracketed term is omitted for the highest category). The Tutz
+  variant of this model (Tutz, 1990) (via `itemtype = 'Tutz'`) assumes
+  that the slope terms are all equal to 1 and the latent variance terms
+  are estimated (i.e., is a Rasch variant).
 
   The continuation ratio (CR) model is a special case of this model: the
   default `'sequential'` item is the (forward, logit) CR model, and
@@ -1310,29 +1332,32 @@ category instances).
 
 - ideal:
 
-  The ideal point model has the form, with the upper bound constraint on
-  \\d\\ set to 0: \$\$P(x = 1 \| \theta, \psi) = exp(-0.5 \* (a_1 \*
-  \theta_1 + a_2 \* \theta_2 + d)^2)\$\$
+  For items that people are most likely to endorse when their trait
+  level is close to the location of the item, and less likely when it is
+  either lower or higher. The ideal point model has the form, with the
+  upper bound constraint on \\d\\ set to 0: \$\$P(x = 1 \| \theta, \psi)
+  = exp(-0.5 \* (a_1 \* \theta_1 + a_2 \* \theta_2 + d)^2)\$\$
 
 - partcomp:
 
-  Partially non-compensatory models consist of the product of 2PL
-  probability curves. \$\$P(x = 1 \| \theta, \psi) = g + (1 - g)
-  (\frac{1}{1 + exp(-(a_1 \* \theta_1 + d_1))}^c_1 \* \frac{1}{1 +
-  exp(-(a_2 \* \theta_2 + d_2))}^c_2)\$\$
+  For items that require several traits at once, where a high level on
+  one trait cannot fully make up for a low level on another. Partially
+  non-compensatory models consist of the product of 2PL probability
+  curves. \$\$P(x = 1 \| \theta, \psi) = g + (1 - g) (\frac{1}{1 +
+  exp(-(a_1 \* \theta_1 + d_1))}^c_1 \* \frac{1}{1 + exp(-(a_2 \*
+  \theta_2 + d_2))}^c_2)\$\$
 
   where \\c_1\\ and \\c_2\\ are binary indicator variables reflecting
-  whether the item should include the select compensatory component (1)
-  or not (0). Note that constraining the slopes to be equal across items
-  will reduce the model to Embretson's (Whitely's) multicomponent model
-  (1980).
+  whether the item should include the selected component (1) or not (0).
+  Note that constraining the slopes to be equal across items will reduce
+  the model to Embretson's (Whitely's) multicomponent model (1980).
 
 - PCgraded:
 
-  Partially non-compensatory models generalization for graded response
-  models as described in Chalmers (2020). Note that for numerical
-  stability reasons the intercepts per dimension are expressed in a
-  deviation form to satisfy the ordered-intercept constraint during
+  Generalization of the partially non-compensatory models to graded
+  response models as described in Chalmers (2020). Note that for
+  numerical stability reasons the intercepts per dimension are expressed
+  in a deviation form to satisfy the ordered-intercept constraint during
   optimization. The setup is generally the same as `partcomp` in terms
   of model declaration, while in the `K=2` case this reduces to the
   partially non-compensatory 2PL as a special case.
@@ -1505,8 +1530,8 @@ category instances).
 
 - ggum:
 
-  The (multidimensional) generalized graded unfolding model is a class
-  of ideal point models useful for ordinal response data. The form is
+  The (multidimensional) generalized graded unfolding model is an ideal
+  point model for ordinal response data (see 'ideal' above). The form is
   \$\$P(z=k\|\theta,\psi)=\frac{exp\left\[\left(z\sqrt{\sum\_{d=1}^{D}
   a\_{id}^{2}(\theta\_{jd}-b\_{id})^{2}}\right)+\sum\_{k=0}^{z}\psi\_{ik}\right\]+
   exp\left\[\left((M-z)\sqrt{\sum\_{d=1}^{D}a\_{id}^{2}(\theta\_{jd}-b\_{id})^{2}}\right)+
@@ -1564,18 +1589,19 @@ category instances).
 
 - spline:
 
-  Spline response models attempt to model the response curves uses
-  non-linear and potentially non-monotonic patterns. The form is \$\$P(x
-  = 1\|\theta, \eta) = \frac{1}{1 + exp(-(\eta_1 \* X_1 + \eta_2 \*
-  X_2 + \cdots + \eta_n \* X_n))}\$\$ where the \\X_n\\ are from the
-  spline design matrix \\X\\ organized from the grid of \\\theta\\
-  values. B-splines with a natural or polynomial basis are supported,
-  and the `intercept` input is set to `TRUE` by default.
+  Spline response models let the data determine the shape of the
+  response curves, which may be non-linear and non-monotonic. The form
+  is \$\$P(x = 1\|\theta, \eta) = \frac{1}{1 + exp(-(\eta_1 \* X_1 +
+  \eta_2 \* X_2 + \cdots + \eta_n \* X_n))}\$\$ where the \\X_n\\ are
+  from the spline design matrix \\X\\ organized from the grid of
+  \\\theta\\ values. B-splines with a natural or polynomial basis are
+  supported, and the `intercept` input is set to `TRUE` by default.
 
 - monospline:
 
-  The structure of the monotone spline is the same as the `'spline'`
-  type, however is built from a constrained version of an I-spline from
+  A spline response curve that can only increase with the trait. The
+  structure of the monotone spline is the same as the `'spline'` type,
+  however is built from a constrained version of an I-spline from
   [`iSpline`](https://wwenjie.org/splines2/reference/iSpline.html),
   which are cumulative sums of B-splines. In this case, the intercept is
   left as an unconstrained parameter to be estimated, however all other
@@ -1584,6 +1610,7 @@ category instances).
 
 - monopoly:
 
+  A flexible response curve that can only increase with the trait.
   Monotone polynomial model for polytomous response data of the form
   \$\$P(x = k \| \theta, \psi) = \frac{exp(\sum_1^k (m^\*(\psi) +
   \xi\_{c-1})} {\sum_1^C exp(\sum_1^K (m^\*(\psi) + \xi\_{c-1}))}\$\$
@@ -2823,13 +2850,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.218  0.025  0.041  0.134  0.000  0.000 
+#>  0.295  0.038  0.055  0.182  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.111  0.020  0.041  0.037  0.000  0.001 
+#>  0.140  0.025  0.051  0.047  0.000  0.000 
 
 # }
 

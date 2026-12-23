@@ -1,8 +1,16 @@
 # Class "SingleGroupClass"
 
-Defines the object returned from
-[`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) when
-model is exploratory.
+Defines the object returned from single-group models, such as those
+fitted with
+[`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) and
+[`bfactor`](https://philchalmers.github.io/mirt/reference/bfactor.md).
+Most users will not need to inspect this object directly. Use functions
+such as
+[`coef-method`](https://philchalmers.github.io/mirt/reference/coef-method.md),
+[`summary-method`](https://philchalmers.github.io/mirt/reference/summary-method.md),
+and
+[`extract.mirt`](https://philchalmers.github.io/mirt/reference/extract.mirt.md)
+to obtain results from a fitted model.
 
 ## Slots
 
@@ -32,21 +40,20 @@ model is exploratory.
 
 - `OptimInfo`::
 
-  a list of arguments from the optimization process
+  a list of information from the optimization process
 
 - `Internals`::
 
-  a list of internal arguments for secondary computations (inspecting
-  this object is generally not required)
+  a list of internal objects used by other functions (inspecting this
+  object is generally not required)
 
 - `vcov`::
 
-  a matrix represented the asymptotic covariance matrix of the parameter
-  estimates
+  the estimated covariance matrix of the parameter estimates
 
 - `time`::
 
-  a data.frame indicating the breakdown of computation times in seconds
+  the computation times, in seconds, for each stage of the estimation
 
 ## Methods
 

@@ -1,6 +1,11 @@
-# Extract an item object from `mirt` objects
+# Extract an item from an estimated model
 
-Extract the internal `mirt` objects from any estimated model.
+Extracts a single item from a fitted model. The object returned can be
+passed to functions that work with individual items, such as
+[`iteminfo`](https://philchalmers.github.io/mirt/reference/iteminfo.md),
+[`probtrace`](https://philchalmers.github.io/mirt/reference/probtrace.md),
+and
+[`expected.item`](https://philchalmers.github.io/mirt/reference/expected.item.md).
 
 ## Usage
 
@@ -27,10 +32,11 @@ extract.item(x, item, group = NULL, drop.zeros = FALSE)
 
 - drop.zeros:
 
-  logical; drop slope values that are numerically close to zero to
-  reduce dimensionality? Useful in objects returned from
+  logical; drop the dimensions on which the item has a slope of (near)
+  zero? Useful for objects returned from
   [`bfactor`](https://philchalmers.github.io/mirt/reference/bfactor.md)
-  or other confirmatory models that contain several zero slopes
+  or other confirmatory models, where each item only loads on some of
+  the factors
 
 ## References
 

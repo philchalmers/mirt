@@ -1,7 +1,7 @@
-# Translate mirt parameters into suitable structure for plink package
+# Export parameters to the plink package
 
-This function exports item parameters from the `mirt` package to the
-`plink` package.
+Converts the item parameters from a fitted model to the format used by
+the `plink` package, which can be used for linking and equating tests.
 
 ## Usage
 

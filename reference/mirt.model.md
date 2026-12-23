@@ -1,9 +1,12 @@
-# Specify model information
+# Specify the structure of a model
 
-The `mirt.model` function scans/reads user input to specify the
-confirmatory model. Item locations must be used in the specifications if
-no `itemnames` argument is supplied. This is called implicitly by
-estimation functions when a string is passed to the `model` argument.
+Defines which items measure which latent traits, along with other
+features such as correlated factors, equality constraints, prior
+distributions, and starting values. The model is written as text using a
+simple syntax. This text can be passed directly to the `model` argument
+in functions such as
+[`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md), in
+which case `mirt.model` does not need to be called.
 
 ## Usage
 
@@ -22,11 +25,11 @@ mirt.model(
 
 - input:
 
-  input for writing out the model syntax. Can either be a string
-  declaration of class character or the so-called Q-matrix or class
-  `matrix` that specifies the model either with integer or logical
-  values. If the Q-matrix method is chosen covariances terms can be
-  specified with the `COV` input
+  the model definition. Can either be a string containing the model
+  syntax, or a Q-matrix, i.e., a `matrix` with one row per item and one
+  column per factor, containing integer or logical values that indicate
+  which factors each item measures. When using a Q-matrix the covariance
+  terms can be specified with the `COV` input
 
 - itemnames:
 
@@ -37,7 +40,7 @@ mirt.model(
 
 - file:
 
-  a input specifying an external file that declares the input.
+  name of an external file that contains the model syntax
 
 - COV:
 
@@ -68,69 +71,211 @@ the matched arguments of every entry (`NULL` for the other rows)
 
 ## Details
 
-Factors are first named and then specify which numerical items they
-affect (i.e., where the slope is not equal to 0), separated either by
-commas or by - to indicate a range of items. Products between factors
-may be specified by enclosing the left hand term within brackets. To
-finish the declaration of a model simply enter a blank line with only a
-carriage return (i.e., the 'enter' or 'return' key), or instead read in
-an input version of the model syntax. The associated slopes throughout
-the package label these coefficients as `a1, a2, ..., ak`, where the
-associated number is assigned according to the respective order of the
-defined factors.
+Each line in the syntax has a name on the left and a definition on the
+right. A latent trait (factor) is defined by listing the items that
+measure it, separated by commas, or by - to indicate a range of items.
+For example, the following defines a model with three factors:
 
-For example, if the syntax were
 
-`"G = 1-10 F = 1-5 A = 6-10"`
+    G = 1-10
+    F = 1-5
+    A = 6-10
 
-then the `G` factor would be assigned the slopes `a1` for each item, `F`
-assigned the slopes `a2`, and `A` assigned the slopes `a3`. The same
-principle applies to the
+Slopes are named according to the order in which the factors are
+defined. Here, the slopes for `G` are called `a1`, those for `F` are
+`a2`, and those for `A` are `a3`. The same principle applies to the
 [`bfactor`](https://philchalmers.github.io/mirt/reference/bfactor.md)
-function whereby the slopes are automatically included for the specific
-factors after the general factor structure has been assigned.
+function, where the slopes for the specific factors come after those for
+the general factors. Items are referred to by their location in the
+data, or by their names if the `itemnames` argument is supplied.
 
-There is an optional keyword for specifying the correlation between
-relationships between factors called `COV`, and non-linear factor
-products can be included by enclosing the product combination on the
-left hand side of the declaration (e.g., `(F1*F1)` would create a
-quadratic factor for `F1`).
+Products between factors are specified by enclosing the left hand term
+within brackets (e.g., `(F1*F1) = 1-5` creates a quadratic effect for
+`F1`). All other features of the model are defined with the keywords
+below. Of these, `COV`, `MEAN`, `CONSTRAIN`, and `PRIOR` are the most
+commonly used.
 
-The keywords
-`CONSTRAIN, CONSTRAINB, PRIOR, FIXED, FREE, START, UBOUND, LBOUND` can
-be applied to specific sub-groups in multiple-group models by included
-square brackets before the = sign, where groups are separated by commas.
-For example, to apply within-group equality constraints to a group
-called "male", then specifying:
+If `input` is omitted then the syntax is read from the console, where a
+blank line completes the definition.
+
+## Keywords
+
+- COV:
+
+  Specify the relationship between the latent factors. Estimating a
+  correlation between factors is declared by joining the two factors
+  with an asterisk (e.g., F1\*F2), or with an asterisk between three or
+  more factors to estimate all the possible correlations (e.g.,
+  F1\*F2\*F3). Specifications with the same factor (e.g., F1\*F1) will
+  free the variance of said factor instead
+
+- MEAN:
+
+  A comma separated list specifying which latent factor means to freely
+  estimate. E.g., `MEAN = F1, F2` will free the latent means for factors
+  F1 and F2
+
+- CONSTRAIN:
+
+  A bracketed, comma separated list specifying equality constraints
+  between items. The input format is
+  `CONSTRAIN = (items, ..., parameterName(s)), (items, ..., parameterName)`.
+
+  For example, in a single group 10-item dichotomous tests, using the
+  default 2PL model, the first and last 5 item slopes (a1) can be
+  constrained to be equal by using `CONSTRAIN = (1-5, a1), (6-10, a1)`,
+  or some combination such as `CONSTRAIN = (1-3,4,5,a1), (6,7,8-10,a1)`.
+
+  When constraining parameters to be equal across items with different
+  parameter names, a balanced bracketed vector must be supplied. E.g.,
+  setting the first slope for item 1 equal to the second slope in item 3
+  would be `CONSTRAIN = (1, 3, a1, a2)`
+
+- CONSTRAINB:
+
+  A bracketed, comma separated list specifying equality constraints
+  between groups. The input format is
+  `CONSTRAINB = (items, ..., parameterName), (items, ..., parameterName)`.
+
+  For example, in a two group 10-item dichotomous tests, using the
+  default 2PL model, the first 5 item slopes (a1) can be constrained to
+  be equal across both groups by using `CONSTRAINB = (1-5, a1)`, or some
+  combination such as `CONSTRAINB = (1-3,4,5,a1)`
+
+- PRIOR:
+
+  A bracketed, comma separated list specifying prior parameter
+  distributions. The input format is
+  `PRIOR = (items, ..., parameterName, priorType, val1, val2), (items, ..., parameterName, priorType, val1, val2)`,
+  or with named arguments
+  `PRIOR = (items=..., parname=..., prior=norm, mean=..., sd=...)`. For
+  example, in a single group 10-item dichotomous tests, using the
+  default 2PL model, defining a normal prior of N(0,2) for the first 5
+  item intercepts (d) can be defined by `PRIOR = (1-5, d, norm, 0, 2)`
+
+  Currently supported priors are of the form: `(items, norm, mean, sd)`
+  for the normal/Gaussian, `(items, lnorm, log_mean, log_sd)` for
+  log-normal, `(items, beta, alpha, beta)` for beta, and
+  `(items, expbeta, alpha, beta)` for the beta distribution after
+  applying the function
+  [`plogis`](https://rdrr.io/r/stats/Logistic.html) to the input value
+  (note, this is specifically for applying a beta prior to the
+  lower-bound parameters in 3/4PL models). Note that the beta prior
+  specification focuses on the mode of the beta distribution centered
+  around the value \\\frac{\alpha}{(\alpha + \beta)}\\ rather than the
+  mean; for the mean of the beta distribution specify `alpha + 1` and
+  `beta + 1` instead
+
+  For the `norm` and `lnorm` priors the mean and SD values may also be
+  names (beginning with a letter), such as
+  `PRIOR = (1-20, a1, lnorm, mu_a, sd_a)`. Each name is a hyperparameter
+  that is estimated with the model, and must be declared in `HYPER` (see
+  below). The same name used in several entries, items, or groups refers
+  to one shared hyperparameter
+
+- HYPER:
+
+  A bracketed, comma separated list declaring the hyperparameters used
+  by hierarchical priors in `PRIOR`, along with their hyperpriors. The
+  input format is `HYPER = (name, priorType, val1, val2)` or, with named
+  arguments, `HYPER = (name=..., prior=..., ...)`. Supported hyperpriors
+  are `none` (flat; no values), `norm` with arguments `mean, sd` (for
+  hyperparameters used as prior means), and `invgamma` with arguments
+  `shape, scale`, an inverse-gamma distribution on the squared SD (for
+  hyperparameters used as prior SDs). For example,
+
+  `PRIOR = (items=1-20, parname=a1, prior=lnorm, meanlog=mu_a, sdlog=sd_a)`
+
+  `HYPER = (name=mu_a, prior=norm, mean=0, sd=1), (name=sd_a, prior=none)`
+
+  shrinks the log-slopes toward a common estimated mean, with an
+  estimated spread. `HYPER` applies to all groups, and cannot be given
+  group brackets; group-specific hyperparameters are obtained by using
+  different names in group-specific `PRIOR [group] = ...` entries. See
+  the section on hierarchical priors below for further details.
+
+  Parameters with hierarchical priors cannot also be in `CONSTRAIN`
+
+- LBOUND:
+
+  A bracketed, comma separated list specifying lower bounds for
+  estimated parameters (used in optimizers such as `L-BFGS-B` and
+  `nlminb`). The input format is
+  `LBOUND = (items, ..., parameterName, value), (items, ..., parameterName, value)`.
+
+  For example, in a single group 10-item dichotomous tests, using the
+  3PL model and setting lower bounds for the 'g' parameters for the
+  first 5 items to 0.2 is accomplished with `LBOUND = (1-5, g, 0.2)`
+
+- UBOUND:
+
+  same as LBOUND, but specifying upper bounds in estimated parameters
+
+- START:
+
+  A bracketed, comma separated list specifying the starting values for
+  individual parameters. The input is of the form
+  `(items, ..., parameterName, value)`. For instance, setting the 10th
+  and 12th to 15th item slope parameters (a1) to 1.0 is specified with
+  `START = (10, 12-15, a1, 1.0)`
+
+  For more control of the starting values pass the argument
+  `pars = 'values'` through whatever estimation function is being used
+
+- FIXED:
+
+  A bracketed, comma separated list specifying which parameters should
+  be fixed at their starting values (i.e., not freely estimated). The
+  input is of the form `(items, ..., parameterName)`. For instance,
+  fixing the 10th and 12th to 15th item slope parameters (a1) is
+  accomplished with `FIXED = (10, 12-15, a1)`
+
+  For more control of the estimated values pass the argument
+  `pars = 'values'` through whatever estimation function is being used
+
+- FREE:
+
+  Equivalent to the `FIXED` input, except that parameters are freely
+  estimated instead of fixed at their starting value
+
+- NEXPLORE:
+
+  Number of exploratory factors to extract. Usually this is not required
+  because passing a numeric value to the `model` argument in the
+  estimation function will generate an exploratory factor analysis
+  model, however if different start values, priors, lower and upper
+  bounds, etc, are desired then this input can be used
+
+## Keywords for specific groups
+
+In multiple-group models the keywords
+`CONSTRAIN, CONSTRAINB, PRIOR, FIXED, FREE, START, UBOUND, LBOUND` apply
+to all groups by default. To apply them to specific groups only, include
+the group names in square brackets before the = sign, separated by
+commas. For example, the following constrains the slopes of five items
+to be equal in the group called "male", and then in both the "male" and
+"female" groups:
 
 `CONSTRAIN [male] = (1-5, a1)`
 
-is appropriate, while specifying the same constraints to the sub-groups
-"male" and "female" would appear as
-
 `CONSTRAIN [male, female] = (1-5, a1)`
 
-For all other groups in the multi-group model, these within-group
-equality constraints would not appear. Therefore, these bracketed group
-specifications are useful when modifying priors, starting values,
-between/within group equality constraints, and so on when the
-specifications for each sub-group may differ.
-
-Additionally, the use of negations can be used to omit specific groups
-in the constraint specifications by prefixing the string with a `-`
-operator, such as the following which applies between-group constraints
-to all groups except "Group2" and "Group3":
+Groups can also be excluded using the `-` operator. For example, this
+applies between-group constraints to all groups except "Group2" and
+"Group3":
 
 `CONSTRAINB [-Group2, -Group3] = (1-5, a1)`
 
-Finally, the keyword `GROUP` can be used to specify the group-level
-hyper-parameter terms, such as the means and variance of the default
-Gaussian distribution. For example, to set the starting value of the
-variance parameter (`COV_11`) to 1.5:
+Finally, use `GROUP` in place of the items to refer to the parameters of
+the latent trait distribution, such as its means and variances. For
+example, to set the starting value of the variance parameter (`COV_11`)
+to 1.5:
 
 `START = (GROUP, COV_11, 1.5)`
 
-**Named arguments.** Each entry of the bracketed keywords
+## Named arguments
+
+Each entry of the bracketed keywords
 (`CONSTRAIN, CONSTRAINB, START, LBOUND, UBOUND, FIXED, FREE, PRIOR, HYPER`)
 may also be written with named arguments, which are matched the same way
 R matches the arguments of a function call. For example, the following
@@ -188,180 +333,44 @@ slope of item 1 to equal the second slope of item 3. Item names, ranges,
 and the `GROUP` keyword can be used as item specifications in either
 form.
 
-- COV:
+## Hierarchical priors
 
-  Specify the relationship between the latent factors. Estimating a
-  correlation between factors is declared by joining the two factors
-  with an asterisk (e.g., F1\*F2), or with an asterisk between three or
-  more factors to estimate all the possible correlations (e.g.,
-  F1\*F2\*F3). Specifications with the same factor (e.g., F1\*F1) will
-  free the variance of said factor instead
+Hierarchical priors, declared with `HYPER`, are available with the
+EM-based estimation methods (`method = 'EM', 'QMCEM', 'MCEM', 'AQEM'`).
+Instead of choosing the mean and SD of a prior yourself, these are
+estimated from the data, so that the parameters of similar items are
+pulled toward a common value.
 
-- MEAN:
+The estimated hyperparameters are returned in `coef(mod)$HYPER` and
+`extract.mirt(mod, 'HYPER')`. They also appear in `pars = 'values'` and
+[`mod2values`](https://philchalmers.github.io/mirt/reference/mod2values.md)
+as rows with `item = 'HYPER'` and `class = 'HyperPars'`, where the
+starting values, `est`, and hyperpriors may be edited; the item rows
+gain the columns `prior_1_hyper` and `prior_2_hyper` naming the linked
+hyperparameters (the links themselves are always taken from the model
+syntax).
 
-  A comma separated list specifying which latent factor means to freely
-  estimate. E.g., `MEAN = F1, F2` will free the latent means for factors
-  F1 and F2
+Standard errors of the item parameters treat the final hyperparameter
+values as fixed (empirical Bayes plug-in), and are therefore slightly
+optimistic; standard errors of the hyperparameters are not computed.
+Estimated hyperparameters count as estimated parameters in the degrees
+of freedom and information criteria, and the log-density of the
+hyperpriors is included in the reported log-posterior.
 
-- CONSTRAIN:
-
-  A bracketed, comma separated list specifying equality constrains
-  between items. The input format is
-  `CONSTRAIN = (items, ..., parameterName(s)), (items, ..., parameterName)`.
-
-  For example, in a single group 10-item dichotomous tests, using the
-  default 2PL model, the first and last 5 item slopes (a1) can be
-  constrained to be equal by using `CONSTRAIN = (1-5, a1), (6-10, a1)`,
-  or some combination such as `CONSTRAIN = (1-3,4,5,a1), (6,7,8-10,a1)`.
-
-  When constraining parameters to be equal across items with different
-  parameter names, a balanced bracketed vector must be supplied. E.g.,
-  setting the first slope for item 1 equal to the second slope in item 3
-  would be `CONSTRAIN = (1, 3, a1, a2)`
-
-- CONSTRAINB:
-
-  A bracketed, comma separate list specifying equality constrains
-  between groups. The input format is
-  `CONSTRAINB = (items, ..., parameterName), (items, ..., parameterName)`.
-
-  For example, in a two group 10-item dichotomous tests, using the
-  default 2PL model, the first 5 item slopes (a1) can be constrained to
-  be equal across both groups by using `CONSTRAINB = (1-5, a1)`, or some
-  combination such as `CONSTRAINB = (1-3,4,5,a1)`
-
-- PRIOR:
-
-  A bracketed, comma separate list specifying prior parameter
-  distributions. The input format is
-  `PRIOR = (items, ..., parameterName, priorType, val1, val2), (items, ..., parameterName, priorType, val1, val2)`,
-  or with named arguments
-  `PRIOR = (items=..., parname=..., prior=norm, mean=..., sd=...)`. For
-  example, in a single group 10-item dichotomous tests, using the
-  default 2PL model, defining a normal prior of N(0,2) for the first 5
-  item intercepts (d) can be defined by `PRIOR = (1-5, d, norm, 0, 2)`
-
-  Currently supported priors are of the form: `(items, norm, mean, sd)`
-  for the normal/Gaussian, `(items, lnorm, log_mean, log_sd)` for
-  log-normal, `(items, beta, alpha, beta)` for beta, and
-  `(items, expbeta, alpha, beta)` for the beta distribution after
-  applying the function
-  [`plogis`](https://rdrr.io/r/stats/Logistic.html) to the input value
-  (note, this is specifically for applying a beta prior to the
-  lower-bound parameters in 3/4PL models). Note that the beta prior
-  specification focuses on the mode of the beta distribution centered
-  around the value \\\frac{\alpha}{(\alpha + \beta)}\\ rather than the
-  mean; for the mean of the beta distribution specify `alpha + 1` and
-  `beta + 1` instead
-
-  For the `norm` and `lnorm` priors the mean and SD values may also be
-  names (beginning with a letter), such as
-  `PRIOR = (1-20, a1, lnorm, mu_a, sd_a)`. Each name is a hyperparameter
-  that is estimated with the model, and must be declared in `HYPER` (see
-  below). The same name used in several entries, items, or groups refers
-  to one shared hyperparameter
-
-- HYPER:
-
-  A bracketed, comma separated list declaring the hyperparameters used
-  by hierarchical priors in `PRIOR`, along with their hyperpriors. The
-  input format is `HYPER = (name, priorType, val1, val2)` or, with named
-  arguments, `HYPER = (name=..., prior=..., ...)`. Supported hyperpriors
-  are `none` (flat; no values), `norm` with arguments `mean, sd` (for
-  hyperparameters used as prior means), and `invgamma` with arguments
-  `shape, scale`, an inverse-gamma distribution on the squared SD (for
-  hyperparameters used as prior SDs). For example,
-
-  `PRIOR = (items=1-20, parname=a1, prior=lnorm, meanlog=mu_a, sdlog=sd_a)`
-
-  `HYPER = (name=mu_a, prior=norm, mean=0, sd=1), (name=sd_a, prior=none)`
-
-  shrinks the log-slopes toward a common estimated mean, with an
-  estimated spread. `HYPER` applies to all groups, and cannot be given
-  group brackets; group-specific hyperparameters are obtained by using
-  different names in group-specific `PRIOR [group] = ...` entries.
-
-  Hierarchical priors are available with the EM-based estimation methods
-  (`method = 'EM', 'QMCEM', 'MCEM', 'AQEM'`). Within each EM cycle the
-  items use the current hyperparameter values as fixed priors. After
-  each M-step the prior means are updated to their conditional posterior
-  mode (the precision-weighted average of the linked parameters, on the
-  log scale for `lnorm`), and the prior SDs with the marginal (empirical
-  Bayes) EM update \$\$\hat\sigma^2 = \frac{\sum_k \[(z_k - \mu_k)^2 +
-  V_k\] + 2\beta}{K + 2\alpha + 2},\$\$ where \\z_k\\ are the \\K\\
-  linked parameters, \\V_k\\ their posterior variances obtained from the
-  item Hessians, and \\\alpha, \beta\\ the shape and scale of an
-  inverse-gamma hyperprior (\\\alpha = -1, \beta = 0\\ for `none`). The
-  joint posterior mode is not used for the SDs because it is at 0. When
-  the linked parameters vary no more than their sampling error suggests,
-  the marginal estimate of an SD is itself 0; a warning is then given,
-  and fixing the SD or using an `invgamma` hyperprior is recommended.
-  Standard errors of the item parameters treat the final hyperparameter
-  values as fixed (empirical Bayes plug-in), and are therefore slightly
-  optimistic; standard errors of the hyperparameters are not computed.
-  Estimated hyperparameters count as estimated parameters in the degrees
-  of freedom and information criteria, and the log-density of the
-  hyperpriors is included in the reported log-posterior.
-
-  The hyperparameters appear in `pars = 'values'` and
-  [`mod2values`](https://philchalmers.github.io/mirt/reference/mod2values.md)
-  as rows with `item = 'HYPER'` and `class = 'HyperPars'`, where the
-  starting values, `est`, and hyperpriors may be edited; the item rows
-  gain the columns `prior_1_hyper` and `prior_2_hyper` naming the linked
-  hyperparameters (the links themselves are always taken from the model
-  syntax). The estimates are returned in `coef(mod)$HYPER` and
-  `extract.mirt(mod, 'HYPER')`. Parameters with hierarchical priors
-  cannot also be in `CONSTRAIN`
-
-- LBOUND:
-
-  A bracketed, comma separate list specifying lower bounds for estimated
-  parameters (used in optimizers such as `L-BFGS-B` and `nlminb`). The
-  input format is
-  `LBOUND = (items, ..., parameterName, value), (items, ..., parameterName, value)`.
-
-  For example, in a single group 10-item dichotomous tests, using the
-  3PL model and setting lower bounds for the 'g' parameters for the
-  first 5 items to 0.2 is accomplished with `LBOUND = (1-5, g, 0.2)`
-
-- UBOUND:
-
-  same as LBOUND, but specifying upper bounds in estimated parameters
-
-- START:
-
-  A bracketed, comma separate list specifying the starting values for
-  individual parameters. The input is of the form
-  `(items, ..., parameterName, value)`. For instance, setting the 10th
-  and 12th to 15th item slope parameters (a1) to 1.0 is specified with
-  `START = (10, 12-15, a1, 1.0)`
-
-  For more hands on control of the starting values pass the argument
-  `pars = 'values'` through whatever estimation function is being used
-
-- FIXED:
-
-  A bracketed, comma separate list specifying which parameters should be
-  fixed at their starting values (i.e., not freely estimated). The input
-  is of the form `(items, ..., parameterName)`. For instance, fixing the
-  10th and 12th to 15th item slope parameters (a1) is accomplished with
-  `FIXED = (10, 12-15, a1)`
-
-  For more hands on control of the estimated values pass the argument
-  `pars = 'values'` through whatever estimation function is being used
-
-- FREE:
-
-  Equivalent to the `FIXED` input, except that parameters are freely
-  estimated instead of fixed at their starting value
-
-- NEXPLORE:
-
-  Number of exploratory factors to extract. Usually this is not required
-  because passing a numeric value to the `model` argument in the
-  estimation function will generate an exploratory factor analysis
-  model, however if different start values, priors, lower and upper
-  bounds, etc, are desired then this input can be used
+Regarding the computations, within each EM cycle the items use the
+current hyperparameter values as fixed priors. After each M-step the
+prior means are updated to their conditional posterior mode (the
+precision-weighted average of the linked parameters, on the log scale
+for `lnorm`), and the prior SDs with the marginal (empirical Bayes) EM
+update \$\$\hat\sigma^2 = \frac{\sum_k \[(z_k - \mu_k)^2 + V_k\] +
+2\beta}{K + 2\alpha + 2},\$\$ where \\z_k\\ are the \\K\\ linked
+parameters, \\V_k\\ their posterior variances obtained from the item
+Hessians, and \\\alpha, \beta\\ the shape and scale of an inverse-gamma
+hyperprior (\\\alpha = -1, \beta = 0\\ for `none`). The joint posterior
+mode is not used for the SDs because it is at 0. When the linked
+parameters vary no more than their sampling error suggests, the marginal
+estimate of an SD is itself 0; a warning is then given, and fixing the
+SD or using an `invgamma` hyperprior is recommended.
 
 ## References
 

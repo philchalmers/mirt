@@ -1,8 +1,8 @@
-# Function to calculate item information
+# Item information
 
-Given an internal mirt item object extracted by using
-[`extract.item`](https://philchalmers.github.io/mirt/reference/extract.item.md),
-compute the item information.
+Computes how much information an item provides at different latent trait
+values. Items with more information at a given trait level measure
+people at that level more precisely.
 
 ## Usage
 
@@ -14,8 +14,8 @@ iteminfo(x, Theta, degrees = NULL, total.info = TRUE, multidim_matrix = FALSE)
 
 - x:
 
-  an extracted internal mirt object containing item information (see
-  [`extract.item`](https://philchalmers.github.io/mirt/reference/extract.item.md))
+  an item object obtained from a fitted model with
+  [`extract.item`](https://philchalmers.github.io/mirt/reference/extract.item.md)
 
 - Theta:
 
@@ -24,8 +24,9 @@ iteminfo(x, Theta, degrees = NULL, total.info = TRUE, multidim_matrix = FALSE)
 
 - degrees:
 
-  a vector of angles in degrees that are between 0 and 90. Only
-  applicable when the input object is multidimensional
+  a vector of angles in degrees that are between 0 and 90, indicating
+  the direction in the latent trait space in which the information is
+  computed. Only applicable when the input object is multidimensional
 
 - total.info:
 

@@ -1,19 +1,12 @@
-# Model-based Reliable Change Index
+# Reliable change index (RCI)
 
-Computes an IRT version of the "reliable change index" (RCI) proposed by
-Jacobson and Traux (1991) but modified to use IRT information about
-scores and measurement error (see Jabrayilov, Emons, and Sijtsma
-(2016)). Main benefit of the IRT approach is the inclusion of response
-pattern information in the pre/post data score estimates, as well as
-conditional standard error of measurement information. Models can be
-specified as separate unidimensional IRT models fitted via
-[`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) (or
-extracted from
-[`multipleGroup`](https://philchalmers.github.io/mirt/reference/multipleGroup.md)
-via
-[`extract.group`](https://philchalmers.github.io/mirt/reference/extract.group.md)),
-or a two-dimensional model where the latent traits correspond to the two
-test administrations.
+Evaluates whether a person's score has changed by more than would be
+expected from measurement error alone, for instance between the start
+and end of a treatment. This is an IRT version of the index proposed by
+Jacobson and Truax (1991; see also Jabrayilov, Emons, and Sijtsma,
+2016). Compared to the original version, it uses the person's whole
+response pattern rather than only the total score, and allows
+measurement precision to depend on the person's trait level.
 
 ## Usage
 
@@ -41,19 +34,17 @@ RCI(
 
   single-group model fitted by
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md). If
-  not supplied the information will be extracted from the data input
-  objects to compute the classical test theory version of the RCI
-  statistics
+  not supplied the classical test theory version of the RCI is computed
+  from the total scores, which requires `SEM.pre`
 
 - predat:
 
   a vector (if one individual) or matrix/data.frame of response data to
-  be scored, where each individuals' responses are included in exactly
+  be scored, where each individual's responses are included in exactly
   one row.
 
-  If total score information only is to be used instead of the complete
-  response matrix then a `matrix` object with exactly `ncol = 1` columns
-  should be provided
+  If only the total scores are available then supply a `matrix` object
+  with exactly one column
 
 - postdat:
 
@@ -67,8 +58,8 @@ RCI(
 - mod_post:
 
   (optional) IRT model for post-test if different from pre-test;
-  otherwise, the pre-test model will be used. Ignored when a
-  two-dimensional model IRT is included
+  otherwise, the pre-test model will be used. Ignored when `mod_pre` is
+  a two-dimensional model
 
 - cutoffs:
 
@@ -77,22 +68,20 @@ RCI(
 
 - SEM.pre:
 
-  standard error of measurement for the pretest. This can be used
-  instead of `rxx.pre` and `SD.pre`
+  standard error of measurement for the pre-test. Only used (and
+  required) when `mod_pre` is not supplied
 
 - SEM.post:
 
-  (optional) standard error of measurement for the post-test. Using this
-  will create a pooled version of the SEM; otherwise,
-  `SEM.post = SEM.pre`
+  (optional) standard error of measurement for the post-test. If
+  omitted, `SEM.post = SEM.pre`
 
 - Fisher:
 
-  logical; use the Fisher/expected information function to compute the
-  SE terms? If `FALSE` the SE information will be extracted from the
-  select
+  logical; compute the standard errors from the expected (Fisher) test
+  information? If `FALSE` (default) the standard errors from
   [`fscores`](https://philchalmers.github.io/mirt/reference/fscores.md)
-  method (default). Only applicable for unidimensional models
+  are used. Only applicable for unidimensional models
 
 - zero_cor:
 
@@ -101,20 +90,20 @@ RCI(
 
 - expected.scores:
 
-  logical; when using IRT scoring methods, should the expected total
-  scores be reported instead of the scaled (theta) scores returned from
+  logical; when using IRT scoring methods, report the results as
+  expected total scores instead of the scaled (theta) scores from
   [`fscores`](https://philchalmers.github.io/mirt/reference/fscores.md)?
-  When set to `TRUE` the factor score estimates are passed to
+  When `TRUE` the trait estimates are converted using
   [`expected.test`](https://philchalmers.github.io/mirt/reference/expected.test.md),
-  and delta method standard error for the difference between teh scores
-  are reported, however the original `z` and `p`-value information will
-  be unchanged
+  and the standard error for the difference is obtained with the delta
+  method, however the original `z` and `p`-value information will be
+  unchanged
 
 - shiny:
 
-  logical; launch an interactive shiny applications for real-time
-  scoring of supplied total-scores or response vectors? Only requires
-  `mod_pre` and (optional) `mod_post` inputs
+  logical; launch an interactive shiny application for real-time scoring
+  of supplied total-scores or response vectors? Only requires `mod_pre`
+  and (optional) `mod_post` inputs
 
 - main:
 
@@ -124,6 +113,19 @@ RCI(
 
   additional arguments passed to
   [`fscores`](https://philchalmers.github.io/mirt/reference/fscores.md)
+
+## Details
+
+The pre and post-test can be modeled using unidimensional IRT models
+fitted via
+[`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) (or
+extracted from
+[`multipleGroup`](https://philchalmers.github.io/mirt/reference/multipleGroup.md)
+via
+[`extract.group`](https://philchalmers.github.io/mirt/reference/extract.group.md)),
+or using a single two-dimensional model where the latent traits
+correspond to the two test administrations. The original (classical test
+theory) version is used when no model is supplied.
 
 ## References
 

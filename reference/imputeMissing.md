@@ -1,10 +1,12 @@
-# Imputing plausible data for missing values
+# Fill in missing responses with plausible values
 
-Given an estimated model from any of mirt's model fitting functions and
-an estimate of the latent trait, impute plausible missing data values.
-Returns the original data in a `data.frame` without any NA values. If a
-list of `Theta` values is supplied then a list of complete datasets is
-returned instead.
+Replaces missing responses with values randomly drawn from the fitted
+model, given each person's latent trait estimate. Returns the original
+data with no `NA` values. This is useful for functions that require
+complete data. If a list of `Theta` values is supplied then a list of
+complete datasets is returned instead, which can be used for multiple
+imputation (see
+[`averageMI`](https://philchalmers.github.io/mirt/reference/averageMI.md)).
 
 ## Usage
 
@@ -16,7 +18,7 @@ imputeMissing(x, Theta, warn = TRUE, ...)
 
 - x:
 
-  an estimated model x from the mirt package
+  an estimated model from the mirt package
 
 - Theta:
 

@@ -5,15 +5,13 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Person fit statistics — personfit"><meta name="description" content="personfit calculates the Zh values from Drasgow, Levine and Williams (1985) for
-unidimensional and multidimensional models, as well as the infit and outfit statistics.
-The returned object is a data.frame
-consisting either of the tabulated data or full data with the statistics appended to the
-rightmost columns."><meta property="og:description" content="personfit calculates the Zh values from Drasgow, Levine and Williams (1985) for
-unidimensional and multidimensional models, as well as the infit and outfit statistics.
-The returned object is a data.frame
-consisting either of the tabulated data or full data with the statistics appended to the
-rightmost columns."></head><body>
+</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Person fit statistics — personfit"><meta name="description" content="Identifies people whose response patterns are unusual given the fitted model, such as people who
+answered difficult items correctly but easy items incorrectly. This may indicate
+guessing, carelessness, or other problems. See expected.responses to find which
+specific responses were unusual."><meta property="og:description" content="Identifies people whose response patterns are unusual given the fitted model, such as people who
+answered difficult items correctly but easy items incorrectly. This may indicate
+guessing, carelessness, or other problems. See expected.responses to find which
+specific responses were unusual."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -79,11 +77,10 @@ rightmost columns."></head><body>
     </div>
 
     <div class="ref-description section level2">
-    <p><code>personfit</code> calculates the Zh values from Drasgow, Levine and Williams (1985) for
-unidimensional and multidimensional models, as well as the infit and outfit statistics.
-The returned object is a <code>data.frame</code>
-consisting either of the tabulated data or full data with the statistics appended to the
-rightmost columns.</p>
+    <p>Identifies people whose response patterns are unusual given the fitted model, such as people who
+answered difficult items correctly but easy items incorrectly. This may indicate
+guessing, carelessness, or other problems. See <code><a href="expected.responses.html">expected.responses</a></code> to find which
+specific responses were unusual.</p>
     </div>
 
     <div class="section level2">
@@ -112,7 +109,7 @@ rightmost columns.</p>
 
 
 <dt id="arg-theta">Theta<a class="anchor" aria-label="anchor" href="#arg-theta"></a></dt>
-<dd><p>a matrix of factor scores used for statistics that require empirical estimates. If
+<dd><p>a matrix of factor scores for each person. If
 supplied, arguments typically passed to <code><a href="fscores.html">fscores()</a></code> will be ignored and these values will
 be used instead</p></dd>
 
@@ -123,15 +120,23 @@ response pattern?</p></dd>
 
 
 <dt id="arg-return-resids">return.resids<a class="anchor" aria-label="anchor" href="#arg-return-resids"></a></dt>
-<dd><p>logical; return the standardized and unstandardized
-N by J matrices of person and item residuals? If <code>TRUE</code> will return a named
-list of each residual type</p></dd>
+<dd><p>logical; return the residuals for each person and item instead? If <code>TRUE</code>
+will return a named list containing N by J matrices of the standardized and unstandardized
+residuals</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>additional arguments to be passed to <code><a href="fscores.html">fscores()</a></code></p></dd>
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Computes the Zh statistic (Drasgow, Levine and Williams, 1985), as well as the infit and outfit
+statistics, for unidimensional and multidimensional models. Large negative values of Zh indicate
+poor fit, while infit and outfit values close to 1 indicate good fit.
+A <code>data.frame</code> is returned containing the responses with the statistics
+in the rightmost columns.</p>
+    </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Chalmers, R. P. (2012). mirt: A Multidimensional Item Response Theory

@@ -1,9 +1,10 @@
-# Extract a group from a multiple group mirt object
+# Extract a single group from a multiple-group model
 
-Extract a single group from an object defined by
+Extracts one group from a model fitted with
 [`multipleGroup`](https://philchalmers.github.io/mirt/reference/multipleGroup.md),
-or as a mixture model from
-[`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md).
+or one latent class from a mixture model, and returns it as a
+single-group model. This allows functions that only support single-group
+models to be used on the group of interest.
 
 ## Usage
 

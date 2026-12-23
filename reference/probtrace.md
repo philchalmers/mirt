@@ -1,8 +1,9 @@
-# Function to calculate probability trace lines
+# Response category probabilities (trace lines)
 
-Given an internal mirt object extracted from an estimated model, or the
-single-group estimated model itself, compute the probability trace lines
-for all categories.
+Computes the probability of selecting each response category at
+different latent trait values, for a single item or for all items in a
+fitted model. These are the values displayed in trace line plots (see
+[`itemplot`](https://philchalmers.github.io/mirt/reference/itemplot.md)).
 
 ## Usage
 
@@ -14,9 +15,8 @@ probtrace(x, Theta)
 
 - x:
 
-  either an extracted internal mirt object containing item information
-  (see
-  [`extract.item`](https://philchalmers.github.io/mirt/reference/extract.item.md))
+  either an item obtained with
+  [`extract.item`](https://philchalmers.github.io/mirt/reference/extract.item.md)
   or an estimated model returned by
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md),
   [`bfactor`](https://philchalmers.github.io/mirt/reference/bfactor.md),
@@ -30,7 +30,7 @@ probtrace(x, Theta)
 
   a vector (unidimensional) or matrix (unidimensional/multidimensional)
   of latent trait values. For `mdirt` models this defaults to the latent
-  class design matrix stored in the model
+  classes stored in the model
 
 ## Value
 

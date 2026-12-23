@@ -1,18 +1,10 @@
 # Item fit statistics
 
-Computes item-fit statistics for a variety of unidimensional and
-multidimensional models. Poorly fitting items should be inspected with
-the empirical plots/tables for unidimensional models, otherwise
-[`itemGAM`](https://philchalmers.github.io/mirt/reference/itemGAM.md)
-can be used to diagnose where the functional form of the IRT model was
-misspecified, or models can be refit using more flexible semi-parametric
-response models (e.g., `itemtype = 'spline'`). If the latent trait
-density was approximated (e.g., Davidian curves, Empirical histograms,
-etc) then passing `use_dentype_estimate = TRUE` will use the internally
-saved quadrature and density components (where applicable). Currently,
-only S-X2 statistic supported for mixture IRT models. Finally, where
-applicable the root mean-square error of approximation (RMSEA) is
-reported to help gauge the magnitude of item misfit.
+Tests how well a fitted model describes the responses to each individual
+item. Where applicable, the root mean-square error of approximation
+(RMSEA) is also reported to help judge how large the misfit is, which is
+particularly useful in large samples, where trivial misfit can be
+statistically significant.
 
 ## Usage
 
@@ -59,41 +51,46 @@ itemfit(
 - fit_stats:
 
   a character vector indicating which fit statistics should be computed.
-  Supported inputs are:
+  The default, `'S_X2'`, is a good general choice. Supported inputs are:
 
-  - `'S_X2'` : Orlando and Thissen (2000, 2003) and Kang and
-    Chen's (2007) signed chi-squared test (default)
+  - `'S_X2'` : signed chi-squared test, which compares the observed and
+    expected responses for people with the same total score (default;
+    Orlando and Thissen, 2000, 2003; Kang and Chen, 2007)
 
-  - `'Zh'` : Drasgow, Levine, & Williams (1985) Zh
+  - `'Zh'` : standardized likelihood-based statistic (Drasgow, Levine, &
+    Williams, 1985)
 
-  - `'X2'` : Bock's (1972) chi-squared method. The default inputs
-    compute Yen's (1981) Q1 variant of the X2 statistic (i.e., uses a
-    fixed `group.bins = 10`). However, Bock's group-size variable
-    median-based method can be computed by passing `group.fun = median`
-    and modifying the `group.size` input to the desired number of bins
+  - `'X2'` : chi-squared test that groups people with similar trait
+    estimates (Bock, 1972). The default inputs compute Yen's (1981) Q1
+    variant of the X2 statistic (i.e., uses a fixed `group.bins = 10`).
+    However, Bock's original median-based method can be computed by
+    passing `group.fun = median` and modifying the `group.size` input to
+    the desired number of bins
 
-  - `'G2'` : McKinley & Mills (1985) G2 statistic (similar method to Q1,
-    but with the likelihood-ratio test).
+  - `'G2'` : similar to Q1, but using a likelihood-ratio test (McKinley
+    & Mills, 1985)
 
-  - `'PV_Q1'` : Chalmers and Ng's (2017) plausible-value variant of the
-    Q1 statistic.
+  - `'PV_Q1'` : version of the Q1 statistic that uses plausible values
+    to account for the uncertainty in the trait estimates (Chalmers and
+    Ng, 2017)
 
-  - `'PV_Q1*'` : Chalmers and Ng's (2017) plausible-value variant of the
-    Q1 statistic that uses parametric bootstrapping to obtain a suitable
-    empirical distribution.
+  - `'PV_Q1*'` : same as `'PV_Q1'`, but obtains the p-values using a
+    parametric bootstrap (Chalmers and Ng, 2017)
 
-  - `'X2*'` : Stone's (2000) fit statistics that require parametric
-    bootstrapping
+  - `'X2*'` : Stone's (2000) statistic, which obtains the p-values using
+    a parametric bootstrap
 
-  - `'X2*_df'` : Stone's (2000) fit statistics that require parametric
-    bootstrapping to obtain scaled versions of the X2\* and degrees of
+  - `'X2*_df'` : Stone's (2000) statistic, which uses a parametric
+    bootstrap to obtain a scaled version of X2\* and its degrees of
     freedom
 
-  - `'infit'` : Compute the infit and outfit statistics
+  - `'infit'` : infit and outfit statistics, commonly used with Rasch
+    models. Values close to 1 indicate good fit
 
   Note that 'S_X2' and 'Zh' cannot be computed when there are missing
-  response data (i.e., will require multiple-imputation/row-removal
-  techniques).
+  response data. Either remove the rows with missing data
+  (`na.rm = TRUE`) or impute the missing values (see
+  [`imputeMissing`](https://philchalmers.github.io/mirt/reference/imputeMissing.md)).
 
 - which.items:
 
@@ -115,8 +112,8 @@ itemfit(
 - group.bins:
 
   the number of bins to use for X2 and G2. For example, setting
-  `group.bins = 10` will will compute Yen's (1981) Q1 statistic when
-  `'X2'` is requested
+  `group.bins = 10` will compute Yen's (1981) Q1 statistic when `'X2'`
+  is requested
 
 - group.size:
 
@@ -127,27 +124,27 @@ itemfit(
 
 - group.fun:
 
-  function used when `'X2'` or `'G2'` are computed. Determines the
-  central tendency measure within each partitioned group. E.g., setting
-  `group.fun = median` will obtain the median of each respective ability
-  estimate in each subgroup (this is what was used by Bock, 1972)
+  function used to summarize the trait estimates within each group when
+  `'X2'` or `'G2'` are computed. E.g., `group.fun = median` will use the
+  median trait estimate in each group (this is what was used by Bock,
+  1972)
 
 - mincell:
 
   the minimum expected cell size to be used in the S-X2 computations.
-  Tables will be collapsed across items first if polytomous, and then
-  across scores if necessary
+  Categories, and then neighbouring scores, are combined until this is
+  satisfied
 
 - mincell.X2:
 
   the minimum expected cell size to be used in the X2 computations.
-  Tables will be collapsed if polytomous, however if this condition can
-  not be met then the group block will be omitted in the computations
+  Categories are combined until this is satisfied; if this is not
+  possible the group is omitted from the computations
 
 - return.tables:
 
-  logical; return tables when investigating `'X2'`, `'S_X2'`, and
-  `'X2*'`?
+  logical; return the tables of observed and expected values when
+  investigating `'X2'`, `'S_X2'`, and `'X2*'`?
 
 - pv_draws:
 
@@ -165,14 +162,13 @@ itemfit(
 
 - S_X2.plot:
 
-  argument input is the same as `empirical.plot`, however the resulting
-  image is constructed according to the S-X2 statistic's conditional
-  sum-score information
+  same as `empirical.plot`, however the observed proportions are
+  computed for each total score, as in the S-X2 statistic
 
 - S_X2.plot_raw.score:
 
-  logical; use the raw-score information in the plot in stead of the
-  latent trait scale score? Default is `FALSE`
+  logical; use the total scores on the x-axis of the S-X2 plot instead
+  of the latent trait? Default is `FALSE`
 
 - ETrange:
 
@@ -185,21 +181,21 @@ itemfit(
 - empirical.plot:
 
   a single numeric value or character of the item name indicating which
-  item to plot (via `itemplot`) and overlay with the empirical
-  \\\theta\\ groupings (see `empirical.CI`). Useful for plotting the
-  expected bins based on the `'X2'` or `'G2'` method
+  item to plot, where the observed proportions are drawn over the curves
+  implied by the model. Uses the same groups as the `'X2'` and `'G2'`
+  methods
 
 - empirical.CI:
 
-  a numeric value indicating the width of the empirical confidence
-  interval ranging between 0 and 1 (default of 0 plots not interval).
-  For example, a 95 interval would be plotted when `empirical.CI = .95`.
-  Only applicable to dichotomous items
+  a numeric value indicating the width of the confidence intervals in
+  the empirical plot, ranging between 0 and 1. The default of 0 does not
+  plot intervals, while `empirical.CI = .95` plots 95 percent confidence
+  intervals. Only applicable to dichotomous items
 
 - empirical.poly.collapse:
 
-  logical; collapse polytomous item categories to for expected scoring
-  functions for empirical plots? Default is `FALSE`
+  logical; plot the expected item scores for polytomous items rather
+  than each response category separately? Default is `FALSE`
 
 - method:
 
@@ -210,8 +206,7 @@ itemfit(
 - Theta:
 
   a matrix of factor scores for each person used for statistics that
-  require empirical estimates. If supplied, arguments typically passed
-  to
+  require trait estimates. If supplied, arguments typically passed to
   [`fscores()`](https://philchalmers.github.io/mirt/reference/fscores.md)
   will be ignored and these values will be used instead. Also required
   when estimating statistics with missing data via imputation
@@ -236,6 +231,20 @@ itemfit(
   additional arguments to be passed to
   [`fscores()`](https://philchalmers.github.io/mirt/reference/fscores.md)
   and [`lattice`](https://rdrr.io/pkg/lattice/man/Lattice.html)
+
+## Details
+
+When an item fits poorly, plots can help to show why (see
+`empirical.plot` and `S_X2.plot` for unidimensional models, and
+[`itemGAM`](https://philchalmers.github.io/mirt/reference/itemGAM.md)).
+The item may then be refitted using a more flexible type of model (e.g.,
+`itemtype = 'spline'`).
+
+If the shape of the latent trait distribution was estimated (e.g., using
+Davidian curves or empirical histograms), pass
+`use_dentype_estimate = TRUE` to use this estimate in the computations
+(where applicable). Only the S-X2 statistic is currently supported for
+mixture IRT models.
 
 ## References
 

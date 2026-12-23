@@ -1,8 +1,8 @@
-# Change polytomous items to dichotomous item format
+# Split polytomous items into dichotomous items
 
-Transforms a matrix of items into a new matrix where the select
-polytomous items have been converted into comparable dichotomous items
-with the same information.
+Replaces each polytomous item with a set of dichotomous (0/1) items, one
+for each response category, that indicate whether the category was
+selected.
 
 ## Usage
 
@@ -23,11 +23,12 @@ poly2dich(data, which.items = 1:ncol(data), sep = "_cat.")
 
 - sep:
 
-  character vector pattern to append to each item name in `data`
+  character string placed between the original item name and the
+  category number
 
 ## Value
 
-Returns an integer matrix
+an integer matrix
 
 ## References
 

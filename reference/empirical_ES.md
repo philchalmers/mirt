@@ -1,10 +1,10 @@
-# Empirical effect sizes based on latent trait estimates
+# Effect sizes for differential item and test functioning
 
-Computes effect size measures of differential item functioning and
-differential test/bundle functioning based on expected scores from Meade
-(2010). Item parameters from both reference and focal group are used in
-conjunction with focal group empirical theta estimates (and an assumed
-normally distributed theta) to compute expected scores.
+Describes how large differential item functioning (DIF), or differential
+functioning of a whole test or bundle of items, is in practice. For the
+people in the focal group, these effect sizes (Meade, 2010) compare the
+scores that would be expected using the focal group's item parameters to
+those expected using the reference group's item parameters.
 
 ## Usage
 
@@ -37,20 +37,20 @@ empirical_ES(
 - Theta.focal:
 
   an optional matrix of Theta values from the focal group to be
-  evaluated. If not supplied the default values to
-  [`fscores`](https://philchalmers.github.io/mirt/reference/fscores.md)
-  will be used in conjunction with the `...` arguments passed
+  evaluated. If not supplied these are obtained from
+  [`fscores`](https://philchalmers.github.io/mirt/reference/fscores.md),
+  along with any relevant `...` arguments
 
 - focal_items:
 
-  a numeric vector indicating which items to include the tests. The
+  a numeric vector indicating which items to include in the tests. The
   default uses all of the items. Selecting fewer items will result in
   tests of 'differential bundle functioning' when `DIF = FALSE`
 
 - DIF:
 
-  logical; return a data.frame of item-level imputation properties? If
-  `FALSE`, only DBF and DTF statistics will be reported
+  logical; return a data.frame of item-level effect sizes? If `FALSE`,
+  only the bundle and test-level statistics will be reported
 
 - npts:
 
@@ -63,9 +63,8 @@ empirical_ES(
 
 - plot:
 
-  logical; plot expected scores of items/test where expected scores are
-  computed using focal group thetas and both focal and reference group
-  item parameters
+  logical; plot the expected scores of the items/test, computed for the
+  focal group using both the focal and reference group item parameters?
 
 - type:
 
@@ -90,48 +89,46 @@ empirical_ES(
 
 ## DIF
 
-The default `DIF = TRUE` produces several effect sizes indices at the
-item level. Signed indices allow DIF favoring the focal group at one
-point on the theta distribution to cancel DIF favoring the reference
-group at another point on the theta distribution. Unsigned indices take
-the absolute value before summing or averaging, thus not allowing
-cancellation of DIF across theta.
+The default `DIF = TRUE` returns several effect sizes for each item. For
+the signed effect sizes, DIF that favors one group at some trait levels
+can cancel out DIF that favors the other group at other trait levels.
+The unsigned effect sizes use absolute differences, so nothing cancels
+out.
 
 - SIDS:
 
   Signed Item Difference in the Sample. The average difference in
-  expected scores across the focal sample using both focal and reference
-  group item parameters.
+  expected scores across the focal group, computed using the focal and
+  reference group item parameters.
 
 - UIDS:
 
-  Unsigned Item Difference in the Sample. Same as SIDS except absolute
-  value of expected scores is taken prior to averaging across the
-  sample.
+  Unsigned Item Difference in the Sample. Same as SIDS, except that the
+  absolute value of the differences is taken before averaging.
 
 - D-Max:
 
-  The maximum difference in expected scores in the sample.
+  The largest difference in expected scores in the sample.
 
 - ESSD:
 
-  Expected Score Standardized Difference. Cohen's D for difference in
-  expected scores.
+  Expected Score Standardized Difference. Cohen's d for the difference
+  in expected scores.
 
 - SIDN:
 
-  Signed Item Difference in a Normal distribution. Identical to SIDS but
+  Signed Item Difference in a Normal distribution. Same as SIDS, but
   averaged across a normal distribution rather than the sample.
 
 - UIDN:
 
-  Unsigned Item Difference in a Normal distribution. Identical to UIDS
-  but averaged across a normal distribution rather than the sample.
+  Unsigned Item Difference in a Normal distribution. Same as UIDS, but
+  averaged across a normal distribution rather than the sample.
 
 ## DBF/DTF
 
-`DIF = FALSE` produces a series of test/bundle-level indices that are
-based on item-level indices.
+`DIF = FALSE` returns effect sizes for the test, or for a bundle of
+items, that are based on the item-level effect sizes.
 
 - STDS:
 
@@ -172,7 +169,7 @@ based on item-level indices.
 
 - ETSSD:
 
-  Expected Test Score Standardized Difference. Cohen's D for expected
+  Expected Test Score Standardized Difference. Cohen's d for expected
   test scores.
 
 ## References

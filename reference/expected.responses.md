@@ -1,14 +1,13 @@
 # Expected item responses given latent trait estimates
 
-Given latent trait estimates, such as those returned from
-[`fscores`](https://philchalmers.github.io/mirt/reference/fscores.md),
-compute the model-implied expected response to each item for each
-person. Comparing these to the observed responses helps locate which
-items were answered in an unusual way given the person's estimated trait
-level (e.g., a person with a high trait estimate who selected a very low
-category on one item). Whereas
+Computes the response that each person would be expected to give to each
+item, based on their latent trait estimate (e.g., from
+[`fscores`](https://philchalmers.github.io/mirt/reference/fscores.md)).
+Comparing these to the observed responses helps locate which items were
+answered in an unusual way (e.g., a person with a high trait estimate
+who selected a very low category on one item). Whereas
 [`personfit`](https://philchalmers.github.io/mirt/reference/personfit.md)
-summarizes the fit of a complete response pattern, this function
+summarizes the fit of a person's whole response pattern, this function
 describes the individual responses.
 
 ## Usage
@@ -107,22 +106,23 @@ sorted from the least to most probable, containing
 
 ## Details
 
-When `aberrant = TRUE` each observed response is evaluated using the
-probability of a response at least as extreme, in the direction of the
-misfit, treating `Theta` as known. For an observed response \\x\\ with
+Use `aberrant = TRUE` to list only the unexpected responses. For each
+observed response this finds the probability of a response at least as
+extreme, in the same direction, for a person with the given trait
+estimate. For dichotomous items this is simply the probability of the
+observed response. More formally, for an observed response \\x\\ with
 expected value \\E(X\|\theta)\\ this is \\P(X \le x \| \theta)\\ when
-\\x \< E(X\|\theta)\\, and \\P(X \ge x \| \theta)\\ otherwise. For
-dichotomous items this is simply the probability of the observed
-response. These probabilities are reported because standardized
-residuals are far from normally distributed for single items; for
-instance, a standardized residual beyond 2 in absolute value for a
+\\x \< E(X\|\theta)\\, and \\P(X \ge x \| \theta)\\ otherwise. These
+probabilities are easier to interpret than standardized residuals, which
+can look large for single items even when the response is not unusual;
+for instance, a standardized residual beyond 2 in absolute value for a
 dichotomous item only requires a response with a probability below .20.
 
 The flagged responses are intended for screening rather than as formal
 tests. Many responses are evaluated at once, so some will be flagged
-even when the model is correct, and as each response also contributed to
-its person's trait estimate the probabilities tend to be conservative,
-particularly in short tests.
+even when the model is correct. Also, because each response contributed
+to its person's trait estimate, unusual responses can look less unusual
+than they are, particularly in short tests.
 
 Expected values assume that the item categories are ordered, and are
 therefore not meaningful for unordered items (e.g.,

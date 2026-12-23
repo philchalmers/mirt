@@ -1,7 +1,10 @@
 # Compute numerical derivatives
 
-Compute numerical derivatives using forward/backward difference, central
-difference, or Richardson extrapolation.
+Approximates the first derivatives (gradient) or second derivatives
+(Hessian) of a function by evaluating it at slightly different parameter
+values. Three methods are available: forward/backward difference,
+central difference, and Richardson extrapolation, which is the slowest
+but most accurate.
 
 ## Usage
 
@@ -20,11 +23,11 @@ numerical_deriv(
 
 - par:
 
-  a vector of parameters to find partial derivative at
+  a vector of parameters at which the derivatives are computed
 
 - f:
 
-  the objective function being evaluated
+  the function of interest
 
 - ...:
 
@@ -32,7 +35,7 @@ numerical_deriv(
 
 - delta:
 
-  the term used to perturb the `f` function. Default is 1e-5
+  the size of the change made to the parameters. Default is 1e-5
 
 - gradient:
 
@@ -47,8 +50,8 @@ numerical_deriv(
   difference is achieved by supplying a negative `delta` value with
   `'forward'`. When `type = 'Richardson'`, the default value of `delta`
   is increased to `delta * 1000` for the Hessian and `delta * 10` for
-  the gradient to provide a reasonable perturbation starting location
-  (each `delta` is halved at each iteration).
+  the gradient to provide a reasonable starting value (each `delta` is
+  halved at each iteration)
 
 ## Author
 

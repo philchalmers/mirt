@@ -1,7 +1,7 @@
-# Function to calculate expected value of item
+# Expected score for an item
 
-Given an internal mirt object extracted from an estimated model compute
-the expected value for an item given the ability parameter(s).
+Computes the average score that people with a given latent trait value
+are expected to obtain on an item, according to the fitted model.
 
 ## Usage
 
@@ -13,8 +13,8 @@ expected.item(x, Theta, min = 0, include.var = FALSE)
 
 - x:
 
-  an extracted internal mirt object containing item information (see
-  [`extract.item`](https://philchalmers.github.io/mirt/reference/extract.item.md))
+  an item object obtained from a fitted model with
+  [`extract.item`](https://philchalmers.github.io/mirt/reference/extract.item.md)
 
 - Theta:
 
@@ -23,14 +23,14 @@ expected.item(x, Theta, min = 0, include.var = FALSE)
 
 - min:
 
-  a constant value added to the expected values indicating the lowest
-  theoretical category. Default is 0
+  a constant added to the expected scores, giving the score of the
+  lowest category. Default is 0
 
 - include.var:
 
-  logical; include the model-implied variance of the expected scores as
-  well? When `TRUE` will return a list containing the expected values
-  (`E`) and variances (`VAR`)
+  logical; include the model-implied variance of the scores as well?
+  When `TRUE` will return a list containing the expected scores (`E`)
+  and variances (`VAR`)
 
 ## References
 

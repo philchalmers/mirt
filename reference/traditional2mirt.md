@@ -1,13 +1,11 @@
-# Convert traditional IRT metric into slope-intercept form used in mirt
+# Convert traditional IRT parameters to slope-intercept form
 
-This is a helper function for users who have previously available
-traditional/classical IRT parameters and want to know the equivalent
-slope-intercept translation used in `mirt`. Note that this function
-assumes that the supplied models are unidimensional by definition (i.e.,
-will have only one slope/discrimination) and in the logistic metric
-(i.e., logistic-ogive scaling coefficient D=1). If there is no supported
-slope-intercept transformation available then the original vector of
-parameters will be returned by default.
+Converts discrimination and difficulty parameters, such as those
+reported in textbooks or by other software, to the slopes and intercepts
+used in `mirt`. The model must be unidimensional and in the logistic
+metric (i.e., with the scaling coefficient D=1). If the conversion is
+not supported for the type of item then the original parameters are
+returned.
 
 ## Usage
 
@@ -35,7 +33,8 @@ a named vector of slope-intercept parameters (if supported)
 
 ## Details
 
-Supported class transformations for the `cls` input are:
+The item types supported in the `cls` input, and the order in which
+their parameters must be given, are:
 
 - Rasch, 2PL, 3PL, 3PLu, 4PL:
 

@@ -1,11 +1,12 @@
-# Numerical derivative version of delta method
+# Standard errors for transformed parameters (delta method)
 
-Delta method using numerical derivatives (via
-[`numerical_deriv`](https://philchalmers.github.io/mirt/reference/numerical_deriv.md))
-for the provided function. Convenient when target transformation
-function is easier to automate programmatically instead of using
-explicit formula or math expressions. Can also be useful for checking
-analytic results.
+Computes the standard error of a quantity that is calculated from
+estimated parameters, such as a ratio or difference of two estimates.
+You supply an R function that performs the transformation, and the
+required derivatives are found numerically (via
+[`numerical_deriv`](https://philchalmers.github.io/mirt/reference/numerical_deriv.md)),
+so no formulas need to be worked out by hand. This can also be useful
+for checking results that were derived analytically.
 
 ## Usage
 
@@ -17,25 +18,28 @@ DeltaMethod(fn, par, acov, ...)
 
 - fn:
 
-  a function specifying the type of transformation to make for each new
-  parameter of interest. Must be of the form `fn(par, ...)`, or more
-  simply `fn(par)`, and return a numeric vector with one element
+  a function that computes the new quantity of interest from the
+  parameters. Must be of the form `fn(par, ...)`, or more simply
+  `fn(par)`, and return a numeric vector with one element
 
 - par:
 
-  numerical vector passed to `fn(par)` (typically vector of MLEs)
+  numeric vector of parameter estimates passed to `fn(par)` (typically
+  maximum-likelihood estimates)
 
 - acov:
 
-  numeric matrix for the ACOV of the MLEs
+  the covariance matrix of the parameter estimates (e.g., from
+  [`vcov()`](https://rdrr.io/r/stats/vcov.html))
 
 - ...:
 
-  additional arguments passed to fn
+  additional arguments passed to `fn`
 
 ## Value
 
-returns a list of the transformed parameters, ACOV, and SEs
+a list with the transformed parameter, its sampling variance, and its
+standard error
 
 ## Examples
 

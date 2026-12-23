@@ -1,10 +1,11 @@
-# Calculate bootstrapped standard errors for estimated models
+# Bootstrap standard errors for estimated models
 
-Given an internal mirt object estimate the bootstrapped standard errors.
-It may be beneficial to run the computations using multi-core
-architecture (e.g., the `parallel` package). Parameters are organized
-from the freely estimated values in `mod2values(x)` (equality
-constraints will also be returned in the bootstrapped estimates).
+Computes standard errors by resampling the rows of the data with
+replacement and refitting the model to each new sample. This is an
+alternative to the standard errors obtained with `SE = TRUE` in
+[`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md), and can
+also be used to study other quantities computed from a fitted model (see
+`boot.fun`).
 
 ## Usage
 
@@ -20,16 +21,14 @@ boot.mirt(x, R = 100, boot.fun = NULL, technical = NULL, ...)
 
 - R:
 
-  number of draws to use (passed to the `boot()` function)
+  number of bootstrap samples to draw (passed to the `boot()` function)
 
 - boot.fun:
 
-  a user-defined function used to extract the information from the
-  bootstrap fitted models. Must be of the form `boot.fun(x)`, where `x`
-  is the bootstrap fitted model under investigation, and the return must
-  be a numeric vector. If omitted a default function will be defined
-  internally that returns the estimated parameters from the `mod`
-  object, resulting in bootstrapped parameter estimate results
+  an optional function that extracts the information of interest from
+  each fitted model. Must be of the form `boot.fun(x)`, where `x` is the
+  model fitted to the bootstrap sample, and must return a numeric
+  vector. If omitted, the estimated parameters of the model are used
 
 - technical:
 
@@ -41,6 +40,16 @@ boot.mirt(x, R = 100, boot.fun = NULL, technical = NULL, ...)
 
   additional arguments to be passed on to `boot(...)` and mirt's
   estimation engine
+
+## Details
+
+Because the model is refitted many times this function can be slow, so
+it may help to run the computations in parallel (e.g., using the
+`parallel` package; see
+[`boot`](https://rdrr.io/pkg/boot/man/boot.html)). By default, results
+are returned for the freely estimated parameters in the order they
+appear in `mod2values(x)`, including parameters that were constrained to
+be equal.
 
 ## References
 

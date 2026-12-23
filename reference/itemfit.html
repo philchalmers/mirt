@@ -5,25 +5,13 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Item fit statistics — itemfit"><meta name="description" content="Computes item-fit statistics for a variety of unidimensional and multidimensional models.
-Poorly fitting items should be inspected with the empirical plots/tables
-for unidimensional models, otherwise itemGAM can be used to diagnose
-where the functional form of the IRT model was misspecified, or models can be refit using
-more flexible semi-parametric response models (e.g., itemtype = 'spline').
-If the latent trait density was approximated (e.g., Davidian curves, Empirical histograms, etc)
-then passing use_dentype_estimate = TRUE will use the internally saved quadrature and
-density components (where applicable). Currently, only S-X2 statistic supported for
-mixture IRT models. Finally, where applicable the root mean-square error of approximation (RMSEA)
-is reported to help gauge the magnitude of item misfit."><meta property="og:description" content="Computes item-fit statistics for a variety of unidimensional and multidimensional models.
-Poorly fitting items should be inspected with the empirical plots/tables
-for unidimensional models, otherwise itemGAM can be used to diagnose
-where the functional form of the IRT model was misspecified, or models can be refit using
-more flexible semi-parametric response models (e.g., itemtype = 'spline').
-If the latent trait density was approximated (e.g., Davidian curves, Empirical histograms, etc)
-then passing use_dentype_estimate = TRUE will use the internally saved quadrature and
-density components (where applicable). Currently, only S-X2 statistic supported for
-mixture IRT models. Finally, where applicable the root mean-square error of approximation (RMSEA)
-is reported to help gauge the magnitude of item misfit."></head><body>
+</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Item fit statistics — itemfit"><meta name="description" content="Tests how well a fitted model describes the responses to each individual item. Where applicable, the
+root mean-square error of approximation (RMSEA) is also reported to help judge how large
+the misfit is, which is particularly useful in large samples, where trivial misfit can be
+statistically significant."><meta property="og:description" content="Tests how well a fitted model describes the responses to each individual item. Where applicable, the
+root mean-square error of approximation (RMSEA) is also reported to help judge how large
+the misfit is, which is particularly useful in large samples, where trivial misfit can be
+statistically significant."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -89,16 +77,10 @@ is reported to help gauge the magnitude of item misfit."></head><body>
     </div>
 
     <div class="ref-description section level2">
-    <p>Computes item-fit statistics for a variety of unidimensional and multidimensional models.
-Poorly fitting items should be inspected with the empirical plots/tables
-for unidimensional models, otherwise <code><a href="itemGAM.html">itemGAM</a></code> can be used to diagnose
-where the functional form of the IRT model was misspecified, or models can be refit using
-more flexible semi-parametric response models (e.g., <code>itemtype = 'spline'</code>).
-If the latent trait density was approximated (e.g., Davidian curves, Empirical histograms, etc)
-then passing <code>use_dentype_estimate = TRUE</code> will use the internally saved quadrature and
-density components (where applicable). Currently, only S-X2 statistic supported for
-mixture IRT models. Finally, where applicable the root mean-square error of approximation (RMSEA)
-is reported to help gauge the magnitude of item misfit.</p>
+    <p>Tests how well a fitted model describes the responses to each individual item. Where applicable, the
+root mean-square error of approximation (RMSEA) is also reported to help judge how large
+the misfit is, which is particularly useful in large samples, where trivial misfit can be
+statistically significant.</p>
     </div>
 
     <div class="section level2">
@@ -146,29 +128,31 @@ is reported to help gauge the magnitude of item misfit.</p>
 
 <dt id="arg-fit-stats">fit_stats<a class="anchor" aria-label="anchor" href="#arg-fit-stats"></a></dt>
 <dd><p>a character vector indicating which fit statistics should be computed.
+  The default, <code>'S_X2'</code>, is a good general choice.
   Supported inputs are:</p>
-<ul><li><p><code>'S_X2'</code> : Orlando and Thissen (2000, 2003) and
-    Kang and Chen's (2007) signed chi-squared test (default)</p></li>
-<li><p><code>'Zh'</code> : Drasgow, Levine, &amp; Williams (1985) Zh</p></li>
-<li><p><code>'X2'</code> : Bock's (1972) chi-squared method.
+<ul><li><p><code>'S_X2'</code> : signed chi-squared test, which compares the observed and expected responses
+    for people with the same total score (default; Orlando and Thissen, 2000, 2003; Kang and Chen,
+    2007)</p></li>
+<li><p><code>'Zh'</code> : standardized likelihood-based statistic (Drasgow, Levine, &amp; Williams, 1985)</p></li>
+<li><p><code>'X2'</code> : chi-squared test that groups people with similar trait estimates (Bock, 1972).
     The default inputs compute Yen's (1981) Q1 variant of the X2 statistic
-    (i.e., uses a fixed <code>group.bins = 10</code>). However, Bock's group-size variable
+    (i.e., uses a fixed <code>group.bins = 10</code>). However, Bock's original
     median-based method can be computed by passing <code>group.fun = median</code> and
     modifying the <code>group.size</code> input to the desired number of bins</p></li>
-<li><p><code>'G2'</code> : McKinley &amp; Mills (1985) G2 statistic (similar method to Q1,
-    but with the likelihood-ratio test).</p></li>
-<li><p><code>'PV_Q1'</code> : Chalmers and Ng's (2017) plausible-value variant
-    of the Q1 statistic.</p></li>
-<li><p><code>'PV_Q1*'</code> : Chalmers and Ng's (2017) plausible-value variant
-    of the Q1 statistic that uses parametric bootstrapping to obtain a suitable empirical
-    distribution.</p></li>
-<li><p><code>'X2*'</code> : Stone's (2000) fit statistics that require parametric
-    bootstrapping</p></li>
-<li><p><code>'X2*_df'</code> : Stone's (2000) fit statistics that require parametric
-    bootstrapping to obtain scaled versions of the X2* and degrees of freedom</p></li>
-<li><p><code>'infit'</code> : Compute the infit and outfit statistics</p></li>
-</ul><p>Note that 'S_X2' and 'Zh' cannot be computed when there are missing response data
-(i.e., will require multiple-imputation/row-removal techniques).</p></dd>
+<li><p><code>'G2'</code> : similar to Q1, but using a likelihood-ratio test (McKinley &amp; Mills, 1985)</p></li>
+<li><p><code>'PV_Q1'</code> : version of the Q1 statistic that uses plausible values to account for the
+    uncertainty in the trait estimates (Chalmers and Ng, 2017)</p></li>
+<li><p><code>'PV_Q1*'</code> : same as <code>'PV_Q1'</code>, but obtains the p-values using a
+    parametric bootstrap (Chalmers and Ng, 2017)</p></li>
+<li><p><code>'X2*'</code> : Stone's (2000) statistic, which obtains the p-values using a parametric
+    bootstrap</p></li>
+<li><p><code>'X2*_df'</code> : Stone's (2000) statistic, which uses a parametric
+    bootstrap to obtain a scaled version of X2* and its degrees of freedom</p></li>
+<li><p><code>'infit'</code> : infit and outfit statistics, commonly used with Rasch models. Values close
+    to 1 indicate good fit</p></li>
+</ul><p>Note that 'S_X2' and 'Zh' cannot be computed when there are missing response data. Either
+remove the rows with missing data (<code>na.rm = TRUE</code>) or impute the missing values
+(see <code><a href="imputeMissing.html">imputeMissing</a></code>).</p></dd>
 
 
 <dt id="arg-which-items">which.items<a class="anchor" aria-label="anchor" href="#arg-which-items"></a></dt>
@@ -188,7 +172,7 @@ statistic (see <code><a href="https://rdrr.io/r/stats/p.adjust.html" class="exte
 
 <dt id="arg-group-bins">group.bins<a class="anchor" aria-label="anchor" href="#arg-group-bins"></a></dt>
 <dd><p>the number of bins to use for X2 and G2. For example,
-setting <code>group.bins = 10</code> will will compute Yen's (1981) Q1 statistic when <code>'X2'</code> is
+setting <code>group.bins = 10</code> will compute Yen's (1981) Q1 statistic when <code>'X2'</code> is
 requested</p></dd>
 
 
@@ -200,26 +184,26 @@ equally sized bins</p></dd>
 
 
 <dt id="arg-group-fun">group.fun<a class="anchor" aria-label="anchor" href="#arg-group-fun"></a></dt>
-<dd><p>function used when <code>'X2'</code> or <code>'G2'</code> are computed. Determines the central
-tendency measure within each partitioned group. E.g., setting <code>group.fun = median</code> will
-obtain the median of each respective ability estimate in each subgroup (this is what was used
+<dd><p>function used to summarize the trait estimates within each group when
+<code>'X2'</code> or <code>'G2'</code> are computed. E.g., <code>group.fun = median</code> will
+use the median trait estimate in each group (this is what was used
 by Bock, 1972)</p></dd>
 
 
 <dt id="arg-mincell">mincell<a class="anchor" aria-label="anchor" href="#arg-mincell"></a></dt>
-<dd><p>the minimum expected cell size to be used in the S-X2 computations. Tables will be
-collapsed across items first if polytomous, and then across scores if necessary</p></dd>
+<dd><p>the minimum expected cell size to be used in the S-X2 computations. Categories, and
+then neighbouring scores, are combined until this is satisfied</p></dd>
 
 
 <dt id="arg-mincell-x-">mincell.X2<a class="anchor" aria-label="anchor" href="#arg-mincell-x-"></a></dt>
-<dd><p>the minimum expected cell size to be used in the X2 computations. Tables will be
-collapsed if polytomous, however if this condition can not be met then the group block will
-be omitted in the computations</p></dd>
+<dd><p>the minimum expected cell size to be used in the X2 computations. Categories are
+combined until this is satisfied; if this is not possible the group is
+omitted from the computations</p></dd>
 
 
 <dt id="arg-return-tables">return.tables<a class="anchor" aria-label="anchor" href="#arg-return-tables"></a></dt>
-<dd><p>logical; return tables when investigating <code>'X2'</code>, <code>'S_X2'</code>,
-and <code>'X2*'</code>?</p></dd>
+<dd><p>logical; return the tables of observed and expected values when investigating
+<code>'X2'</code>, <code>'S_X2'</code>, and <code>'X2*'</code>?</p></dd>
 
 
 <dt id="arg-pv-draws">pv_draws<a class="anchor" aria-label="anchor" href="#arg-pv-draws"></a></dt>
@@ -236,13 +220,13 @@ to approximate the scaling factor for X2* as well as the scaled degrees of freed
 
 
 <dt id="arg-s-x-plot">S_X2.plot<a class="anchor" aria-label="anchor" href="#arg-s-x-plot"></a></dt>
-<dd><p>argument input is the same as <code>empirical.plot</code>, however the resulting image
-is constructed according to the S-X2 statistic's conditional sum-score information</p></dd>
+<dd><p>same as <code>empirical.plot</code>, however the observed proportions
+are computed for each total score, as in the S-X2 statistic</p></dd>
 
 
 <dt id="arg-s-x-plot-raw-score">S_X2.plot_raw.score<a class="anchor" aria-label="anchor" href="#arg-s-x-plot-raw-score"></a></dt>
-<dd><p>logical; use the raw-score information in the plot in stead of the latent
-trait scale score? Default is <code>FALSE</code></p></dd>
+<dd><p>logical; use the total scores on the x-axis of the S-X2 plot instead of
+the latent trait? Default is <code>FALSE</code></p></dd>
 
 
 <dt id="arg-etrange">ETrange<a class="anchor" aria-label="anchor" href="#arg-etrange"></a></dt>
@@ -255,20 +239,20 @@ trait scale score? Default is <code>FALSE</code></p></dd>
 
 <dt id="arg-empirical-plot">empirical.plot<a class="anchor" aria-label="anchor" href="#arg-empirical-plot"></a></dt>
 <dd><p>a single numeric value or character of the item name indicating which
-item to plot (via <code>itemplot</code>) and overlay with the empirical \(\theta\) groupings (see
-<code>empirical.CI</code>). Useful for plotting the expected bins based on the <code>'X2'</code> or
-<code>'G2'</code> method</p></dd>
+item to plot, where the observed proportions are drawn over the curves implied by the model.
+Uses the same groups as the <code>'X2'</code> and <code>'G2'</code> methods</p></dd>
 
 
 <dt id="arg-empirical-ci">empirical.CI<a class="anchor" aria-label="anchor" href="#arg-empirical-ci"></a></dt>
-<dd><p>a numeric value indicating the width of the empirical confidence interval
-ranging between 0 and 1 (default of 0 plots not interval). For example, a 95<!-- % confidence -->
-interval would be plotted when <code>empirical.CI = .95</code>. Only applicable to dichotomous items</p></dd>
+<dd><p>a numeric value indicating the width of the confidence intervals in the
+empirical plot, ranging between 0 and 1. The default of 0 does not plot intervals, while
+<code>empirical.CI = .95</code> plots 95 percent confidence intervals. Only applicable to
+dichotomous items</p></dd>
 
 
 <dt id="arg-empirical-poly-collapse">empirical.poly.collapse<a class="anchor" aria-label="anchor" href="#arg-empirical-poly-collapse"></a></dt>
-<dd><p>logical; collapse polytomous item categories to for expected scoring
-functions for empirical plots? Default is <code>FALSE</code></p></dd>
+<dd><p>logical; plot the expected item scores for polytomous items rather
+than each response category separately? Default is <code>FALSE</code></p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
@@ -277,7 +261,7 @@ functions for empirical plots? Default is <code>FALSE</code></p></dd>
 
 <dt id="arg-theta">Theta<a class="anchor" aria-label="anchor" href="#arg-theta"></a></dt>
 <dd><p>a matrix of factor scores for each person used for statistics that require
-empirical estimates. If supplied, arguments typically passed to <code><a href="fscores.html">fscores()</a></code> will be
+trait estimates. If supplied, arguments typically passed to <code><a href="fscores.html">fscores()</a></code> will be
 ignored and these values will be used instead. Also required when estimating statistics
 with missing data via imputation</p></dd>
 
@@ -298,6 +282,16 @@ with missing data via imputation</p></dd>
 <dd><p>additional arguments to be passed to <code><a href="fscores.html">fscores()</a></code> and <code><a href="https://rdrr.io/pkg/lattice/man/Lattice.html" class="external-link">lattice</a></code></p></dd>
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>When an item fits poorly, plots can help to show why (see <code>empirical.plot</code> and
+<code>S_X2.plot</code> for unidimensional models, and <code><a href="itemGAM.html">itemGAM</a></code>). The item may then be
+refitted using a more flexible type of model (e.g., <code>itemtype = 'spline'</code>).</p>
+<p>If the shape of the latent trait distribution was estimated (e.g., using Davidian curves or
+empirical histograms), pass <code>use_dentype_estimate = TRUE</code> to use this estimate in the
+computations (where applicable). Only the S-X2 statistic is currently supported for
+mixture IRT models.</p>
+    </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Bock, R. D. (1972). Estimating item parameters and latent ability when responses are scored

@@ -1,7 +1,11 @@
-# Description of LSAT6 data
+# LSAT6: Law School Admissions Test, section 6
 
-Data from Thissen (1982); contains 5 dichotomously scored items obtained
-from the Law School Admissions Test, section 6.
+Responses to five items, scored as correct or incorrect, from section 6
+of the Law School Admissions Test. Obtained from Thissen (1982). The
+data are stored as a table of response patterns and their frequencies;
+use
+[`expand.table`](https://philchalmers.github.io/mirt/reference/expand.table.md)
+to obtain one row per person.
 
 ## References
 

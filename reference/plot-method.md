@@ -1,7 +1,10 @@
-# Plot various test-implied functions from models
+# Plot test-level functions of a fitted model
 
-Plot various test implied response functions from models estimated in
-the mirt package.
+Draws plots that show how the whole test behaves across the latent
+trait, such as the expected total score, the test information, standard
+errors, and reliability, as well as the response curves of all items at
+once. To examine a single item in more detail see
+[`itemplot`](https://philchalmers.github.io/mirt/reference/itemplot.md).
 
 ## Usage
 
@@ -101,41 +104,41 @@ plot(
   class or number of latent dimensions; see the Details section for
   which types are available for each class. Can be
 
+  `'score'`
+
+  :   expected total score
+
   `'info'`
 
   :   test information function
 
-  `'rxx'`
-
-  :   for the reliability function
-
-  `'infocontour'`
-
-  :   for the test information contours
-
   `'SE'`
 
-  :   for the test standard error function
-
-  `'infotrace'`
-
-  :   item information traceline plots
+  :   test standard error function
 
   `'infoSE'`
 
   :   a combined test information and standard error plot
 
+  `'rxx'`
+
+  :   reliability function
+
   `'trace'`
 
-  :   item probability traceline plots
+  :   probability of each response category, for each item
 
   `'itemscore'`
 
-  :   item scoring traceline plots
+  :   expected score for each item
 
-  `'score'`
+  `'infotrace'`
 
-  :   expected total score surface
+  :   information function for each item
+
+  `'infocontour'`
+
+  :   test information contour plot
 
   `'scorecontour'`
 
@@ -156,8 +159,8 @@ plot(
 
   `'EAPsum'`
 
-  :   compares sum-scores to the expected values based on the EAP for
-      sum-scores method (see
+  :   compares the observed total scores to their expected values, based
+      on the EAP for sum-scores method (see
       [`fscores`](https://philchalmers.github.io/mirt/reference/fscores.md))
 
   `'RE'`
@@ -218,21 +221,21 @@ plot(
 
 - npts:
 
-  number of quadrature points to be used for plotting features. Larger
-  values make plots look smoother
+  number of points used to draw the plot. Larger values make plots look
+  smoother
 
 - drop2:
 
-  logical; where appropriate, for dichotomous response items drop the
-  lowest category and provide information pertaining only to the second
-  response option?
+  logical; for dichotomous items, only plot the curve for the second
+  (e.g., correct) response category? The curve for the first category is
+  redundant as the two sum to 1
 
 - degrees:
 
-  numeric value ranging from 0 to 90 used in `plot` to compute angle for
-  information-based plots with respect to the first dimension. If a
-  vector is used then a bubble plot is created with the summed
-  information across the angles specified (e.g.,
+  numeric value ranging from 0 to 90 indicating the direction, relative
+  to the first dimension, in which the information is computed for
+  multidimensional models. If a vector is used then a bubble plot is
+  created with the summed information across the angles specified (e.g.,
   `degrees = seq(0, 90, by=10)`)
 
 - rot:
@@ -255,10 +258,9 @@ plot(
 
 - MI:
 
-  a single number indicating how many imputations to draw to form
-  bootstrapped confidence intervals for the selected test statistic. If
-  greater than 0 a plot will be drawn with a shaded region for the
-  interval
+  number of plausible parameter sets to draw when adding confidence
+  intervals to the plot. If greater than 0 the interval is drawn as a
+  shaded region. Requires that the model was fitted with `SE = TRUE`
 
 - CI:
 

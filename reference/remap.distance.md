@@ -1,13 +1,13 @@
-# Remap item categories to have integer distances of 1
+# Remove gaps between response categories
 
-The mirt package's estimation setup requires that all item responses
-have spaces equal to 1 (e.g., a Likert scale scored from 1 through 5).
-In the event that categories are missing the categories must be
-re-coded. This function is automatically called by the package
-estimation functions (e.g.,
-[`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md)),
-however for convince this function has been extracted for users to
-better understand the remapping consequences.
+The functions in this package require that the response categories of
+each item are consecutive integers (e.g., 1 through 5). If a category
+was never selected then there will be a gap, and the categories above it
+must be shifted down (e.g., 1, 2, 4 becomes 1, 2, 3). The estimation
+functions (e.g.,
+[`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md)) do this
+automatically. This function performs the same step on its own, so that
+you can see how the data are affected.
 
 ## Usage
 
@@ -23,8 +23,7 @@ remap.distance(data, message = TRUE)
 
 - message:
 
-  logical; print message information pertaining to which items were
-  remapped?
+  logical; print a message indicating which items were remapped?
 
 ## References
 

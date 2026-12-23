@@ -1,10 +1,11 @@
 # Compute model residuals
 
-Return model implied residuals for linear dependencies between items or
-at the person level. If the latent trait density was approximated (e.g.,
-Davidian curves, Empirical histograms, etc) then passing
-`use_dentype_estimate = TRUE` will use the internally saved quadrature
-and density components (where applicable).
+Locates where a fitted model does not describe the data well. By
+default, this examines whether any pairs of items are more strongly
+related to each other than the model predicts (local dependence), which
+may indicate, for example, that items have similar content or that
+another factor is needed. Residuals for each response pattern are also
+available.
 
 ## Usage
 
@@ -53,15 +54,19 @@ residuals(
 
 - type:
 
-  type of residuals to be displayed. Can be either `'LD'` or `'LDG2'`
+  type of residuals to be displayed. The following describe the
+  dependence between each pair of items: `'LD'` (default) or `'LDG2'`
   for a local dependence matrix based on the X2 or G2 statistics (Chen &
-  Thissen, 1997), `'Q3'` for the statistic proposed by Yen (1984),
-  `'JSI'` for the jack-knife statistic proposed Edwards et al. (2018),
-  `'exp'` for the expected values for the frequencies of every response
-  pattern, and `'expfull'` for the expected values for every
-  theoretically observable response pattern. For the 'LD' and 'LDG2'
-  types, the upper diagonal elements represent the standardized
-  residuals in the form of signed Cramers V coefficients
+  Thissen, 1997), `'Q3'` for the correlation between the residuals (Yen,
+  1984), and `'JSI'` for the jack-knife slope index (Edwards et al.,
+  2018). For the 'LD' and 'LDG2' types, the upper diagonal elements
+  represent the standardized residuals in the form of signed Cramers V
+  coefficients.
+
+  The remaining types compare the observed and expected frequencies of
+  the response patterns: `'exp'` for every observed response pattern,
+  and `'expfull'` for every response pattern that is theoretically
+  possible
 
 - p.adjust:
 
@@ -96,7 +101,7 @@ residuals(
 
 - printvalue:
 
-  a numeric value to be specified when using the `res='exp'` option.
+  a numeric value to be specified when using the `type = 'exp'` option.
   Only prints patterns that have standardized residuals greater than
   `abs(printvalue)`. The default (NULL) prints all response patterns
 
@@ -111,19 +116,17 @@ residuals(
 
 - Theta:
 
-  a matrix of factor scores used for statistics that require empirical
+  a matrix of factor scores used for statistics that require trait
   estimates (i.e., Q3). If supplied, arguments typically passed to
   [`fscores()`](https://philchalmers.github.io/mirt/reference/fscores.md)
   will be ignored and these values will be used instead
 
 - suppress:
 
-  a numeric value indicating which parameter local dependency
-  combinations to flag as being too high (for LD, LDG2, and Q3 the
-  standardize correlations are used; for JSI, the z-ratios are used).
-  Absolute values for the standardized estimates greater than this value
-  will be returned, while all values less than this value will be set to
-  missing
+  a numeric value used to highlight the pairs of items with the largest
+  residuals. Values that are smaller than this (in absolute value) will
+  be set to missing. The standardized values are used for LD, LDG2, and
+  Q3, and the z-ratios for JSI
 
 - theta_lim:
 
@@ -136,8 +139,9 @@ residuals(
 
 - fold:
 
-  logical; apply the sum 'folding' described by Edwards et al. (2018)
-  for the JSI statistic?
+  logical; apply the 'folding' described by Edwards et al. (2018) for
+  the JSI statistic, so that a single value is given for each pair of
+  items?
 
 - upper:
 
@@ -149,6 +153,13 @@ residuals(
   list of technical arguments when models are re-estimated (see
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) for
   details)
+
+## Details
+
+If the shape of the latent trait distribution was estimated (e.g., using
+Davidian curves or empirical histograms), pass
+`use_dentype_estimate = TRUE` to use this estimate in the computations
+(where applicable).
 
 ## References
 

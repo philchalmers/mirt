@@ -1,7 +1,7 @@
-# Print generic for customized list console output
+# Print list output from mirt
 
-Provides a nicer output for most printed `list` objects defined by
-functions in `mirt`.
+Prints the `list` objects returned by functions in `mirt` with tidier,
+rounded output.
 
 ## Usage
 

@@ -1,7 +1,8 @@
-# Compute latent regression fixed effect expected values
+# Predicted latent trait values from latent regression models
 
-Create expected values for fixed effects parameters in latent regression
-models.
+For models that predict the latent traits from person-level covariates
+(latent regression), returns the latent trait values that are expected
+for each person given their covariates.
 
 ## Usage
 

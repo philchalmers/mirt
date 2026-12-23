@@ -1,9 +1,10 @@
-# Create a user defined group-level object with correct generic functions
+# Create a user-defined latent trait distribution
 
-Initializes the proper S4 class and methods necessary for mirt functions
-to use in estimation for defining customized group-level functions. To
-use the defined objects pass to the `mirt(..., customGroup = OBJECT)`
-command, and ensure that the class parameters are properly labelled.
+Defines a custom distribution for the latent traits, for use when the
+distributions built into
+[`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) are not
+suitable. The object returned can be passed to the estimation functions
+with `mirt(..., customGroup = OBJECT)`.
 
 ## Usage
 
@@ -36,11 +37,10 @@ createGroup(
 
 - den:
 
-  the probability density function given the Theta/ability values. First
-  input contains a vector of all the defined parameters and the second
-  input must be a matrix called `Theta`. Function also must return a
-  `numeric` vector object corresponding to the associated densities for
-  each row in the `Theta` input
+  the probability density function of the latent traits. The first input
+  is a vector of all the defined parameters, and the second input must
+  be a matrix called `Theta`. The function must return a `numeric`
+  vector containing the density for each row in the `Theta` input
 
 - nfact:
 
@@ -49,27 +49,28 @@ createGroup(
 
 - standardize:
 
-  logical; use standardization of the quadrature table method proposed
-  by Woods and Thissen (2006)? If TRUE, the logical elements named
-  `'MEAN_1'` and `'COV_11'` can be included in the parameter vector, and
-  when these values are set to FALSE in the `est` input the E-table will
-  be standardized to these fixed values (e.g.,
-  `par <- c(a1=1, d=0, MEAN_1=0, COV_11=1)` with
+  logical; standardize the latent trait distribution during estimation
+  using the method proposed by Woods and Thissen (2006)? If TRUE, the
+  logical elements named `'MEAN_1'` and `'COV_11'` can be included in
+  the parameter vector, and when these values are set to FALSE in the
+  `est` input the E-table will be standardized to these fixed values
+  (e.g., `par <- c(a1=1, d=0, MEAN_1=0, COV_11=1)` with
   `est <- c(TRUE, TRUE, FALSE, FALSE)` will standardize the E-table to
   have a 0 mean and unit variance)
 
 - gr:
 
-  gradient function (vector of first derivatives) of the log-likelihood
-  used in estimation. The function must be of the form `gr(x, Theta)`,
-  where `x` is the object defined by `createGroup()` and `Theta` is a
-  matrix of latent trait parameters
+  an optional function returning the gradient (vector of first
+  derivatives) of the log-likelihood. The function must be of the form
+  `gr(x, Theta)`, where `x` is the object defined by `createGroup()` and
+  `Theta` is a matrix of latent trait parameters. If not specified a
+  numeric approximation will be used
 
 - hss:
 
-  Hessian function (matrix of second derivatives) of the log-likelihood
-  used in estimation. If not specified a numeric approximation will be
-  used. The input is identical to the `gr` argument
+  an optional function returning the Hessian (matrix of second
+  derivatives) of the log-likelihood. The input is identical to the `gr`
+  argument. If not specified a numeric approximation will be used
 
 - gen:
 
@@ -86,13 +87,13 @@ createGroup(
 
 - ubound:
 
-  optional vector indicating the lower bounds of the parameters. If not
+  optional vector indicating the upper bounds of the parameters. If not
   specified then the bounds will be set to Inf
 
 - derivType:
 
-  if the `gr` or `hss` terms are not specified this type will be used to
-  obtain them numerically. Default is 'Richardson'
+  the type of numerical derivative to use when `gr` or `hss` are not
+  specified. Default is 'Richardson'
 
 ## References
 

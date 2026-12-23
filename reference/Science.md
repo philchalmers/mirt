@@ -1,8 +1,10 @@
-# Description of Science data
+# Science: attitudes toward science and technology
 
-A 4-item data set borrowed from `ltm` package in R, first example of the
-`grm()` function. See more complete documentation therein, as well as
-Karlheinz and Melich (1992).
+Responses from 392 people to four items measuring attitudes toward
+science and technology, each with four ordered categories. The data were
+borrowed from the `ltm` package (see the first example of its `grm()`
+function), where more complete documentation can be found, and originate
+from Karlheinz and Melich (1992).
 
 ## References
 

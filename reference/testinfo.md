@@ -1,6 +1,9 @@
-# Function to calculate test information
+# Test information
 
-Given an estimated model compute the test information.
+Computes how much information a test, or a selection of its items,
+provides at different latent trait values. Higher information means that
+people at that trait level are measured more precisely; the associated
+standard error is `1/sqrt(information)`.
 
 ## Usage
 
@@ -20,7 +23,7 @@ testinfo(
 - x:
 
   an object of class 'SingleGroupClass', or an object of class
-  'MultipleGroupClass' if a suitable `group` input were supplied
+  'MultipleGroupClass' if a suitable `group` input is supplied
 
 - Theta:
 
@@ -28,23 +31,24 @@ testinfo(
 
 - degrees:
 
-  a vector of angles in degrees that are between 0 and 90. Only
-  applicable when the input object is multidimensional
+  a vector of angles in degrees that are between 0 and 90, indicating
+  the direction in the latent trait space in which the information is
+  computed. Only applicable when the input object is multidimensional
 
 - group:
 
-  group argument to pass to
-  [`extract.group`](https://philchalmers.github.io/mirt/reference/extract.group.md)
-  function. Required when the input object is a multiple-group model
+  the group to use, passed to
+  [`extract.group`](https://philchalmers.github.io/mirt/reference/extract.group.md).
+  Required when the input object is a multiple-group model
 
 - individual:
 
-  logical; return a data.frame of information traceline for each item?
+  logical; return a data.frame with the information for each item?
 
 - which.items:
 
-  an integer vector indicating which items to include in the expected
-  information function. Default uses all possible items
+  an integer vector indicating which items to include. Default uses all
+  possible items
 
 ## References
 

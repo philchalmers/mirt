@@ -1,21 +1,52 @@
-# Full information maximum likelihood estimation of IRT models.
+# Multidimensional item response theory in R
 
-Full information maximum likelihood estimation of multidimensional IRT
-models
+Multidimensional item response theory in R
 
 ## Details
 
-Analysis of dichotomous and polytomous response data using
-unidimensional and multidimensional latent trait models under the Item
-Response Theory (IRT) paradigm. Exploratory and confirmatory models can
-be estimated with quadrature (EM) or stochastic (MHRM) methods.
-Confirmatory bi-factor and two-tier analyses are available for modeling
-item testlets. Multiple group analysis and mixed effects designs also
-are available for detecting differential item and test functioning as
-well as modeling item and person covariates. Finally, latent class
-models such as the DINA, DINO, multidimensional latent class, mixture
-and zero-inflated IRT models, and several other discrete variable models
-are supported.
+Fits, evaluates, and applies item response theory (IRT) models to
+dichotomous, polytomous, and other types of item response data, using
+one or more latent traits. The main functions are:
+
+- [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md):
+
+  exploratory and confirmatory IRT models for a single group
+
+- [`bfactor`](https://philchalmers.github.io/mirt/reference/bfactor.md):
+
+  bifactor and two-tier models (e.g., for testlets)
+
+- [`multipleGroup`](https://philchalmers.github.io/mirt/reference/multipleGroup.md):
+
+  multiple-group and mixture models, including the study of differential
+  item functioning (see also
+  [`DIF`](https://philchalmers.github.io/mirt/reference/DIF.md) and
+  [`DRF`](https://philchalmers.github.io/mirt/reference/DRF.md))
+
+- [`mixedmirt`](https://philchalmers.github.io/mirt/reference/mixedmirt.md):
+
+  models with person and item covariates, and random effects
+
+- [`mdirt`](https://philchalmers.github.io/mirt/reference/mdirt.md):
+
+  latent class, DINA, DINO, and other models with discrete latent
+  variables
+
+After fitting a model, common next steps are to inspect the parameters
+([`coef-method`](https://philchalmers.github.io/mirt/reference/coef-method.md)
+and
+[`summary-method`](https://philchalmers.github.io/mirt/reference/summary-method.md)),
+evaluate the fit
+([`M2`](https://philchalmers.github.io/mirt/reference/M2.md),
+[`itemfit`](https://philchalmers.github.io/mirt/reference/itemfit.md),
+and
+[`personfit`](https://philchalmers.github.io/mirt/reference/personfit.md)),
+plot the results
+([`plot-method`](https://philchalmers.github.io/mirt/reference/plot-method.md)
+and
+[`itemplot`](https://philchalmers.github.io/mirt/reference/itemplot.md)),
+and estimate scores for each person
+([`fscores`](https://philchalmers.github.io/mirt/reference/fscores.md)).
 
 Users interested in the most recent version of this package can visit
 <https://github.com/philchalmers/mirt> and follow the instructions for

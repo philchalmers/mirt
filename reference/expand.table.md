@@ -1,9 +1,9 @@
-# Expand summary table of patterns and frequencies
+# Expand a table of response patterns to a full dataset
 
-The `expand.table` function expands a summary table of unique response
-patterns to a full sized data-set. By default the response frequencies
-are assumed to be on rightmost column of the input data, though this can
-be modified.
+Converts a summary table, where each unique response pattern is listed
+once with the number of times it was observed, into a full dataset with
+one row per person. By default the frequencies are assumed to be in the
+rightmost column, though this can be modified.
 
 ## Usage
 
@@ -16,27 +16,25 @@ expand.table(tabdata, freq = colnames(tabdata)[ncol(tabdata)], sample = FALSE)
 - tabdata:
 
   An object of class `data.frame` or `matrix` with the unique response
-  patterns and the number of frequencies in the rightmost column (though
-  see `freq` for details on how to omit this column)
+  patterns and their frequencies in the rightmost column (though see
+  `freq` for details on how to omit this column)
 
 - freq:
 
-  either a character vector specifying the column in `tabdata` to be
-  used as the frequency count indicator for each response pattern
-  (defaults to the right-most column) or a integer vector of length
-  `nrow(tabdata)` specifying the frequency counts. When using the latter
-  approach the `tabdata` input should not include any information
-  regarding the counts, and instead should only include the unique
-  response patterns themselves
+  either a character string giving the name of the column in `tabdata`
+  that contains the frequencies (defaults to the rightmost column), or
+  an integer vector of length `nrow(tabdata)` containing the frequencies
+  themselves. For the latter, `tabdata` should only include the unique
+  response patterns
 
 - sample:
 
-  logical; randomly switch the rows in the expanded table? This does not
-  change the expanded data, only the row locations
+  logical; randomly reorder the rows in the expanded table? This only
+  changes the order of the rows, not their content
 
 ## Value
 
-Returns a numeric matrix with all the response patterns.
+a numeric matrix with one row per person
 
 ## References
 

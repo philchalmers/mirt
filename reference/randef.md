@@ -1,8 +1,10 @@
-# Compute posterior estimates of random effect
+# Estimate random effects from mixed-effects models
 
-Stochastically compute random effects for `MixedClass` objects with
-Metropolis-Hastings samplers and averaging over the draws to obtain
-expected a posteriori predictions. Returns a list of the estimated
+Estimates the value of each random effect (e.g., the effect of each
+school or classroom) from a model fitted with
+[`mixedmirt`](https://philchalmers.github.io/mirt/reference/mixedmirt.md).
+The estimates are obtained by drawing many plausible values for each
+effect and averaging over these draws. Returns a list of the estimated
 effects.
 
 ## Usage
@@ -25,11 +27,12 @@ randef(x, ndraws = 1000, thin = 10, return.draws = FALSE)
 
 - thin:
 
-  amount of thinning to apply. Default is to use every 10th draw
+  keep only every `thin`-th draw, as neighbouring draws are often
+  similar. Default is to use every 10th draw
 
 - return.draws:
 
-  logical; return a list containing the thinned draws of the posterior?
+  logical; return a list containing the individual (thinned) draws?
 
 ## References
 

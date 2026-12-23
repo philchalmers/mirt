@@ -1,6 +1,7 @@
-# Print the model objects
+# Print a fitted model
 
-Print model object summaries to the console.
+Prints a short summary of a fitted model to the console, including how
+it was estimated, whether it converged, and its overall fit statistics.
 
 ## Usage
 

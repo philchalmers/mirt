@@ -1,11 +1,11 @@
-# Multidimensional discrete item response theory
+# Fit latent class and other discrete latent variable models
 
-`mdirt` fits a variety of item response models with discrete latent
-variables. These include, but are not limited to, latent class analysis,
-multidimensional latent class models, multidimensional discrete latent
-class models, DINA/DINO models, grade of measurement models, C-RUM, and
-so on. If response models are not defined explicitly then customized
-models can defined using the
+Fits models that assume people belong to a small number of distinct
+groups (classes), or either have or do not have certain attributes,
+rather than differing along a continuous trait. These include latent
+class analysis, multidimensional latent class models, diagnostic models
+such as DINA and DINO, and grade of membership models, among others.
+Other types of response models can be defined using the
 [`createItem`](https://philchalmers.github.io/mirt/reference/createItem.md)
 function.
 
@@ -43,60 +43,50 @@ mdirt(
 
 - model:
 
-  number of mutually exclusive classes to fit, or alternatively a more
-  specific
+  number of classes to fit, or alternatively a more specific
   [`mirt.model`](https://philchalmers.github.io/mirt/reference/mirt.model.md)
-  definition (which reflects the so-called Q-matrix). Note that when
-  using a
-  [`mirt.model`](https://philchalmers.github.io/mirt/reference/mirt.model.md),
-  the order with which the syntax factors/attributes are defined are
-  associated with the columns in the `customTheta` input
+  definition indicating which attributes affect which items (also known
+  as the Q-matrix). For the latter, the factors/attributes must be
+  defined in the same order as the columns in the `customTheta` input
 
 - customTheta:
 
-  input passed to `technical = list(customTheta = ...)`, but is included
-  directly in this function for convenience. This input is most
-  interesting for discrete latent models because it allows customized
-  patterns of latent classes (i.e., defines the possible combinations of
-  the latent attribute profile). The default builds the pattern
-  `customTheta = diag(model)`, which is the typical pattern for the
-  traditional latent class analysis whereby class membership mutually
-  distinct and exhaustive. See
+  a matrix defining the latent classes, with one row per class and one
+  column per attribute. This is mainly useful for models where people
+  may have any combination of several attributes; see
   [`thetaComb`](https://philchalmers.github.io/mirt/reference/thetaComb.md)
-  for a quick method to generate a matrix with all possible combinations
+  for a quick way to generate all possible combinations. The default,
+  `customTheta = diag(model)`, defines the traditional latent class
+  model in which each person belongs to exactly one class. This is
+  equivalent to passing `technical = list(customTheta = ...)`
 
 - structure:
 
-  an R formula allowing the profile probability patterns (i.e., the
-  structural component of the model) to be fitted according to a
-  log-linear model. When `NULL`, all profile probabilities (except one)
-  will be estimated. Use of this input requires that the `customTheta`
-  input is supplied, and that the column names in this matrix match the
-  names found within this formula
+  an R formula defining a log-linear model for how common each class is
+  (i.e., the structural component of the model). When `NULL`, the
+  proportion of people in each class is estimated freely. This input
+  requires that `customTheta` is supplied, and that its column names
+  match the names found within this formula
 
 - item.Q:
 
-  a list of item-level Q-matrices indicating how the respective
-  categories should be modeled by the underlying attributes. Each matrix
-  must represent a \\K_i \times A\\ matrix, where \\K_i\\ represents the
-  number of categories for the ith item, and \\A\\ is the number of
-  attributes included in the `Theta` matrix; otherwise, a value of`NULL`
-  will default to a matrix consisting of 1's for each \\K_i \times A\\
-  element except for the first row, which contains only 0's for proper
-  identification. Incidentally, the first row of each matrix `must`
-  contain only 0's so that the first category represents the reference
-  category for identification
+  a list of item-level Q-matrices indicating which attributes affect
+  each response category. Each matrix must have the dimensions \\K_i
+  \times A\\, where \\K_i\\ is the number of categories for the ith
+  item, and \\A\\ is the number of attributes included in the `Theta`
+  matrix. If `NULL`, a matrix of 1's is used, except for the first row
+  which contains only 0's. The first row of each matrix *must* contain
+  only 0's, as the first category is the reference category
 
 - nruns:
 
-  a numeric value indicating how many times the model should be fit to
-  the data when using random starting values. If greater than 1,
-  `GenRandomPars` is set to `TRUE` by default. Using this returns a list
-  of fitted model objects, where the model with the highest
-  log-likelihood should generally be selected as the model best
-  associated with the MLE. Note that if a
+  number of times the model should be fit to the data using different
+  random starting values. Latent class models can converge to solutions
+  that are not the best available, so using several runs is recommended.
+  If greater than 1, `GenRandomPars` is set to `TRUE` by default. The
+  runs will be performed in parallel if a
   [`mirtCluster`](https://philchalmers.github.io/mirt/reference/mirtCluster.md)
-  was defined earlier then the runs will be run in parallel
+  was defined
 
 - method:
 
@@ -106,16 +96,17 @@ mdirt(
 
 - covdata:
 
-  a data.frame of data used for latent regression models
+  a data.frame of person-level covariates used to predict the latent
+  classes or attributes
 
 - formula:
 
-  an R formula (or list of formulas) indicating how the latent traits
-  can be regressed using external covariates in `covdata`. If a named
-  list of formulas is supplied (where the names correspond to the latent
+  an R formula (or list of formulas) indicating how the covariates in
+  `covdata` predict the latent classes or attributes. If a named list of
+  formulas is supplied (where the names correspond to the latent
   trait/attribute names in `model`) then specific regression effects can
-  be estimated for each factor. Supplying a single formula will estimate
-  the regression parameters for all latent variables by default
+  be estimated for each factor. Supplying a single formula will use the
+  same predictors for all latent variables
 
 - itemtype:
 
@@ -132,9 +123,8 @@ mdirt(
 
 - return_max:
 
-  logical; when `nruns > 1`, return the model that has the most optimal
-  maximum likelihood criteria? If FALSE, returns a list of all the
-  estimated objects
+  logical; when `nruns > 1`, return only the model with the highest
+  log-likelihood? If FALSE, returns a list of all the estimated objects
 
 - group:
 
@@ -169,20 +159,19 @@ mdirt(
 
 ## Details
 
-Posterior classification accuracy for each response pattern may be
-obtained via the
-[`fscores`](https://philchalmers.github.io/mirt/reference/fscores.md)
-function. The [`summary()`](https://rdrr.io/r/base/summary.html)
-function will display the category probability values given the class
-membership, which can also be displayed graphically with
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html), while
-[`coef()`](https://rdrr.io/r/stats/coef.html) displays the raw
-coefficient values (and their standard errors, if estimated). Finally,
-[`anova()`](https://rdrr.io/r/stats/anova.html) is used to compare
-nested models, while
+After fitting a model, use
+[`summary()`](https://rdrr.io/r/base/summary.html) to view the
+probability of each response within each class, and
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) to display
+these graphically. The probability that each person belongs to each
+class is obtained with
+[`fscores`](https://philchalmers.github.io/mirt/reference/fscores.md).
+Raw coefficients, and their standard errors if estimated, are available
+with [`coef()`](https://rdrr.io/r/stats/coef.html). Nested models can be
+compared with [`anova()`](https://rdrr.io/r/stats/anova.html), and
 [`M2`](https://philchalmers.github.io/mirt/reference/M2.md) and
 [`itemfit`](https://philchalmers.github.io/mirt/reference/itemfit.md)
-may be used for model fitting purposes.
+may be used to evaluate model fit.
 
 ## 'lca' model definition
 
@@ -198,20 +187,17 @@ a different grid of \\\theta\\ values will allow the estimation of
 similar models (multidimensional discrete models, grade of membership,
 etc.). See the examples below.
 
-When the `item.Q` for is utilized, the above equation can be understood
-as
+When the `item.Q` input is used, the above equation can be understood as
 
 \$\$P(x = k\|\theta_1, \theta_2, a1, a2) = \frac{exp(a1 \theta_1
 Q\_{j1} + a2 \theta_2 Q\_{j2})}{ \sum_j^K exp(a1 \theta_1 Q\_{j1} + a2
 \theta_2 Q\_{j2})}\$\$
 
-where by construction `Q` is a \\K_i \times A\\ matrix indicating
-whether the category should be modeled according to the latent class
-structure. For the standard latent class model, the Q-matrix has as many
-rows as categories, as many columns as the number of classes/attributes
-modeled, and consist of 0's in the first row and 1's elsewhere. This of
-course can be over-written by passing an alternative `item.Q` definition
-for each respective item.
+where `Q` is a \\K_i \times A\\ matrix indicating which response
+categories (rows) are affected by which classes or attributes (columns).
+For the standard latent class model, the Q-matrix consists of 0's in the
+first row and 1's elsewhere. This can be changed by passing an
+alternative `item.Q` definition for each respective item.
 
 ## References
 

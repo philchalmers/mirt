@@ -1,17 +1,11 @@
-# RMSD effect size statistic to quantify category-level DIF
+# RMSD effect size for item misfit across groups
 
-This function computes a set of RMSD "badness-of-fit" statistics when
-investing DIF across a set of grouping variables. In a first step, a
-(potentially highly constrained) multiple group model is fitted, while
-in a second step the item (and person) parameters are estimated based on
-all examines across all groups. Category level DIF is assessed based on
-how well the pseudo-table of counts match the (constrained) probability
-functions implied by the original multiple group model (while also
-weighing across the implied density function of the latent traits). If
-the RSMD fit is poor, indicating non-ignorable DIF, then the
-multiple-group model should be adjusted to better account for the large
-response bias due to using a pooled model. See Lee and von Davier (2020)
-and Buchholz and Hartig (2019) for details.
+Measures how well a multiple-group model describes the responses within
+each group. For each response category, the root mean squared deviation
+(RMSD) summarizes the distance between the response curve implied by the
+model and the curve observed in the group. Values close to 0 indicate
+good fit, while larger values suggest that the item functions
+differently in that group (i.e., DIF).
 
 ## Usage
 
@@ -23,9 +17,8 @@ RMSD_DIF(pooled_mod, flag = 0, probfun = TRUE, dentype = "norm")
 
 - pooled_mod:
 
-  a multiple-group model (used to compute the model-implied probability
-  in the goodness-of-fit test) or a single-group model for computing
-  RMSD goodness-of-fit values relative to the model-implied information
+  a multiple-group model, or a single-group model, whose fit is to be
+  evaluated
 
 - flag:
 
@@ -35,22 +28,26 @@ RMSD_DIF(pooled_mod, flag = 0, probfun = TRUE, dentype = "norm")
 
 - probfun:
 
-  logical; use probability functions to compute RMSD? If FALSE, the
-  expected score functions will be integrated instead, which may be
-  useful for collapsing across the categories in polytomous items
+  logical; compute the RMSD for the probability of each category? If
+  FALSE, the expected item scores are compared instead, which gives a
+  single value per item and may be useful for polytomous items
 
 - dentype:
 
-  density to use for the latent trait. Can be `'norm'` to use a normal
-  Gaussian density where the mean/variance are extracted from the model
-  object(default), `'snorm'` for a standard normal distribution, or
-  `'empirical'` to use the density estimate obtained via the E-table
+  density to use for the latent trait. Can be `'norm'` (default) for a
+  normal density with the mean and variance from the model object,
+  `'snorm'` for a standard normal distribution, or `'empirical'` to use
+  the density estimated from the data
 
 ## Details
 
-This function is generally designed to work with multiple-group models,
-however if a single-group model is passed this will return the RMSD
-information regarding the observed vs expected response functions.
+This is typically used with a highly constrained model, in which all
+item parameters are equal across the groups. If an item has a large RMSD
+in some of the groups then the model should be adjusted to account for
+this (e.g., by freeing the item's parameters in these groups). See Lee
+and von Davier (2020) and Buchholz and Hartig (2019) for details. A
+single-group model may also be supplied, in which case the RMSD values
+describe the general fit of each item.
 
 ## References
 

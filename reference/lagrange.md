@@ -1,12 +1,9 @@
-# Lagrange test for freeing parameters
+# Test whether fixed or constrained parameters should be freed
 
-Lagrange (i.e., score) test to test whether parameters should be freed
-from a more constrained baseline model. Not available for projective IRT
-models from
-[`pirt`](https://philchalmers.github.io/mirt/reference/pirt.md), as
-these are not fitted by maximizing the likelihood of the observed data;
-use [`wald`](https://philchalmers.github.io/mirt/reference/wald.md)
-instead.
+Performs a Lagrange multiplier (i.e., score) test, which evaluates
+whether a model would fit significantly better if one or more of its
+fixed or constrained parameters were freely estimated. An advantage of
+this test is that the less constrained model does not need to be fitted.
 
 ## Usage
 
@@ -22,12 +19,13 @@ lagrange(mod, parnum, SE.type = "Oakes", type = "Richardson", ...)
 
 - parnum:
 
-  a vector, or list of vectors, containing one or more parameter
-  locations/sets of locations to be tested. See objects returned from
+  a vector, or list of vectors, containing the numbers of the
+  parameter(s) to be tested. When a list is supplied each element is
+  tested separately. See objects returned from
   [`mod2values`](https://philchalmers.github.io/mirt/reference/mod2values.md)
-  for the locations. Parameters that are constrained to be equal are
-  released from their equality set; if every member of a set is listed
-  then the degrees of freedom are reduced by 1
+  for the parameter numbers. Parameters that are constrained to be equal
+  are released from their equality set; if every member of a set is
+  listed then the degrees of freedom are reduced by 1
 
 - SE.type:
 
@@ -37,14 +35,21 @@ lagrange(mod, parnum, SE.type = "Oakes", type = "Richardson", ...)
 
 - type:
 
-  type of numerical algorithm passed to
-  [`numerical_deriv`](https://philchalmers.github.io/mirt/reference/numerical_deriv.md)
-  to obtain the gradient terms
+  type of numerical derivative to use (see
+  [`numerical_deriv`](https://philchalmers.github.io/mirt/reference/numerical_deriv.md))
 
 - ...:
 
   additional arguments to pass to
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md)
+
+## Details
+
+Not available for projective IRT models from
+[`pirt`](https://philchalmers.github.io/mirt/reference/pirt.md), as
+these are not fitted by maximizing the likelihood of the observed data;
+use [`wald`](https://philchalmers.github.io/mirt/reference/wald.md)
+instead.
 
 ## References
 

@@ -1,16 +1,8 @@
-# Generic item summary statistics
+# Descriptive item and test statistics
 
-Function to compute generic item summary statistics that do not require
-prior fitting of IRT models. Contains information about sample sizes
-(`N`), number of observed categories (`K`), (standardized) coefficient
-alpha (and alpha if an item is removed; (`alpha_if_rm`)), mean/SD and
-frequency of total scores, reduced item-total correlations
-(`cor_if_rm`), average/sd of the correlation between items, squared
-multiple correlation (`smc`), response frequencies, and conditional
-mean/sd information given the unweighted sum scores. Summary information
-involving the total scores only included for responses with no missing
-data to ensure the metric is meaningful, however standardized statistics
-(e.g., correlations) utilize all possible response information.
+Computes classical descriptive statistics for a set of items, without
+fitting an IRT model. This is a good first step for checking the data
+and spotting unusual items before fitting a model.
 
 ## Usage
 
@@ -33,35 +25,52 @@ itemstats(
 
 - group:
 
-  optional grouping variable to condition on when computing summary
-  information
+  optional grouping variable, used to compute the statistics separately
+  for each group
 
 - ts_fun:
 
-  function to use to build the linear composite score? Recommend inputs
-  are [`rowSums`](https://rdrr.io/r/base/colSums.html) (default) and
-  [`rowMeans`](https://rdrr.io/r/base/colSums.html), and must include an
-  argument `na.rm`, though users may define their own as well
+  function used to compute the total scores. Recommended inputs are
+  [`rowSums`](https://rdrr.io/r/base/colSums.html) (default) and
+  [`rowMeans`](https://rdrr.io/r/base/colSums.html), though users may
+  define their own as well. The function must include an argument
+  `na.rm`
 
 - use_ts:
 
-  logical; include information that is conditional on a meaningful total
+  logical; include the statistics that depend on a meaningful total
   score?
 
 - itemfreq:
 
-  character vector indicting whether to include item response
+  character vector indicating whether to include item response
   `"proportions"` or `"counts"` for each item. If set to `'none'`
   (default) then this will be omitted
 
 - ts.tables:
 
-  logical; include mean/sd summary information pertaining to the
-  unweighted total score?
+  logical; include the mean and standard deviation of the total scores
+  for each response category?
 
 ## Value
 
-Returns a list containing the summary statistics
+a list containing the summary statistics
+
+## Details
+
+The output includes the sample size (`N`), number of observed categories
+(`K`), the mean and standard deviation of each item and of the total
+scores, the correlation between each item and the total score with that
+item removed (`cor_if_rm`), the average and standard deviation of the
+correlations between items, squared multiple correlations (`smc`),
+coefficient alpha (including its standardized version, and its value if
+an item were removed; `alpha_if_rm`), the response frequencies, and the
+mean and standard deviation of the total scores for the people who
+selected each category.
+
+Statistics involving the total scores only use people with no missing
+responses, so that all total scores are comparable. Other statistics
+(e.g., correlations) use all of the available responses.
 
 ## References
 

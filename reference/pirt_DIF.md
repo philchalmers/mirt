@@ -1,7 +1,10 @@
-# Simulated datasets for PIRT-DIF
+# Simulated datasets for projective IRT DIF analyses
 
-Three associated datasets for PIRT-DIF, stored as a list (more
-information to come).
+Three simulated datasets for demonstrating how to test for DIF with
+projective IRT models (see
+[`pirt`](https://philchalmers.github.io/mirt/reference/pirt.md)), stored
+as a list. Each dataset contains a `group` variable followed by the item
+responses.
 
 ## Author
 

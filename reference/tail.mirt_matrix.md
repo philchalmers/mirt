@@ -1,7 +1,7 @@
-# Tail generic for customized matrix console output
+# Show the last rows of matrix output from mirt
 
-Provides a nicer output for most printed `matrix` objects defined by
-functions in `mirt`.
+Prints the last few rows of the `matrix` objects returned by functions
+in `mirt`, with rounded output.
 
 ## Usage
 

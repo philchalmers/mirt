@@ -1,8 +1,8 @@
-# Social Life Feelings Data
+# SLF: Social Life Feelings data
 
-A 5-item data set analyzed by Bartholomew (1998). Data contains
-dichotomous responses (endorsement vs non-endorsement) from 1490 German
-respondents to five statements on perceptions of social life.
+Responses (endorsed or not endorsed) from 1490 German respondents to
+five statements about perceptions of social life, analyzed by
+Bartholomew (1998).
 
 ## References
 

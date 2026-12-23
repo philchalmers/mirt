@@ -1,14 +1,11 @@
-# Parametric smoothed regression lines for item response probability functions
+# Smoothed response curves for poorly fitting items
 
-This function uses a generalized additive model (GAM) to estimate
-response curves for items that do not seem to fit well in a given model.
-Using a stable axillary model, traceline functions for poorly fitting
-dichotomous or polytomous items can be inspected using point estimates
-(or plausible values) of the latent trait. Plots of the tracelines and
-their associated standard errors are available to help interpret the
-misfit. This function may also be useful when adding new items to an
-existing, well established set of items, especially when the parametric
-form of the items under investigation are unknown.
+Estimates the response curves of an item using a flexible smoother (a
+generalized additive model, GAM) rather than a specific IRT model. The
+resulting plots show the shape suggested by the data, along with
+confidence bands, which can help explain why an item does not fit well.
+It can also be useful when adding new items to a well established set of
+items and the appropriate type of model is not known.
 
 ## Usage
 
@@ -39,7 +36,7 @@ plot(
 
 - item:
 
-  a single poorly fitting item to be investigated. Can be a vector or
+  the responses to a single item to be investigated. Can be a vector or
   matrix
 
 - Theta:
@@ -95,6 +92,13 @@ plot(
 
   plotting argument passed to
   [`lattice`](https://rdrr.io/pkg/lattice/man/Lattice.html)
+
+## Details
+
+The latent trait estimates should come from a model that fits well,
+usually one fitted without the item under investigation. These can be
+point estimates or plausible values (see
+[`fscores`](https://philchalmers.github.io/mirt/reference/fscores.md)).
 
 ## References
 

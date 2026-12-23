@@ -1,11 +1,12 @@
-# Compare nested models with likelihood-based statistics
+# Compare the fit of models
 
-Compare nested models using likelihood ratio test (X2), Akaike
-Information Criterion (AIC), Bayesian Information Criterion (BIC),
-Sample-Size Adjusted BIC (SABIC), and Hannan-Quinn (HQ) Criterion. When
-given a sequence of objects, `anova` tests the models against one
-another in the order specified. Note that the `object` inputs should be
-ordered in terms of most constrained model to least constrained.
+Compares two or more fitted models. For nested models, a likelihood
+ratio test (X2) indicates whether the more complex model fits
+significantly better. Information criteria (AIC, SABIC, HQ, and BIC) are
+also reported, where lower values indicate a better balance between fit
+and complexity. The models should be fitted to the same data, and be
+given in order from the most constrained to the least constrained. If a
+single model is supplied then only its fit information is returned.
 
 ## Usage
 
@@ -41,13 +42,15 @@ anova(
 
 - bounded:
 
-  logical; are the two models comparing a bounded parameter (e.g.,
-  comparing a single 2PL and 3PL model with 1 df)? If `TRUE` then a
-  50:50 mix of chi-squared distributions is used to obtain the p-value
+  logical; does the simpler model fix a parameter at its lowest or
+  highest possible value (e.g., comparing a single 2PL and 3PL model
+  with 1 df)? If `TRUE` then a mixture of chi-squared distributions is
+  used to obtain a more accurate p-value
 
 - mix:
 
-  proportion of chi-squared mixtures. Default is 0.5
+  proportion used in the chi-squared mixture when `bounded = TRUE`.
+  Default is 0.5
 
 - frame:
 

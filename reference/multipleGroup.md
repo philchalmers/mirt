@@ -1,15 +1,12 @@
-# Multiple Group Estimation
+# Fit multiple-group and mixture models
 
-`multipleGroup` performs a full-information maximum-likelihood multiple
-group analysis for any combination of dichotomous and polytomous data
-under the item response theory paradigm using either Cai's (2010)
-Metropolis-Hastings Robbins-Monro (MHRM) algorithm or with an EM
-algorithm approach. This function may be used for detecting differential
-item functioning (DIF), thought the
-[`DIF`](https://philchalmers.github.io/mirt/reference/DIF.md) function
-may provide a more convenient approach. If the grouping variable is not
-specified then the `dentype` input can be modified to fit mixture models
-to estimate any latent group components.
+Fits an IRT model to two or more groups of people at the same time. This
+makes it possible to compare the groups on the latent trait(s), and to
+study whether the items function in the same way in each group
+(differential item functioning, DIF; see
+[`DIF`](https://philchalmers.github.io/mirt/reference/DIF.md) and
+[`DRF`](https://philchalmers.github.io/mirt/reference/DRF.md) for
+convenient follow-up functions).
 
 ## Usage
 
@@ -43,58 +40,58 @@ multipleGroup(
 
   string to be passed to, or a model object returned from,
   [`mirt.model`](https://philchalmers.github.io/mirt/reference/mirt.model.md)
-  declaring how the global model is to be estimated (useful to apply
-  constraints here)
+  declaring how the model is to be estimated in all groups (useful to
+  apply constraints here)
 
 - group:
 
   a `character` or `factor` vector indicating group membership. If a
   `character` vector is supplied this will be automatically transformed
-  into a [`factor`](https://rdrr.io/r/base/factor.html) variable. As
-  well, the first level of the (factorized) grouping variable will be
-  treated as the "reference" group
+  into a [`factor`](https://rdrr.io/r/base/factor.html) variable. The
+  first level of the (factorized) grouping variable will be treated as
+  the "reference" group
 
 - itemtype:
 
-  can be same type of input as is documented in
+  same as in
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md),
-  however may also be a `ngroups` by `nitems` matrix specifying the type
-  of IRT models for each group, respectively. Rows of this input
-  correspond to the levels of the `group` input. For mixture models the
-  rows correspond to the respective mixture grouping variables to be
-  constructed, and the IRT models should be within these mixtures
+  however may also be a matrix with one row per group and one column per
+  item to use different types of items in each group. Rows of this input
+  correspond to the levels of the `group` input or, for mixture models,
+  to the latent classes
 
 - invariance:
 
-  a character vector containing the following possible options:
+  a character vector indicating what should be equal, or free to vary,
+  across the groups. Possible options are:
 
   `'free_mean'` or `'free_means'`
 
-  :   freely estimate all latent means in all focal groups (reference
-      group constrained to a vector of 0's). To estimate all means use
+  :   freely estimate the latent means in all focal groups (reference
+      group means are fixed to 0). To estimate all means use
       `'free_all_means'`
 
   `'free_var'` or `'free_vars'`
 
-  :   freely estimate all latent variances in focal groups (reference
-      group variances all constrained to 1). To estimate all variances
-      use either To estimate all variances use `'free_all_vars'`
+  :   freely estimate the latent variances in all focal groups
+      (reference group variances are fixed to 1). To estimate all
+      variances use `'free_all_vars'`
 
   `'slopes'`
 
-  :   to constrain all the slopes to be equal across all groups
+  :   constrain all the slopes to be equal across all groups
 
   `'intercepts'`
 
-  :   to constrain all the intercepts to be equal across all groups,
-      note for nominal models this also includes the category specific
-      slope parameters
+  :   constrain all the intercepts to be equal across all groups. For
+      nominal models this also includes the category specific slope
+      parameters
 
-  Additionally, specifying specific item name bundles (from
-  `colnames(data)`) will constrain all freely estimated parameters in
-  each item to be equal across groups. This is useful for selecting
-  'anchor' items for vertical and horizontal scaling, and for detecting
-  differential item functioning (DIF) across groups
+  Item names (from `colnames(data)`) may also be included, which
+  constrains all the estimated parameters in these items to be equal
+  across groups. This is useful for selecting 'anchor' items, such as
+  when linking different test forms or detecting differential item
+  functioning (DIF)
 
 - method:
 
@@ -110,16 +107,15 @@ multipleGroup(
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md), as
   well as
 
-  - `'mixture-#'` estimates mixtures of Gaussian distributions, where
-    the `#` placeholder represents the number of potential grouping
-    variables (e.g., `'mixture-3'` will estimate 3 underlying classes).
-    Each class is assigned the group name `MIXTURE_#`, where `#` is the
-    class number.
+  - `'mixture-#'` estimates a mixture model, where the `#` is replaced
+    by the number of latent classes (e.g., `'mixture-3'` will estimate 3
+    classes). Each class has a normal latent trait distribution and is
+    assigned the group name `MIXTURE_#`, where `#` is the class number.
 
-    Note that internally the mixture coefficients are stored as log
-    values where the first mixture group coefficient is fixed at 0.
-    Additionally, it is recommended to use the `nruns` argument as
-    mixture IRT models are known to contain local maximums
+    The class proportions are stored internally as log values, where the
+    first is fixed at 0. As mixture models often converge to solutions
+    that are not the best available, it is recommended to use the
+    `nruns` argument
 
 - itemdesign:
 
@@ -133,22 +129,17 @@ multipleGroup(
 
 - nruns:
 
-  a numeric value indicating how many times the model should be fit to
-  the data when using random starting values, which is particularly
-  useful when evaluating mixture IRT Models. If greater than 1,
-  `GenRandomPars` is set to `TRUE` by default. Using this returns a list
-  of fitted model objects, where the model with the highest
-  log-likelihood should generally be selected as the model best
-  associated with the MLE (this is done automatically if
-  `return_max = TRUE`). Note that if a
+  number of times the model should be fit to the data using different
+  random starting values, which is particularly useful for mixture
+  models. If greater than 1, `GenRandomPars` is set to `TRUE` by
+  default. The runs will be performed in parallel if a
   [`mirtCluster`](https://philchalmers.github.io/mirt/reference/mirtCluster.md)
-  was defined earlier then the runs will be run in parallel
+  was defined
 
 - return_max:
 
-  logical; when `nruns > 1`, return the model that has the most optimal
-  maximum likelihood criteria? If FALSE, returns a list of all the
-  estimated objects
+  logical; when `nruns > 1`, return only the model with the highest
+  log-likelihood? If FALSE, returns a list of all the estimated objects
 
 - GenRandomPars:
 
@@ -168,20 +159,31 @@ multipleGroup(
 
 ## Value
 
-function returns an object of class `MultipleGroupClass`
-([MultipleGroupClass-class](https://philchalmers.github.io/mirt/reference/MultipleGroupClass-class.md)).
+an object of class `MultipleGroupClass`
+([MultipleGroupClass-class](https://philchalmers.github.io/mirt/reference/MultipleGroupClass-class.md)),
+or `MixtureClass`
+([MixtureClass-class](https://philchalmers.github.io/mirt/reference/MixtureClass-class.md))
+for mixture models
 
 ## Details
 
-By default the estimation in `multipleGroup` assumes that the models are
-maximally independent, and therefore could initially be performed by
-sub-setting the data and running identical models with `mirt` and
-aggregating the results (e.g., log-likelihood). However, constrains may
-be automatically imposed across groups by invoking various `invariance`
-keywords. Users may also supply a list of parameter equality constraints
-to by `constrain` argument, of define equality constraints using the
+By default the groups have nothing in common, so the results are the
+same as fitting a separate model to each group with
+[`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md). To link
+the groups, constrain some or all of the item parameters to be equal
+across groups. The easiest way is with the `invariance` input, though
+the
 [`mirt.model`](https://philchalmers.github.io/mirt/reference/mirt.model.md)
-syntax (recommended).
+syntax (`CONSTRAINB`) and the `constrain` input may also be used. Once
+the groups share common items, the latent means and variances can be
+estimated in all but the first (reference) group. For instance,
+`invariance = c('slopes', 'intercepts', 'free_means', 'free_var')`
+assumes that all items function the same way, while allowing the groups
+to differ on the latent trait.
+
+If the groups are not known in advance they can be estimated from the
+data instead, which is called a mixture model. To do so, omit `group`
+and use `dentype = 'mixture-#'`.
 
 ## References
 
@@ -317,7 +319,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group,
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.220  0.035  0.049  0.120  0.000  0.001 
+#>  0.261  0.059  0.063  0.117  0.000  0.001 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the
 #  M-step's, though occasionally less stable
@@ -325,7 +327,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group, optimizer = 'NR',
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.141  0.030  0.050  0.047  0.000  0.001 
+#>  0.184  0.043  0.069  0.054  0.000  0.000 
 
 summary(mod_scalar2)
 #> 

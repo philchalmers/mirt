@@ -1,20 +1,12 @@
-# Compute factor score estimates (a.k.a, ability estimates, latent trait estimates, etc)
+# Estimate latent trait scores (factor scores, ability estimates)
 
-Computes MAP, EAP, ML (Embretson & Reise, 2000), EAP for sum-scores
-(Thissen et al., 1995), or WLE (Warm, 1989) factor scores with a
-multivariate normal prior distribution using equally spaced quadrature.
-EAP scores for models with more than three factors are generally not
-recommended since the integration grid becomes very large, resulting in
-slower estimation and less precision if the `quadpts` are too low.
-Therefore, MAP scores should be used instead of EAP scores for higher
-dimensional models. Multiple imputation variants are possible for each
-estimator if a parameter information matrix was computed, which are
-useful if the sample size/number of items were small. As well, if the
-model contained latent regression predictors this information will be
-used in computing MAP and EAP estimates (for these models,
-`full.scores=TRUE` will always be used). Finally, plausible value
-imputation is also available, and will also account for latent
-regression predictor effects.
+Estimates each person's position on the latent trait(s), based on their
+responses and a fitted model. By default, one row of estimates per
+person is returned; standard errors can be added with
+`full.scores.SE = TRUE`, and `full.scores = FALSE` returns a summary
+table with one row per unique response pattern instead. New response
+patterns that were not part of the original data can be scored with
+`response.pattern`.
 
 ## Usage
 
@@ -66,51 +58,54 @@ fscores(
 
 - method:
 
-  type of factor score estimation method. Can be:
+  how the scores are estimated. Can be:
 
-  - `"EAP"` for the expected a-posteriori (default). For models fit
-    using
+  - `"EAP"` for the expected a-posteriori (default), which is the
+    average of the trait values that are plausible given the responses.
+    For models fit using
     [`mdirt`](https://philchalmers.github.io/mirt/reference/mdirt.md)
     this will return the posterior classification probabilities
 
-  - `"EAP_general"` for the expected a-posteriori estimates using
-    dimension reduction to obtain estimates of the general factor(s)
-    only (Gibbons, et al., 2007). This is generally more accurate than
-    the `'EAP'` approach as the dimensions to integrate are reduced to
-    the number of general factors plus one, and therefore higher number
-    of quadrature nodes can be used (see `quadpts` for the defaults. For
-    a bifactor model, for example, this method requires exactly 2
-    dimensions). Model must have been fit using
-    [`bfactor`](https://philchalmers.github.io/mirt/reference/bfactor.md)
+  - `"MAP"` for the maximum a-posteriori (i.e, Bayes modal), which is
+    the single most plausible trait value given the responses
 
-  - `"MAP"` for the maximum a-posteriori (i.e, Bayes modal)
-
-  - `"ML"` for maximum likelihood. Response patterns with no finite ML
-    estimate (e.g., all lowest or all highest categories, after
+  - `"ML"` for maximum likelihood, which only uses the responses and no
+    information about the population. Response patterns with no finite
+    ML estimate (e.g., all lowest or all highest categories, after
     accounting for negative slopes) return `-Inf` or `Inf` with `NA`
     standard errors
 
-  - `"WLE"` or `"WML"` for weighted maximum-likelihood estimation
+  - `"WLE"` or `"WML"` for weighted maximum-likelihood estimation (Warm,
+    1989), which is similar to ML but less biased
 
-  - `"EAPsum"` and `"EAPsum_2.0"` for the expected a-posteriori for each
-    sum score (the latter is relevant for bifactor models)
+  - `"EAPsum"` for EAP estimates based only on the total (sum) score
+    (Thissen et al., 1995), so that everyone with the same total score
+    receives the same estimate. `"EAPsum_2.0"` is the equivalent for
+    bifactor models
 
-  - `"plausible"` for a single plausible value imputation for each case.
-    This is equivalent to setting `plausible.draws = 1`
+  - `"EAP_general"` for EAP estimates of the general factor(s) only, for
+    models that were fitted using
+    [`bfactor`](https://philchalmers.github.io/mirt/reference/bfactor.md)
+    (Gibbons, et al., 2007). This is generally more accurate than
+    `'EAP'` for these models because fewer dimensions are required in
+    the computations (e.g., only 2 for a bifactor model), and therefore
+    more quadrature nodes can be used (see `quadpts` for the defaults)
 
-  - `"classify"` for the posteriori classification probabilities (only
-    applicable when the input model was of class `MixtureClass`)
+  - `"plausible"` for a single plausible value for each case. This is
+    equivalent to setting `plausible.draws = 1`
+
+  - `"classify"` for the probability of belonging to each latent class
+    (only applicable when the input model was of class `MixtureClass`)
 
 - full.scores:
 
-  if `FALSE` then a summary table with factor scores for each unique
-  pattern is displayed as a formatted `matrix` object. Otherwise, a
-  matrix of factor scores for each response pattern in the data is
-  returned (default)
+  if `TRUE` (default) return a matrix with one row for each row in the
+  original data. If `FALSE`, a summary table with the scores for each
+  unique response pattern is returned instead
 
 - rotate:
 
-  prior rotation to be used when estimating the factor scores. See
+  rotation to apply before computing the scores. See
   [`summary-method`](https://philchalmers.github.io/mirt/reference/summary-method.md)
   for details. If the object is not an exploratory model then this
   argument is ignored
@@ -123,9 +118,9 @@ fscores(
 
 - response.pattern:
 
-  an optional argument used to calculate the factor scores and standard
-  errors for a given response vector or matrix/data.frame. Not supported
-  for `MultipleGroupClass` objects; extract the desired group first with
+  an optional vector, or matrix/data.frame, of new responses to be
+  scored using the fitted model. Not supported for `MultipleGroupClass`
+  objects; extract the desired group first with
   [`extract.group`](https://philchalmers.github.io/mirt/reference/extract.group.md)
   and pass that object instead
 
@@ -137,60 +132,57 @@ fscores(
 - na.rm:
 
   logical; remove rows with any missing values? This is generally not
-  required due to the nature of computing factors scores, however for
-  the "EAPsum" method this may be necessary to ensure that the
-  sum-scores correspond to the same composite score
+  required, as scores can be computed from the observed responses,
+  however for the "EAPsum" method this may be necessary to ensure that
+  the sum-scores are comparable
 
 - plausible.draws:
 
-  number of plausible values to draw for future researchers to perform
-  secondary analyses of the latent trait scores. Typically used in
-  conjunction with latent regression predictors (see
+  number of plausible values to draw for each person, for use in
+  secondary analyses of the latent trait scores. Often used when the
+  model contains latent regression predictors (see
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) for
-  details), but can also be generated when no predictor variables were
-  modelled. If `plausible.draws` is greater than 0 a list of plausible
-  values will be returned
+  details), though this is not required. If greater than 1 a list of
+  plausible values will be returned
 
 - plausible.type:
 
   type of plausible values to obtain. Can be either `'normal'` (default)
-  to use a normal approximation based on the ACOV matrix, or `'MH'` to
-  obtain Metropolis-Hastings samples from the posterior (silently passes
-  object to
+  to use a normal approximation, or `'MH'` to obtain Metropolis-Hastings
+  samples from the posterior (silently passes object to
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md),
   therefore arguments like `technical` can be supplied to increase the
   number of burn-in draws and discarded samples). For mixture models
   (`dentype = 'mixture-k'`) only `'normal'` is available: each draw
-  first samples the latent class from its posterior class probabilities,
-  and then samples from a normal approximation to the class-conditional
-  posterior. For models with continuous `'crm'` items, `'MH'` instead
-  draws exactly from the (unidimensional) posterior by inverse-CDF
-  sampling on the quadrature grid
+  first samples the latent class, and then samples from a normal
+  approximation within this class. For models with continuous `'crm'`
+  items, `'MH'` instead draws exactly from the (unidimensional)
+  posterior using the quadrature grid
 
 - quadpts:
 
-  number of quadrature to use per dimension. If not specified, a
-  suitable one will be created which decreases as the number of
-  dimensions increases (and therefore for estimates such as EAP, will be
-  less accurate). This is determined from the switch statement
+  number of quadrature points to use per dimension. If not specified, a
+  suitable value is chosen which decreases as the number of dimensions
+  increases (and therefore estimates such as EAP will be less accurate).
+  This is determined from the switch statement
   `quadpts <- switch(as.character(nfact), '1'=121, '2'=61, '3'=31, '4'=19, '5'=11, '6'=7, 5)`
 
 - item_weights:
 
-  a user-defined weight vector used in the likelihood expressions to add
-  more/less weight for a given observed response. Default is a vector of
-  1's, indicating that all the items receive the same weight
+  a vector of weights that make some items count more, or less, towards
+  the scores. Default is a vector of 1's, indicating that all the items
+  receive the same weight
 
 - returnER:
 
-  logical; return empirical reliability (also known as marginal
-  reliability) estimates as a numeric values?
+  logical; return the empirical reliability (also known as marginal
+  reliability) of the scores instead? See
+  [`empirical_rxx`](https://philchalmers.github.io/mirt/reference/empirical_rxx.md)
 
 - T_as_X:
 
-  logical; should the observed variance be equal to
-  `var(X) = var(T) + E(E^2)` or `var(X) = var(T)` when computing
-  empirical reliability estimates? Default (`FALSE`) uses the former
+  logical; how the total variance is defined when `returnER = TRUE`. See
+  [`empirical_rxx`](https://philchalmers.github.io/mirt/reference/empirical_rxx.md)
 
 - EAPsum.scores:
 
@@ -202,25 +194,25 @@ fscores(
 
 - return.acov:
 
-  logical; return a list containing covariance matrices instead of
-  factors scores? `impute = TRUE` not supported with this option
+  logical; return a list containing the covariance matrix of each
+  person's estimates instead of the scores? `impute = TRUE` not
+  supported with this option
 
 - mean:
 
-  a vector for custom latent variable means. If NULL, the default for
-  'group' values from the computed mirt object will be used
+  a vector for custom latent variable means. If NULL, the values
+  estimated in the model will be used
 
 - cov:
 
-  a custom matrix of the latent variable covariance matrix. If NULL, the
-  default for 'group' values from the computed mirt object will be used
+  a custom covariance matrix of the latent variables. If NULL, the
+  values estimated in the model will be used
 
 - covdata:
 
-  when latent regression model has been fitted, and the
-  `response.pattern` input is used to score individuals, then this
-  argument is used to include the latent regression covariate terms for
-  each row vector supplied to `response.pattern`
+  a `data.frame` with the latent regression covariates for each row in
+  `response.pattern`. Only used when a latent regression model was
+  fitted
 
 - verbose:
 
@@ -233,20 +225,21 @@ fscores(
 
 - theta_lim:
 
-  lower and upper range to evaluate latent trait integral for each
+  lower and upper limits of the latent trait range used for each
   dimension. If omitted, a range will be generated automatically based
   on the number of dimensions
 
 - MI:
 
-  a number indicating how many multiple imputation draws to perform.
-  Default is 0, indicating that no MI draws will be performed
+  number of multiple imputation draws used to include the uncertainty in
+  the item parameters. Default is 0, which does not include this
+  uncertainty
 
 - use_dentype_estimate:
 
-  logical; if the density of the latent trait was estimated in the model
-  (e.g., via Davidian curves or empirical histograms), should this
-  information be used to compute the latent trait estimates? Only
+  logical; if the shape of the latent trait distribution was estimated
+  in the model (e.g., via Davidian curves or empirical histograms),
+  should this be used to compute the latent trait estimates? Only
   applicable for EAP-based estimates (EAP, EAPsum, and plausible), and
   for MAP with empirical histogram models (`dentype = 'EH'` or `'EHW'`)
 
@@ -262,16 +255,15 @@ fscores(
 
 - custom_den:
 
-  a function used to define the integration density (if required). The
-  NULL default assumes that the multivariate normal distribution with
-  the 'GroupPars' hyper-parameters are used. At the minimum must be of
-  the form:
+  an optional function defining the density of the latent traits. The
+  NULL default uses the multivariate normal distribution with the means
+  and covariances from the model. At the minimum must be of the form:
 
   `function(Theta, ...)`
 
   where Theta is a matrix of latent trait values (will be a grid of
   values if `method == 'EAPsum'` or `method == 'EAP'`, otherwise Theta
-  will have only 1 row). Additional arguments may included and are
+  will have only 1 row). Additional arguments may be included and are
   caught through the `fscores(...)` input. The function *must* return a
   numeric vector of density weights (one for each row in Theta)
 
@@ -282,26 +274,24 @@ fscores(
 
 - expected.info:
 
-  logical; instead of using the observed information when
-  `method = 'ML'` or `method = 'WLE'` use the expected information
-  computed via
-  [`testinfo`](https://philchalmers.github.io/mirt/reference/testinfo.md)?
-  Only currently supported for unidimensional models
+  logical; compute the standard errors for `method = 'ML'` or
+  `method = 'WLE'` from the expected information (see
+  [`testinfo`](https://philchalmers.github.io/mirt/reference/testinfo.md))
+  instead of the observed information? Only currently supported for
+  unidimensional models
 
 - min_expected:
 
-  when computing goodness of fit tests when `method = 'EAPsum'`, this
-  value is used to collapse across the conditioned total scores until
-  the expected values are greater than this value. Note that this only
-  affect the goodness of fit tests and not the returned EAP for sum
-  scores table
+  smallest expected frequency allowed in the goodness of fit tests for
+  `method = 'EAPsum'`. Neighbouring total scores are combined until this
+  is satisfied. This only affects the goodness of fit tests, not the
+  table of scores
 
 - max_theta:
 
-  the maximum/minimum value any given factor score estimate will achieve
-  using any modal estimator method (e.g., MAP, WLE, ML). ML estimates
-  that reach this bound are treated as diverging and returned as `-Inf`
-  or `Inf`
+  the largest (absolute) value that a score estimate can take when using
+  MAP, WLE, or ML. ML estimates that reach this bound are treated as
+  diverging and returned as `-Inf` or `Inf`
 
 - start:
 
@@ -313,15 +303,12 @@ fscores(
 
 - AQ:
 
-  logical; compute `method = 'EAP'` estimates with adaptive
-  Gauss-Hermite quadrature? Each response pattern then gets its own
-  grid, first centred at the posterior mode and scaled by the curvature
-  there, and then moved to the posterior mean and scaled by the
-  posterior covariance until both settle (Naylor and Smith, 1982;
-  Schilling and Bock, 2005). This gives accurate EAP estimates and
-  standard errors with few nodes, so it is well suited to
-  multidimensional models. `quadpts` is then the number of nodes per
-  dimension, with default
+  logical; compute `method = 'EAP'` estimates with adaptive quadrature?
+  The integration points are then placed around the most plausible trait
+  values for each response pattern (Naylor and Smith, 1982; Schilling
+  and Bock, 2005), which gives accurate estimates and standard errors
+  with few points. This is well suited to multidimensional models.
+  `quadpts` is then the number of nodes per dimension, with default
   `switch(as.character(nfact), '1'=21, '2'=11, '3'=7, '4'=5, '5'=4, 3)`.
   Only available for Gaussian latent traits without latent regression
   effects
@@ -332,26 +319,37 @@ fscores(
 
 ## Details
 
-The function will return either a table with the computed scores and
-standard errors, the original data matrix with scores appended to the
-rightmost column, or the scores only. By default the latent means and
-covariances are determined from the estimated object, though these can
-be overwritten. Iterative estimation methods can be estimated in
-parallel to decrease estimation times if a
-[`mirtCluster`](https://philchalmers.github.io/mirt/reference/mirtCluster.md)
-object is available.
+Several scoring methods are available through the `method` input. The
+default (EAP) works well for most models with up to three factors. For
+models with more factors, EAP becomes slow and less accurate because of
+the number of integration points required, so consider using
+`method = 'MAP'`, `QMC = TRUE`, or `AQ = TRUE` instead.
 
-If the input object is a discrete latent class object estimated from
-[`mdirt`](https://philchalmers.github.io/mirt/reference/mdirt.md) then
-the returned results will be with respect to the posterior
-classification for each individual. The method inputs for
-`'DiscreteClass'` objects may only be `'EAP'`, for posterior
-classification of each response pattern, `'EAPsum'` and `'EAPsum_2.0'`
-for posterior classification based on the raw sum-score (`'EAPsum_2.0'`
-results in marginal estimates of the primary dimensions only using the
-2.0 algorithm described by Cai, 2015). For more information on these
-algorithms refer to the `mirtCAT` package and the associated JSS paper
-(Chalmers, 2016).
+EAP and MAP scores combine the responses with information about the
+population, which by default is the latent trait distribution estimated
+in the model (including the effects of any latent regression
+predictors). Other values may be supplied using `mean` and `cov`.
+
+If the scores will be used in later analyses, consider drawing plausible
+values (`plausible.draws`), which reflect the uncertainty in each
+person's score. The uncertainty in the item parameters can also be
+included, using multiple imputation (`MI`), if the model was fitted with
+standard errors; this is mainly useful when the sample size or number of
+items is small.
+
+For models fitted with
+[`mdirt`](https://philchalmers.github.io/mirt/reference/mdirt.md) the
+results are the probabilities that each person belongs to each latent
+class. For these models `method` can only be `'EAP'`, to use the full
+response pattern, or `'EAPsum'` and `'EAPsum_2.0'`, to use the total
+score (`'EAPsum_2.0'` returns estimates for the primary dimensions only,
+using the algorithm described by Cai, 2015).
+
+Estimation can be performed in parallel, for methods other than EAP, if
+a
+[`mirtCluster`](https://philchalmers.github.io/mirt/reference/mirtCluster.md)
+has been defined. For more information on the scoring algorithms refer
+to the `mirtCAT` package and the associated JSS paper (Chalmers, 2016).
 
 ## References
 

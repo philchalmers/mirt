@@ -1,7 +1,10 @@
-# Description of deAyala data
+# deAyala: mathematics test data
 
-Mathematics data from de Ayala (2009; pg. 14); 5 item dataset in table
-format.
+Responses to five mathematics items, obtained from de Ayala (2009; pg.
+14). The data are stored as a table of response patterns and their
+frequencies; use
+[`expand.table`](https://philchalmers.github.io/mirt/reference/expand.table.md)
+to obtain one row per person.
 
 ## References
 

@@ -1,9 +1,10 @@
-# Function to calculate the empirical (marginal) reliability
+# Empirical (marginal) reliability of trait estimates
 
-Given secondary latent trait estimates and their associated standard
-errors returned from
-[`fscores`](https://philchalmers.github.io/mirt/reference/fscores.md),
-compute the empirical reliability.
+Computes the reliability of a set of latent trait estimates from the
+estimates and their standard errors, as returned by
+[`fscores`](https://philchalmers.github.io/mirt/reference/fscores.md).
+As with other reliability coefficients, values closer to 1 indicate more
+precise measurement.
 
 ## Usage
 
@@ -21,9 +22,10 @@ empirical_rxx(Theta_SE, T_as_X = FALSE)
 
 - T_as_X:
 
-  logical; should the observed variance be equal to
-  `var(X) = var(T) + E(E^2)` or `var(X) = var(T)` when computing
-  empirical reliability estimates? Default (`FALSE`) uses the former
+  logical; how should the total (observed) variance be computed? If
+  `FALSE` (default) this is the variance of the trait estimates plus the
+  average error variance, `var(X) = var(T) + E(E^2)`. If `TRUE` the
+  variance of the trait estimates is used directly, `var(X) = var(T)`
 
 ## References
 

@@ -1,14 +1,9 @@
 # Projective IRT (PIRT) models
 
-Computes the projective IRT model parameters either using the logistic
-kernel approximation approaches (Stucky et al. 2013; Ip 2010/Doebler and
-Doebler, 2022) or the MML-PIRT approach by Chalmers et al. (2026). These
-return information pertaining to a lower-dimensional (often
-unidimensional) IRT model that has marginalized one or more latent
-traits. When the method is the MML-PIRT a working `mirt` object will be
-returned, otherwise if the target is the logistic kernel approximations
-then a list of the PIRT estimates (and potentially their delta-method
-SEs) are returned.
+Simplifies a multidimensional model to one with fewer (often only one)
+latent traits, while accounting for the traits that were removed. For
+example, a bifactor model can be reduced to a unidimensional model for
+the general factor, which is easier to interpret and score.
 
 ## Usage
 
@@ -41,42 +36,45 @@ pirt_customTheta(
 
 - mod:
 
-  fitted model from `mirt`
+  a fitted model from
+  [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md),
+  [`bfactor`](https://philchalmers.github.io/mirt/reference/bfactor.md),
+  or
+  [`multipleGroup`](https://philchalmers.github.io/mirt/reference/multipleGroup.md)
 
 - model:
 
-  type of PIRT model to fit to marginalized table (only applicable when
+  type of model to fit to the projected data (only applicable when
   `estimator == 'MML'`)
 
 - project:
 
-  which dimension to project to in the stored E-table. Default projects
-  all dimensions to the first dimension (`project = 1`), as this is the
-  assumed primary dimension in, for instance,
+  which dimension(s) to keep. Default keeps the first dimension
+  (`project = 1`) and removes all others, as this is the assumed primary
+  dimension in, for instance,
   [`bfactor()`](https://philchalmers.github.io/mirt/reference/bfactor.md)
 
 - itemtype:
 
-  type of model to fit to the projected marginalized factor. Defaults to
-  the same type as the parent object `mod`. See
+  type of items to use in the simpler model. Defaults to the same type
+  as the parent object `mod`. See
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) for
   details
 
 - estimator:
 
-  type of PIRT estimator to use. Default is `'MML'` to fit and return
-  the MML-PIRT variable described by Chalmers et al. (in review). `'FA'`
-  will use Stucky et al.'s (2012) factor analysis logistic approximation
-  to project to the first dimension, and `'LKA'` will use the use
-  logistic kernel approximation formula presented in Ip (2010)/Doebler
-  and Doebler(2020), however these only project to the first dimension?
-  The latter two estimators are also only applicable when input model is
-  from the M\*PL and MGRM family (see for polytomous MGRM derivation),
-  and only return lists of the resulting parameters and SE estimates
+  type of PIRT estimator to use. Default is `'MML'` for the MML-PIRT
+  approach described by Chalmers et al. (2026). `'FA'` uses the factor
+  analysis logistic approximation by Stucky et al. (2013), and `'LKA'`
+  uses the logistic kernel approximation presented in Ip (2010) and
+  Doebler and Doebler (2022). The latter two only project to the first
+  dimension, are only applicable when the input model contains 2PL (and
+  related) or graded items, and only return the resulting parameters
+  (and, where available, their standard errors).
 
   Note that for methods other than `'MML'` the SEs will be returned only
-  if the parent model as a suitably estimated ACOV matrix to perform the
-  delta method (e.g., `bfactor(..., SE=TRUE`)
+  if the standard errors were computed in the original model (e.g.,
+  `bfactor(..., SE=TRUE)`)
 
 - invariance:
 
@@ -89,21 +87,22 @@ pirt_customTheta(
 
 - SE:
 
-  logical; compute the ACOV matrix to obtain standard errors (SE)?
+  logical; compute the standard errors (SE)? Only applicable when
+  `estimator == 'MML'`
 
 - IRTpars:
 
   logical; report classical IRT parameterization and SEs? Only used when
-  `FAapprox = TRUE`
+  `estimator` is `'FA'` or `'LKA'`
 
 - shortform:
 
   character vector of item names, or numeric vector of item locations,
-  used create a short-form by specifying which items to extract from the
-  PIRT model. For instance, selecting one item from each specific factor
-  has the property of identical marginal and conditional bifactors (see
-  Stucky, Thissen, and Elden, 2013). Only supported when using the
-  MML-PIRT approach as this returns the associated model object
+  used to create a short-form of the test by specifying which items to
+  extract from the PIRT model. For instance, selecting one item from
+  each specific factor of a bifactor model gives a short-form with no
+  dependence due to the specific factors (see Stucky, Thissen, and
+  Edelen, 2013). Only supported when using the MML-PIRT approach
 
 - ...:
 
@@ -111,24 +110,24 @@ pirt_customTheta(
 
 - quadpts:
 
-  number of quadrature points for the projected dimension(s). Follows
-  the same quadrature logic found in
+  number of quadrature points for the projected dimension(s). Uses the
+  same defaults as in
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md)
 
 - quadpts2:
 
-  number of quadrature points for the nuisance dimension(s). If omitted
-  defaults to either quadrature logic found in
-  [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) for
-  the nuisance dimensions, or to 500 for the quasi-Monte Carlo grids
+  number of quadrature points for the dimension(s) being removed. If
+  omitted defaults to the same values used in
+  [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md), or to
+  500 for the quasi-Monte Carlo grids
 
 - theta_lim:
 
-  range for projected dimensions integration grid
+  range of the integration grid for the projected dimension(s)
 
 - theta_lim2:
 
-  range for nuisance dimensions integration grid
+  range of the integration grid for the dimension(s) being removed
 
 - grid:
 
@@ -136,16 +135,20 @@ pirt_customTheta(
 
 ## Details
 
-Logistic kernel approximation approaches are limited only to the M2PL
-(and related models, like the M4PL) and MGRM family of ordinal models,
-while MML-PIRT can be applied to any MIRT model supported by the
-package.
+Two types of approaches are available. The default, MML-PIRT (Chalmers
+et al., 2026), fits the simpler model to the responses expected under
+the original model. It can be used with any multidimensional model
+supported by the package, provided that this was fitted using
+`method = 'EM'`, and returns a `mirt` model object that can be used with
+other functions in the package.
 
-Standard error are computed when `FAapprox = TRUE` via the delta method
-only when the parent model estimated the ACOV matrix, while the MML-PIRT
-approach does not require this prerequisite as the ACOV can be computed
-directly. By default, MML-PIRT computes the associated ACOV matrix using
-the Oakes' identity given then marginalized E-table.
+The logistic approximations (Stucky et al., 2013; Ip, 2010; Doebler and
+Doebler, 2022) compute the new parameters directly from the original
+ones. These are limited to the multidimensional 2PL (and related models,
+such as the 4PL) and graded response models, and only return the
+parameter estimates. Where available, standard errors for this approach
+are obtained with the delta method, and require that the original model
+was fitted with `SE = TRUE`.
 
 ## References
 
@@ -154,15 +157,15 @@ Approach for Estimating Projective IRT Models. Applied Psychological
 Measurement. DOI: `10.1177/01466216261474955`
 
 Doebler, A., and Doebler, P. (2022). Rotate and Project: Measurement of
-the Intended Concept with Unidimensional Item Response Theory. from
+the Intended Concept with Unidimensional Item Response Theory from
 Multidimensional Ordinal Items. Multivariate Behavioral Research, 57
 (1), 40-56.
 
-Ip, H. (2010). Empirically indistinguishable multidimensional IRT and
+Ip, E. H. (2010). Empirically indistinguishable multidimensional IRT and
 locally dependent unidimensional item response models. British Journal
 of Mathematical and Statistical Psychology, 63(2),395-416.
 
-Stucky, B. D., Thissen, D., & Orlando E., M. (2012). Using Logistic
+Stucky, B. D., Thissen, D., & Edelen, M. O. (2013). Using Logistic
 Approximations of Marginal Trace Lines to Develop Short Assessments.
 Applied Psychological Measurement, 37(1), 41-57.
 

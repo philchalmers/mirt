@@ -1,7 +1,7 @@
-# Print generic for customized data.frame console output
+# Print data.frame output from mirt
 
-Provides a nicer output for most printed `data.frame` objects defined by
-functions in `mirt`.
+Prints the `data.frame` objects returned by functions in `mirt` with
+tidier, rounded output.
 
 ## Usage
 

@@ -1,8 +1,8 @@
-# Draw plausible parameter instantiations from a given model
+# Draw plausible parameter values from a model
 
-Draws plausible parameters from a model using parametric sampling (if
-the information matrix was computed) or via bootstrap sampling.
-Primarily for use with the
+Randomly draws sets of parameter values that are plausible given a
+fitted model, reflecting the uncertainty in the estimates. Primarily for
+use with the `param_set` input in the
 [`DRF`](https://philchalmers.github.io/mirt/reference/DRF.md) function.
 
 ## Usage
@@ -30,18 +30,17 @@ draw_parameters(
 
 - method:
 
-  type of plausible values to obtain. Can be 'parametric', for the
-  parametric sampling scheme which uses the estimated information
-  matrix, or 'boostrap' to obtain values from the
-  [`boot`](https://rdrr.io/pkg/boot/man/boot.html) function. Default is
-  'parametric'
+  how to obtain the draws. Can be 'parametric' (default) to sample from
+  a normal distribution based on the estimates and their covariance
+  matrix (requires that the model was fitted with `SE = TRUE`), or
+  'boostrap' to refit the model to resampled data using the
+  [`boot`](https://rdrr.io/pkg/boot/man/boot.html) function
 
 - redraws:
 
-  number of redraws to perform when the given parameteric sample does
-  not satisfy the upper and lower parameter bounds. If a valid set
-  cannot be found within this number of draws then an error will be
-  thrown
+  number of times to redraw a parametric sample that does not satisfy
+  the upper and lower parameter bounds. If a valid set cannot be found
+  within this number of draws then an error will be thrown
 
 - verbose:
 
@@ -53,8 +52,8 @@ draw_parameters(
 
 ## Value
 
-returns a draws x p matrix of plausible parameters, where each row
-correspeonds to a single set
+a draws x p matrix of plausible parameters, where each row corresponds
+to a single set
 
 ## Examples
 

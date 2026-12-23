@@ -1,10 +1,9 @@
-# Wald statistics for mirt models
+# Wald tests for model parameters
 
-Compute a Wald test given an `L` vector or matrix of numeric contrasts.
-Requires that the model information matrix be computed (by passing
-`SE = TRUE` when estimating the model). Use `wald(model)` to observe how
-the information matrix columns are named, especially if the estimated
-model contains constrained parameters (e.g., 1PL).
+Tests hypotheses about one or more parameters in a fitted model, such as
+whether two slopes are equal, without fitting a second model. The
+hypothesis can be written using the parameter names (e.g.,
+`'a1.1 = a1.5'`) or as a matrix of contrasts.
 
 ## Usage
 
@@ -21,37 +20,42 @@ wald(object, L, C = NULL)
 
 - L:
 
-  a coefficient matrix with dimensions `nconstrasts x npars.estimated`,
+  a matrix of contrasts with dimensions `nconstrasts x npars.estimated`,
   or a character vector giving the hypothesis in symbolic form (syntax
   format borrowed from the `car` package; see `Details` below). Omitting
-  this value will return the column names of the information matrix used
-  to identify the (potentially constrained) parameters
+  this value will return the names of the (potentially constrained)
+  parameters and their estimates
 
 - C:
 
-  a constant vector of population parameters to be compared along side
-  L, where `length(C) == row(L)`. By default a vector of 0's is
-  constructed. Note that when using the syntax input for `L` this
-  argument is ignored
+  a vector of constants that the contrasts in `L` are compared to, with
+  one value for each row in `L`. By default a vector of 0's is used.
+  Note that when using the syntax input for `L` this argument is ignored
 
-  The following description is borrowed from `car` package documentation
-  pertaining to the character vector input to the argument `L`: "The
-  hypothesis matrix can be supplied as a numeric matrix (or vector), the
-  rows of which specify linear combinations of the model coefficients,
-  which are tested equal to the corresponding entries in the
-  right-hand-side vector, which defaults to a vector of zeroes.
+## Details
 
-  Alternatively, the hypothesis can be specified symbolically as a
-  character vector with one or more elements, each of which gives either
-  a linear combination of coefficients, or a linear equation in the
-  coefficients (i.e., with both a left and right side separated by an
-  equals sign). Components of a linear expression or linear equation can
-  consist of numeric constants, or numeric constants multiplying
-  coefficient names (in which case the number precedes the coefficient,
-  and may be separated from it by spaces or an asterisk); constants of 1
-  or -1 may be omitted. Spaces are always optional. Components are
-  separated by plus or minus signs. Newlines or tabs in hypotheses will
-  be treated as spaces. See the examples below."
+The model must have been fitted with `SE = TRUE`. Use `wald(model)` to
+see how the parameters are named, especially if the model contains
+constrained parameters (e.g., 1PL).
+
+The following description is borrowed from `car` package documentation
+pertaining to the character vector input to the argument `L`: "The
+hypothesis matrix can be supplied as a numeric matrix (or vector), the
+rows of which specify linear combinations of the model coefficients,
+which are tested equal to the corresponding entries in the
+right-hand-side vector, which defaults to a vector of zeroes.
+
+Alternatively, the hypothesis can be specified symbolically as a
+character vector with one or more elements, each of which gives either a
+linear combination of coefficients, or a linear equation in the
+coefficients (i.e., with both a left and right side separated by an
+equals sign). Components of a linear expression or linear equation can
+consist of numeric constants, or numeric constants multiplying
+coefficient names (in which case the number precedes the coefficient,
+and may be separated from it by spaces or an asterisk); constants of 1
+or -1 may be omitted. Spaces are always optional. Components are
+separated by plus or minus signs. Newlines or tabs in hypotheses will be
+treated as spaces. See the examples below."
 
 ## References
 

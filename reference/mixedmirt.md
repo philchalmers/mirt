@@ -1,13 +1,11 @@
-# Mixed effects modeling for MIRT models
+# Fit IRT models with covariates and random effects
 
-`mixedmirt` fits MIRT models using FIML estimation to dichotomous and
-polytomous IRT models conditional on fixed and random effect of person
-and item level covariates. This can also be understood as 'explanatory
-IRT' if only fixed effects are modeled, or multilevel/mixed IRT if
-random and fixed effects are included. The method uses the MH-RM
-algorithm exclusively. Additionally, computation of the log-likelihood
-can be sped up by using parallel estimation via
-[`mirtCluster`](https://philchalmers.github.io/mirt/reference/mirtCluster.md).
+Fits IRT models in which properties of the people (e.g., age or
+treatment group) and of the items (e.g., item type) are used to explain
+the responses. When only fixed effects are included this is also known
+as 'explanatory IRT', while models with random effects (e.g., for
+students within schools) are known as multilevel or mixed-effects IRT
+models.
 
 ## Usage
 
@@ -41,10 +39,10 @@ mixedmirt(
 
 - covdata:
 
-  a `data.frame` that consists of the `nrow(data)` by `K` 'person level'
-  fixed and random predictors. If missing data are present in this
-  object then the observations from `covdata` and `data` will be removed
-  row-wise via the `rowSums(is.na(covdata)) > 0`
+  a `data.frame` with one row per person (i.e., `nrow(data)` rows)
+  containing the person-level predictors, for both the fixed and random
+  effects. People with missing values in this object are removed from
+  the analysis
 
 - model:
 
@@ -58,34 +56,31 @@ mixedmirt(
 - fixed:
 
   a right sided R formula for specifying the fixed effect (aka
-  'explanatory') predictors from `covdata` and `itemdesign`. To estimate
-  the intercepts for each item the keyword `items` is reserved and
-  automatically added to the `itemdesign` input. If any polytomous items
-  are being model the `items` are argument is not valid since all
-  intercept parameters are freely estimated and identified with the
-  parameterizations found in
-  [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md), and
-  the first column in the fixed design matrix (commonly the intercept or
-  a reference group) is omitted
+  'explanatory') predictors from `covdata` and `itemdesign`. Include the
+  reserved keyword `items` to estimate an intercept for each item (e.g.,
+  `~ 0 + items + X`). If any polytomous items are modeled then `items`
+  cannot be used, since all intercept parameters are already estimated,
+  and the first column in the fixed design matrix (commonly the
+  intercept or a reference group) is omitted
 
 - random:
 
   a right sided formula or list of formulas containing crossed random
   effects of the form `v1 + ... v_n | G`, where `G` is the grouping
-  variable and `v_n` are random numeric predictors within each group. If
-  no intercept value is specified then by default the correlations
-  between the `v`'s and `G` are estimated, but can be suppressed by
-  including the `~ -1 + ...` or 0 constant. `G` may contain interaction
-  terms, such as `group:items` to include cross or person-level
-  interactions effects
+  variable and `v_n` are random numeric predictors within each group.
+  For example, `~ 1 | G` includes a random intercept for each group. By
+  default the correlations between the random effects are estimated, but
+  can be suppressed by including the `~ -1 + ...` or 0 constant. `G` may
+  contain interaction terms, such as `group:items` to include cross or
+  person-level interactions effects
 
 - itemtype:
 
   same as itemtype in
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md),
-  except when the `fixed` or `random` inputs are used does not support
-  the following item types:
-  `c('PC2PL', 'PC3PL', '2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM')` For
+  except that when the `fixed` or `random` inputs are used the following
+  item types are not supported:
+  `c('PC2PL', 'PC3PL', '2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM')`. For
   continuous `'crm'` items the fixed and random effects shift the mean
   of the logit-transformed responses, and, as with polytomous items, the
   item intercepts (`b`) are always estimated, so the `items` variable
@@ -94,14 +89,14 @@ mixedmirt(
 
 - lr.fixed:
 
-  an R formula (or list of formulas) to specify regression effects in
-  the latent variables from the variables in `covdata`. This is used to
-  construct models such as the so-called 'latent regression model' to
-  explain person-level ability/trait differences. If a named list of
-  formulas is supplied (where the names correspond to the latent trait
-  names in `model`) then specific regression effects can be estimated
-  for each factor. Supplying a single formula will estimate the
-  regression parameters for all latent traits by default.
+  an R formula (or list of formulas) indicating how the variables in
+  `covdata` predict the latent traits. This is used to construct the
+  so-called 'latent regression model' to explain person-level
+  ability/trait differences. If a named list of formulas is supplied
+  (where the names correspond to the latent trait names in `model`) then
+  specific regression effects can be estimated for each factor.
+  Supplying a single formula will use the same predictors for all latent
+  traits
 
 - lr.random:
 
@@ -114,15 +109,13 @@ mixedmirt(
 
 - itemdesign:
 
-  a `data.frame` object used to create a design matrix for the items,
-  where each `nrow(itemdesign) == nitems` and the number of columns is
-  equal to the number of fixed effect predictors (i.e., item
-  intercepts). By default an `items` variable is reserved for modeling
-  the item intercept parameters
+  a `data.frame` with one row per item, containing the item-level
+  predictors that are used in the `fixed` formula. By default an `items`
+  variable is reserved for modeling the item intercept parameters
 
 - constrain:
 
-  a list indicating parameter equality constrains. See
+  a list indicating parameter equality constraints. See
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) for
   more detail
 
@@ -174,6 +167,22 @@ function returns an object of class `MixedClass`
 
 ## Details
 
+Two types of effects can be included. The `fixed` and `random` inputs
+affect how easy the items are (i.e., the item intercepts), while the
+`lr.fixed` and `lr.random` inputs affect the latent traits themselves
+(latent regression). Predicted values for the random effects are
+available with the
+[`randef`](https://philchalmers.github.io/mirt/reference/randef.md)
+function.
+
+If only fixed effects on the latent traits are needed, the `formula`
+input in [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md)
+may be simpler. Models are always estimated using the MH-RM algorithm.
+Some of the computations can be sped up by defining a
+[`mirtCluster`](https://philchalmers.github.io/mirt/reference/mirtCluster.md).
+
+## Technical details
+
 For dichotomous response models, `mixedmirt` follows the general form
 
 \$\$P(x = 1\|\theta, \psi) = g + \frac{(u - g)}{1 + exp(-1 \* \[\theta
@@ -181,33 +190,24 @@ a + X \beta + Z \delta\])}\$\$
 
 where X is a design matrix with associated \\\beta\\ fixed effect
 intercept coefficients, and Z is a design matrix with associated
-\\\delta\\ random effects for the intercepts. For simplicity and easier
-interpretation, the unique item intercept values typically found in \\X
-\beta\\ are extracted and reassigned within mirt's 'intercept'
-parameters (e.g., `'d'`). To observe how the design matrices are
-structured prior to reassignment and estimation pass the argument
-`return.design = TRUE`.
+\\\delta\\ random effects for the intercepts. For easier interpretation,
+the item intercepts in \\X \beta\\ are reported as the usual intercept
+parameters in mirt (e.g., `'d'`). To see the design matrices before this
+step use `return.design = TRUE`.
 
-Polytomous IRT models follow a similar format except the item intercepts
-are automatically estimated internally, rendering the `items` argument
-in the fixed formula redundant and therefore must be omitted from the
-specification. If there are a mixture of dichotomous and polytomous
-items the intercepts for the dichotomous models are also estimated for
-consistency.
+Polytomous IRT models follow a similar format, except that the item
+intercepts are always estimated automatically. The `items` term must
+therefore be omitted from the `fixed` formula. If there is a mixture of
+dichotomous and polytomous items the intercepts for the dichotomous
+items are also estimated automatically.
 
-The decomposition of the \\\theta\\ parameters is also possible to form
-latent regression and multilevel IRT models by using the `lr.fixed` and
-`lr.random` inputs. These effects decompose \\\theta\\ such that
+The `lr.fixed` and `lr.random` inputs decompose the latent traits such
+that
 
 \$\$\theta = V \Gamma + W \zeta + \epsilon\$\$
 
 where V and W are fixed and random effects design matrices for the
 associated coefficients.
-
-To simulate expected a posteriori predictions for the random effect
-terms use the
-[`randef`](https://philchalmers.github.io/mirt/reference/randef.md)
-function.
 
 ## References
 

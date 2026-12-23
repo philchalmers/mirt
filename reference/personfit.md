@@ -1,10 +1,11 @@
 # Person fit statistics
 
-`personfit` calculates the Zh values from Drasgow, Levine and Williams
-(1985) for unidimensional and multidimensional models, as well as the
-infit and outfit statistics. The returned object is a `data.frame`
-consisting either of the tabulated data or full data with the statistics
-appended to the rightmost columns.
+Identifies people whose response patterns are unusual given the fitted
+model, such as people who answered difficult items correctly but easy
+items incorrectly. This may indicate guessing, carelessness, or other
+problems. See
+[`expected.responses`](https://philchalmers.github.io/mirt/reference/expected.responses.md)
+to find which specific responses were unusual.
 
 ## Usage
 
@@ -35,8 +36,8 @@ personfit(
 
 - Theta:
 
-  a matrix of factor scores used for statistics that require empirical
-  estimates. If supplied, arguments typically passed to
+  a matrix of factor scores for each person. If supplied, arguments
+  typically passed to
   [`fscores()`](https://philchalmers.github.io/mirt/reference/fscores.md)
   will be ignored and these values will be used instead
 
@@ -47,14 +48,23 @@ personfit(
 
 - return.resids:
 
-  logical; return the standardized and unstandardized N by J matrices of
-  person and item residuals? If `TRUE` will return a named list of each
-  residual type
+  logical; return the residuals for each person and item instead? If
+  `TRUE` will return a named list containing N by J matrices of the
+  standardized and unstandardized residuals
 
 - ...:
 
   additional arguments to be passed to
   [`fscores()`](https://philchalmers.github.io/mirt/reference/fscores.md)
+
+## Details
+
+Computes the Zh statistic (Drasgow, Levine and Williams, 1985), as well
+as the infit and outfit statistics, for unidimensional and
+multidimensional models. Large negative values of Zh indicate poor fit,
+while infit and outfit values close to 1 indicate good fit. A
+`data.frame` is returned containing the responses with the statistics in
+the rightmost columns.
 
 ## References
 

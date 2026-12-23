@@ -1,7 +1,8 @@
-# Extract various elements from estimated model objects
+# Extract information from estimated models
 
-A generic function to extract the internal objects from estimated
-models.
+Extracts a specific piece of information from a fitted model, such as
+its log-likelihood, fit statistics, estimates, or the data that were
+used. Give the name of the element of interest in the `what` argument.
 
 ## Usage
 
@@ -14,11 +15,11 @@ extract.mirt(x, what, item = 1, ...)
 - x:
 
   mirt model of class 'SingleGroupClass', 'MultipleGroupClass',
-  'MixedClass' or 'DiscreteGroupClass'
+  'MixedClass', 'DiscreteClass', or 'MixtureClass'
 
 - what:
 
-  a string indicating what to extract
+  a character string indicating what to extract (see above)
 
 - item:
 
@@ -33,7 +34,7 @@ extract.mirt(x, what, item = 1, ...)
 
 ## Details
 
-Objects which can be extracted from mirt objects include:
+The elements which can be extracted include:
 
 - logLik:
 
@@ -61,19 +62,19 @@ Objects which can be extracted from mirt objects include:
 
 - CFI:
 
-  CFI fit statistic
+  comparative fit index
 
 - TLI:
 
-  TLI fit statistic
+  Tucker-Lewis index
 
 - AIC:
 
-  AIC
+  Akaike information criterion
 
 - BIC:
 
-  BIC
+  Bayesian information criterion
 
 - SABIC:
 
@@ -81,11 +82,11 @@ Objects which can be extracted from mirt objects include:
 
 - HQ:
 
-  HQ
+  Hannan-Quinn information criterion
 
 - LLhistory:
 
-  EM log-likelihood history
+  log-likelihood at each EM iteration
 
 - tabdata:
 
@@ -98,13 +99,13 @@ Objects which can be extracted from mirt objects include:
 
 - K:
 
-  an integer vector indicating the number of unique elements for each
-  item
+  an integer vector indicating the number of response categories for
+  each item
 
 - mins:
 
-  an integer vector indicating the lowest category found in the input
-  `data`
+  an integer vector indicating the lowest category of each item in the
+  input `data`
 
 - model:
 
@@ -138,7 +139,7 @@ Objects which can be extracted from mirt objects include:
 
 - covdata:
 
-  raw input data of data used as covariates
+  the input data used as covariates
 
 - tabdatalong:
 
@@ -178,12 +179,11 @@ Objects which can be extracted from mirt objects include:
 
 - converged:
 
-  a logical value indicating whether the model terminated within the
-  convergence criteria
+  a logical value indicating whether the estimation converged
 
 - iterations:
 
-  number of iterations it took to reach the convergence criteria
+  number of iterations used in the estimation
 
 - nestpars:
 
@@ -198,15 +198,17 @@ Objects which can be extracted from mirt objects include:
 
 - parvec:
 
-  vector containing uniquely estimated parameters
+  vector containing the freely estimated parameters
 
 - vcov:
 
-  parameter covariance matrix (associated with parvec)
+  covariance matrix of the parameter estimates (associated with
+  `parvec`)
 
 - condnum:
 
-  the condition number of the Hessian (if computed). Otherwise NA
+  the condition number of the Hessian (if computed), where very large
+  values can indicate an unstable solution. Otherwise NA
 
 - constrain:
 
@@ -252,14 +254,15 @@ Objects which can be extracted from mirt objects include:
 
 - secondordertest:
 
-  a logical indicating whether the model passed the second-order test
-  based on the Hessian matrix. Indicates whether model is a potential
-  local maximum solution
+  a logical indicating whether the model passed the second-order test,
+  which checks that the estimates are at a (possibly local) maximum of
+  the likelihood (see
+  [`secondOrderTest`](https://philchalmers.github.io/mirt/reference/secondOrderTest.md))
 
 - SEMconv:
 
-  logical; check whether the supplemented EM information matrix
-  converged. Will be `NA` if not applicable
+  logical; did the supplemented EM information matrix converge? Will be
+  `NA` if not applicable
 
 - time:
 

@@ -1,14 +1,11 @@
-# Compute profiled-likelihood (or posterior) confidence intervals
+# Profile-likelihood confidence intervals
 
-Computes profiled-likelihood based confidence intervals. Supports the
-inclusion of equality constraints. Object returns the confidence
-intervals and whether the respective interval could be found. Not
-available for projective IRT models from
-[`pirt`](https://philchalmers.github.io/mirt/reference/pirt.md), as
-these are not fitted by maximizing the likelihood of the observed data;
-use the Wald-based intervals from
-[`coef-method`](https://philchalmers.github.io/mirt/reference/coef-method.md)
-instead.
+Computes confidence intervals for the model parameters by finding how
+far each parameter can move away from its estimate before the model fits
+significantly worse. Unlike the usual intervals based on standard
+errors, these do not need to be symmetric around the estimate, and are
+often more accurate, particularly in smaller samples. However, they take
+longer to compute.
 
 ## Usage
 
@@ -36,30 +33,29 @@ PLCI.mirt(
 
 - parnum:
 
-  a numeric vector indicating which parameters to estimate. Use
+  a numeric vector indicating which parameters to compute intervals for.
+  Use
   [`mod2values`](https://philchalmers.github.io/mirt/reference/mod2values.md)
   to determine parameter numbers. If `NULL`, all possible parameters are
   used
 
 - alpha:
 
-  two-tailed alpha critical level
+  two-tailed alpha critical level (e.g., .05 gives 95 percent confidence
+  intervals)
 
 - search_bound:
 
-  logical; use a fixed grid of values around the ML estimate to
-  determine more suitable optimization bounds? Using this has much
-  better behaviour than setting fixed upper/lower bound values and
-  searching from more extreme ends
+  logical; first search a grid of values around the estimate to locate
+  where each limit is? This generally works much better than searching
+  between fixed upper and lower bounds
 
 - step:
 
-  magnitude of steps used when `search_bound` is `TRUE`. Smaller values
-  create more points to search a suitable bound for (up to the lower
-  bound value visible with
-  [`mod2values`](https://philchalmers.github.io/mirt/reference/mod2values.md)).
-  When upper/lower bounds are detected this value will be adjusted
-  accordingly
+  size of the steps used when `search_bound` is `TRUE`. Smaller values
+  search in finer detail. The value is adjusted when the parameter has
+  upper/lower bounds (see
+  [`mod2values`](https://philchalmers.github.io/mirt/reference/mod2values.md))
 
 - lower:
 
@@ -71,9 +67,9 @@ PLCI.mirt(
 
 - inf2val:
 
-  a numeric used to change parameter bounds which are infinity to a
-  finite number. Decreasing this too much may not allow a suitable bound
-  to be located. Default is 30
+  a finite number that replaces any infinite parameter bounds during the
+  search. Decreasing this too much may not allow a suitable limit to be
+  located. Default is 30
 
 - NealeMiller:
 
@@ -87,6 +83,17 @@ PLCI.mirt(
 - ...:
 
   additional arguments to pass to the estimation functions
+
+## Details
+
+The output contains the confidence intervals, and indicates whether each
+limit could be found. Models with equality constraints are supported.
+Not available for projective IRT models from
+[`pirt`](https://philchalmers.github.io/mirt/reference/pirt.md), as
+these are not fitted by maximizing the likelihood of the observed data;
+use the Wald-based intervals from
+[`coef-method`](https://philchalmers.github.io/mirt/reference/coef-method.md)
+instead.
 
 ## References
 

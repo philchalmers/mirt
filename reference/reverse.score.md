@@ -1,7 +1,8 @@
-# Reverse score one or more items from a response matrix
+# Reverse score items
 
-Reverse score specific items given empirical range or specific scoring
-range.
+Reverses the scoring of selected items, so that the lowest category
+becomes the highest and vice versa. This is commonly required for
+negatively worded items.
 
 ## Usage
 
@@ -18,16 +19,16 @@ reverse.score(data, which, range = NULL, append = ".RS")
 
 - which:
 
-  names of items or column integer location in `data` that should be
-  rescored. If missing the all columns in `data` will be reverse scored
+  names or column numbers of the items in `data` that should be
+  reversed. If missing then all columns in `data` will be reverse scored
 
 - range:
 
-  (optional) a named `list` to specify the low and high score ranges.
-  Specified names must match the names found in `data`, and each element
-  of this list should contain only two values. If items specified in
-  `which` are omitted from this list then the empirical min/max
-  information will be used instead
+  (optional) a named `list` to specify the lowest and highest possible
+  scores of each item. Specified names must match the names found in
+  `data`, and each element of this list should contain only two values.
+  If items specified in `which` are omitted from this list then the
+  lowest and highest observed scores will be used instead
 
 - append:
 
@@ -36,8 +37,8 @@ reverse.score(data, which, range = NULL, append = ".RS")
 
 ## Value
 
-returns the original `data` object with the specified items reverse
-scored replacing the original scoring scheme
+the original `data` object, where the specified items have been replaced
+by their reverse scored versions
 
 ## References
 

@@ -1,17 +1,15 @@
-# Extract Empirical Estimating Functions
+# Extract case-wise score contributions
 
-A function for extracting the empirical estimating functions of a fitted
+Returns how much each person in the data contributes to the slope (first
+derivative) of the log-likelihood for each parameter of a fitted
 [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md),
 [`multipleGroup`](https://philchalmers.github.io/mirt/reference/multipleGroup.md),
 [`bfactor`](https://philchalmers.github.io/mirt/reference/bfactor.md),
 or [`mdirt`](https://philchalmers.github.io/mirt/reference/mdirt.md)
-model. This is the derivative of the log-likelihood with respect to the
-parameter vector, evaluated at the observed (case-wise) data. In other
-words, this function returns the case-wise scores, evaluated at the
-fitted model parameters. Currently, models fitted via the `EM` or `BL`
-method are supported. For the computations, the internal `Theta` grid of
-the model is being used which was already used during the estimation of
-the model itself along with its matching normalized density.
+model. These values are also known as empirical estimating functions, or
+case-wise scores. They are mainly used as input for other procedures,
+such as score-based tests of measurement invariance and robust standard
+errors.
 
 ## Usage
 
@@ -43,14 +41,20 @@ estfun.AllModelClass(
 
 - centering:
 
-  a boolean variable that allows the centering of the case-wise scores
-  (i.e., setting their expected values to 0). If the case-wise scores
-  were obtained from maximum likelihood estimates, this setting does not
-  affect the result.
+  logical; center the case-wise scores so that their expected values are
+  0? This has no effect when the model was fitted using maximum
+  likelihood.
 
 ## Value
 
 An n x k matrix corresponding to n observations and k parameters
+
+## Details
+
+Currently, models fitted via the `EM` or `BL` method are supported. The
+scores are evaluated at the estimated parameters, using the same
+integration grid and latent trait density that were used to fit the
+model.
 
 ## See also
 

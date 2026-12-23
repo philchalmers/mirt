@@ -1,9 +1,9 @@
-# Generalized item difficulty summaries
+# Overall difficulty of polytomous items
 
-Function provides the four generalized item difficulty representations
-for polytomous response models described by Ali, Chang, and Anderson
-(2015). These estimates are used to gauge how difficult a polytomous
-item may be.
+Items with more than two categories have several difficulty (threshold)
+parameters. This function summarizes them as a single value per item,
+indicating how difficult the item is overall, using the four methods
+described by Ali, Chang, and Anderson (2015).
 
 ## Usage
 
@@ -20,15 +20,16 @@ gen.difficulty(mod, type = "IRF", interval = c(-30, 30), ...)
 
 - type:
 
-  type of generalized difficulty parameter to report. Can be `'IRF'` to
-  use the item response function (default), `'mean'` to find the average
-  of the difficulty estimates, `'median'` the median of the difficulty
-  estimates, and `'trimmed'` to find the trimmed mean after removing the
-  first and last difficulty estimates
+  how the overall difficulty is computed. Can be `'IRF'` (default) for
+  the latent trait value at which half of the maximum item score is
+  expected, `'mean'` for the average of the difficulty estimates,
+  `'median'` for the median of the difficulty estimates, and `'trimmed'`
+  for the average after removing the lowest and highest difficulty
+  estimates
 
 - interval:
 
-  interval range to search for `'IRF'` type
+  range of latent trait values to search when using the `'IRF'` type
 
 - ...:
 

@@ -1,8 +1,16 @@
 # Class "MixtureClass"
 
-Defines the object returned from
-[`multipleGroup`](https://philchalmers.github.io/mirt/reference/multipleGroup.md)
-when estimated with mixture distributions.
+Defines the object returned when a mixture model is fitted, where the
+groups are unknown and estimated from the data (see the
+`dentype = 'mixture-#'` input in
+[`multipleGroup`](https://philchalmers.github.io/mirt/reference/multipleGroup.md)).
+Most users will not need to inspect this object directly. Use functions
+such as
+[`coef-method`](https://philchalmers.github.io/mirt/reference/coef-method.md),
+[`summary-method`](https://philchalmers.github.io/mirt/reference/summary-method.md),
+and
+[`extract.mirt`](https://philchalmers.github.io/mirt/reference/extract.mirt.md)
+to obtain results from a fitted model.
 
 ## Slots
 
@@ -32,21 +40,20 @@ when estimated with mixture distributions.
 
 - `OptimInfo`::
 
-  a list of arguments from the optimization process
+  a list of information from the optimization process
 
 - `Internals`::
 
-  a list of internal arguments for secondary computations (inspecting
-  this object is generally not required)
+  a list of internal objects used by other functions (inspecting this
+  object is generally not required)
 
 - `vcov`::
 
-  a matrix represented the asymptotic covariance matrix of the parameter
-  estimates
+  the estimated covariance matrix of the parameter estimates
 
 - `time`::
 
-  a data.frame indicating the breakdown of computation times in seconds
+  the computation times, in seconds, for each stage of the estimation
 
 ## Methods
 

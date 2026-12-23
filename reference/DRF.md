@@ -1,14 +1,13 @@
-# Differential Response Functioning statistics
+# Measure the size and impact of differential functioning
 
-Function performs various omnibus differential item (DIF), bundle (DBF),
-and test (DTF) functioning procedures on an object estimated with
+Describes how much the expected scores of an item (DIF), a bundle of
+items (DBF), or a whole test (DTF) differ between two groups of people
+with the same latent trait values. Whereas
+[`DIF`](https://philchalmers.github.io/mirt/reference/DIF.md) tests
+whether differences between groups exist, this function focuses on how
+large and practically important they are. The input is a model fitted
+with
 [`multipleGroup()`](https://philchalmers.github.io/mirt/reference/multipleGroup.md).
-The compensatory and non-compensatory statistics provided are described
-in Chalmers (2018), which generally can be interpreted as IRT
-generalizations of the SIBTEST and CSIBTEST statistics. For hypothesis
-tests, these measures require the ACOV matrix to be computed in the
-fitted multiple-group model (otherwise, sets of plausible draws from the
-posterior are explicitly required).
 
 ## Usage
 
@@ -49,11 +48,9 @@ DRF(
 
 - draws:
 
-  a number indicating how many draws to take to form a suitable multiple
-  imputation or bootstrap estimate of the expected test scores (100 or
-  more). If `boot = FALSE`, requires an estimated parameter information
-  matrix. Returns a list containing the bootstrap/imputation
-  distribution and null hypothesis test for the sDRF statistics
+  number of plausible parameter sets to draw when computing hypothesis
+  tests and confidence intervals (100 or more). Requires that the model
+  was fitted with standard errors, unless `param_set` is supplied
 
 - focal_items:
 
@@ -65,28 +62,26 @@ DRF(
 
 - param_set:
 
-  an N x p matrix of parameter values drawn from the posterior (e.g.,
-  using the parametric sampling approach, bootstrap, of MCMC). If
-  supplied, then these will be used to compute the DRF measures. Can be
-  much more efficient to pre-compute these values if DIF, DBF, or DTF
-  are being evaluated within the same model (especially when using the
-  bootstrap method). See
-  [`draw_parameters`](https://philchalmers.github.io/mirt/reference/draw_parameters.md)
+  an N x p matrix of plausible parameter values (e.g., obtained from
+  [`draw_parameters`](https://philchalmers.github.io/mirt/reference/draw_parameters.md),
+  the bootstrap, or MCMC). If supplied, these are used instead of
+  drawing new values. Computing these once in advance saves time when
+  DIF, DBF, and DTF are all evaluated for the same model (especially
+  when using the bootstrap)
 
 - den.type:
 
   character specifying how the density of the latent traits is computed.
-  Default is `'marginal'` to include the proportional information from
-  both groups, `'focal'` for just the focal group, and `'reference'` for
-  the reference group
+  Default is `'marginal'` to combine the information from both groups,
+  `'focal'` for just the focal group, and `'reference'` for the
+  reference group
 
 - best_fitting:
 
-  logical; use the best fitting parametric distribution (Gaussian by
-  default) that was used at the time of model estimation? This will
-  result in much fast computations, however the results are more
-  dependent upon the underlying modelling assumptions. Default is FALSE,
-  which uses the empirical histogram approach
+  logical; use the latent trait distribution that was assumed when
+  fitting the model (Gaussian by default)? This is much faster, however
+  the results depend more on this assumption being correct. Default is
+  FALSE, which uses the empirical histogram approach
 
 - CI:
 
@@ -108,43 +103,40 @@ DRF(
 
 - Theta_nodes:
 
-  an optional matrix of Theta values to be evaluated in the draws for
-  the sDRF statistics. However, these values are not averaged across,
-  and instead give the bootstrap confidence intervals at the respective
-  Theta nodes. Useful when following up a large sDRF or uDRF statistic,
-  for example, to determine where the difference between the test curves
-  are large (while still accounting for sampling variability). Returns a
-  matrix with observed variability
+  an optional matrix of Theta values at which to evaluate the difference
+  between the groups, instead of averaging across the latent trait.
+  Useful when following up a large sDRF or uDRF statistic to determine
+  where the groups differ the most. Confidence intervals are included
+  when `draws` are used
 
 - plot:
 
-  logical; plot the 'sDRF' functions for the evaluated sDBF or sDTF
-  values across the integration grid or, if `DIF = TRUE`, the selected
-  items as a faceted plot of individual items? If plausible parameter
-  sets were obtained/supplied then imputed confidence intervals will be
-  included
+  logical; plot the difference between the groups across the latent
+  trait or, if `DIF = TRUE`, the selected items as a faceted plot of
+  individual items? If plausible parameter sets were obtained/supplied
+  then confidence intervals will be included
 
 - DIF:
 
-  logical; return a list of item-level imputation properties using the
-  DRF statistics? These can generally be used as a DIF detection method
-  and as a graphical display for understanding DIF within each item
+  logical; compute the statistics separately for each item? This can be
+  used as a DIF detection method, and the associated plots help to
+  understand the DIF within each item
 
 - DIF.cats:
 
-  logical; same as `DIF = TRUE`, however computations will be performed
-  on each item category probability functions rather than the score
-  functions. Only useful for understanding DIF in polytomous items
+  logical; same as `DIF = TRUE`, however the computations are performed
+  on the probability of each response category rather than the item
+  scores. Only useful for understanding DIF in polytomous items
 
 - groups2test:
 
   when more than 2 groups are being investigated which two groups should
-  be used in the effect size comparisons?
+  be compared?
 
 - pairwise:
 
-  logical; perform pairwise computations when the applying to
-  multi-group settings
+  logical; perform all pairwise comparisons when there are more than two
+  groups?
 
 - simplify:
 
@@ -153,10 +145,10 @@ DRF(
 
 - p.adjust:
 
-  string to be passed to the
-  [`p.adjust`](https://rdrr.io/r/stats/p.adjust.html) function to adjust
-  p-values. Adjustments are located in the `adj_pvals` element in the
-  returned list. Only applicable when `DIF = TRUE`
+  how to adjust the p-values for multiple testing, passed to the
+  [`p.adjust`](https://rdrr.io/r/stats/p.adjust.html) function. Adjusted
+  values are located in the `adj_pvals` element of the output. Only
+  applicable when `DIF = TRUE`
 
 - par.strip.text:
 
@@ -184,33 +176,45 @@ DRF(
 
 ## Details
 
-The effect sizes estimates by the DRF function are \$\$sDRF = \int
-\[S(C\|\bm{\Psi}^{(R)},\theta) S(C\|\bm{\Psi}^{(F)},\theta)\]
-f(\theta)d\theta,\$\$ \$\$uDRF = \int \|S(C\|\bm{\Psi}^{(R)},\theta)
-S(C\|\bm{\Psi}^{(F)},\theta)\| f(\theta)d\theta,\$\$ and \$\$dDRF =
-\sqrt{\int \[S(C\|\bm{\Psi}^{(R)},\theta)
-S(C\|\bm{\Psi}^{(F)},\theta)\]^2 f(\theta)d\theta}\$\$ where \\S(.)\\
-are the scoring equations used to evaluate the model-implied difference
-between the focal and reference group. The \\f(\theta)\\ terms can
-either be estimated from the posterior via an empirical histogram
-approach (default), or can use the best fitting prior distribution that
-is obtain post-convergence (default is a Gaussian distribution). Note
-that, in comparison to Chalmers (2018), the focal group is the leftmost
-scoring function while the reference group is the rightmost scoring
-function. This is largely to keep consistent with similar effect size
-statistics, such as SIBTEST, DFIT, Wainer's measures of impact, etc,
-which in general can be seen as special-case estimators of this family.
+Three effect sizes are returned (Chalmers, 2018). The signed statistic
+(sDRF) is the average difference between the groups, where differences
+in opposite directions can cancel out; it reflects the overall bias in
+favor of one group. The unsigned statistic (uDRF) is the average
+absolute difference, so nothing cancels out. The dDRF statistic is
+similar to uDRF, but gives more weight to larger differences. These can
+be viewed as IRT versions of the SIBTEST and CSIBTEST statistics (see
+[`SIBTEST`](https://philchalmers.github.io/mirt/reference/SIBTEST.md)).
 
-Finally, for unidimensional models the standardized versions of the
-above effect sizes are also reported, which are obtained by dividing by
-the associated (pooled) standard deviation of the item/bundle/test
-scoring functions given a Gaussian density function with the associated
-group mean-variance estimates (see
+Hypothesis tests and confidence intervals are available with the `draws`
+input. These require that the multiple-group model was fitted with
+`SE = TRUE`, or that a set of plausible parameter values is supplied
+(see `param_set`).
+
+## Technical details
+
+The effect sizes are defined as \$\$sDRF = \int
+\[S(C\|\bm{\Psi}^{(F)},\theta) - S(C\|\bm{\Psi}^{(R)},\theta)\]
+f(\theta)d\theta,\$\$ \$\$uDRF = \int \|S(C\|\bm{\Psi}^{(F)},\theta) -
+S(C\|\bm{\Psi}^{(R)},\theta)\| f(\theta)d\theta,\$\$ and \$\$dDRF =
+\sqrt{\int \[S(C\|\bm{\Psi}^{(F)},\theta) -
+S(C\|\bm{\Psi}^{(R)},\theta)\]^2 f(\theta)d\theta}\$\$ where \\S(.)\\
+are the expected scores implied by the model for the focal (\\F\\) and
+reference (\\R\\) groups. The latent trait density, \\f(\theta)\\, is
+either estimated from the data using an empirical histogram (default),
+or is the distribution assumed when the model was fitted (typically
+Gaussian; see `best_fitting`). Note that, unlike in Chalmers (2018), the
+reference group is subtracted from the focal group. This is consistent
+with similar effect size statistics, such as SIBTEST, DFIT, Wainer's
+measures of impact, etc, which in general can be seen as special-case
+estimators of this family.
+
+For unidimensional models, standardized versions of the effect sizes are
+also reported as `DRF*` values, which are in a Cohen's d type metric.
+These are obtained by dividing by the (pooled) standard deviation of the
+expected scores, assuming a normally distributed trait with each group's
+estimated mean and variance (see
 [`marginal_moments`](https://philchalmers.github.io/mirt/reference/marginal_moments.md)).
-These are reported as `DRF*` values in the output to reflect the
-standardization (in a Cohen's d type metric). Note that this
-standardization approach reflects a model-based analogues of the `ESSD`
-and `ETSSD` statistics found in
+They are model-based versions of the `ESSD` and `ETSSD` statistics in
 [`empirical_ES`](https://philchalmers.github.io/mirt/reference/empirical_ES.md)
 (see Meade, 2010).
 

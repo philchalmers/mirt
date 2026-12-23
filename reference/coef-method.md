@@ -1,10 +1,9 @@
-# Extract raw coefs from model object
+# Extract the model parameters
 
-Return a list (or data.frame) of raw item and group level coefficients.
-Note that while the output to the console is rounded to three digits,
-the returned list of objects is not. Hence, elements from
-`cfs <- coef(mod); cfs[[1]]` will contain the non-rounded results
-(useful for simulations).
+Returns the estimated item parameters, along with the means and
+covariances of the latent traits. If the model was fitted with
+`SE = TRUE` then confidence intervals (or standard errors; see
+`printSE`) are included as well.
 
 ## Usage
 
@@ -35,15 +34,13 @@ coef(
 
 - CI:
 
-  the amount of converged used to compute confidence intervals; default
-  is 95 percent confidence intervals
+  the width of the confidence intervals; default is .95 for 95 percent
+  confidence intervals
 
 - printSE:
 
   logical; print the standard errors instead of the confidence
-  intervals? When `IRTpars = TRUE` then the delta method will be used to
-  compute the associated standard errors from mirt's default
-  slope-intercept form
+  intervals?
 
 - rotate:
 
@@ -51,22 +48,21 @@ coef(
 
 - Target:
 
-  a dummy variable matrix indicting a target rotation pattern
+  a matrix indicating a target rotation pattern
 
 - IRTpars:
 
   logical; convert slope intercept parameters into traditional IRT
   parameters? Only applicable to unidimensional models or models with
-  simple structure (i.e., only one non-zero slope). If a suitable ACOV
-  estimate was computed in the fitted model, and `printSE = FALSE`, then
-  suitable CIs will be included based on the delta method (where
-  applicable)
+  simple structure (i.e., only one non-zero slope). Confidence intervals
+  (or standard errors) are included if the model was fitted with
+  `SE = TRUE`, and are computed using the delta method where applicable
 
 - rawug:
 
   logical; return the untransformed internal g and u parameters? If
-  `FALSE`, g and u's are converted with the original format along with
-  delta standard errors
+  `FALSE`, these are returned as probabilities, along with delta method
+  standard errors
 
 - as.data.frame:
 
@@ -74,14 +70,13 @@ coef(
 
 - simplify:
 
-  logical; if all items have the same parameter names (indicating they
-  are of the same class) then they are collapsed to a matrix, and a list
-  of length 2 is returned containing a matrix of item parameters and
-  group-level estimates
+  logical; collapse the item parameters into a single matrix? Returns a
+  list containing a matrix of item parameters and the group-level
+  estimates
 
 - unique:
 
-  return the vector of uniquely estimated parameters
+  logical; return the vector of uniquely estimated parameters?
 
 - verbose:
 
@@ -90,6 +85,16 @@ coef(
 - ...:
 
   additional arguments to be passed
+
+## Details
+
+By default a list with one element per item is returned. Use
+`simplify = TRUE` for a more compact table with one row per item, and
+`IRTpars = TRUE` to obtain the traditional discrimination and difficulty
+parameters instead of mirt's slopes and intercepts.
+
+The values printed to the console are rounded, while those in the
+returned object are not (e.g., `cfs <- coef(mod); cfs[[1]]`).
 
 ## References
 

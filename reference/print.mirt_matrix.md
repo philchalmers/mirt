@@ -1,7 +1,7 @@
-# Print generic for customized matrix console output
+# Print matrix output from mirt
 
-Provides a nicer output for most printed `matrix` objects defined by
-functions in `mirt`.
+Prints the `matrix` objects returned by functions in `mirt` with tidier,
+rounded output.
 
 ## Usage
 

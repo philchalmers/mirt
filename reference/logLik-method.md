@@ -1,6 +1,7 @@
-# Extract log-likelihood
+# Extract the log-likelihood
 
-Extract the observed-data log-likelihood.
+Returns the log-likelihood of a fitted model, evaluated at the parameter
+estimates.
 
 ## Usage
 

@@ -1,14 +1,11 @@
-# Fixed-item calibration method
+# Calibrate new items while holding old items fixed
 
-Implements the set of fixed-item calibration methods described by Kim
-(2006). The initial calibrated model must be fitted via
-[`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md), is
-currently limited to unidimensional models only, and should only be
-utilized when the new set of responses are obtained from a population
-with similar distributional characteristics in the latent traits. For
-more flexible calibration of items, including a fixed-item calibration
-variant involving anchor items for equating, see
-[`multipleGroup`](https://philchalmers.github.io/mirt/reference/multipleGroup.md).
+Estimates the parameters of new items so that they are on the same scale
+as a set of items that have already been calibrated. This is useful, for
+instance, when adding new items to an existing item bank. The parameters
+of the old items are held at their previous values, and only the new
+items (and, optionally, the latent trait distribution) are estimated,
+using the fixed-item calibration methods described by Kim (2006).
 
 ## Usage
 
@@ -28,33 +25,34 @@ fixedCalib(
 
 - data:
 
-  new data to be used for calibration. Note that to be consistent with
-  the `mod` object, observed responses/NA placeholders must be included
-  to link the item names used in the original `mod` definition (i.e.,
-  `extract.mirt(mod, what = 'itemnames')`)
+  new data to be used for calibration. This must include columns for the
+  items in `old_mod`, using the same item names (i.e.,
+  `extract.mirt(old_mod, what = 'itemnames')`), filled with either
+  observed responses or `NA` placeholders
 
 - model:
 
-  type of model to fit for the complete dataset (not that for the fixed
+  type of model to fit for the complete dataset (note that for the fixed
   items in `old_mod` the factor loadings/constraints specified by the
   potential
   [`mirt.model`](https://philchalmers.github.io/mirt/reference/mirt.model.md)
-  specification is not relevant)
+  specification are not relevant)
 
 - old_mod:
 
-  a model of class SingleGroupClass fitted using
+  the previously calibrated model, fitted using
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md)
 
 - PAU:
 
-  prior ability update (PAU) approach. Supports none (`"NWU"`), one
-  (`"OWU"`), and many (`"MWU"`)
+  how often the latent trait distribution (the prior) is updated during
+  the estimation. Can be never (`"NWU"`), once (`"OWU"`), or multiple
+  times (`"MWU"`; default)
 
 - NEMC:
 
-  number of EM cycles (NEMC) to use for the to-be-estimated parameters.
-  Supports one (`"OEM"`) and many (`"MEM"`)
+  number of EM cycles used to estimate the new items. Can be one
+  (`"OEM"`) or many (`"MEM"`; default)
 
 - technical:
 
@@ -66,6 +64,16 @@ fixedCalib(
 
   additional arguments to pass to
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md)
+
+## Details
+
+The original model must be fitted with
+[`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) and be
+unidimensional. This function should only be used when the new responses
+come from a population that has a similar distribution of the latent
+trait as the original one. For more flexible approaches, including the
+use of anchor items for equating, see
+[`multipleGroup`](https://philchalmers.github.io/mirt/reference/multipleGroup.md).
 
 ## References
 

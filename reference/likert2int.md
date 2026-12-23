@@ -1,7 +1,7 @@
-# Convert ordered Likert-scale responses (character or factors) to integers
+# Convert Likert-scale labels to integers
 
-Given a matrix or data.frame object consisting of Likert responses
-return an object of the same dimensions with integer values.
+Converts responses stored as text or factors (e.g., "Agree", "Disagree")
+to the integer values required by the functions in this package.
 
 ## Usage
 
@@ -17,9 +17,9 @@ likert2int(x, levels = NULL)
 
 - levels:
 
-  a named character vector indicating which integer values should be
-  assigned to which elements. If omitted, the order of the elements will
-  be determined after converting each column in `x` to a factor variable
+  a named vector giving the integer value for each response label (e.g.,
+  `c('Disagree' = 1, 'Neutral' = 2, 'Agree' = 3)`). If omitted, the
+  order of the levels in each factor variable is used
 
 ## References
 

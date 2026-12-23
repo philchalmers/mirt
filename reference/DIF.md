@@ -1,17 +1,14 @@
-# Differential item functioning statistics
+# Test for differential item functioning (DIF)
 
-This function runs the Wald and likelihood-ratio approaches for testing
-differential item functioning (DIF) with two or more groups. This is
-primarily a convenience wrapper to the
+Tests whether items behave differently across two or more groups, after
+accounting for differences between the groups on the latent trait(s).
+Starting from a fitted
 [`multipleGroup`](https://philchalmers.github.io/mirt/reference/multipleGroup.md)
-and
-[`bfactor`](https://philchalmers.github.io/mirt/reference/bfactor.md)
-functions for performing standard DIF procedures. Independent models can
-be estimated in parallel by defining a parallel object with
-[`mirtCluster`](https://philchalmers.github.io/mirt/reference/mirtCluster.md),
-which will help to decrease the run time. For best results, the baseline
-model should contain a set of 'anchor' items and have freely estimated
-hyper-parameters in the focal groups.
+(or
+[`bfactor`](https://philchalmers.github.io/mirt/reference/bfactor.md))
+model, this function repeatedly frees or constrains the item parameters
+across groups and compares the resulting models using likelihood-ratio
+or Wald tests, so that the models do not need to be specified by hand.
 
 ## Usage
 
@@ -43,55 +40,49 @@ DIF(
 
   an object returned from
   [`multipleGroup`](https://philchalmers.github.io/mirt/reference/multipleGroup.md)
-  to be used as the reference model
+  to be used as the starting (baseline) model
 
 - which.par:
 
-  a character vector containing the parameter names which will be
-  inspected for DIF
+  a character vector containing the names of the parameters to test for
+  DIF (e.g., `c('a1', 'd')`)
 
 - scheme:
 
-  type of DIF analysis to perform, either by adding or dropping
+  type of DIF analysis to perform, either by adding or dropping equality
   constraints across groups. These can be:
 
   'add'
 
-  :   parameters in `which.par` will be constrained each item one at a
-      time for items that are specified in `items2test`. This is
-      beneficial when examining DIF from a model with parameters freely
-      estimated across groups, and when inspecting differences via the
-      Wald test
+  :   constrain the parameters in `which.par` to be equal across groups,
+      one item at a time. Use this when the item parameters are freely
+      estimated across groups in the starting model, and when using Wald
+      tests
 
   'drop'
 
-  :   parameters in `which.par` will be freely estimated for items that
-      are specified in `items2test`. This is useful when supplying an
-      overly restrictive model and attempting to detect DIF with a
-      slightly less restrictive model
+  :   freely estimate the parameters in `which.par` across groups, one
+      item at a time. Use this when the item parameters are constrained
+      to be equal across groups in the starting model
 
   'add_sequential'
 
-  :   sequentially loop over the items being tested, and at the end of
-      the loop treat DIF tests that satisfy the `seq_stat` criteria as
-      invariant. The loop is then re-run on the remaining invariant
-      items to determine if they are now displaying DIF in the less
-      constrained model, and when no new invariant item is found the
-      algorithm stops and returns the items that displayed DIF. Note
-      that the DIF statistics are relative to this final, less
-      constrained model which includes the DIF effects
+  :   repeat the `'add'` scheme several times. After each pass, items
+      that do not show DIF according to the `seq_stat` criteria are
+      constrained to be equal, and the tests are repeated. The search
+      stops when no more items without DIF are found, and the items that
+      displayed DIF are returned. Note that the DIF statistics are
+      relative to the final model, which includes the DIF effects
 
   'drop_sequential'
 
-  :   sequentially loop over the items being tested, and at the end of
-      the loop treat items that violate the `seq_stat` criteria as
-      demonstrating DIF. The loop is then re-run, leaving the items that
-      previously demonstrated DIF as variable across groups, and the
-      remaining test items that previously showed invariance are
-      re-tested. The algorithm stops when no more items showing DIF are
-      found and returns the items that displayed DIF. Note that the DIF
-      statistics are relative to this final, less constrained model
-      which includes the DIF effects
+  :   repeat the `'drop'` scheme several times. After each pass, items
+      that show DIF according to the `seq_stat` criteria are freely
+      estimated across groups, and the remaining items are tested again.
+      The search stops when no more items showing DIF are found, and the
+      items that displayed DIF are returned. Note that the DIF
+      statistics are relative to the final model, which includes the DIF
+      effects
 
 - items2test:
 
@@ -104,25 +95,25 @@ DIF(
 
 - groups2test:
 
-  a character vector indicating which groups to use in the DIF testing
-  investigations. Default is `'all'`, which uses all group information
-  to perform joint hypothesis tests of DIF (for a two group setup these
-  result in pair-wise tests). For example, if the group names were 'g1',
-  'g2' and 'g3', and DIF was only to be investigated between group 'g1'
-  and 'g3' then pass `groups2test = c('g1', 'g3')`
+  a character vector indicating which groups to compare. Default is
+  `'all'`, which tests all of the groups jointly. For example, if the
+  group names were 'g1', 'g2' and 'g3', and DIF was only to be
+  investigated between group 'g1' and 'g3' then pass
+  `groups2test = c('g1', 'g3')`
 
 - seq_stat:
 
-  select a statistic to test for in the sequential schemes. Potential
-  values are (in descending order of power) `'AIC'`, `'SABIC'`, `'HQ'`,
-  and `'BIC'`. If a numeric value is input that ranges between 0 and 1,
-  the 'p' value will be tested (e.g., `seq_stat = .05` will test for the
-  difference of p \< .05 in the add scheme, or p \> .05 in the drop
-  scheme), along with the specified `p.adjust` input
+  the statistic used to decide whether an item shows DIF in the
+  sequential schemes. Potential values are (in descending order of
+  power) `'AIC'`, `'SABIC'`, `'HQ'`, and `'BIC'`. If a numeric value is
+  input that ranges between 0 and 1, the 'p' value will be tested (e.g.,
+  `seq_stat = .05` will test for the difference of p \< .05 in the add
+  scheme, or p \> .05 in the drop scheme), along with the specified
+  `p.adjust` input
 
 - Wald:
 
-  logical; perform Wald tests for DIF instead of likelihood ratio test?
+  logical; perform Wald tests for DIF instead of likelihood ratio tests?
   For projective IRT models from
   [`pirt`](https://philchalmers.github.io/mirt/reference/pirt.md) Wald
   tests are always used (with `scheme = 'add'`), as these models are
@@ -132,10 +123,10 @@ DIF(
 
 - p.adjust:
 
-  string to be passed to the
-  [`p.adjust`](https://rdrr.io/r/stats/p.adjust.html) function to adjust
-  p-values. Adjustments are located in the `adj_p` element in the
-  returned list. Default uses the Holm-sequential Bonferroni adjustment
+  how to adjust the p-values for multiple testing, passed to the
+  [`p.adjust`](https://rdrr.io/r/stats/p.adjust.html) function. Default
+  uses the Holm-sequential Bonferroni adjustment. Adjusted values are
+  located in the `adj_p` element of the output
 
 - pairwise:
 
@@ -149,14 +140,14 @@ DIF(
 
 - return_seq_model:
 
-  logical; on the last iteration of the sequential schemes, return the
-  fitted multiple-group model containing the freely estimated parameters
-  indicative of DIF? This is generally only useful when
+  logical; for the sequential schemes, return the final multiple-group
+  model, in which the parameters of the items displaying DIF are freely
+  estimated? This is generally only useful when
   `scheme = 'add_sequential'`. Default is FALSE
 
 - max_run:
 
-  a number indicating the maximum number of cycles to perform in
+  a number indicating the maximum number of passes to perform in
   sequential searches. The default is to perform search until no further
   DIF is found
 
@@ -184,7 +175,7 @@ DIF(
 
 - verbose:
 
-  logical print extra information to the console?
+  logical; print extra information to the console?
 
 - ...:
 
@@ -194,20 +185,23 @@ DIF(
 
 ## Value
 
-a `mirt_df` object with the information-based criteria for DIF, though
-this may be changed to a list output when `return_models` or `simplify`
-are modified. As well, a silent `'DIF_coefficeints'` attribute is
-included to view the item parameter differences between the groups
+a `mirt_df` object with the DIF statistics for each item, or a list when
+`return_models` or `simplify` are modified. The object also contains a
+`'DIF_coefficients'` attribute with the item parameter estimates in each
+group, which can be viewed with `extract.mirt(x, 'DIF_coefficients')`
 
 ## Details
 
-Generally, the pre-computed baseline model should have been configured
-with two estimation properties: 1) a set of 'anchor' items, where the
-anchor items have various parameters that have been constrained to be
-equal across the groups, and 2) contain freely estimated latent mean and
-variance terms in all but one group (the so-called 'reference' group).
-These two properties help to fix the metric of the groups so that item
-parameter estimates do not contain latent distribution characteristics.
+For the groups to be comparable they must be on the same scale. The
+starting model should therefore usually have 1) a set of 'anchor' items,
+whose parameters are constrained to be equal across the groups, and 2)
+freely estimated latent means and variances in all groups except the
+first (the 'reference' group). Otherwise, genuine group differences on
+the latent trait may be mistaken for DIF.
+
+As many models may need to be fitted, consider defining a
+[`mirtCluster`](https://philchalmers.github.io/mirt/reference/mirtCluster.md)
+beforehand to fit them in parallel.
 
 ## References
 
