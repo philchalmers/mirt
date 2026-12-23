@@ -123,8 +123,9 @@ itemplot <- function(object, item, type = 'trace', degrees = 45, CE = FALSE, CEa
     if(!missing(object) && !is.list(object)){
         tmp <- if(is(object, 'MultipleGroupClass') || is(object, 'MixtureClass'))
             object@ParObjects$pars[[1L]]@ParObjects$pars else object@ParObjects$pars
-        if(tmp[[extract.mirt(object, 'nitems')+1L]]@dentype == 'custom')
-            theta_lim <- object@Internals$theta_lim
+        gp <- tmp[[extract.mirt(object, 'nitems')+1L]]
+        if(gp@dentype == 'custom')
+            theta_lim <- plot_theta_lim(object@Internals$theta_lim, gp)
     }
     if(shiny){
         if(requireNamespace("shiny", quietly = TRUE)){

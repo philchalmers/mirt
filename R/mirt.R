@@ -542,7 +542,8 @@
 #'       \code{nruns} argument for multiple random starts; see \code{\link{multipleGroup}}
 #'    }
 #'
-#'    Note that when \code{itemtype = 'ULL'} then a log-normal(0,1) density is used to support the unipolar scaling
+#'    Note that when \code{itemtype = 'ULL'} then a log-normal(0,1) density is used to support the unipolar scaling,
+#'    where the quadrature nodes are equally spaced for the log of the trait (hence, \code{theta_lim} is on the log scale)
 #' @param survey.weights an optional numeric vector containing a weight for each person in the
 #'   data (EM estimation only). If not specified, everyone is weighted equally. By default these are
 #'   treated as frequency weights, so the log-likelihood and standard errors
@@ -624,9 +625,8 @@
 #'     \item{MAXQUAD}{maximum number of quadrature points in total, which you can increase if you have
 #'       more than 4GB of RAM on your PC; default 20000}
 #'     \item{theta_lim}{range of integration grid for each dimension; default is \code{c(-6, 6)}.
-#'       This may also be passed directly as an argument (e.g., \code{mirt(..., theta_lim = c(-4, 4))}). Note that
-#'       when \code{itemtype = 'ULL'} a log-normal distribution is used and the range is changed to
-#'       \code{c(.01, 6^2)}, where the second term is the square of the \code{theta_lim} input instead}
+#'       This may also be passed directly as an argument (e.g., \code{mirt(..., theta_lim = c(-4, 4))}). For
+#'       \code{itemtype = 'ULL'} the range refers to the log of the trait}
 #'     \item{set.seed}{seed number used during estimation. Default is 12345}
 #'     \item{SEtol}{standard error tolerance criteria for the S-EM and MHRM computation of the
 #'       information matrix. Default is 1e-3}

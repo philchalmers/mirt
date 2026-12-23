@@ -74,6 +74,9 @@
 #'   defining a normal prior of N(0,2) for the first 5 item intercepts (d) can be defined by
 #'   \code{PRIOR = (1-5, d, norm, 0, 2)}
 #'
+#'   Priors only apply to parameters that are freely estimated. If some of the listed items have the
+#'   parameter fixed then these are skipped, and keep their fixed values
+#'
 #'   Currently supported priors are of the form: \code{(items, norm, mean, sd)}
 #'   for the normal/Gaussian, \code{(items, lnorm, log_mean, log_sd)} for log-normal,
 #'   \code{(items, beta, alpha, beta)} for beta, and \code{(items, expbeta, alpha, beta)}

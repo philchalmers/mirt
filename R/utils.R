@@ -559,6 +559,34 @@ compute_qmc_logden <- function(pars, gTheta, nfact, J, dentype){
     out
 }
 
+# is the latent density the log-normal density of the unipolar ('ULL') models?
+is_unipolar <- function(gp)
+    gp@dentype == 'custom' && all(c('meanlog', 'sdlog') %in% gp@parnames)
+
+# Log-normal density for the unipolar models. The quadrature nodes for these models are equally
+# spaced on the log scale (see quad_nodes()), where each node represents an interval with a width
+# that is proportional to theta, hence the density is multiplied by theta to obtain its weight.
+unipolar_den <- function(obj, Theta){
+    theta <- as.vector(Theta)
+    d <- dlnorm(theta, meanlog = obj@par[1L], sdlog = obj@par[2L])
+    if(length(theta) > 2L && all(theta > 0)){
+        width <- diff(log(theta))
+        if(width[1L] > 0 && max(abs(width - width[1L])) < 1e-6 * width[1L]) d <- d * theta
+    }
+    d
+}
+
+# unidimensional quadrature nodes, where gp is the object containing the group parameters
+quad_nodes <- function(theta_lim, quadpts, gp){
+    if(is_unipolar(gp)) exp(seq(log(theta_lim[1L]), log(theta_lim[2L]), length.out = quadpts))
+    else seq(theta_lim[1L], theta_lim[2L], length.out = quadpts)
+}
+
+# The quadrature range of the unipolar models is too wide for plots, so use a narrower range
+plot_theta_lim <- function(theta_lim, gp){
+    if(is_unipolar(gp)) c(.01, log(theta_lim[2L])^2) else theta_lim
+}
+
 updateTheta <- function(npts, nfact, pars, Theta0=NULL, draw=TRUE,
                         method, QMC.type = 'Halton', dentype = 'Gaussian',
                         prodlist = list()){
@@ -965,7 +993,12 @@ UpdateParameters <- function(PrepList, model, groupNames){
         for(g in seq_len(length(PrepList)))
             pars[[g]] <- PrepList[[g]]$pars
         names(pars) <- groupNames
-        for(row in 1L:nrow(model$x)){
+        # PRIOR goes last, as it only applies to parameters that are freely estimated. As with
+        # the other statements, START values only overwrite these when they are declared later
+        rows <- seq_len(nrow(model$x))
+        rows <- rows[order(model$x[,1L] == 'PRIOR')]
+        started <- list()
+        for(row in rows){
             groupsPicked <- strsplit(model$x[row,'OptionalGroups'], split=',')[[1L]]
             groupsPicked <- which(groupNames %in% groupsPicked)
             input <- model$x[row,2L]
@@ -979,6 +1012,7 @@ UpdateParameters <- function(PrepList, model, groupNames){
                 for(gpick in groupsPicked){
                     tmp <- pars[[gpick]][pick]
                     if(keyword == 'START'){
+                        started[paste(gpick, pick, e$parname)] <- row
                         tmp <- lapply(tmp, function(x, which, val){
                             if(which %in% c('g', 'u')) val <- qlogis(val)
                             x@par[names(x@est) == which] <- val
@@ -1008,18 +1042,23 @@ UpdateParameters <- function(PrepList, model, groupNames){
                         }, which=e$parname, val = as.numeric(e$value))
                     } else if(keyword == 'PRIOR'){
                         pf <- mirt.model_prior_formals()[[e$prior]]
-                        tmp <- lapply(tmp, function(x, name, type, val1, val2){
+                        late_start <- vapply(started[paste(gpick, pick, e$parname)], function(x)
+                            !is.null(x) && x > row, logical(1L))
+                        tmp <- Map(function(x, late_start, name, type, val1, val2){
                             type <- switch(type, norm=1L, lnorm=2L, beta=3L, expbeta=4L, 0L)
                             which <- names(x@est) == name
                             if(!any(which)) stop('Parameter \'', name, '\' does not exist for respective item',
                                                  call.=FALSE)
+                            # priors do not apply to fixed parameters, though those in the
+                            # group object can still be freed later (e.g., by invariance)
+                            if(!any(x@est[which]) && !is(x, 'GroupPars')) return(x)
                             x@any.prior <- TRUE
                             x@prior.type[which] <- type
                             x@prior_1[which] <- val1
                             x@prior_2[which] <- val2
                             # a hyperparameter (NA here) is filled in by init_hyper(), and
                             # the item keeps its usual starting value
-                            if(!is.na(val1))
+                            if(!is.na(val1) && all(x@est[which]) && !late_start)
                                 x@par[which] <- switch(type,
                                                        '1'=val1,
                                                        '2'=exp(val1),
@@ -1032,10 +1071,10 @@ UpdateParameters <- function(PrepList, model, groupNames){
                                 x@ubound[which] <- 1
                             }
                             x
-                        }, name = e$parname,
+                        }, tmp, late_start, MoreArgs = list(name = e$parname,
                         type = e$prior,
                         val1 = suppressWarnings(as.numeric(e[[pf[1L]]])),
-                        val2 = suppressWarnings(as.numeric(e[[pf[2L]]])))
+                        val2 = suppressWarnings(as.numeric(e[[pf[2L]]]))))
                     }
                     pars[[gpick]][pick] <- tmp
                 }
@@ -1261,7 +1300,7 @@ UpdatePrepList <- function(PrepList, pars, random, lr.random, clist, nclist,
                     stop('Graded model intercepts for item ', i, ' in group ', g,
                          ' do not descend from highest to lowest. Please fix', call.=FALSE)
             }
-            PrepList[[g]]$pars[[i]]@any.prior <- any(1L:3L %in%
+            PrepList[[g]]$pars[[i]]@any.prior <- any(1L:4L %in%
                                                          PrepList[[g]]$pars[[i]]@prior.type)
         }
     }
@@ -3051,12 +3090,16 @@ valid_vcov <- function(obj){
 
 # subset of vcov for delta method
 subset_vcov <- function(obj, vcov){
-    nms <- colnames(vcov)
-    splt <- strsplit(nms, "\\.")
-    splt <- lapply(splt, function(x) as.integer(x[-1L]))
-    pick <- sapply(splt, \(ind) any(ind %in% obj@parnum))
+    splt <- strsplit(colnames(vcov), "\\.")
+    splt <- lapply(splt, function(x) suppressWarnings(as.integer(x[-1L])))
+    # column associated with each estimated parameter. Constrained parameters share a column,
+    # which can appear in a different order than the parameters in the item
+    est <- which(obj@est)
+    cols <- sapply(obj@parnum[est], function(num) which(sapply(splt, function(x) num %in% x))[1L])
+    est <- est[!is.na(cols)]
+    cols <- cols[!is.na(cols)]
     ret <- matrix(0, length(obj@par), length(obj@par))
-    ret[obj@est, obj@est] <- vcov[pick, pick, drop=FALSE]
+    ret[est, est] <- vcov[cols, cols, drop=FALSE]
     ret
 }
 

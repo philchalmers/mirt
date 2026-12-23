@@ -42,6 +42,9 @@ init_hyper <- function(model, PrepList, groupNames){
             for(g in groupsPicked){
                 for(i in pick){
                     idx <- which(names(PrepList[[g]]$pars[[i]]@est) == e$parname)
+                    # as with other priors, fixed parameters are not included
+                    if(!is(PrepList[[g]]$pars[[i]], 'GroupPars') &&
+                       !any(PrepList[[g]]$pars[[i]]@est[idx])) next
                     for(j in which(!is.na(h)))
                         links[[length(links) + 1L]] <-
                             data.frame(name=h[j], group=g, item=i, parname=e$parname, index=idx,
@@ -52,6 +55,9 @@ init_hyper <- function(model, PrepList, groupNames){
     }
     links <- do.call(rbind, links)
     nms <- vapply(decl, function(e) e$name, character(1L))
+    if(!all(nms %in% links$name))
+        stop('HYPER = ... hyperparameter \'', setdiff(nms, links$name)[1L],
+             '\' is not used in the PRIOR of any freely estimated parameter', call.=FALSE)
     role <- ifelse(nms %in% links$name[links$slot == 1L], 'mean', 'sd')
     ptype <- vapply(decl, function(e) e$prior, character(1L))
     h1 <- vapply(decl, function(e) if(e$prior == 'none') NA_real_

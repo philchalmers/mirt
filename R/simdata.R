@@ -605,7 +605,7 @@ simdata_model <- function(model, N, Theta, mu, sigma, equal.K, which.items){
     if(is.null(which.items)) which.items <- 1L:nitems
     if(is.null(Theta)){
         gp <- extract.item(model, nitems + 1L)
-        if(gp@dentype == 'custom' && all(c('meanlog', 'sdlog') %in% gp@parnames)){
+        if(is_unipolar(gp)){
             # unipolar (ULL) models use a log-normal latent density
             if(is.null(N)) N <- nrow(extract.mirt(model, 'data'))
             Theta <- matrix(rlnorm(N, meanlog=gp@par[gp@parnames == 'meanlog'],

@@ -86,8 +86,8 @@
 #' mod <- mirt(data, model, itemtype = '3PL')
 #' }
 #'
-#' Name only parameters that are estimated. A \code{PRIOR} statement on a fixed parameter does not free it,
-#' but it does change the value it is fixed to.
+#' Priors only apply to parameters that are estimated. A \code{PRIOR} statement does not free a fixed
+#' parameter, such as \code{g} in the 2PL, and fixed parameters are skipped.
 #'
 #' \subsection{Suggested starting points}{
 #' \describe{
@@ -405,25 +405,19 @@
 #'         because the slope of the correct option is \eqn{m \times a}{m x a}, not \eqn{a}.
 #' }
 #'
-#' The \code{ak} of the keyed option is fixed, and a \code{PRIOR} statement that includes a fixed parameter
-#' also resets its value. It is therefore safer to add these priors to the table of parameters, where the
-#' free parameters can be picked out:
+#' For a 20-item test with four options these priors are declared as follows. The \code{ak} of the keyed
+#' option is fixed, and is skipped.
 #'
 #' \preformatted{
-#' # four-option items
-#' sv <- mirt(data, 1, itemtype = 'mcm', key = key, pars = 'values')
-#' add_prior <- function(sv, pattern, type, p1, p2){
-#'     pick <- grepl(pattern, sv$parname) & sv$est
-#'     sv$prior.type[pick] <- type
-#'     sv$prior_1[pick] <- p1
-#'     sv$prior_2[pick] <- p2
-#'     sv
-#' }
-#' sv <- add_prior(sv, '^t',  'norm',   0,   1)
-#' sv <- add_prior(sv, '^d',  'norm',   0,   2)
-#' sv <- add_prior(sv, '^ak', 'norm',   2,   1.5)
-#' sv <- add_prior(sv, '^a1', 'lnorm', -1.2, 0.5)
-#' mod <- mirt(data, 1, itemtype = 'mcm', key = key, pars = sv)
+#' model <- "
+#'   F = 1-20
+#'   PRIOR = (1-20, a1, lnorm, -1.2, 0.5),
+#'           (1-20, ak1, norm, 2, 1.5), (1-20, ak2, norm, 2, 1.5),
+#'           (1-20, ak3, norm, 2, 1.5), (1-20, ak4, norm, 2, 1.5),
+#'           (1-20, d1, norm, 0, 2), (1-20, d2, norm, 0, 2),
+#'           (1-20, d3, norm, 0, 2), (1-20, d4, norm, 0, 2),
+#'           (1-20, t2, norm, 0, 1), (1-20, t3, norm, 0, 1), (1-20, t4, norm, 0, 1)"
+#' mod <- mirt(data, model, itemtype = 'mcm', key = key)
 #' }
 #'
 #' In simulations with 8 four-option items and 1,000 people (8 replications), only a quarter of the fits
@@ -467,7 +461,8 @@
 #'   \item \strong{Use it when} a set of items uses the same response scale and there are too few people
 #'         to estimate separate category parameters for each item.
 #'   \item \strong{Watch for} the signs: larger \eqn{b_k} and \eqn{c} mean \emph{easier} to endorse, the
-#'         opposite of the usual difficulty. Compare with \code{'graded'} to test whether the equal
+#'         opposite of the usual difficulty (\code{coef(mod, IRTpars = TRUE)} reports the usual form).
+#'         Compare with \code{'graded'} to test whether the equal
 #'         spacing is reasonable. Use \code{grsm.block} when different item sets use different response
 #'         scales.
 #' }
@@ -488,10 +483,10 @@
 #'         model with \eqn{a = \eta}{a = eta}, \eqn{d_k = \log\lambda_k}{d_k = log(lambda_k)} and trait
 #'         \eqn{\log\theta}{log(theta)}. The two therefore fit equally well in principle, and the choice
 #'         is about how the scores should be read, not about fit.
-#'   \item \strong{Watch for} the quadrature. The default grid is coarse near zero, where most people
-#'         are. For the \code{Science} data the default gave a slope of 1.18 for the first item, against
-#'         1.04 with \code{quadpts = 1501} and 1.04 from the equivalent graded model, so use a large
-#'         value.
+#'   \item \strong{Watch for} skewed trait estimates. Most people are close to zero and a few are far above
+#'         it, so the scores are easier to compare after taking their log. \code{coef(mod, IRTpars = TRUE)}
+#'         reports \eqn{b_k = \lambda_k^{-1/\eta}}{b_k = lambda_k^(-1/eta)}, the trait level where a response of
+#'         \eqn{k} or higher becomes more likely than not.
 #' }
 #' }
 #'

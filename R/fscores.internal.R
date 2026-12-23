@@ -250,7 +250,8 @@ setMethod(
                           use_dentype_estimate=use_dentype_estimate,
                           leave_missing=leave_missing, nfact=nfact,
                           version2 = method == 'EAPsum_2.0', ...))
-		theta <- as.matrix(seq(theta_lim[1L], theta_lim[2L], length.out=quadpts))
+		theta <- as.matrix(if(discrete || mixture) seq(theta_lim[1L], theta_lim[2L], length.out=quadpts)
+		                   else quad_nodes(theta_lim, quadpts, pars[[J+1L]]))
 		LR <- .hasSlot(object@Model$lrPars, 'beta')
 		USETABDATA <- TRUE
 		if(LR){
@@ -906,7 +907,8 @@ EAPsum <- function(x, full.scores = FALSE, full.scores.SE = FALSE,
                 tmp <- QMC_quad(npts=quadpts, nfact=nfact, random.type=QMC.type)
                 Theta_meanSigma_shift(tmp, gp$gmeans, gp$gcov)
             } else {
-                theta <- seq(theta_lim[1L],theta_lim[2L],length.out = quadpts)
+                theta <- if(mixture) seq(theta_lim[1L],theta_lim[2L],length.out = quadpts)
+                    else quad_nodes(theta_lim, quadpts, x@ParObjects$pars[[extract.mirt(x, 'nitems')+1L]])
                 thetaComb(theta,nfact)
             }
             prior <- if(QMC) rep(1, nrow(Theta)) else

@@ -164,7 +164,7 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
                     }
                     if(!is.null(obj@Internals$theta_lim))
                         theta_lim <- obj@Internals$theta_lim
-                    theta <- as.matrix(seq(theta_lim[1L], theta_lim[2L], length.out = quadpts))
+                    theta <- as.matrix(quad_nodes(theta_lim, quadpts, pars[[nitems+1L]]))
                     Theta <- thetaComb(theta, obj@Model$nfact)
                     Prior <- den_fun(Theta)
                     Prior <- Prior/sum(Prior)

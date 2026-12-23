@@ -134,11 +134,9 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
         }
         if(any(itemtype == 'ULL')){
             opts$dentype <- 'custom'
-            den <- function(obj, Theta){
-                par <- obj@par
-                dlnorm(Theta, meanlog = par[1L], sdlog = par[2L])
-            }
-            opts$theta_lim <- c(.01, opts$theta_lim[2L]^2)
+            den <- unipolar_den
+            # the limits are for log(theta), which is normally distributed
+            opts$theta_lim <- exp(opts$theta_lim)
             par <- c(meanlog=0, sdlog=1)
             est <- c(FALSE, FALSE)
             customGroup <- createGroup(par=par, est=est, den=den, nfact=1L,
@@ -801,8 +799,8 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
                 warning('Should use more than 2 quadpts', call.=FALSE)
             theta <- 1
             if(!(opts$method %in% c('QMCEM', 'MCEM', 'AQEM')))
-                theta <- as.matrix(seq(opts$theta_lim[1L], opts$theta_lim[2L],
-                                       length.out = opts$quadpts))
+                theta <- as.matrix(quad_nodes(opts$theta_lim, opts$quadpts,
+                                              pars[[1L]][[nitems + 1L]]))
             if(opts$dentype == 'bfactor'){
                 specific <- attr(oldmodel, 'specific')
                 specific[is.na(specific)] <- 1L

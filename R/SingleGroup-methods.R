@@ -289,7 +289,9 @@ setMethod(
 #' @param CI the width of the confidence intervals; default is .95 for
 #'   95 percent confidence intervals
 #' @param IRTpars logical; convert slope intercept parameters into traditional IRT parameters?
-#'   Only applicable to unidimensional models or models with simple structure (i.e., only one non-zero slope).
+#'   Only applicable to unidimensional models or models with simple structure (i.e., only one non-zero slope),
+#'   and to the partially compensatory itemtypes. Items without a traditional parameterization, or that are already
+#'   in this form (e.g., \code{'ggum'}, \code{'monopoly'}, \code{'spline'}), are returned unchanged.
 #'   Confidence intervals (or standard errors) are included if the model was
 #'   fitted with \code{SE = TRUE}, and are computed using the delta method where applicable
 #' @param rotate see \code{summary} method for details. The default rotation is \code{'none'}
@@ -366,11 +368,14 @@ setMethod(
             }
             object@ParObjects$pars[[J + 1]]@par[-c(1:nfact)] <- so$fcor[lower.tri(so$fcor, TRUE)]
         }
+        converted <- logical(J + 1L)
         if(IRTpars){
             if(object@Model$nfact > 1L){
                 apars <- lapply(object@ParObjects$pars[-(extract.mirt(object, 'nitems') + 1L)],
                                 function(x) x@par[1L:object@Model$nfact])
-                is_ss <- sapply(apars, function(x) sum(x != 0) == 1L)
+                is_ss <- sapply(apars, function(x) sum(x != 0) == 1L) |
+                    sapply(object@ParObjects$pars[seq_len(J)], is, 'partcomp') |
+                    sapply(object@ParObjects$pars[seq_len(J)], is, 'PCgraded')
                 if(!any(is_ss)){
                     warning(c('Traditional parameterization only available for unidimensional ',
                            'models or models with simple structure patterns (neither found)'), call.=FALSE)
@@ -381,8 +386,10 @@ setMethod(
                 vcov <- vcov(object)
                 for(i in 1L:J){
                     if(class(object@ParObjects$pars[[i]]) %in% c('gpcmIRT')) next
+                    nms <- object@ParObjects$pars[[i]]@parnames
                     object@ParObjects$pars[[i]] <- mirt2traditional(object@ParObjects$pars[[i]],
                                                                     vcov=vcov, nfact=object@Model$nfact)
+                    converted[i] <- !identical(nms, object@ParObjects$pars[[i]]@parnames)
                 }
             }
         }
@@ -395,7 +402,7 @@ setMethod(
                                                  2, byrow = TRUE)
                     rownames(allPars[[i]]) <- c('par', 'SE')
                     nms <- names(object@ParObjects$pars[[i]]@est)
-                    if(i <= J && object@Model$itemtype[i] != 'custom' && !IRTpars){
+                    if(i <= J && object@Model$itemtype[i] != 'custom' && !converted[i]){
                         nms[nms == 'g'] <- 'logit(g)'
                         nms[nms == 'u'] <- 'logit(u)'
                     }
@@ -423,8 +430,8 @@ setMethod(
                 rownames(allPars[[i]]) <- 'par'
             }
         }
-        if(!rawug && !IRTpars){
-            allPars <- lapply(allPars, function(x, digits){
+        if(!rawug){
+            allPars[!converted] <- lapply(allPars[!converted], function(x, digits){
                 x[ , colnames(x) %in% c('g', 'u')] <-
                     antilogit(x[ , colnames(x) %in% c('g', 'u')])
                 x
@@ -832,7 +839,10 @@ setMethod(
             }
             if(is.nan(quadpts))
                 quadpts <- select_quadpts(nfact)
-            theta <- as.matrix(seq(theta_lim[1L], theta_lim[2L], length.out = quadpts))
+            gp <- object@ParObjects$pars[[object@Data$nitems + 1L]]
+            if(gp@dentype == 'custom' && !is.null(object@Internals$theta_lim))
+                theta_lim <- object@Internals$theta_lim
+            theta <- as.matrix(quad_nodes(theta_lim, quadpts, gp))
             if(type != 'Q3'){
                 Theta <- if(QMC){
                     QMC_quad(npts=quadpts, nfact=nfact, random.type=QMC.type)
@@ -858,7 +868,8 @@ setMethod(
                     Theta <- Theta_meanSigma_shift(Theta, groupPars$gmeans, groupPars$gcov)
                     prior <- rep(1/nrow(Theta), nrow(Theta))
                 } else {
-                    prior <- mirt_dmvnorm(Theta,groupPars$gmeans, groupPars$gcov)
+                    prior <- if(gp@dentype == 'custom') as.vector(gp@den(gp, Theta))
+                        else mirt_dmvnorm(Theta,groupPars$gmeans, groupPars$gcov)
                     prior <- prior/sum(prior)
                 }
             } else {
@@ -1303,7 +1314,7 @@ setMethod(
         if(nfact > 3) stop("Can't plot high dimensional models.", call.=FALSE)
         J <- x@Data$nitems
         if(x@ParObjects$pars[[J + 1L]]@dentype == 'custom')
-            theta_lim <- x@Internals$theta_lim
+            theta_lim <- plot_theta_lim(x@Internals$theta_lim, x@ParObjects$pars[[J + 1L]])
         theta <- seq(theta_lim[1L],theta_lim[2L],length.out=npts/(nfact^2))
         ThetaFull <- Theta <- thetaComb(theta, nfact)
         prodlist <- attr(x@ParObjects$pars, 'prodlist')
@@ -1870,6 +1881,38 @@ setMethod(
     }
 )
 
+# Function that converts the complete parameter vector of an item to the traditional IRT
+# parameterization, for the item types that are not handled within mirt2traditional()
+traditional_transform <- function(x, nfact){
+    cls <- class(x)
+    ncat <- x@ncat
+    sfx <- if(nfact == 1L) '' else seq_len(nfact)
+    # difficulties of the partially compensatory models are only defined for non-zero slopes
+    diffs <- function(d, a) ifelse(a == 0, 0, -d / a)
+    switch(cls,
+           # b is the location where the boundary curves equal .5
+           ull = function(par)
+               setNames(c(par[1L], exp(-par[-1L] / par[1L])), c('a', paste0('b', seq_len(ncat - 1L)))),
+           ideal = if(nfact == 1L) function(par) c(a=par[[1L]], b=-par[[2L]] / par[[1L]]),
+           # same form as the graded response model
+           grsmIRT = function(par)
+               setNames(c(par[1L], -(par[2L:ncat] + par[ncat + 1L])), c('a', paste0('b', seq_len(ncat - 1L)))),
+           partcomp = function(par){
+               a <- par[seq_len(nfact)]
+               setNames(c(a, diffs(par[nfact + seq_len(nfact)], a), plogis(par[2L * nfact + 1L:2L])),
+                        c(paste0('a', sfx), paste0('b', sfx), 'g', 'u'))
+           },
+           PCgraded = function(par){
+               a <- par[seq_len(nfact)]
+               d <- matrix(par[-seq_len(nfact)], ncat - 1L, nfact)
+               d <- apply(d, 2L, function(x) x[1L] - c(0, cumsum(exp(x[-1L]))))
+               b <- diffs(d, matrix(a, ncat - 1L, nfact, byrow=TRUE))
+               setNames(c(a, b), c(paste0('a', sfx),
+                                   as.vector(outer(paste0('b', seq_len(ncat - 1L)),
+                                                   if(nfact == 1L) '' else paste0('_', sfx), paste0))))
+           })
+}
+
 mirt2traditional <- function(x, vcov, nfact){
     xorg <- x
     cls <- class(x)
@@ -1878,6 +1921,23 @@ mirt2traditional <- function(x, vcov, nfact){
         nms <- c(x@parnames[seq_len(x@nfixedeffects)], 'a', 'b', 'alpha')
         names(x@par) <- names(x@est) <- x@parnames <- nms
         if(!valid_vcov(vcov)) x@SEpar <- numeric()
+        return(x)
+    }
+    transform <- traditional_transform(x, nfact=nfact)
+    if(!is.null(transform)){
+        if(x@nfixedeffects > 0L) return(x)
+        opar <- x@par
+        par <- transform(opar)
+        x@SEpar <- if(valid_vcov(vcov) && all(is.finite(par))){
+            jac <- t(sapply(seq_along(par), function(k)
+                numerical_deriv(opar, function(p) transform(p)[[k]])))
+            V <- subset_vcov(xorg, vcov)
+            se <- sqrt(diag(jac %*% V %*% t(jac)))
+            ifelse(se > 0, se, NA)
+        } else numeric()
+        x@par <- par
+        x@est <- setNames(rep(TRUE, length(par)), names(par))
+        x@parnames <- names(par)
         return(x)
     }
     opar <- par <- x@par
@@ -2111,7 +2171,7 @@ mirt2traditional <- function(x, vcov, nfact){
         par[(nfact + 2L):length(par)] <- exp(par[(nfact + 2L):length(par)])
         names(par) <- c(a.nms, 'b', paste0('rho', 1:(ncat-1)))
         index <- delta_index
-    }
+    } else return(x) # no other parameterization (e.g., 'CLL', 'ggum', 'monopoly', 'spline')
     x@par <- par
     names(x@est) <- names(par)
     x@parnames <- names(x@par)
