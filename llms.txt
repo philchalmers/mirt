@@ -221,6 +221,8 @@ Google group. Cheers!
   : Plot individual items
 - [`itemstats()`](https://philchalmers.github.io/mirt/reference/itemstats.md)
   : Descriptive item and test statistics
+- [`itemtypes`](https://philchalmers.github.io/mirt/reference/itemtypes.md)
+  : Guide to the item types in mirt
 - [`key2binary()`](https://philchalmers.github.io/mirt/reference/key2binary.md)
   : Score a multiple-choice test using an answer key
 - [`lagrange()`](https://philchalmers.github.io/mirt/reference/lagrange.md)

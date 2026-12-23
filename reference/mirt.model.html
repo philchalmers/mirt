@@ -210,6 +210,8 @@ completes the definition.</p>
   For example, in a single group 10-item dichotomous tests, using the default 2PL model,
   defining a normal prior of N(0,2) for the first 5 item intercepts (d) can be defined by
   <code>PRIOR = (1-5, d, norm, 0, 2)</code></p>
+<p>Priors only apply to parameters that are freely estimated. If some of the listed items have the
+  parameter fixed then these are skipped, and keep their fixed values</p>
 <p>Currently supported priors are of the form: <code>(items, norm, mean, sd)</code>
   for the normal/Gaussian, <code>(items, lnorm, log_mean, log_sd)</code> for log-normal,
   <code>(items, beta, alpha, beta)</code> for beta, and <code>(items, expbeta, alpha, beta)</code>

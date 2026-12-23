@@ -32,6 +32,10 @@ one or more latent traits. The main functions are:
   latent class, DINA, DINO, and other models with discrete latent
   variables
 
+The item response models that these functions can fit, and advice on
+choosing between them, are described in
+[`itemtypes`](https://philchalmers.github.io/mirt/reference/itemtypes.md).
+
 After fitting a model, common next steps are to inspect the parameters
 ([`coef-method`](https://philchalmers.github.io/mirt/reference/coef-method.md)
 and

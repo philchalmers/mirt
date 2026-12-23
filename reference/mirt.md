@@ -13,8 +13,7 @@ mirt(
   data,
   model = 1,
   itemtype = NULL,
-  guess = 0,
-  upper = 1,
+  item_args = list(),
   SE = FALSE,
   covdata = NULL,
   formula = NULL,
@@ -32,10 +31,6 @@ mirt(
   survey.weights.type = "frequency",
   quadpts = NULL,
   TOL = NULL,
-  gpcm_mats = list(),
-  grsm.block = NULL,
-  rsm.block = NULL,
-  monopoly.k = 1L,
   key = NULL,
   large = FALSE,
   GenRandomPars = FALSE,
@@ -44,7 +39,6 @@ mirt(
   solnp_args = list(),
   nloptr_args = list(),
   spline_args = list(),
-  item_args = list(),
   control = list(),
   technical = list(),
   ...
@@ -82,7 +76,8 @@ mirt(
   rows equal to the number of latent classes. The `NULL` default uses
   the 2PL model for dichotomous items and the graded response model for
   polytomous items. The available types are listed below (see the IRT
-  Models section for their equations):
+  Models section for advice on choosing between them, and for a link to
+  their equations):
 
   - `'Rasch'` - Rasch/partial credit model by constraining slopes to 1
     and freely estimating the variance parameters (alternatively, can be
@@ -117,8 +112,8 @@ mirt(
   - `'gpcm'` and `'gpcmIRT'` - generalized partial credit model in the
     slope-intercept and classical parameterization. `'gpcmIRT'` is
     restricted to unidimensional models. Note that optional scoring
-    matrices for `'gpcm'` are available with the `gpcm_mats` input
-    (Muraki, 1992)
+    matrices for `'gpcm'` are available with the `gpcm_mats` element of
+    `item_args` (Muraki, 1992)
 
   - `'rsm'` - Rasch rating scale model using the `'gpcmIRT'` structure
     (unidimensional only; Andrich, 1978)
@@ -205,15 +200,106 @@ mirt(
   [`createItem`](https://philchalmers.github.io/mirt/reference/createItem.md)
   function
 
-- guess:
+- item_args:
 
-  fixed guessing (lower bound) parameters. Can be a single value to use
-  for all items, or a numeric vector with one value per item
+  a named list of additional options for the items. Elements with the
+  names below apply to all items at once
 
-- upper:
+  guess
 
-  fixed upper bound parameters. Can be a single value to use for all
-  items, or a numeric vector with one value per item
+  :   fixed guessing (lower bound) parameters. Can be a single value to
+      use for all items, or a numeric vector with one value per item
+      (default 0)
+
+  upper
+
+  :   fixed upper bound parameters. Can be a single value to use for all
+      items, or a numeric vector with one value per item (default 1)
+
+  gpcm_mats
+
+  :   a list of matrices, one per item, specifying the scores given to
+      each category in the (generalized) partial credit model. If
+      omitted, the standard gpcm format will be used (i.e.,
+      `seq(0, k, by = 1)` for each trait). This input should be used if
+      traits should be scored different for each category (e.g.,
+      `matrix(c(0:3, 1,0,0,0), 4, 2)` for a two-dimensional model where
+      the first trait is scored like a gpcm, but the second trait is
+      only positively indicated when the first category is selected).
+      Can be used when `itemtype`s are `'gpcm'` or `'Rasch'`, but only
+      when the respective element in `gpcm_mats` is not `NULL`
+
+  grsm.block
+
+  :   a numeric vector indicating which items belong to the same block
+      when using the grsm, where items in a block share the same
+      category spacing. NA represents items that do not belong to a grsm
+      block. For example, to specify two blocks of 3 with a 2PL item for
+      the last item: `grsm.block = c(rep(1,3), rep(2,3), NA)`. If
+      omitted then all items are assumed to be within the same block and
+      therefore must have the same number of item categories
+
+  rsm.block
+
+  :   same as `grsm.block`, but for `'rsm'` blocks
+
+  monopoly.k
+
+  :   a vector of values (or a single value to be repeated for each
+      item) which indicate how flexible the monotone polynomial is,
+      where the degree of the polynomial is `monopoly.k * 2 + 1` (e.g.,
+      `monopoly.k = 2` fits a 5th degree polynomial). Default is
+      `monopoly.k = 1`, which fits a 3rd degree polynomial
+
+  For example, `item_args = list(guess = 0.2)`. Elements can also be
+  named after the items, in which case each is a list of options for
+  that item only. These lists accept a single value (or matrix, for
+  `gpcm_mats`) of any of the settings above, which replaces the value
+  used for all items; for example,
+  `item_args = list(guess = 0.2, item1 = list(guess = 0.25))`.
+
+  The following options can only be given for specific items. The
+  `'sequential'`, `'Tutz'`, and `'gsequential'` itemtypes accept
+
+  link
+
+  :   the step function: `'logit'` (default), `'probit'`, or `'cloglog'`
+
+  direction
+
+  :   `'forward'` (default) or `'backward'` continuation ratios
+
+  the `'ibm'` itemtype accepts
+
+  size
+
+  :   the number of successes required before the attempts stop
+      (required)
+
+  cap
+
+  :   the largest number of failures modelled individually; larger
+      counts are treated as right-censored at the cap (default 100; use
+      `Inf` for no cap)
+
+  and the `'crm'` itemtype accepts
+
+  bounds
+
+  :   the lower and upper bounds of the responses (default `c(0, 1)`)
+
+  squeeze
+
+  :   logical; if `TRUE`, the rescaled responses \\u\\ are moved inside
+      the interval with \\(u(n - 1) + 0.5)/n\\ (Smithson and Verkuilen,
+      2006), which allows responses on the bounds. Default is `FALSE`
+
+  For example, `item_args = list(item1 = list(link = 'cloglog'))`, or to
+  apply the same options to all items use
+  `setNames(rep(list(list(link = 'probit')), ncol(data)), colnames(data))`.
+  These options are stored in the item objects but not in the starting
+  values `data.frame`, so the same `item_args` must be supplied when
+  passing a modified `pars` input
 
 - SE:
 
@@ -422,7 +508,9 @@ mirt(
     [`multipleGroup`](https://philchalmers.github.io/mirt/reference/multipleGroup.md)
 
   Note that when `itemtype = 'ULL'` then a log-normal(0,1) density is
-  used to support the unipolar scaling
+  used to support the unipolar scaling, where the quadrature nodes are
+  equally spaced for the log of the trait (hence, `theta_lim` is on the
+  log scale)
 
 - pars:
 
@@ -509,48 +597,15 @@ mirt(
   `TOL = NaN`, and to evaluate the starting values without the
   log-likelihood pass `TOL = NA`
 
-- gpcm_mats:
-
-  a list of matrices, one per item, specifying the scores given to each
-  category in the (generalized) partial credit model. If omitted, the
-  standard gpcm format will be used (i.e., `seq(0, k, by = 1)` for each
-  trait). This input should be used if traits should be scored different
-  for each category (e.g., `matrix(c(0:3, 1,0,0,0), 4, 2)` for a
-  two-dimensional model where the first trait is scored like a gpcm, but
-  the second trait is only positively indicated when the first category
-  is selected). Can be used when `itemtype`s are `'gpcm'` or `'Rasch'`,
-  but only when the respective element in `gpcm_mats` is not `NULL`
-
-- grsm.block:
-
-  an optional numeric vector indicating which items belong to the same
-  block when using the grsm, where items in a block share the same
-  category spacing. NA represents items that do not belong to a grsm
-  block. For example, to specify two blocks of 3 with a 2PL item for the
-  last item: `grsm.block = c(rep(1,3), rep(2,3), NA)`. If NULL then all
-  items are assumed to be within the same block and therefore must have
-  the same number of item categories
-
-- rsm.block:
-
-  same as `grsm.block`, but for `'rsm'` blocks
-
-- monopoly.k:
-
-  a vector of values (or a single value to be repeated for each item)
-  which indicate how flexible the monotone polynomial is, where the
-  degree of the polynomial is `monopoly.k * 2 + 1` (e.g.,
-  `monopoly.k = 2` fits a 5th degree polynomial). Default is
-  `monopoly.k = 1`, which fits a 3rd degree polynomial
-
 - key:
 
   a numeric vector giving the correct response to each item. Required
   when using nested logit item types, and must be the same length as the
   number of items. For `itemtype = 'mcm'` the key defines which option's
-  slope is used to set the metric (see above). Items that are not nested
-  logit or `'mcm'` will ignore this vector, so use `NA` in item
-  locations that are not applicable
+  slope is used to set the metric, and the most frequently selected
+  option is used if it is not supplied. Items that are not nested logit
+  or `'mcm'` will ignore this vector, so use `NA` in item locations that
+  are not applicable
 
 - large:
 
@@ -625,53 +680,6 @@ mirt(
   This changes the `bs()` function for 'read2' to use `degree = 4`,
   while 'read5' uses the `ns()` function with knots at `c(-2, 2)`
 
-- item_args:
-
-  a named list of lists containing additional options for specific
-  items, where the names refer to the item names and the internal lists
-  contain the options for that item. Currently supported for the
-  `'sequential'`, `'Tutz'`, and `'gsequential'` itemtypes, which accept
-
-  link
-
-  :   the step function: `'logit'` (default), `'probit'`, or `'cloglog'`
-
-  direction
-
-  :   `'forward'` (default) or `'backward'` continuation ratios
-
-  for the `'ibm'` itemtype, which accepts
-
-  size
-
-  :   the number of successes required before the attempts stop
-      (required)
-
-  cap
-
-  :   the largest number of failures modelled individually; larger
-      counts are treated as right-censored at the cap (default 100; use
-      `Inf` for no cap)
-
-  and for the `'crm'` itemtype, which accepts
-
-  bounds
-
-  :   the lower and upper bounds of the responses (default `c(0, 1)`)
-
-  squeeze
-
-  :   logical; if `TRUE`, the rescaled responses \\u\\ are moved inside
-      the interval with \\(u(n - 1) + 0.5)/n\\ (Smithson and Verkuilen,
-      2006), which allows responses on the bounds. Default is `FALSE`
-
-  For example, `item_args = list(item1 = list(link = 'cloglog'))`, or to
-  apply the same options to all items use
-  `setNames(rep(list(list(link = 'probit')), ncol(data)), colnames(data))`.
-  These options are stored in the item objects but not in the starting
-  values `data.frame`, so the same `item_args` must be supplied when
-  passing a modified `pars` input
-
 - control:
 
   a list passed to the respective optimizers (i.e.,
@@ -701,10 +709,8 @@ mirt(
 
   :   range of integration grid for each dimension; default is
       `c(-6, 6)`. This may also be passed directly as an argument (e.g.,
-      `mirt(..., theta_lim = c(-4, 4))`). Note that when
-      `itemtype = 'ULL'` a log-normal distribution is used and the range
-      is changed to `c(.01, 6^2)`, where the second term is the square
-      of the `theta_lim` input instead
+      `mirt(..., theta_lim = c(-4, 4))`). For `itemtype = 'ULL'` the
+      range refers to the log of the trait
 
   set.seed
 
@@ -929,7 +935,11 @@ mirt(
 - ...:
 
   additional arguments to be passed. Names that are not used by the
-  estimation functions give a warning (see `warn` in `technical`)
+  estimation functions give a warning (see `warn` in `technical`). The
+  settings `guess`, `upper`, `gpcm_mats`, `grsm.block`, `rsm.block`, and
+  `monopoly.k` were separate arguments in earlier versions of `mirt`;
+  they are still accepted here, but this use is deprecated and prints a
+  message. Please use `item_args` instead
 
 ## Value
 
@@ -1008,7 +1018,9 @@ negative infinity to positive infinity, such as the normal prior via the
 `'norm'` input (see
 [`mirt.model`](https://philchalmers.github.io/mirt/reference/mirt.model.md)).
 For example, a normal prior with a mean of -1.5 is centred at a guessing
-probability of about .18.
+probability of about .18. Suggested priors for each `itemtype` are
+listed at
+[`itemtypes`](https://philchalmers.github.io/mirt/reference/itemtypes.md).
 
 ## Hierarchical priors
 
@@ -1158,464 +1170,95 @@ The following functions are useful before and after fitting a model:
 
 ## IRT Models
 
-This section contains the equations for each `itemtype`, and is mainly
-intended as a reference. In general, the slopes (\\a\\) describe how
-strongly an item is related to each latent trait (\\\theta\\), and the
-intercepts (\\d\\) describe how easy the item, or a response category,
-is. Two latent traits are used in most of the equations below, \\\psi\\
-represents all of the item's parameters, and \\K\\ is the total number
-of categories (using \\k\\ for specific category instances).
+The equations for each `itemtype`, along with advice on when to use
+them, what to watch for, and which prior distributions to consider, are
+in the guide on the
+[`itemtypes`](https://philchalmers.github.io/mirt/reference/itemtypes.md)
+help page. In brief:
 
-- Rasch:
+- Dichotomous items:
 
-  All items are equally related to the latent trait (the slopes are
-  fixed to 1) and only differ in their difficulty. The variance of
-  \\\theta\\ is freely estimated. If the data have more than two
-  categories then a partial credit model is used instead (see 'gpcm'
-  below). \$\$P(x = 1\|\theta, d) = \frac{1}{1 + exp(-(\theta + d))}\$\$
+  `'2PL'` is the usual starting point, and `'Rasch'` assumes that all
+  items are equally related to the trait. `'3PL'`, `'3PLu'`, and `'4PL'`
+  add lower and/or upper bounds, which generally require prior
+  distributions to be estimated well. `'5PL'` and `'CLL'` allow for
+  asymmetric response curves
 
-- 1-4PL:
+- Multiple-choice items:
 
-  Models for dichotomous items. The 1PL model estimates the difficulty
-  of each item, the 2PL adds a slope, the 3PL adds a lower bound for
-  guessing (\\g\\), and the 4PL adds an upper bound (\\u\\). Hence,
-  depending on the model \\u\\ may be equal to 1 (e.g., 3PL), \\g\\ may
-  be equal to 0 (e.g., 2PL), or the `a`s may be fixed to 1 (e.g., 1PL).
-  \$\$P(x = 1\|\theta, \psi) = g + \frac{(u - g)}{ 1 + exp(-(a_1 \*
-  \theta_1 + a_2 \* \theta_2 + d))}\$\$
+  The nested logit models (`'2PLNRM'` to `'4PLNRM'`) and `'mcm'` use the
+  response option that was selected, and require the `key` input
+  (optional for `'mcm'`). Prior distributions are strongly recommended
+  for `'mcm'`
 
-- 5PL:
+- Ordered categories:
 
-  Extends the 4PL model to allow for asymmetric response curves.
-  Currently restricted to unidimensional models \$\$P(x = 1\|\theta,
-  \psi) = g + \frac{(u - g)}{ 1 + exp(-(a_1 \* \theta_1 + d))^S}\$\$
-  where \\S\\ allows for asymmetry in the response function and is
-  transformation constrained to be greater than 0 (i.e., `log(S)` is
-  estimated rather than `S`)
+  `'graded'` and `'gpcm'` are the usual choices for rating scales and
+  partial credit. `'grsm'` and `'rsm'` assume that a block of items
+  shares the same category spacing, and `'sequential'`, `'Tutz'`, and
+  `'gsequential'` are for items that are completed in steps. `'ULL'` is
+  for traits where zero means that the trait is absent; use a large
+  `quadpts` with this model (e.g., 1501)
 
-- CLL:
+- Unordered categories:
 
-  Complementary log-log model (see Shim, Bonifay, and Wiedermann, 2022)
-  \$\$P(x = 1\|\theta, b) = 1 - exp(-exp(\theta - b))\$\$ Currently
-  restricted to unidimensional dichotomous data.
+  `'nominal'` estimates the order of the categories. The first and last
+  categories set the scale, so estimation is most stable when these are
+  the categories expected to be the lowest and highest
 
-- graded:
+- Items that need several traits at once:
 
-  For ordered response categories, such as rating scales. Models the
-  probability of responding in each category or higher using 2PL models
-  with a common slope, \$\$P(x = k \| \theta, \psi) = P(x \ge k \|
-  \theta, \phi) - P(x \ge k + 1 \| \theta, \phi)\$\$ Note that \\P(x \ge
-  1 \| \theta, \phi) = 1\\ while \\P(x \ge K + 1 \| \theta, \phi) = 0\\
+  In `'PC1PL'`, `'PC2PL'`, `'PC3PL'`, and `'PCgraded'`, a high level on
+  one trait cannot fully make up for a low level on another
 
-- ULL:
+- Unfolding (ideal point) items:
 
-  The unipolar log-logistic model (ULL; Lucke, 2015) is defined the same
-  as the graded response model, however \$\$P(x \le k \| \theta, \psi) =
-  \frac{\lambda_k\theta^\eta}{1 + \lambda_k\theta^\eta}\$\$. Internally
-  the \\\lambda\\ parameters are exponentiated to keep them positive,
-  and therefore the reported estimates should be interpreted in log
-  units
+  `'ideal'`, `'ggum'`, `'hcm'`, `'alm'`, `'sslm'`, `'paralla'`, and
+  their generalized versions are for items that people endorse when
+  their trait level is close to the location of the item, and not when
+  it is much lower or higher
 
-- grsm:
+- Flexible response curves:
 
-  A more constrained version of the graded model where graded spacing is
-  equal across item blocks and only adjusted by a single 'difficulty'
-  parameter (c) while the latent variance of \\\theta\\ is freely
-  estimated (see Muraki, 1990 for this exact form). This is restricted
-  to unidimensional models only.
+  `'spline'` lets the data determine the shape of the curve, while
+  `'monospline'` and `'monopoly'` only allow curves that increase with
+  the trait
 
-- gpcm/nominal:
+- Repeated trials and counts:
 
-  The (generalized) partial credit model is an alternative to the graded
-  model for ordered categories, while the nominal model is suitable for
-  categories with no known order. For the gpcm the \\d\\ values are
-  treated as fixed and ordered values from \\0:(K-1)\\ (in the nominal
-  model \\d_0\\ is also set to 0). Additionally, for identification in
-  the nominal model \\ak_0 = 0\\, \\ak\_{(K-1)} = (K - 1)\\. \$\$P(x = k
-  \| \theta, \psi) = \frac{exp(ak\_{k-1} \* (a_1 \* \theta_1 + a_2 \*
-  \theta_2) + d\_{k-1})} {\sum\_{k=1}^K exp(ak\_{k-1} \* (a_1 \*
-  \theta_1 + a_2 \* \theta_2) + d\_{k-1})}\$\$
-
-  For the partial credit model (when `itemtype = 'Rasch'`;
-  unidimensional only) the above model is further constrained so that
-  \\ak = (0,1,\ldots, K-1)\\, \\a_1 = 1\\, and the latent variance of
-  \\\theta_1\\ is freely estimated. Alternatively, the partial credit
-  model can be obtained by constraining all the slope parameters in the
-  gpcms to be equal. More specific scoring functions may be included by
-  passing a suitable list of matrices to the `gpcm_mats` input argument.
-
-  In the nominal model this parametrization helps to identify the
-  empirical ordering of the categories by inspecting the \\ak\\ values.
-  Larger values indicate that the item category is more positively
-  related to the latent trait(s) being measured. For instance, if an
-  item was truly ordinal (such as a Likert scale), and had 4 response
-  categories, we would expect to see \\ak_0 \< ak_1 \< ak_2 \< ak_3\\
-  following estimation. If on the other hand \\ak_0 \> ak_1\\ then it
-  would appear that the second category is less related to the trait
-  than the first, and therefore the second category should be understood
-  as the 'lowest score'.
-
-  NOTE: The nominal model can become numerically unstable if poor
-  choices for the high and low values are chosen, resulting in `ak`
-  values greater than `abs(10)` or more. It is recommended to choose
-  high and low anchors that cause the estimated parameters to fall
-  between 0 and \\K - 1\\ either by theoretical means or by
-  re-estimating the model with better values following convergence.
-
-- gpcmIRT and rsm:
-
-  The gpcmIRT model is the classical generalized partial credit model
-  for unidimensional response data. It will obtain the same fit as the
-  `gpcm` presented above, however the parameterization allows for the
-  Rasch/generalized rating scale model as a special case.
-
-  E.g., for a K = 4 category response model,
-
-  \$\$P(x = 0 \| \theta, \psi) = exp(0) / G\$\$ \$\$P(x = 1 \| \theta,
-  \psi) = exp(a(\theta - b1) + c) / G\$\$ \$\$P(x = 2 \| \theta, \psi) =
-  exp(a(2\theta - b1 - b2) + 2c) / G\$\$ \$\$P(x = 3 \| \theta, \psi) =
-  exp(a(3\theta - b1 - b2 - b3) + 3c) / G\$\$ where \$\$G = exp(0) +
-  exp(a(\theta - b1) + c) + exp(a(2\theta - b1 - b2) + 2c) +
-  exp(a(3\theta - b1 - b2 - b3) + 3c)\$\$ Here \\a\\ is the slope
-  parameter, the \\b\\ parameters are the threshold values for each
-  adjacent category, and \\c\\ is the so-called difficulty parameter
-  when a rating scale model is fitted (otherwise, \\c = 0\\ and it drops
-  out of the computations).
-
-  The gpcmIRT can be constrained to the partial credit IRT model by
-  either constraining all the slopes to be equal, or setting the slopes
-  to 1 and freeing the latent variance parameter.
-
-  Finally, the rsm is a more constrained version of the (generalized)
-  partial credit model where the spacing is equal across item blocks and
-  only adjusted by a single 'difficulty' parameter (c). Note that this
-  is analogous to the relationship between the graded model and the grsm
-  (with an additional constraint regarding the fixed discrimination
-  parameters).
-
-- sequential/Tutz/gsequential:
-
-  For items that are completed in ordered steps, where each step can
-  only be reached by passing the previous one. The multidimensional
-  sequential response model has the form \$\$P(x = k \| \theta, \psi) =
-  \prod (1 - F(a_1 \theta_1 + a_2 \theta_2 + d\_{sk})) F(a_1 \theta_1 +
-  a_2 \theta_2 + d\_{jk})\$\$ where \\F(\cdot)\\ is the cumulative
-  logistic function. More formally, with \\z_j = a_1 \theta_1 + a_2
-  \theta_2 + d_j\\ for the \\j = 1, \dots, K-1\\ steps, \$\$F(z_j) = P(x
-  \ge j \| x \ge j - 1, \theta, \psi)\$\$ is the probability of
-  continuing past step \\j\\ given that it was reached, so that \\P(x =
-  k \| \theta, \psi) = \[1 - F(z\_{k+1})\] \prod\_{j \le k} F(z_j)\\
-  (the bracketed term is omitted for the highest category). The Tutz
-  variant of this model (Tutz, 1990) (via `itemtype = 'Tutz'`) assumes
-  that the slope terms are all equal to 1 and the latent variance terms
-  are estimated (i.e., is a Rasch variant).
-
-  The continuation ratio (CR) model is a special case of this model: the
-  default `'sequential'` item is the (forward, logit) CR model, and
-  `'Tutz'` is the one-parameter CR model. Other members of the CR family
-  are available through `item_args`. The `link` element changes
-  \\F(\cdot)\\ to the cumulative normal (`'probit'`) or complementary
-  log-log (`F(z) = 1 - exp(-exp(z))`; `'cloglog'`) function, where the
-  forward cloglog CR model is equivalent to a graded model with a
-  cloglog link (Laara and Matthews, 1985). Setting
-  `direction = 'backward'` instead defines the steps from the top of the
-  scale, \\F(z_j) = P(x = j \| x \le j, \theta, \psi)\\, so that \\P(x =
-  k \| \theta, \psi) = F(z_k) \prod\_{j \> k} \[1 - F(z_j)\]\\, where
-  \\F(z_0) = 1\\.
-
-  Finally, `itemtype = 'gsequential'` is the generalized CR model, where
-  each step has its own slopes, \\z_j = a\_{1j} \theta_1 + a\_{2j}
-  \theta_2 + d_j\\. The slope for factor \\f\\ at step \\j\\ is labeled
-  `af_j` (e.g., `a1_2`). The traditional IRT parameterization
-  (`coef(mod, IRTpars = TRUE)`) for unidimensional sequential items uses
-  the step difficulties \\b_j = -d_j / a_j\\
-
-- ideal:
-
-  For items that people are most likely to endorse when their trait
-  level is close to the location of the item, and less likely when it is
-  either lower or higher. The ideal point model has the form, with the
-  upper bound constraint on \\d\\ set to 0: \$\$P(x = 1 \| \theta, \psi)
-  = exp(-0.5 \* (a_1 \* \theta_1 + a_2 \* \theta_2 + d)^2)\$\$
-
-- partcomp:
-
-  For items that require several traits at once, where a high level on
-  one trait cannot fully make up for a low level on another. Partially
-  non-compensatory models consist of the product of 2PL probability
-  curves. \$\$P(x = 1 \| \theta, \psi) = g + (1 - g) (\frac{1}{1 +
-  exp(-(a_1 \* \theta_1 + d_1))}^c_1 \* \frac{1}{1 + exp(-(a_2 \*
-  \theta_2 + d_2))}^c_2)\$\$
-
-  where \\c_1\\ and \\c_2\\ are binary indicator variables reflecting
-  whether the item should include the selected component (1) or not (0).
-  Note that constraining the slopes to be equal across items will reduce
-  the model to Embretson's (Whitely's) multicomponent model (1980).
-
-- PCgraded:
-
-  Generalization of the partially non-compensatory models to graded
-  response models as described in Chalmers (2020). Note that for
-  numerical stability reasons the intercepts per dimension are expressed
-  in a deviation form to satisfy the ordered-intercept constraint during
-  optimization. The setup is generally the same as `partcomp` in terms
-  of model declaration, while in the `K=2` case this reduces to the
-  partially non-compensatory 2PL as a special case.
-
-- 2-4PLNRM:
-
-  Nested logistic curves for modeling distractor items. Requires a
-  scoring key. The model is broken into two components for the
-  probability of endorsement. For successful endorsement the probability
-  trace is the 1-4PL model, while for unsuccessful endorsement: \$\$P(x
-  = 0 \| \theta, \psi) = (1 - P\_{1-4PL}(x = 1 \| \theta, \psi)) \*
-  P\_{nominal}(x = k \| \theta, \psi)\$\$ which is the product of the
-  complement of the dichotomous trace line with the nominal response
-  model. In the nominal model, the slope parameters defined above are
-  constrained to be 1's, while the last value of the \\ak\\ is freely
-  estimated.
-
-- mcm:
-
-  Multiple-choice model of Thissen and Steinberg (1984). The \\K\\
-  observed response options are augmented with a latent "don't know"
-  (DK) category, \\h = 0\\, whose members guess among the options with
-  probabilities \\\pi_k\\. Using the multidimensional nominal
-  parameterization, \$\$P(x = k \| \theta, \psi) = \frac{exp(ak_k (a'
-  \theta) + d_k) + \pi_k exp(ak_0 (a' \theta) + d_0)}{\sum\_{h=0}^{K}
-  exp(ak_h (a' \theta) + d_h)}, \quad \pi_k =
-  \frac{exp(t_k)}{\sum\_{j=1}^{K} exp(t_j)}\$\$ For identification
-  \\ak_0 = d_0 = t_1 = 0\\, and the \\ak\\ value for the keyed option is
-  fixed to \\K\\ to set the metric of the slopes. If `key` is not
-  supplied for an item then its most frequently selected option is used
-  as the anchor. Note that this choice only changes the
-  parameterization, not the fitted model. Using
-  `coef(mod, IRTpars = TRUE)` returns the original Thissen and
-  Steinberg (1984) parameterization for unidimensional models, where the
-  \\a_h\\ and \\c_h\\ contrasts sum to zero (with \\h=0\\ being the DK
-  category) and \\d_k = \pi_k\\. NOTE: the DK parameters are only weakly
-  identified (they are informed mainly by the region of the latent trait
-  where the DK category dominates), so the likelihood is often flat, can
-  have multiple modes, and ML estimates may drift to the boundary (e.g.,
-  \\\|t_k\| \rightarrow \infty\\). Weakly informative priors on the
-  \\t\\ and \\d\\ parameters, such as
-  `PRIOR = (1-J, t2, norm, 0, 1), (1-J, d1, norm, 0, 2)` (for each
-  \\t_k\\ and \\d_k\\) in
-  [`mirt.model`](https://philchalmers.github.io/mirt/reference/mirt.model.md),
-  are therefore recommended
-
-- btm and btmspline:
-
-  Binomial trials model (Spray, 1990) for the number of successes, \\x =
-  0, \ldots, n\\, in \\n\\ independent attempts (e.g., repeated trials
-  of a psychomotor task), where each attempt succeeds with probability
-  \\p(\theta)\\: \$\$P(x = k \| \theta, \psi) = {n \choose k}
-  p(\theta)^k (1 - p(\theta))^{n-k}\$\$ For `'btm'`, \\logit(p(\theta))
-  = a'\theta + d\\ (Spray's one-parameter model is obtained by fixing
-  the slopes, e.g., to 1 while freeing the latent variance), and
-  `coef(mod, IRTpars = TRUE)` returns \\b = -d/a\\. For `'btmspline'`,
-  \\logit(p(\theta))\\ is a spline function of a unidimensional
-  \\\theta\\, defined via `spline_args` as for the `'spline'` itemtype
-  (e.g., use `fun = 'iSpline'` for a monotonic function). The data must
-  contain the counts of successes, and \\n\\ is taken to be the largest
-  observed count for the item. If the number of attempts is larger than
-  any observed count then declare all the item categories using
-  `technical = list(customK = ...)` (where `customK` is \\n + 1\\ for
-  binomial trials items)
-
-- poisson, rpcm, negbin, and cmp:
-
-  Count data models for unbounded counts \\x = 0, 1, 2, \ldots\\ (e.g.,
-  the number of words read or ideas generated in a fixed time), with the
-  log-linear mean function \$\$\log(\mu(\theta)) = a'\theta + d\$\$ For
-  `'poisson'` (two-parameter Poisson counts model) \\x\\ is Poisson with
-  mean \\\mu(\theta)\\, while `'rpcm'` is the Rasch Poisson counts model
-  (Rasch, 1960), where the slopes are fixed to 1 and the latent variance
-  is freely estimated (as with `'Rasch'`). `'negbin'` is the negative
-  binomial counts model (Hung, 2012), with \\Var(x \| \theta) =
-  \mu(\theta) + \alpha \mu(\theta)^2\\ for overdispersed counts, where
-  \\\alpha \ge 0\\ is estimated and \\\alpha = 0\\ is the Poisson model.
-  `'cmp'` is the mean-parameterized Conway-Maxwell-Poisson counts model
-  (Huang, 2017; Forthmann, Guhne, and Doebler, 2020; Beisemann, 2022)
-  \$\$P(x = k \| \theta, \psi) = \frac{\lambda(\theta)^k}{(k!)^\nu
-  Z(\lambda(\theta), \nu)}\$\$ where \\\lambda(\theta)\\ is chosen so
-  that \\E(x \| \theta) = \mu(\theta)\\, and the dispersion \\\nu\\
-  (estimated as `log_nu`) gives overdispersion when \\\nu \< 1\\ and
-  underdispersion when \\\nu \> 1\\. `coef(mod, IRTpars = TRUE)` returns
-  \\b = -d/a\\ (for unidimensional items), \\\alpha\\, and \\\nu\\. The
-  data must contain the raw counts. Internally the categories are the
-  counts \\0, \ldots, n\\ (\\n\\ = largest observed count) plus a final
-  category for \\P(x \> n)\\, so the likelihood is exact while the
-  post-estimation functions (e.g.,
-  [`expected.item`](https://philchalmers.github.io/mirt/reference/expected.item.md),
-  [`iteminfo`](https://philchalmers.github.io/mirt/reference/iteminfo.md),
+  `'btm'` and `'btmspline'` model the number of successes in a fixed
+  number of attempts, and `'ibm'` the number of failures before a fixed
+  number of successes. `'poisson'`, `'rpcm'`, `'negbin'`, and `'cmp'`
+  model counts without a fixed maximum. The data must contain the raw
+  counts. The number of attempts (binomial trials) is taken to be the
+  largest observed count; if larger counts were possible, declare all of
+  the categories with `technical = list(customK = ...)`. For the
+  unbounded counts, functions such as
+  [`itemplot`](https://philchalmers.github.io/mirt/reference/itemplot.md)
   and
-  [`itemplot`](https://philchalmers.github.io/mirt/reference/itemplot.md))
-  treat counts above \\n\\ as \\n + 1\\. Use
-  `technical = list(customK = ...)` to include more categories in these
-  functions. These itemtypes use a default `TOL` of `1e-5`, as count
-  data log-likelihoods are steep
+  [`iteminfo`](https://philchalmers.github.io/mirt/reference/iteminfo.md)
+  combine the counts above the largest observed one, and `customK` can
+  be used to include more
 
-- ibm:
+- Continuous responses:
 
-  Inverse binomial model (Spray, 1990) for repeated, independent
-  attempts that continue until a fixed number of successes, \\r\\, is
-  reached. The response is the number of failures, \\x = 0, 1, 2,
-  \ldots\\, before the \\r\\-th success: \$\$P(x = k \| \theta, \psi) =
-  {k + r - 1 \choose k} p(\theta)^r (1 - p(\theta))^k\$\$ where
-  \\logit(p(\theta)) = a'\theta + d\\ is the success probability, so
-  that larger values of \\a'\theta\\ imply fewer failures (if the number
-  of attempts was recorded instead, subtract \\r\\). The number of
-  required successes must be given for each item via `item_args` (e.g.,
-  `item_args = list(item1 = list(size = 5))`). As the counts are
-  unbounded, the item categories are the counts \\0, \ldots, m - 1\\
-  along with a final category for the tail probability \\P(x \ge m)\\,
-  where \\m\\ is one more than the largest observed count; hence, the
-  likelihood of the observed counts is exact. Because the number of
-  failures can be very large for low \\\theta\\ values, counts larger
-  than a cap (the `cap` element of `item_args`, default 100) are treated
-  as right-censored, \\x \ge cap\\, in which case \\m = cap\\. This also
-  matches designs where the attempts stop after a fixed number of
-  failures. Use `cap = Inf` to model every count exactly. As with
-  `'btm'`, `coef(mod, IRTpars = TRUE)` returns \\b = -d/a\\
-
-- crm:
-
-  Continuous response model (Samejima, 1973) for responses in an open
-  interval \\(L, U)\\, such as visual analogue scales, in the
-  parameterization of Wang and Zeng (1998). The responses are
-  transformed to \\z = logit((x - L)/(U - L))\\, and \$\$f(z \| \theta,
-  \psi) = \frac{a}{\alpha\sqrt{2\pi}}
-  \exp\left(-\frac{a^2}{2}\left(\theta - b -
-  \frac{z}{\alpha}\right)^2\right)\$\$ so that \\z\\ is normally
-  distributed with mean \\\alpha(\theta - b)\\ and standard deviation
-  \\\alpha / a\\, where \\a \> 0\\ and \\\alpha \> 0\\. The bounds
-  default to \\L = 0\\ and \\U = 1\\ and are set for each item via
-  `item_args` (e.g.,
-  `item_args = list(item1 = list(bounds = c(0, 100)))`); responses must
-  lie strictly between the bounds. The log-likelihood includes the
-  Jacobian of the transformation, so it is on the scale of the supplied
-  responses. The parameters are labelled `a1`, `b`, and `alpha` (`a`,
-  `b`, and `alpha` with `coef(mod, IRTpars = TRUE)`). Currently limited
-  to unidimensional models estimated with `method = 'EM'` or `'MHRM'`
-  (which may include discrete items, multiple groups, and latent
-  regression predictors), or with
-  [`mixedmirt`](https://philchalmers.github.io/mirt/reference/mixedmirt.md),
-  where item-level fixed and random effects shift the mean of \\z\\.
-  With `'MHRM'` the log-likelihood is computed by quadrature, and
-  `SE.type = 'FMHRM'` is recommended as the information matrix
-  accumulated during the (often short) MH-RM run can underestimate the
-  information matrix elements and resulting standard errors.
-
-  The Fisher information for \\\theta\\ is the constant \\a^2\\.
-  [`fscores()`](https://philchalmers.github.io/mirt/reference/fscores.md)
-  (EAP, MAP, ML, WLE, and plausible values),
-  [`iteminfo()`](https://philchalmers.github.io/mirt/reference/iteminfo.md),
-  [`testinfo()`](https://philchalmers.github.io/mirt/reference/testinfo.md),
-  [`expected.item()`](https://philchalmers.github.io/mirt/reference/expected.item.md)
-  and
-  [`expected.test()`](https://philchalmers.github.io/mirt/reference/expected.test.md)
-  (expected responses on the scale of the supplied responses),
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html),
-  [`itemplot()`](https://philchalmers.github.io/mirt/reference/itemplot.md)
-  (where `type = 'trace'` shows conditional quantiles of the responses),
-  [`simdata()`](https://philchalmers.github.io/mirt/reference/simdata.md),
-  and
-  [`imputeMissing()`](https://philchalmers.github.io/mirt/reference/imputeMissing.md)
-  support these items. Item fit,
+  `'crm'` is for responses in a bounded interval, such as visual
+  analogue scales. It is limited to unidimensional models estimated with
+  `method = 'EM'` or `'MHRM'`, or with
+  [`mixedmirt`](https://philchalmers.github.io/mirt/reference/mixedmirt.md).
+  Use `SE.type = 'FMHRM'` with the latter methods. Item fit,
   [`M2()`](https://philchalmers.github.io/mirt/reference/M2.md),
   [`residuals()`](https://rdrr.io/r/stats/residuals.html), the DIF/DRF
   functions, and the goodness-of-fit statistics based on the response
-  patterns (`G2`, `RMSEA`, etc) are not defined
+  patterns are not available
 
-- ggum:
-
-  The (multidimensional) generalized graded unfolding model is an ideal
-  point model for ordinal response data (see 'ideal' above). The form is
-  \$\$P(z=k\|\theta,\psi)=\frac{exp\left\[\left(z\sqrt{\sum\_{d=1}^{D}
-  a\_{id}^{2}(\theta\_{jd}-b\_{id})^{2}}\right)+\sum\_{k=0}^{z}\psi\_{ik}\right\]+
-  exp\left\[\left((M-z)\sqrt{\sum\_{d=1}^{D}a\_{id}^{2}(\theta\_{jd}-b\_{id})^{2}}\right)+
-  \sum\_{k=0}^{z}\psi\_{ik}\right\]}{\sum\_{w=0}^{C}\left(exp\left\[\left(w
-  \sqrt{\sum\_{d=1}^{D}a\_{id}^{2}(\theta\_{jd}-b\_{id})^{2}}\right)+
-  \sum\_{k=0}^{z}\psi\_{ik}\right\]+exp\left\[\left((M-w)
-  \sqrt{\sum\_{d=1}^{D}a\_{id}^{2}(\theta\_{jd}-b\_{id})^{2}}\right)+
-  \sum\_{k=0}^{z}\psi\_{ik}\right\]\right)}\$\$ where \\\theta\_{jd}\\
-  is the location of the \\j\\th individual on the \\d\\th dimension,
-  \\b\_{id}\\ is the difficulty location of the \\i\\th item on the
-  \\d\\th dimension, \\a\_{id}\\ is the discrimination of the \\j\\th
-  individual on the \\d\\th dimension (where the discrimination values
-  are constrained to be positive), \\\psi\_{ik}\\ is the \\k\\th
-  subjective response category threshold for the \\i\\th item, assumed
-  to be symmetric about the item and constant across dimensions, where
-  \\\psi\_{ik} = \sum\_{d=1}^D a\_{id} t\_{ik}\\ \\z = 1,2,\ldots, C\\
-  (where \\C\\ is the number of categories minus 1), and \\M = 2C + 1\\.
-
-- (g)hcm, (g)alm, (g)sslm, and (g)paralla:
-
-  Following Luo (2001), this family of response models can be
-  characterized under the same ordinal response functioning structure,
-  differing only in their linking functions (\\\psi(x)\\). For example,
-  for a two-dimensional model the equation used is \$\$p_k = \frac{\psi
-  (\rho_k)}{\psi (\rho_k) + \psi (a_1 \theta_1 + a_2 \theta_2 + d)} \$\$
-  which is expressed in slope-intercept form to accommodate
-  multidimensionality. The "generalized" versions of this family
-  estimate the slope and `rho` parameters, which allow each item to
-  differ in the steepness of the unfolding model functions; otherwise,
-  slopes are fixed to the value of 1, though the `rho` parameters must
-  be set to 0 manually. For ordered polytomous items the response
-  function follows the Guttman-scaling logic \$\$P_1 = q_1\cdot q_2
-  \cdot q_3 \cdots q_k\$\$ \$\$P_2 = p_1\cdot q_2 \cdot q_3 \cdots
-  q_k\$\$ \$\$P_3 = p_1\cdot p_2 \cdot q_3 \cdots q_k\$\$ \$\$\cdots\$\$
-  \$\$P_K = p_1\cdot p_2 \cdot p_3 \cdots p_k\$\$ Note that for
-  estimation purposes the `rho` parameters are expressed in log units so
-  that they remain positive during estimation. Hence, the
-  parameterization used herein is \$\$p_k = \frac{\psi
-  (exp(\rho^\*\_k))}{\psi (exp(\rho^\*\_k))) + \psi (a_1 \theta_1 + a_2
-  \theta_2 + d)} \$\$ where \\\rho^\*\_k\\ is in natural log units.
-  Currently supported models in this family are the:
-
-  - (generalized) hyperbolic cosine model (\\\psi (x) = cosh(x)\\),
-
-  - (generalized) absolute logistic model (\\\psi (x) = exp(\|x\|)\\),
-
-  - (generalized) simple squared logistic model (\\\psi (x) =
-    exp(x^2)\\), and
-
-  - (generalized) parallellogram analysis model (\\\psi (x) = x^2\\),
-    respectively.
-
-  all of which are available for dichotomous and ordered polytomous
-  response option items.
-
-- spline:
-
-  Spline response models let the data determine the shape of the
-  response curves, which may be non-linear and non-monotonic. The form
-  is \$\$P(x = 1\|\theta, \eta) = \frac{1}{1 + exp(-(\eta_1 \* X_1 +
-  \eta_2 \* X_2 + \cdots + \eta_n \* X_n))}\$\$ where the \\X_n\\ are
-  from the spline design matrix \\X\\ organized from the grid of
-  \\\theta\\ values. B-splines with a natural or polynomial basis are
-  supported, and the `intercept` input is set to `TRUE` by default.
-
-- monospline:
-
-  A spline response curve that can only increase with the trait. The
-  structure of the monotone spline is the same as the `'spline'` type,
-  however is built from a constrained version of an I-spline from
-  [`iSpline`](https://wwenjie.org/splines2/reference/iSpline.html),
-  which are cumulative sums of B-splines. In this case, the intercept is
-  left as an unconstrained parameter to be estimated, however all other
-  terms are constrained to be positive. For this model to work correctly
-  `intercept` must always be `TRUE`.
-
-- monopoly:
-
-  A flexible response curve that can only increase with the trait.
-  Monotone polynomial model for polytomous response data of the form
-  \$\$P(x = k \| \theta, \psi) = \frac{exp(\sum_1^k (m^\*(\psi) +
-  \xi\_{c-1})} {\sum_1^C exp(\sum_1^K (m^\*(\psi) + \xi\_{c-1}))}\$\$
-  where \\m^\*(\psi)\\ is the monotone polynomial function without the
-  intercept.
+In the output, the slopes (`a1`, `a2`, ...) describe how strongly an
+item is related to each latent trait, and the intercepts (`d`, `d1`,
+...) describe how easy the item, or a response category, is. The
+`'Rasch'`, `'rsm'`, `'Tutz'`, `'PC1PL'`, and `'rpcm'` itemtypes fix the
+slopes to 1 and estimate the variances of the latent traits, though the
+variances are only freed automatically when every item uses one of these
+itemtypes.
 
 ## HTML help files, exercises, and examples
 
@@ -1820,7 +1463,7 @@ response model using an EM algorithm. *Applied Psychological
 Measurement, 22*(4), 333-344.
 
 Whitely, S. E. (1980). Multicomponent latent trait models for ability
-tests. *Psychometrika, 45*(4), 470-494.
+tests. *Psychometrika, 45*(4), 479-494.
 
 Wood, R., Wilson, D. T., Gibbons, R. D., Schilling, S. G., Muraki, E., &
 Bock, R. D. (2003). *TESTFACT 4 for Windows: Test Scoring, Item
@@ -2718,10 +2361,10 @@ unimod <- mirt(Science, itemtype = 'ULL')
 coef(unimod, simplify=TRUE)
 #> $items
 #>          eta1 log_lambda1 log_lambda2 log_lambda3
-#> Comfort 1.177       4.816       2.303      -1.709
-#> Work    1.616       2.533       0.555      -2.734
-#> Future  2.827       4.057       1.536      -2.609
-#> Benefit 1.317       3.021       0.682      -1.993
+#> Comfort 1.041       4.863       2.639      -1.466
+#> Work    1.226       2.924       0.901      -2.266
+#> Future  2.300       5.244       2.218      -1.967
+#> Benefit 1.094       3.347       0.991      -1.688
 #> 
 #> $GroupPars
 #>     meanlog sdlog
@@ -2736,32 +2379,32 @@ itemplot(unimod, 1)
 
 # following use the correct log-normal density for latent trait
 itemfit(unimod)
-#>      item   S_X2 df.S_X2 RMSEA.S_X2 p.S_X2
-#> 1 Comfort  5.633       6      0.000  0.466
-#> 2    Work 10.200       8      0.027  0.251
-#> 3  Future 19.671       8      0.061  0.012
-#> 4 Benefit 12.148      11      0.016  0.353
+#>      item  S_X2 df.S_X2 RMSEA.S_X2 p.S_X2
+#> 1 Comfort 4.785       6          0  0.572
+#> 2    Work 8.757       9          0  0.460
+#> 3  Future 7.554       8          0  0.478
+#> 4 Benefit 9.926      11          0  0.537
 M2(unimod, type = 'C2')
-#>        X2 df p RMSEA RMSEA_5 RMSEA_95 SRMSR   TLI   CFI
-#> C2 18.802  2 0 0.147   0.091     0.21 0.078 0.736 0.912
+#>        X2 df p RMSEA RMSEA_5 RMSEA_95 SRMSR  TLI  CFI
+#> C2 19.177  2 0 0.148   0.092    0.212 0.073 0.73 0.91
 fs <- fscores(unimod)
 hist(fs, 20)
 
 fscores(unimod, method = 'EAPsum', full.scores = FALSE)
 #>    Sum.Scores    F1 SE_F1 observed expected std.res
-#> 4           4 0.136 0.153        2    0.124   5.318
-#> 5           5 0.304 0.088        1    0.757   0.280
-#> 6           6 0.328 0.083        2    4.319   1.116
-#> 7           7 0.351 0.125        1   13.894   3.459
-#> 8           8 0.407 0.198       11   27.731   3.177
-#> 9           9 0.529 0.304       32   40.598   1.349
-#> 10         10 0.747 0.439       58   52.230   0.798
-#> 11         11 1.052 0.603       70   63.489   0.817
-#> 12         12 1.477 0.843       91   68.883   2.665
-#> 13         13 2.162 1.280       56   54.419   0.214
-#> 14         14 3.297 1.999       36   36.229   0.038
-#> 15         15 5.104 3.232       20   20.881   0.193
-#> 16         16 8.212 5.294       12    8.445   1.223
+#> 4           4 0.078 0.053        2    0.124   5.326
+#> 5           5 0.106 0.074        1    0.790   0.236
+#> 6           6 0.151 0.104        2    2.760   0.457
+#> 7           7 0.216 0.148        1    7.251   2.321
+#> 8           8 0.307 0.212       11   15.891   1.227
+#> 9           9 0.438 0.306       32   29.671   0.428
+#> 10         10 0.632 0.440       58   48.359   1.386
+#> 11         11 0.903 0.617       70   68.482   0.183
+#> 12         12 1.302 0.879       91   80.555   1.164
+#> 13         13 1.967 1.360       56   65.668   1.193
+#> 14         14 3.084 2.161       36   42.643   1.017
+#> 15         15 4.869 3.555       20   22.337   0.494
+#> 16         16 7.986 6.416       12    7.469   1.658
 
 ## example applying survey weights.
 # weight the first half of the cases to be more representative of population
@@ -2850,13 +2493,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.295  0.038  0.055  0.182  0.000  0.000 
+#>  0.238  0.026  0.043  0.152  0.000  0.001 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.140  0.025  0.051  0.047  0.000  0.000 
+#>  0.113  0.020  0.041  0.039  0.000  0.001 
 
 # }
 
@@ -2875,7 +2518,7 @@ anova(mod2, mod3)
 # \donttest{
 
 # with fixed guessing parameters
-mod1g <- mirt(data, 1, guess = .1)
+mod1g <- mirt(data, 1, item_args = list(guess = .1))
 coef(mod1g)
 #> $Item.1
 #>        a1      d   g u

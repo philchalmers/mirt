@@ -54,9 +54,12 @@ coef(
 
   logical; convert slope intercept parameters into traditional IRT
   parameters? Only applicable to unidimensional models or models with
-  simple structure (i.e., only one non-zero slope). Confidence intervals
-  (or standard errors) are included if the model was fitted with
-  `SE = TRUE`, and are computed using the delta method where applicable
+  simple structure (i.e., only one non-zero slope), and to the partially
+  compensatory itemtypes. Items without a traditional parameterization,
+  or that are already in this form (e.g., `'ggum'`, `'monopoly'`,
+  `'spline'`), are returned unchanged. Confidence intervals (or standard
+  errors) are included if the model was fitted with `SE = TRUE`, and are
+  computed using the delta method where applicable
 
 - rawug:
 

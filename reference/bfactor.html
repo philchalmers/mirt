@@ -345,7 +345,7 @@ New York, NY: Cambridge University Press.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">### Try with fixed guessing parameters added</span></span></span>
 <span class="r-in"><span><span class="va">guess</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">.1</span>,<span class="fl">32</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">mod2</span> <span class="op">&lt;-</span> <span class="fu">bfactor</span><span class="op">(</span><span class="va">data</span>, <span class="va">specific</span>, guess <span class="op">=</span> <span class="va">guess</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">mod2</span> <span class="op">&lt;-</span> <span class="fu">bfactor</span><span class="op">(</span><span class="va">data</span>, <span class="va">specific</span>, item_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>guess <span class="op">=</span> <span class="va">guess</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.1</span>
