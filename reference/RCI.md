@@ -6827,7 +6827,7 @@ RCI(mod, predat = nochange, expected.scores=TRUE)
 #> 3    18.160     16.207      TRUE -1.953 1.776 -1.102 0.271
 RCI(mod, predat = change, expected.scores=TRUE)
 #>   pre.score post.score converged   diff    SE      z     p
-#> 1    10.254      3.488      TRUE -6.767 2.454 -2.493 0.013
+#> 1    10.254      3.487      TRUE -6.767 2.454 -2.493 0.013
 #> 2    13.100      3.570      TRUE -9.531 2.364 -3.304 0.001
 #> 3    17.406      9.877      TRUE -7.530 2.340 -2.855 0.004
 
