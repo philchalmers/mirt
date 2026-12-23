@@ -169,7 +169,12 @@ Objects which can be extracted from mirt objects include:
 - survey.weights:
 
   if supplied, the vector of survey weights used during estimation (NULL
-  if missing)
+  if missing). Sampling weights are returned after rescaling them to sum
+  to the number of cases
+
+- survey.weights.type:
+
+  how the survey weights were used, either 'frequency' or 'sampling'
 
 - converged:
 

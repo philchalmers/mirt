@@ -35,6 +35,7 @@ mirt(
   calcNull = FALSE,
   draws = 5000,
   survey.weights = NULL,
+  survey.weights.type = "frequency",
   quadpts = NULL,
   TOL = NULL,
   gpcm_mats = list(),
@@ -470,14 +471,34 @@ mirt(
   the data (EM estimation only). If not specified, all cases are
   weighted equally (the standard IRT approach). The weights act as
   frequency weights, so the log-likelihood and standard errors reflect a
-  sample size of `sum(survey.weights)`; to use them as sampling weights
-  rescale them to sum to the number of cases (a message is printed when
-  they do not).
+  sample size of `sum(survey.weights)` (a message is printed when this
+  is not the number of cases).
   [`itemfit`](https://philchalmers.github.io/mirt/reference/itemfit.md),
   [`M2`](https://philchalmers.github.io/mirt/reference/M2.md), and
   [`residuals()`](https://rdrr.io/r/stats/residuals.html) use the
-  weights in the same way, so with sampling weights their p-values will
-  be too small
+  weights in the same way. See `survey.weights.type` for sampling
+  weights
+
+- survey.weights.type:
+
+  how the `survey.weights` are used. Can be:
+
+  - `'frequency'` (default) for frequency weights, where a weight of 3
+    represents three cases with the same responses
+
+  - `'sampling'` for sampling (inverse probability) weights, where a
+    weight of 3 is one case that represents three cases in the
+    population. The scale of the weights is irrelevant, and they are
+    rescaled to sum to the number of cases. `SE.type = 'Oakes'` and
+    `'sandwich'` both give the robust covariance \\A^{-1} B A^{-1}\\,
+    where \\A\\ is the weighted Oakes information and \\B = \sum_i w_i^2
+    s_i s_i'\\ is based on the case-wise scores; other `SE.type`s are
+    not adjusted. The limited- and full-information fit statistics are
+    divided by the design effect \\\sum w^2 / \sum w\\, which is a
+    first-order approximation. Strata and clusters are not included, and
+    likelihood-ratio tests and information criteria are not adjusted, so
+    use [`wald`](https://philchalmers.github.io/mirt/reference/wald.md)
+    tests to compare nested models
 
 - quadpts:
 
@@ -2718,6 +2739,36 @@ survey.weights <- survey.weights/sum(survey.weights) * nrow(Science)
 unweighted <- mirt(Science, 1)
 weighted <- mirt(Science, 1, survey.weights=survey.weights)
 
+# as sampling weights, with robust standard errors
+sampling <- mirt(Science, 1, survey.weights=survey.weights,
+                 survey.weights.type='sampling', SE=TRUE)
+coef(sampling, printSE=TRUE)
+#> $Comfort
+#>        a1    d1    d2     d3
+#> par 0.982 4.868 2.618 -1.433
+#> SE  0.263 0.506 0.268  0.179
+#> 
+#> $Work
+#>        a1    d1    d2     d3
+#> par 1.081 2.752 0.829 -2.202
+#> SE  0.198 0.242 0.145  0.206
+#> 
+#> $Future
+#>        a1    d1    d2     d3
+#> par 2.359 5.123 2.145 -2.070
+#> SE  0.717 1.049 0.471  0.454
+#> 
+#> $Benefit
+#>        a1    d1    d2     d3
+#> par 0.965 3.224 0.946 -1.641
+#> SE  0.251 0.305 0.147  0.190
+#> 
+#> $GroupPars
+#>     MEAN_1 COV_11
+#> par      0      1
+#> SE      NA     NA
+#> 
+
 ###########
 # empirical dimensionality testing that includes 'guessing'
 
@@ -2768,13 +2819,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.204  0.023  0.039  0.106  0.000  0.000 
+#>  0.184  0.024  0.037  0.107  0.000  0.001 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.097  0.018  0.034  0.031  0.000  0.001 
+#>  0.117  0.039  0.034  0.030  0.000  0.000 
 
 # }
 

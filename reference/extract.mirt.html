@@ -202,7 +202,11 @@ Defaults to 1 if not specified</p></dd>
 <dd><p>expected probability of the unique response patterns</p></dd>
 
   <dt>survey.weights</dt>
-<dd><p>if supplied, the vector of survey weights used during estimation (NULL if missing)</p></dd>
+<dd><p>if supplied, the vector of survey weights used during estimation (NULL if missing).
+    Sampling weights are returned after rescaling them to sum to the number of cases</p></dd>
+
+  <dt>survey.weights.type</dt>
+<dd><p>how the survey weights were used, either 'frequency' or 'sampling'</p></dd>
 
   <dt>converged</dt>
 <dd><p>a logical value indicating whether the model terminated within
