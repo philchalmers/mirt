@@ -42,8 +42,8 @@ Use_R_Deriv <- function() c('custom', 'rating', 'partcomp', 'nestlogit', 'spline
 #--------------------------------------------------------------------
 # Item model definitions
 # Only the classes not tied to one response format are defined here (custom, experimental).
-# The others are in 02c-items-dichotomous.R, 02d-items-polytomous.R, 02e-items-continuous.R,
-# count-items.R, and ibm-items.R
+# The others are in 02c-items-dichotomous.R, 02d-items-polytomous.R, and
+# 02e-items-continuous.R
 
 # item_args: a list with elements named after the items, each a list of options for that item.
 # Returns one (validated, completed) list per item; NULL for items without item_args options

@@ -757,3 +757,322 @@ setMethod(
         dP_from_dp1(dp1)
     }
 )
+
+# ----------------------------------------------------------------
+# Binomial trials models (Spray, 1990). Item responses are the number of successes,
+# x = 0, ..., n, in n independent attempts, each with success probability p(theta):
+#   P(x = k | theta) = choose(n, k) * p^k * (1 - p)^(n - k)
+# For 'btm' the success probability is logistic, logit(p) = a' theta + d, while for
+# 'btmspline' logit(p) is a spline function of (unidimensional) theta, as for 'spline' items.
+# Both are exponential-family items with natural parameter eta = logit(p), so with
+# design row X (dz/dpar) the complete-data derivatives are
+#   dLL/dpar = sum_q X_q (s_q - N_q n p_q),  d2LL/dpar2 = -sum_q N_q n p_q (1 - p_q) X_q X_q'
+# where s_q and N_q are the expected sum of successes and number of examinees at node q
+
+# trace lines given eta (logit of the success probability) and n = ncat - 1
+P.btm_eta <- function(eta, ncat){
+    n <- ncat - 1L
+    k <- 0L:n
+    lP <- outer(-n * log1p(exp(-abs(eta))) - n * pmax(eta, 0), rep(1, ncat)) +
+        outer(eta, k) + matrix(lchoose(n, k), length(eta), ncat, byrow=TRUE)
+    # k * eta - n * log(1 + exp(eta)), written to avoid overflow
+    P <- exp(lP)
+    P[P < 1e-50] <- 1e-50
+    P
+}
+
+# derivative of the complete-data log-likelihood given eta and its design matrix X
+btm_Deriv_eta <- function(eta, X, dat, est, estHess){
+    ncat <- ncol(dat)
+    n <- ncat - 1L
+    p <- plogis(eta)
+    Nq <- rowSums(dat)
+    sq <- as.vector(dat %*% (0L:n))
+    grad <- as.vector(crossprod(X, sq - Nq * n * p))
+    grad[!est] <- 0
+    hess <- matrix(0, ncol(X), ncol(X))
+    if(estHess && any(est))
+        hess[est, est] <- -crossprod(X[, est, drop=FALSE] * (Nq * n * p * (1 - p)),
+                                     X[, est, drop=FALSE])
+    list(grad=grad, hess=hess)
+}
+
+# list(grad, hess) of P_k wrt theta given eta, deta/dtheta (N x nfact), and the diagonal
+# second derivatives d2eta/dtheta2 (N x nfact)
+btm_DerivTheta_eta <- function(eta, deta, d2eta, ncat){
+    n <- ncat - 1L
+    P <- P.btm_eta(eta, ncat)
+    p <- plogis(eta)
+    dev <- outer(-n * p, rep(1, ncat)) + matrix(0L:n, length(eta), ncat, byrow=TRUE)
+    grad <- hess <- vector('list', ncat)
+    for(k in seq_len(ncat)){
+        g1 <- P[,k] * dev[,k]
+        g2 <- P[,k] * (dev[,k]^2 - n * p * (1 - p))
+        grad[[k]] <- g1 * deta
+        hess[[k]] <- g2 * deta^2 + g1 * d2eta
+    }
+    list(grad=grad, hess=hess)
+}
+
+# ----------------------------------------------------------------
+
+setClass("btm", contains = 'AllItemsClass')
+
+setMethod(
+    f = "print",
+    signature = signature(x = 'btm'),
+    definition = function(x, ...){
+        cat('Item object of class:', class(x))
+    }
+)
+
+setMethod(
+    f = "show",
+    signature = signature(object = 'btm'),
+    definition = function(object){
+        print(object)
+    }
+)
+
+setMethod(
+    f = "ExtractLambdas",
+    signature = signature(x = 'btm'),
+    definition = function(x, include_fixed = TRUE){
+        pick <- if(include_fixed)
+            seq_len(x@nfact) else (x@nfixedeffects + 1):x@nfact
+        x@par[pick]
+    }
+)
+
+setMethod(
+    f = "ExtractZetas",
+    signature = signature(x = 'btm'),
+    definition = function(x){
+        x@par[length(x@par)]
+    }
+)
+
+setMethod(
+    f = "GenRandomPars",
+    signature = signature(x = 'btm'),
+    definition = function(x){
+        par <- c(rlnorm(x@nfact, meanlog=-.2, sdlog=.5), rnorm(1L))
+        x@par[x@est] <- par[x@est]
+        x
+    }
+)
+
+setMethod(
+    f = "set_null_model",
+    signature = signature(x = 'btm'),
+    definition = function(x){
+        x@par[seq_len(x@nfact)] <- 0
+        x@est[seq_len(x@nfact)] <- FALSE
+        x
+    }
+)
+
+btm_eta <- function(x, Theta){
+    as.vector(Theta %*% x@par[seq_len(ncol(Theta))]) + x@par[ncol(Theta) + 1L]
+}
+
+setMethod(
+    f = "ProbTrace",
+    signature = signature(x = 'btm', Theta = 'matrix'),
+    definition = function(x, Theta, useDesign = TRUE, ot=0){
+        if(nrow(x@fixed.design) > 1L && useDesign)
+            Theta <- cbind(x@fixed.design, Theta)
+        P.btm_eta(btm_eta(x, Theta) + ot, x@ncat)
+    }
+)
+
+setMethod(
+    f = "Deriv",
+    signature = signature(x = 'btm', Theta = 'matrix'),
+    definition = function(x, Theta, estHess = FALSE, offterm = numeric(1L)){
+        if(nrow(x@fixed.design) > 1L && ncol(x@fixed.design) > 0L)
+            Theta <- cbind(x@fixed.design, Theta)
+        ret <- btm_Deriv_eta(btm_eta(x, Theta) + offterm, X=cbind(Theta, 1),
+                             dat=x@dat, est=x@est, estHess=estHess)
+        if(x@any.prior) ret <- DerivativePriors(x=x, grad=ret$grad, hess=ret$hess)
+        ret
+    }
+)
+
+setMethod(
+    f = "DerivTheta",
+    signature = signature(x = 'btm', Theta = 'matrix'),
+    definition = function(x, Theta){
+        a <- ExtractLambdas(x)
+        N <- nrow(Theta)
+        btm_DerivTheta_eta(btm_eta(x, Theta), deta=matrix(a, N, length(a), byrow=TRUE),
+                           d2eta=matrix(0, N, length(a)), ncat=x@ncat)
+    }
+)
+
+setMethod(
+    f = "dP",
+    signature = signature(x = 'btm', Theta = 'matrix'),
+    definition = function(x, Theta){
+        # expected score is n * p
+        p <- plogis(btm_eta(x, Theta))
+        unname((x@ncat - 1L) * p * (1 - p) * cbind(Theta, 1))
+    }
+)
+
+# ----------------------------------------------------------------
+# Inverse binomial model (Spray, 1990). Each examinee makes repeated, independent
+# attempts until r successes are obtained (r is fixed by the design and declared with
+# item_args, e.g., item_args = list(item1 = list(size = 5))). The item response is the
+# number of failures before the r-th success, x = 0, 1, 2, ..., so that
+#   P(x = k | theta) = choose(k + r - 1, k) * p^r * (1 - p)^k
+# with logit(p) = a' theta + d the success probability (larger a' theta implies fewer
+# failures). The support is unbounded, so the categories are 0, ..., m - 1 and a last
+# category holding the tail, P(x >= m), where m = min(max(x) + 1, cap). Counts above the
+# cap (item_args element 'cap', default 100) are treated as right-censored, x >= cap, so
+# the likelihood for the observed counts is exact (or censored) while the trace lines sum to 1.
+# With eta = logit(p):
+#   dlogP_k/deta = r (1 - p) - k p,   d2logP_k/deta2 = -(r + k) p (1 - p)
+# and for the tail, T = P(x >= m) = 1 - I_p(r, m),
+#   dT/deta = -p^r (1 - p)^m / B(r, m),   d2T/deta2 = dT/deta * (r (1 - p) - m p)
+
+setClass("ibm", contains = 'btm',
+         representation = representation(size='numeric'))
+
+ibm_args <- function(args, itemname){
+    if(is.null(args) || !length(args))
+        stop(sprintf(paste0('ibm item %s requires the number of required successes via item_args, ',
+                            'e.g., item_args = list(%s = list(size = 5))'), itemname, itemname),
+             call.=FALSE)
+    if(!is.list(args) || is.null(names(args)) || !all(names(args) %in% c('size', 'cap')))
+        stop(sprintf('Invalid item_args element(s) for ibm item %s. Supported: size, cap', itemname),
+             call.=FALSE)
+    size <- args$size
+    if(length(size) != 1L || !is.numeric(size) || !is.finite(size) || size <= 0)
+        stop(sprintf('item_args size for ibm item %s must be a single positive number', itemname),
+             call.=FALSE)
+    list(size=size, cap=ibm_cap(args, itemname))
+}
+
+# largest number of failures counted individually; larger counts are censored at the cap
+ibm_cap <- function(args, itemname){
+    cap <- if(is.null(args$cap)) 100 else args$cap
+    if(length(cap) != 1L || !is.numeric(cap) || is.na(cap) || cap < 1 ||
+       (is.finite(cap) && cap != round(cap)))
+        stop(sprintf('item_args cap for ibm item %s must be a positive integer (or Inf)', itemname),
+             call.=FALSE)
+    cap
+}
+
+# censor the ibm counts above their cap (stored as the cap value, the tail category)
+ibm_cap_data <- function(data, itemtype, item_args){
+    itemtype <- rep_len(if(is.null(itemtype)) '' else itemtype, ncol(data))
+    for(i in which(itemtype == 'ibm')){
+        cap <- ibm_cap(item_args[[colnames(data)[i]]], colnames(data)[i])
+        if(!is.finite(cap)) next
+        pick <- !is.na(data[,i]) & data[,i] > cap
+        data[pick, i] <- as.integer(cap)
+    }
+    data
+}
+
+# probabilities (N x ncat) and their first/second derivatives in eta
+ibm_eta_derivs <- function(eta, ncat, r, derivs = TRUE){
+    m <- ncat - 1L
+    k <- 0L:(m - 1L)
+    N <- length(eta)
+    lp <- plogis(eta, log.p=TRUE)
+    l1mp <- plogis(eta, lower.tail=FALSE, log.p=TRUE)
+    lP <- outer(r * lp, rep(1, m)) + outer(l1mp, k) +
+        matrix(lchoose(k + r - 1, k), N, m, byrow=TRUE)
+    P <- cbind(exp(lP), pbeta(exp(lp), r, m, lower.tail=FALSE))
+    P[P < 1e-50] <- 1e-50
+    if(!derivs) return(list(P=P))
+    p <- exp(lp)
+    dev <- outer(r * (1 - p), rep(1, m)) - outer(p, k)
+    g1 <- g2 <- matrix(0, N, ncat)
+    g1[, 1L:m] <- P[, 1L:m] * dev
+    g2[, 1L:m] <- P[, 1L:m] * (dev^2 - outer(p * (1 - p), r + k))
+    g1[, ncat] <- -exp(r * lp + m * l1mp - lbeta(r, m))
+    g2[, ncat] <- g1[, ncat] * (r * (1 - p) - m * p)
+    list(P=P, g1=g1, g2=g2)
+}
+
+setMethod(
+    f = "GenRandomPars",
+    signature = signature(x = 'ibm'),
+    definition = function(x){
+        par <- c(rlnorm(x@nfact, meanlog=-.2, sdlog=.5), rnorm(1L, 1))
+        x@par[x@est] <- par[x@est]
+        x
+    }
+)
+
+setMethod(
+    f = "ProbTrace",
+    signature = signature(x = 'ibm', Theta = 'matrix'),
+    definition = function(x, Theta, useDesign = TRUE, ot=0){
+        if(nrow(x@fixed.design) > 1L && useDesign)
+            Theta <- cbind(x@fixed.design, Theta)
+        ibm_eta_derivs(btm_eta(x, Theta) + ot, x@ncat, x@size, derivs=FALSE)$P
+    }
+)
+
+setMethod(
+    f = "Deriv",
+    signature = signature(x = 'ibm', Theta = 'matrix'),
+    definition = function(x, Theta, estHess = FALSE, offterm = numeric(1L)){
+        if(nrow(x@fixed.design) > 1L && ncol(x@fixed.design) > 0L)
+            Theta <- cbind(x@fixed.design, Theta)
+        X <- cbind(Theta, 1)
+        dd <- ibm_eta_derivs(btm_eta(x, Theta) + offterm, x@ncat, x@size)
+        r_P <- x@dat / dd$P
+        grad <- as.vector(crossprod(X, rowSums(r_P * dd$g1)))
+        grad[!x@est] <- 0
+        hess <- matrix(0, ncol(X), ncol(X))
+        if(estHess && any(x@est)){
+            w <- rowSums(r_P * dd$g2) - rowSums(x@dat * (dd$g1 / dd$P)^2)
+            est <- x@est
+            hess[est, est] <- crossprod(X[, est, drop=FALSE] * w, X[, est, drop=FALSE])
+        }
+        ret <- list(grad=grad, hess=hess)
+        if(x@any.prior) ret <- DerivativePriors(x=x, grad=ret$grad, hess=ret$hess)
+        ret
+    }
+)
+
+setMethod(
+    f = "DerivTheta",
+    signature = signature(x = 'ibm', Theta = 'matrix'),
+    definition = function(x, Theta){
+        a <- ExtractLambdas(x)
+        N <- nrow(Theta)
+        deta <- matrix(a, N, length(a), byrow=TRUE)
+        dd <- ibm_eta_derivs(btm_eta(x, Theta), x@ncat, x@size)
+        grad <- hess <- vector('list', x@ncat)
+        for(k in seq_len(x@ncat)){
+            grad[[k]] <- dd$g1[,k] * deta
+            hess[[k]] <- dd$g2[,k] * deta^2
+        }
+        list(grad=grad, hess=hess)
+    }
+)
+
+setMethod(
+    f = "dP",
+    signature = signature(x = 'ibm', Theta = 'matrix'),
+    definition = function(x, Theta){
+        # derivative of the expected category score (the tail category scored as m)
+        dd <- ibm_eta_derivs(btm_eta(x, Theta), x@ncat, x@size)
+        unname(as.vector(dd$g1 %*% (0L:(x@ncat - 1L))) * cbind(Theta, 1))
+    }
+)
+
+# starting intercept (logit scale) from the mean number of failures, E(x) = r (1 - p) / p
+ibm_start_intercept <- function(fulldata, itemloc, i, size){
+    cols <- itemloc[i]:(itemloc[i+1L] - 1L)
+    X <- fulldata[, cols, drop=FALSE]
+    resp <- rowSums(X) > 0
+    xbar <- sum(colSums(X[resp, , drop=FALSE]) * (seq_along(cols) - 1L)) / sum(resp)
+    qlogis(min(max(size / (size + xbar), .01), .99))
+}
