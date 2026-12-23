@@ -2317,8 +2317,9 @@ refit_settings <- function(mod){
                 item_args=extract.mirt(mod, 'item_args'),
                 customItems=extract.mirt(mod, 'customItems'),
                 customGroup=extract.mirt(mod, 'customGroup'))
-    if(is(mod, 'SingleGroupClass')){
+    if(is(mod, 'SingleGroupClass') || is(mod, 'MultipleGroupClass'))
         ret$survey.weights <- extract.mirt(mod, 'survey.weights')
+    if(is(mod, 'SingleGroupClass')){
         if(length(mod@ParObjects$lrPars)){
             formula <- mod@ParObjects$lrPars@formula
             if(is.list(formula) && length(formula) == 1L) formula <- formula[[1L]]

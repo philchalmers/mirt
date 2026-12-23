@@ -465,7 +465,8 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
                                          c('free_means','free_mean', 'free_var', 'free_vars')]
     if(!length(invariance)) invariance <- ''
     large <- multipleGroup(extract.mirt(MGmodel, 'data'), 1,
-                           group=extract.mirt(MGmodel, 'group'), large='return')
+                           group=extract.mirt(MGmodel, 'group'), large='return',
+                           survey.weights=extract.mirt(MGmodel, 'survey.weights'))
     # estimation settings of MGmodel to reuse in the refitted models; arguments
     # supplied to DIF() through ... take precedence
     refit_args <- refit_settings(MGmodel)
