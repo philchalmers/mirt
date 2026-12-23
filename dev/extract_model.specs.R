@@ -31,17 +31,13 @@ extract_model.specs <- function(mod){
     itemtype <- extract.mirt(mod, 'itemtype')
     model <- extract.mirt(mod, 'model')
     constrain <- extract.mirt(mod, 'constrain')
-    monopoly.k <- extract.mirt(mod, 'monopoly.k')
-    gpcm_mats <- extract.mirt(mod, 'gpcm_mats')
-    grsm.block <- extract.mirt(mod, "grsm.block")
-    rsm.block <- extract.mirt(mod, "rsm.block")
+    item_args <- extract.mirt(mod, 'item_args')
     key <- extract.mirt(mod, "key")
     dentype <- extract.mirt(mod, 'dentype')
 
     # maybe formula?
     ret <- list(itemtype=itemtype, model=model, constrain=constrain,
-                monopoly.k=monopoly.k, gpcm_mats=gpcm_mats, dentype=dentype,
-                grsm.block=grsm.block, rsm.block=rsm.block, key=key)
+                item_args=item_args, dentype=dentype, key=key)
     ret
 }
 

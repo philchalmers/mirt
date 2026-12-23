@@ -1613,8 +1613,8 @@ updateHess <- function(h, L) L %*% h %*% L
 
 makeopts <- function(method = 'MHRM', draws = 2000L, calcLL = TRUE, quadpts = NULL,
                      SE = FALSE, verbose = TRUE, GenRandomPars, dentype = 'Gaussian',
-                     SEtol = .001, grsm.block = NULL, D = 1, TOL = NULL,
-                     rsm.block = NULL, calcNull = FALSE, BFACTOR = FALSE,
+                     SEtol = .001, D = 1, TOL = NULL,
+                     calcNull = FALSE, BFACTOR = FALSE,
                      technical = list(), hasCustomGroup = FALSE,
                      SE.type = 'Oakes', large = NULL, accelerate = 'Ramsay',
                      optimizer = NULL, solnp_args = list(), nloptr_args = list(),
@@ -1676,8 +1676,6 @@ makeopts <- function(method = 'MHRM', draws = 2000L, calcLL = TRUE, quadpts = NU
     opts$verbose = verbose
     opts$SEtol = ifelse(is.null(technical$SEtol), .001, technical$SEtol)
     opts$storeEMhistory = ifelse(is.null(technical$storeEMhistory), FALSE, technical$storeEMhistory)
-    opts$grsm.block = grsm.block
-    opts$rsm.block = rsm.block
     opts$calcNull = calcNull
     opts$customPriorFun = technical$customPriorFun
     opts$item.Q = item.Q
@@ -2305,14 +2303,19 @@ refit_settings <- function(mod){
         dentype <- paste0('Davidian-', opts$dcIRT_nphi)
     if(length(dentype) != 1L || !(dentype %in% c('EH', 'EHW') || grepl('^Davidian-', dentype)))
         dentype <- NULL
+    # models saved by earlier versions do not hold these settings in item_args
+    item_args <- as.list(extract.mirt(mod, 'item_args'))
+    for(nm in c('gpcm_mats', 'monopoly.k')){
+        value <- extract.mirt(mod, nm)
+        if(is.null(item_args[[nm]]) && length(value) && !(is.numeric(value) && all(value == 1)))
+            item_args[[nm]] <- value
+    }
     ret <- list(itemtype=extract.mirt(mod, 'itemtype'),
                 dentype=dentype,
                 quadpts=opts$quadpts,
                 method=if(opts$method %in% c('EM', 'QMCEM', 'AQEM')) opts$method else NULL,
                 key=extract.mirt(mod, 'key'),
-                gpcm_mats=extract.mirt(mod, 'gpcm_mats'),
-                monopoly.k=extract.mirt(mod, 'monopoly.k'),
-                item_args=extract.mirt(mod, 'item_args'),
+                item_args=item_args,
                 customItems=extract.mirt(mod, 'customItems'),
                 customGroup=extract.mirt(mod, 'customGroup'))
     if(is(mod, 'SingleGroupClass') || is(mod, 'MultipleGroupClass'))

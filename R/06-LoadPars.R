@@ -20,7 +20,7 @@ LoadPars <- function(itemtype, itemloc, lambdas, zetas, guess, upper, fulldata, 
     if(any(itemtype %in% c('spline', 'monospline') & K > 2L))
         stop('spline and monospline itemtype only supported for dichotomous items', call.=FALSE)
     if(length(gpcm_mats)){
-        tmp <- sapply(gpcm_mats, ncol)
+        tmp <- unlist(lapply(gpcm_mats, ncol)) # items may be NULL
         if(!all(tmp == nfact))
             stop(paste0('Matricies in gpcm_mats should only have ', nfact, ' column(s)'), call.=FALSE)
         use_gpcm_mats <- as.logical(sapply(gpcm_mats, length))

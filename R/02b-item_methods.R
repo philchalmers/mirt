@@ -58,7 +58,8 @@ resolve_item_args <- function(item_args, itemnames, itemtype){
                  call.=FALSE)
         bad <- setdiff(nms, itemnames)
         if(length(bad))
-            stop('item_args names do not match any item: ', paste(bad, collapse=', '),
+            stop('item_args names do not match any item or shared setting (',
+                 paste(names(shared_item_args()), collapse=', '), '): ', paste(bad, collapse=', '),
                  call.=FALSE)
     }
     ret <- vector('list', length(itemnames))

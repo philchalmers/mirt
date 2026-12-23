@@ -134,7 +134,7 @@
 #'
 #' ### Try with fixed guessing parameters added
 #' guess <- rep(.1,32)
-#' mod2 <- bfactor(data, specific, guess = guess)
+#' mod2 <- bfactor(data, specific, item_args = list(guess = guess))
 #' coef(mod2)
 #' anova(mod1, mod2)
 #'

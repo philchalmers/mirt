@@ -133,7 +133,7 @@ specific3 <- "S1 = Item.7, Item.9, Item.10, Item.11, Item.13, Item.15,
 
 ### Try with fixed guessing parameters added
 guess <- rep(.1,32)
-mod2 <- bfactor(data, specific, guess = guess)
+mod2 <- bfactor(data, specific, item_args = list(guess = guess))
 coef(mod2)
 anova(mod1, mod2)
 

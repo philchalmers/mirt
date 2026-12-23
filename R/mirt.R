@@ -235,7 +235,7 @@
 #'     latent variance of \eqn{\theta_1} is freely estimated. Alternatively, the partial credit model
 #'     can be obtained by constraining all the slope parameters in the gpcms to be equal.
 #'     More specific scoring functions may be included by passing a suitable list of matrices
-#'     to the \code{gpcm_mats} input argument.
+#'     to the \code{gpcm_mats} element of \code{item_args}.
 #'
 #'     In the nominal model this parametrization helps to identify the empirical ordering of the
 #'     categories by inspecting the \eqn{ak} values. Larger values indicate that the item category
@@ -565,7 +565,7 @@
 #'       classical IRT parameterization (restricted to unidimensional models; Muraki, 1992)
 #'     \item \code{'gpcm'} and \code{'gpcmIRT'} - generalized partial credit model in the slope-intercept
 #'       and classical parameterization. \code{'gpcmIRT'} is restricted to unidimensional models. Note that
-#'       optional scoring matrices for \code{'gpcm'} are available with the \code{gpcm_mats} input (Muraki, 1992)
+#'       optional scoring matrices for \code{'gpcm'} are available with the \code{gpcm_mats} element of \code{item_args} (Muraki, 1992)
 #'     \item \code{'rsm'} - Rasch rating scale model using the \code{'gpcmIRT'} structure
 #'       (unidimensional only; Andrich, 1978)
 #'     \item \code{'nominal'} - nominal response model (Bock, 1972)
@@ -616,6 +616,62 @@
 #'  }
 #'
 #'  Other types of items can be defined using the \code{\link{createItem}} function
+#' @param item_args a named list of additional options for the items. Elements with the names
+#'   below apply to all items at once
+#'   \describe{
+#'     \item{guess}{fixed guessing (lower bound) parameters. Can be a single
+#'       value to use for all items, or a numeric vector with one value per item (default 0)}
+#'     \item{upper}{fixed upper bound parameters. Can be a single
+#'       value to use for all items, or a numeric vector with one value per item (default 1)}
+#'     \item{gpcm_mats}{a list of matrices, one per item, specifying the scores given to each category in
+#'       the (generalized) partial credit model. If omitted, the standard gpcm format will be used
+#'       (i.e., \code{seq(0, k, by = 1)} for each trait). This input should be used if traits
+#'       should be scored different for each category (e.g., \code{matrix(c(0:3, 1,0,0,0), 4, 2)} for a
+#'       two-dimensional model where the first trait is scored like a gpcm, but the second trait is only
+#'       positively indicated when the first category is selected). Can be used when \code{itemtype}s
+#'       are \code{'gpcm'} or \code{'Rasch'}, but only when the respective element in
+#'       \code{gpcm_mats} is not \code{NULL}}
+#'     \item{grsm.block}{a numeric vector indicating which items belong to the same block when
+#'       using the grsm, where items in a block share the same category spacing. NA represents items that do
+#'       not belong to a grsm block. For example, to specify two blocks of 3 with a 2PL item for
+#'       the last item: \code{grsm.block = c(rep(1,3), rep(2,3), NA)}. If omitted then all items are assumed
+#'       to be within the same block and therefore must have the same number of item categories}
+#'     \item{rsm.block}{same as \code{grsm.block}, but for \code{'rsm'} blocks}
+#'     \item{monopoly.k}{a vector of values (or a single value to be repeated for each item) which indicate
+#'       how flexible the monotone polynomial is, where the degree of the polynomial
+#'       is \code{monopoly.k * 2 + 1} (e.g., \code{monopoly.k = 2} fits a
+#'       5th degree polynomial). Default is \code{monopoly.k = 1}, which fits a 3rd degree polynomial}
+#'   }
+#'   For example, \code{item_args = list(guess = 0.2)}. Elements can also be named after the items,
+#'   in which case each is a list of options for that item only. These lists accept a single value
+#'   (or matrix, for \code{gpcm_mats}) of any of the settings above, which replaces the value used
+#'   for all items; for example, \code{item_args = list(guess = 0.2, item1 = list(guess = 0.25))}.
+#'
+#'   The following options can only be given for specific items. The \code{'sequential'},
+#'   \code{'Tutz'}, and \code{'gsequential'} itemtypes accept
+#'   \describe{
+#'     \item{link}{the step function: \code{'logit'} (default), \code{'probit'}, or \code{'cloglog'}}
+#'     \item{direction}{\code{'forward'} (default) or \code{'backward'} continuation ratios}
+#'   }
+#'   the \code{'ibm'} itemtype accepts
+#'   \describe{
+#'     \item{size}{the number of successes required before the attempts stop (required)}
+#'     \item{cap}{the largest number of failures modelled individually; larger counts are
+#'       treated as right-censored at the cap (default 100; use \code{Inf} for no cap)}
+#'   }
+#'   and the \code{'crm'} itemtype accepts
+#'   \describe{
+#'     \item{bounds}{the lower and upper bounds of the responses (default \code{c(0, 1)})}
+#'     \item{squeeze}{logical; if \code{TRUE}, the rescaled responses \eqn{u} are moved
+#'       inside the interval with \eqn{(u(n - 1) + 0.5)/n} (Smithson and Verkuilen, 2006),
+#'       which allows responses on the bounds. Default is \code{FALSE}}
+#'   }
+#'   For example, \code{item_args = list(item1 = list(link = 'cloglog'))}, or to apply the same
+#'   options to all items use
+#'   \code{setNames(rep(list(list(link = 'probit')), ncol(data)), colnames(data))}.
+#'   These options are stored in the item objects but not in the starting values
+#'   \code{data.frame}, so the same \code{item_args} must be supplied when passing a modified
+#'   \code{pars} input
 #' @param method a character string specifying the estimation algorithm. The default \code{'EM'} is
 #'   generally effective for models with 1-3 factors, while the
 #'   other methods are mainly intended for models with 3 or more factors. Can be:
@@ -707,10 +763,6 @@
 #'   \code{technical = list(symmetric = FALSE)} can be helpful to determine if a sufficient
 #'   solution has been reached
 #'
-#' @param guess fixed guessing (lower bound) parameters. Can be a single
-#'   value to use for all items, or a numeric vector with one value per item
-#' @param upper fixed upper bound parameters. Can be a single
-#'   value to use for all items, or a numeric vector with one value per item
 #' @param accelerate method used to speed up the EM algorithm. Default
 #'   is \code{'Ramsay'}, but may also be \code{'squarem'} for the SQUAREM procedure (specifically,
 #'   the gSqS3 approach) described in Varadhan and Roland (2008).
@@ -823,24 +875,6 @@
 #'   }
 #' @param GenRandomPars logical; use random starting values instead of the default ones? Refitting a
 #'   model with different starting values helps to check whether the same solution is found
-#' @param gpcm_mats a list of matrices, one per item, specifying the scores given to each category in
-#'   the (generalized) partial credit model. If omitted, the standard gpcm format will be used
-#'   (i.e., \code{seq(0, k, by = 1)} for each trait). This input should be used if traits
-#'   should be scored different for each category (e.g., \code{matrix(c(0:3, 1,0,0,0), 4, 2)} for a
-#'   two-dimensional model where the first trait is scored like a gpcm, but the second trait is only
-#'   positively indicated when the first category is selected). Can be used when \code{itemtype}s
-#'   are \code{'gpcm'} or \code{'Rasch'}, but only when the respective element in
-#'   \code{gpcm_mats} is not \code{NULL}
-#' @param grsm.block an optional numeric vector indicating which items belong to the same block when
-#'   using the grsm, where items in a block share the same category spacing. NA represents items that do
-#'   not belong to a grsm block. For example, to specify two blocks of 3 with a 2PL item for
-#'   the last item: \code{grsm.block = c(rep(1,3), rep(2,3), NA)}. If NULL then all items are assumed
-#'   to be within the same block and therefore must have the same number of item categories
-#' @param rsm.block same as \code{grsm.block}, but for \code{'rsm'} blocks
-#' @param monopoly.k a vector of values (or a single value to be repeated for each item) which indicate
-#'   how flexible the monotone polynomial is, where the degree of the polynomial
-#'   is \code{monopoly.k * 2 + 1} (e.g., \code{monopoly.k = 2} fits a
-#'   5th degree polynomial). Default is \code{monopoly.k = 1}, which fits a 3rd degree polynomial
 #' @param covdata a data.frame of person-level covariates used to predict the latent traits (latent
 #'   regression)
 #' @param formula an R formula (or list of formulas) indicating how the covariates in \code{covdata}
@@ -890,33 +924,6 @@
 #'
 #'   This changes the \code{bs()} function for 'read2' to use \code{degree = 4},
 #'   while 'read5' uses the \code{ns()} function with knots at \code{c(-2, 2)}
-#' @param item_args a named list of lists containing additional options for specific items,
-#'   where the names refer to the item names and the internal lists contain the options
-#'   for that item. Currently supported for the \code{'sequential'}, \code{'Tutz'}, and
-#'   \code{'gsequential'} itemtypes, which accept
-#'   \describe{
-#'     \item{link}{the step function: \code{'logit'} (default), \code{'probit'}, or \code{'cloglog'}}
-#'     \item{direction}{\code{'forward'} (default) or \code{'backward'} continuation ratios}
-#'   }
-#'   for the \code{'ibm'} itemtype, which accepts
-#'   \describe{
-#'     \item{size}{the number of successes required before the attempts stop (required)}
-#'     \item{cap}{the largest number of failures modelled individually; larger counts are
-#'       treated as right-censored at the cap (default 100; use \code{Inf} for no cap)}
-#'   }
-#'   and for the \code{'crm'} itemtype, which accepts
-#'   \describe{
-#'     \item{bounds}{the lower and upper bounds of the responses (default \code{c(0, 1)})}
-#'     \item{squeeze}{logical; if \code{TRUE}, the rescaled responses \eqn{u} are moved
-#'       inside the interval with \eqn{(u(n - 1) + 0.5)/n} (Smithson and Verkuilen, 2006),
-#'       which allows responses on the bounds. Default is \code{FALSE}}
-#'   }
-#'   For example, \code{item_args = list(item1 = list(link = 'cloglog'))}, or to apply the same
-#'   options to all items use
-#'   \code{setNames(rep(list(list(link = 'probit')), ncol(data)), colnames(data))}.
-#'   These options are stored in the item objects but not in the starting values
-#'   \code{data.frame}, so the same \code{item_args} must be supplied when passing a modified
-#'   \code{pars} input
 #' @param technical a list containing lower level technical settings for the estimation. Most users will
 #'   not need to change these. May be:
 #'   \describe{
@@ -1034,7 +1041,10 @@
 #'   number of iterations for the Newton-Raphson optimizer is 50 (modified with the \code{'maxit'}
 #'   control input)
 #' @param ... additional arguments to be passed. Names that are not used by the estimation
-#'   functions give a warning (see \code{warn} in \code{technical})
+#'   functions give a warning (see \code{warn} in \code{technical}). The settings \code{guess},
+#'   \code{upper}, \code{gpcm_mats}, \code{grsm.block}, \code{rsm.block}, and \code{monopoly.k}
+#'   were separate arguments in earlier versions of \code{mirt}; they are still accepted here, but
+#'   this use is deprecated and prints a message. Please use \code{item_args} instead
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
 #' @seealso  \code{\link{bfactor}},  \code{\link{multipleGroup}},  \code{\link{mixedmirt}},
 #'   \code{\link{expand.table}}, \code{\link{key2binary}}, \code{\link{mod2values}},
@@ -1419,7 +1429,7 @@
 #' \donttest{
 #'
 #' # with fixed guessing parameters
-#' mod1g <- mirt(data, 1, guess = .1)
+#' mod1g <- mirt(data, 1, item_args = list(guess = .1))
 #' coef(mod1g)
 #'
 #' ###########
@@ -2060,19 +2070,18 @@
 #' fscores(mltm) |> head()
 #'
 #' }
-mirt <- function(data, model = 1, itemtype = NULL, guess = 0, upper = 1, SE = FALSE,
+mirt <- function(data, model = 1, itemtype = NULL, item_args = list(), SE = FALSE,
                  covdata = NULL, formula = NULL, itemdesign=NULL, item.formula = NULL,
                  SE.type = 'Oakes', method = 'EM',
                  optimizer = NULL, dentype = 'Gaussian',
                  pars = NULL, constrain = NULL,
                  calcNull = FALSE, draws = 5000, survey.weights = NULL,
                  survey.weights.type = 'frequency',
-                 quadpts = NULL, TOL = NULL, gpcm_mats = list(), grsm.block = NULL,
-                 rsm.block = NULL, monopoly.k = 1L, key = NULL,
+                 quadpts = NULL, TOL = NULL, key = NULL,
                  large = FALSE, GenRandomPars = FALSE,
                  accelerate = 'Ramsay', verbose = interactive(),
                  solnp_args = list(), nloptr_args = list(), spline_args = list(),
-                 item_args = list(), control = list(), technical = list(), ...)
+                 control = list(), technical = list(), ...)
 {
     Call <- match.call()
     check_dots(names(list(...)), 'mirt', technical)
@@ -2089,17 +2098,17 @@ mirt <- function(data, model = 1, itemtype = NULL, guess = 0, upper = 1, SE = FA
     # 'full' group that multipleGroup() uses for them
     group <- rep(if(grepl('mixture', dentype[1L])) 'full' else 'all', nrow(data))
     mod <- ESTIMATION(data=data, model=model, group=group,
-                      itemtype=itemtype, guess=guess, upper=upper, grsm.block=grsm.block,
+                      itemtype=itemtype, item_args=item_args,
                       pars=pars, method=method, constrain=constrain, SE=SE, TOL=TOL,
-                      quadpts=quadpts, monopoly.k=monopoly.k, mixed.design=mixed.design,
+                      quadpts=quadpts, mixed.design=mixed.design,
                       technical=technical, verbose=verbose, survey.weights=survey.weights,
                       survey.weights.type=survey.weights.type,
                       calcNull=calcNull, SE.type=SE.type, large=large, key=key,
-                      accelerate=accelerate, draws=draws, rsm.block=rsm.block,
+                      accelerate=accelerate, draws=draws,
                       GenRandomPars=GenRandomPars, optimizer=optimizer,
                       solnp_args=solnp_args, nloptr_args=nloptr_args,
-                      latent.regression=latent.regression, gpcm_mats=gpcm_mats,
-                      control=control, spline_args=spline_args, item_args=item_args,
+                      latent.regression=latent.regression,
+                      control=control, spline_args=spline_args,
                       dentype=dentype, ...)
     if(is(mod, 'SingleGroupClass') || is(mod, 'MixtureClass'))
         mod@Call <- Call

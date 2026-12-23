@@ -1,10 +1,11 @@
-ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1,
+ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper = NULL,
                        invariance = '', pars = NULL, constrain = NULL, key = NULL,
                        parprior = NULL, mixed.design = NULL, customItems = NULL,
                        customItemsData = NULL, customGroup = NULL,
                        GenRandomPars = FALSE, large = FALSE,
                        survey.weights = NULL, latent.regression = NULL,
-                       gpcm_mats=list(), spline_args=list(), monopoly.k=1,
+                       gpcm_mats=NULL, spline_args=list(), monopoly.k=NULL,
+                       grsm.block = NULL, rsm.block = NULL,
                        item_args=list(), control = list(),
                        survey.weights.type = 'frequency', ...)
 {
@@ -78,7 +79,6 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
         stopifnot(is(large, 'logical') || is(large, 'list') || is(large, 'character'))
         opts <- makeopts(GenRandomPars=GenRandomPars,
                          hasCustomGroup=!is.null(customGroup), ...)
-        opts$item_args <- item_args
         if(any(itemtype %in% continuous_itemtypes())){
             if(!(opts$method %in% c('EM', 'MHRM', 'MIXED')))
                 stop('Continuous itemtypes (e.g., \'crm\') are currently only supported with method = \'EM\' or \'MHRM\'',
@@ -218,6 +218,17 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
             stop('Input data must be integer or numeric values only', call.=FALSE)
         if(is.null(colnames(data)))
             colnames(data) <- paste0('Item.', 1L:ncol(data))
+        split_args <- split_item_args(item_args, itemnames=colnames(data),
+                                      old=list(guess=guess, upper=upper, gpcm_mats=gpcm_mats,
+                                               grsm.block=grsm.block, rsm.block=rsm.block,
+                                               monopoly.k=monopoly.k), message=opts$message)
+        guess <- split_args$shared$guess
+        upper <- split_args$shared$upper
+        gpcm_mats <- split_args$shared$gpcm_mats
+        grsm.block <- split_args$shared$grsm.block
+        rsm.block <- split_args$shared$rsm.block
+        monopoly.k <- split_args$shared$monopoly.k
+        opts$item_args <- item_args <- split_args$items
         # continuous responses are held separately; their columns become 0 (observed) or NA
         tmp <- crm_split_data(data, itemtype)
         data <- tmp$data
@@ -266,10 +277,8 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
         Data$data <- data
         Data$contdata <- contdata
 
-        if(is.null(opts$grsm.block)) Data$grsm.block <- rep(1L, ncol(data))
-        else Data$grsm.block <- opts$grsm.block
-        if(is.null(opts$rsm.block)) Data$rsm.block <- rep(1L, ncol(data))
-        else Data$rsm.block <- opts$rsm.block
+        Data$grsm.block <- rep_len(if(is.null(grsm.block)) 1L else grsm.block, ncol(data))
+        Data$rsm.block <- rep_len(if(is.null(rsm.block)) 1L else rsm.block, ncol(data))
         Data$group <- factor(group)
         Data$groupNames <- levels(Data$group)
         if(any(grepl('-', Data$groupNames)))
@@ -1305,7 +1314,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = 0, upper = 1
                       survey.weights=survey.weights, survey.weights.type=survey.weights.type,
                       theta_lim = opts$theta_lim,
                       customGroup=customGroup, customItems=customItems,
-                      monopoly.k=monopoly.k, gpcm_mats=gpcm_mats, item_args=item_args)
+                      monopoly.k=monopoly.k, gpcm_mats=gpcm_mats, item_args=split_args$input)
     if(opts$method == 'EM'){
         tmp <- lapply(ESTIMATE$Etable, function(tab)
             data.frame(Theta, posterior=rowSums(tab$r1)))
