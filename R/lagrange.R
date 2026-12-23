@@ -1,7 +1,9 @@
 #' Lagrange test for freeing parameters
 #'
 #' Lagrange (i.e., score) test to test whether parameters should be freed from a
-#' more constrained baseline model.
+#' more constrained baseline model. Not available for projective IRT models from
+#' \code{\link{pirt}}, as these are not fitted by maximizing the likelihood of the observed
+#' data; use \code{\link{wald}} instead.
 #'
 #' @param mod an estimated model
 #' @param parnum a vector, or list of vectors, containing one or more parameter
@@ -136,6 +138,7 @@ lagrange <- function(mod, parnum, SE.type = 'Oakes', type = 'Richardson', ...){
         stop('SE.type not supported for Lagrange tests', call.=FALSE)
     if(!(is(mod, 'SingleGroupClass') || is(mod, 'MultipleGroupClass')) || is(mod, 'MixtureClass'))
         stop('lagrange() only supports models from mirt() or multipleGroup()', call.=FALSE)
+    stop_if_pirt('Lagrange tests are', list(mod))
     ObJeCtIvE <- extract.mirt(mod, 'logLik')
     group <- extract.mirt(mod, 'group')
     parnum <- as.list(parnum)

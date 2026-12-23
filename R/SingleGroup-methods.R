@@ -494,6 +494,10 @@ setMethod(
 #' in the order specified. Note that the \code{object} inputs should be ordered in terms
 #' of most constrained model to least constrained.
 #'
+#' Not available for projective IRT models from \code{\link{pirt}}, as these are fitted to
+#' projected expected counts rather than by maximizing the likelihood of the observed data, and
+#' therefore likelihood-based statistics are not meaningful. Use \code{\link{wald}} instead.
+#'
 #' @param object an object of class \code{SingleGroupClass},
 #'   \code{MultipleGroupClass}, or \code{MixedClass}, reflecting the most constrained model fitted
 #' @param object2 a second model estimated from any of the mirt package estimation methods
@@ -572,6 +576,8 @@ setMethod(
             nms2 <- deparse(substitute(object2, env = environment()))
         }
         dots <- list(...)
+        stop_if_pirt('Likelihood-based comparisons are',
+                     c(object, if(!missing(object2)) object2, dots))
         if(length(dots)){
             nms3 <- if(frame > 1)
                 deparse(substitute(list(...), env = parent.frame(frame)))

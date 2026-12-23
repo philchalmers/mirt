@@ -49,6 +49,11 @@ When given a sequence of objects, \code{anova} tests the models against one anot
 in the order specified. Note that the \code{object} inputs should be ordered in terms
 of most constrained model to least constrained.
 }
+\details{
+Not available for projective IRT models from \code{\link{pirt}}, as these are fitted to
+projected expected counts rather than by maximizing the likelihood of the observed data, and
+therefore likelihood-based statistics are not meaningful. Use \code{\link{wald}} instead.
+}
 \examples{
 
 \donttest{

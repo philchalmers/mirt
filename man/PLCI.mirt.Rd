@@ -52,7 +52,9 @@ Decreasing this too much may not allow a suitable bound to be located. Default i
 \description{
 Computes profiled-likelihood based confidence intervals. Supports the inclusion of
 equality constraints. Object returns the confidence intervals
-and whether the respective interval could be found.
+and whether the respective interval could be found. Not available for projective IRT
+models from \code{\link{pirt}}, as these are not fitted by maximizing the likelihood of the
+observed data; use the Wald-based intervals from \code{\link{coef-method}} instead.
 }
 \examples{
 

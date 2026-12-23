@@ -2,7 +2,9 @@
 #'
 #' Computes profiled-likelihood based confidence intervals. Supports the inclusion of
 #' equality constraints. Object returns the confidence intervals
-#' and whether the respective interval could be found.
+#' and whether the respective interval could be found. Not available for projective IRT
+#' models from \code{\link{pirt}}, as these are not fitted by maximizing the likelihood of the
+#' observed data; use the Wald-based intervals from \code{\link{coef-method}} instead.
 #'
 #' @aliases PLCI.mirt
 #' @param mod a converged mirt model
@@ -247,6 +249,8 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
         c(CI=opt$root, conv=conv)
     }
 
+    stop_if_pirt('Profiled-likelihood confidence intervals are', list(mod),
+                 instead = 'the Wald-based intervals from coef()')
     stopifnot(extract.mirt(mod, 'converged'))
     if(.hasSlot(mod@Model$lrPars, 'beta'))
         stop('Latent regression models not yet supported', call.=FALSE)

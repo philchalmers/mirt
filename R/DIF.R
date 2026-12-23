@@ -21,7 +21,11 @@
 #'   model
 #' @param which.par a character vector containing the parameter names which will be inspected for
 #'   DIF
-#' @param Wald logical; perform Wald tests for DIF instead of likelihood ratio test?
+#' @param Wald logical; perform Wald tests for DIF instead of likelihood ratio test? For
+#'   projective IRT models from \code{\link{pirt}} Wald tests are always used (with
+#'   \code{scheme = 'add'}), as these models are fitted to projected expected counts rather than by
+#'   maximizing the likelihood of the observed data, and therefore likelihood-based comparisons
+#'   are not meaningful
 #' @param items2test a numeric vector, or character vector containing the item names, indicating
 #'   which items will be tested for DIF. In models where anchor items are known, omit them from
 #'   this vector. For example, if items 1 and 2 are anchors in a 10 item test, then
@@ -74,7 +78,8 @@
 #' @param max_run a number indicating the maximum number of cycles to perform in sequential
 #'   searches. The default is to perform search until no further DIF is found
 #' @param plotdif logical; create item plots for items that are displaying DIF according to the
-#'   \code{seq_stat} criteria? Only available for 'add' type schemes
+#'   \code{seq_stat} criteria? Only available for 'add' type schemes. For Wald tests items are
+#'   flagged by their adjusted p-values, using a cut-off of .05 unless \code{seq_stat} is numeric
 #' @param type the \code{type} of plot argument passed to \code{plot()}. Default is 'trace', though
 #'   another good option is 'infotrace'. For ease of viewing, the \code{facet_item} argument to
 #'   mirt's \code{plot()} function is set to \code{TRUE}
@@ -377,6 +382,19 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
         return(aov)
     }
 
+    if(missing(MGmodel)) missingMsg('MGmodel')
+    if(is_pirt(MGmodel)){
+        # likelihood-based comparisons (including the information criteria) are not
+        # meaningful for models fitted to a projected E-table
+        if(!missing(Wald) && !Wald)
+            stop('Likelihood ratio tests are not appropriate for pirt() models. Use Wald = TRUE',
+                 call.=FALSE)
+        if(!identical(scheme, 'add'))
+            stop('Only scheme = \'add\' (with Wald tests) is supported for pirt() models',
+                 call.=FALSE)
+        if(missing(Wald) && verbose) message('NOTE: Using Wald tests for pirt() model')
+        Wald <- TRUE
+    }
     if(pairwise){
         if(length(groups2test) == 1L && groups2test == 'all')
             groups2test <- extract.mirt(MGmodel, 'groupNames')
@@ -407,7 +425,6 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
         else names(compare) <- sapply(compare, function(x) x$groups[1L])
         return(compare)
     }
-    if(missing(MGmodel)) missingMsg('MGmodel')
     cfs <- coef(MGmodel, simplify=TRUE)[[1]]$items
     oparnames <- colnames(cfs)
     if(!all(which.par %in% oparnames))
@@ -421,8 +438,7 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
     stopifnot(length(p.adjust) == 1L)
     if(!is(MGmodel, 'MultipleGroupClass'))
         stop('Input model must be fitted by multipleGroup()', call.=FALSE)
-    aov <- anova(MGmodel)
-    has_priors <- !is.null(aov$logPost)
+    has_priors <- MGmodel@Fit$logPrior != 0
     if(has_priors && is.numeric(seq_stat))
         stop(c('p-value seq_stat for models fitted with Bayesian priors',
                ' is not meaningful. Please select alternative'), call.=FALSE)
@@ -599,7 +615,9 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
         attr(res, 'adj_p') <- ps
     }
     if(plotdif && any(scheme %in% c('add', 'add_sequential'))){
-        if(seq_stat != 'p'){
+        # Wald tests have no information criteria, so flag items by their (adjusted) p-values
+        if(Wald && seq_stat != 'p') pval <- .05
+        if(seq_stat != 'p' && !Wald){
             statdiff <- do.call(c, lapply(res, function(x, stat){
                 if(stat == 'p') return(x[2L, 'p'])
                 return(x[1L, stat] - x[2L, stat])
@@ -624,7 +642,7 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
                 keep <- !(statdiff <= 0 & !sapply(statdiff, closeEnough, low=-1e-4, up=1e-4))
             }
         }
-        which.item <- which(!keep)
+        which.item <- match(names(res)[!keep], itemnames)
         if(length(which.item)){
             print(plot(MGmodel, type = type, which.items=which.item, facet_items=TRUE, ...))
         } else {
@@ -656,4 +674,14 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
          attr(res, 'DIF_coefficients') <- DIF_coefs
     }
     return(res)
+}
+
+# was the model fitted to a projected E-table by pirt()?
+is_pirt <- function(mod) isTRUE(mod@Options$technical$PIRT)
+
+# likelihood-based statistics are not meaningful for models fitted to a projected E-table
+stop_if_pirt <- function(what, mods, instead = 'wald()'){
+    if(any(sapply(mods, is_pirt)))
+        stop(what, ' not appropriate for pirt() models. Use ', instead, ' instead', call.=FALSE)
+    invisible(NULL)
 }

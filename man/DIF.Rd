@@ -74,7 +74,11 @@ If a numeric value is input that ranges between 0 and 1, the 'p' value will be t
 (e.g., \code{seq_stat = .05} will test for the difference of p < .05 in the add scheme,
 or p > .05 in the drop scheme), along with the specified \code{p.adjust} input}
 
-\item{Wald}{logical; perform Wald tests for DIF instead of likelihood ratio test?}
+\item{Wald}{logical; perform Wald tests for DIF instead of likelihood ratio test? For
+projective IRT models from \code{\link{pirt}} Wald tests are always used (with
+\code{scheme = 'add'}), as these models are fitted to projected expected counts rather than by
+maximizing the likelihood of the observed data, and therefore likelihood-based comparisons
+are not meaningful}
 
 \item{p.adjust}{string to be passed to the \code{\link{p.adjust}} function to adjust p-values.
 Adjustments are located in the \code{adj_p} element in the returned list. Default uses the
@@ -94,7 +98,8 @@ DIF? This is generally only useful when \code{scheme = 'add_sequential'}. Defaul
 searches. The default is to perform search until no further DIF is found}
 
 \item{plotdif}{logical; create item plots for items that are displaying DIF according to the
-\code{seq_stat} criteria? Only available for 'add' type schemes}
+\code{seq_stat} criteria? Only available for 'add' type schemes. For Wald tests items are
+flagged by their adjusted p-values, using a cut-off of .05 unless \code{seq_stat} is numeric}
 
 \item{type}{the \code{type} of plot argument passed to \code{plot()}. Default is 'trace', though
 another good option is 'infotrace'. For ease of viewing, the \code{facet_item} argument to
