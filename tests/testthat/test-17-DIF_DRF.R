@@ -105,22 +105,22 @@ test_that('MG_DIF', {
 
     # joint test
     out <- DIF(res.model, c('a1', 'd'), items2test=6)
-    expect_equal(out$p, 0.2584821, tolerance = 1e-2)
+    expect_equal(out$p, 0.1995746, tolerance = 1e-2)
     out2 <- DIF(res.model, c('a1', 'd'), Wald = TRUE, items2test=6:10)
-    expect_equal(out2$p[1:2], c(0.3162816, 0.5118902), tolerance = 1e-2)
+    expect_equal(out2$p[1:2], c(0.1977118, 0.2539717), tolerance = 1e-2)
 
     # group subsets
     out3 <- DIF(res.model, c('d'), Wald = F, items2test = 6:7,
                 groups2test = c('g1', 'g2'), verbose=FALSE)
-    expect_equal(out3$p[1:2], c(0.5264586, 0.2571904), tolerance = 1e-2)
+    expect_equal(out3$p[1:2], c(0.9560072, 0.5665995), tolerance = 1e-2)
     out4 <- DIF(res.model, c('d'), Wald = T, items2test = 6:7, groups2test = c('g1', 'g2'))
-    expect_equal(out4$p[1:2], c(0.5261373, 0.2604559), tolerance = 1e-2)
+    expect_equal(out4$p[1:2], c(0.9557750, 0.5681343), tolerance = 1e-2)
 
     out5 <- DIF(res.model, c('a1', 'd'), Wald = T, items2test = 6, groups2test = c('g1', 'g3'))
-    expect_equal(out5$p, c(0.1533536), tolerance = 1e-2)
+    expect_equal(out5$p, c(0.5655535), tolerance = 1e-2)
 
     out6 <- DIF(res.model, c('d'), Wald = F, items2test = 6, groups2test = c('g1', 'g2', 'g3'))
-    expect_equal(out6$p, c(.369), tolerance = 1e-2)
+    expect_equal(out6$p, c(.887), tolerance = 1e-2)
     out7 <- DIF(res.model, c('d'), Wald = T, items2test = 6, groups2test = c('g1', 'g2', 'g3'))
-    expect_equal(out7$p, c(.371), tolerance = 1e-2)
+    expect_equal(out7$p, c(.887), tolerance = 1e-2)
 })

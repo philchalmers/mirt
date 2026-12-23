@@ -21,7 +21,7 @@ test_that('lagrange() DIF score tests match an independent computation', {
     cf <- coef(mod, simplify=TRUE)
     th <- seq(-6, 6, length.out=61)
     LLg <- function(A, D, mu, s2, X){
-        w <- dnorm(th, mu, sqrt(s2)); w <- w/sum(w)
+        w <- dnorm(th, mu, sqrt(s2)) / sum(dnorm(th)) # as scaled in mirt
         P <- plogis(outer(th, A) + matrix(D, length(th), length(D), byrow=TRUE))
         L <- X %*% t(log(P)) + (1 - X) %*% t(log(1 - P))
         sum(log(exp(L) %*% w))

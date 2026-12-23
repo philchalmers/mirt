@@ -392,7 +392,13 @@ RcppExport SEXP respSample(SEXP Ritemtrace)
     const NumericMatrix itemtrace(Ritemtrace);
     const int ncat = itemtrace.ncol();
     const int N = itemtrace.nrow();
-    const NumericVector unif = runif(N);
+    NumericVector unif(N);
+    {
+        // sync with R's .Random.seed; closed before the return value is allocated
+        // since the RNGScope destructor can trigger garbage collection
+        RNGScope scope;
+        unif = runif(N);
+    }
     std::vector<int> resp(N);
 
     for(int i = 0; i < N; ++i){

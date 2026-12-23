@@ -169,7 +169,10 @@ test_that('crm simdata and latent regression', {
     dat <- plogis(z)
     colnames(dat) <- paste0('I', 1:4)
     lr <- mirt(dat, 1, 'crm', covdata = data.frame(X = X), formula = ~ X, verbose = FALSE)
-    expect_equal(coef(lr, simplify = TRUE)$lr.betas[2, 1], .5, tolerance = .1)
+    # compare to the slope from the true thetas (residual SD fixed to 1 in the model)
+    ols <- lm(theta ~ X)
+    expect_equal(coef(lr, simplify = TRUE)$lr.betas[2, 1],
+                 unname(coef(ols)[2]) / summary(ols)$sigma, tolerance = .05)
     fs <- fscores(lr)
     expect_equal(cor(fs[, 1], theta), .96, tolerance = .02)
 })
