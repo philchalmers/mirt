@@ -39,7 +39,14 @@
 #'   is returned instead
 #' @param rotate rotation to apply before computing the scores. See
 #'   \code{\link{summary-method}} for details. If the object is not an exploratory model
-#'   then this argument is ignored
+#'   then this argument is ignored.
+#'
+#'   For exploratory mixture models (\code{dentype = 'mixture-k'}) the factors are rotated separately
+#'   within each latent class. The rotated factors in the second, third, ... classes are then
+#'   reordered and reflected to best match the loadings in the first class, and the scores are
+#'   averaged over the classes using each person's class membership probabilities. These scores are
+#'   only meaningful when the classes measure similar factors, so compare the loadings
+#'   with \code{\link{summary-method}} first
 #' @param Target target rotation; see \code{\link{summary-method}} for details
 #' @param EAPsum.scores logical; include the model-implied expected values and variance for the item
 #'   and total scores when using \code{method = 'EAPsum'} or \code{method = 'EAPsum_2.0'}
@@ -54,9 +61,10 @@
 #'   to use a normal approximation, or \code{'MH'} to obtain Metropolis-Hastings
 #'   samples from the posterior (silently passes object to \code{\link{mirt}}, therefore arguments like
 #'   \code{technical} can be supplied to increase the number of burn-in draws and discarded samples).
-#'   For mixture models (\code{dentype = 'mixture-k'}) only \code{'normal'} is available: each
-#'   draw first samples the latent class, and then
-#'   samples from a normal approximation within this class. For models with
+#'   For mixture models (\code{dentype = 'mixture-k'}) each draw first samples the latent class, and
+#'   then samples the latent traits within this class, using either the normal approximation or
+#'   Metropolis-Hastings samples. In the latter case \code{technical} may contain
+#'   \code{BURNIN}, \code{MHDRAWS}, and \code{MHcand}. For models with
 #'   continuous \code{'crm'} items, \code{'MH'} instead draws exactly from the (unidimensional)
 #'   posterior using the quadrature grid
 #' @param item_weights a vector of weights that make some items count more, or less, towards

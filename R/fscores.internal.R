@@ -40,6 +40,11 @@ setMethod(
             return.acov <- returnER <- full.scores.SE <- FALSE
 
         if(plausible.draws > 0 && is.null(response.pattern)){
+            if(mixture)
+                return(mixture_plausible(object, pis=pis, draws=plausible.draws,
+                                         item_weights=item_weights, type=plausible.type,
+                                         rotate=rotate, Target=Target,
+                                         technical=list(...)$technical))
             if(plausible.type == 'MH'){
                 dots <- list(...)
                 technical <- if(!is.null(dots$technical)) dots$technical else list()
@@ -110,8 +115,10 @@ setMethod(
                                                           ncol(response.pattern), byrow=TRUE)
             colnames(response.pattern) <- colnames(object@Data$data)
             newmod <- object
-            single_exploratory <- nrow(response.pattern) == 1L && object@Options$exploratory
-            if(single_exploratory)
+            # rotations and mixture models require the complete set of item parameters, so lone
+            # patterns are duplicated to avoid the item subsetting performed below
+            single_dup <- nrow(response.pattern) == 1L && (object@Options$exploratory || mixture)
+            if(single_dup)
                 response.pattern <- response.pattern[c(1L, 1L), , drop=FALSE]
             if(nrow(response.pattern) > 1L){
                 obs_K <- apply(response.pattern, 2L,
@@ -149,7 +156,7 @@ setMethod(
                                plausible.type=plausible.type, start=start, pis=pis,
                                use_dentype_estimate=use_dentype_estimate, expected.info=expected.info,
                                item_weights=item_weights, ...)
-                if(single_exploratory){
+                if(single_dup){
                     response.pattern <- response.pattern[1L, , drop=FALSE]
                     if(return.acov){
                         ret <- ret[1L]
@@ -179,20 +186,13 @@ setMethod(
                                       factorNames = colnames(covdata), TOL=NA)
                     newmod@ParObjects$lrPars@beta <- lrPars@beta
                 }
-                if(mixture){
-                    newmod@ParObjects$pars <- object@ParObjects$pars
-                    class(object) <- "MixtureClass"
-                    pis <- do.call(c, lapply(coef(object, simplify=TRUE), function(x) as.numeric(x$class_proportion)))
-                } else {
-                    pis <- NULL
-                    newmod@ParObjects$pars <- newmod@ParObjects$pars[c(pick, length(newmod@ParObjects$pars))]
-                }
+                newmod@ParObjects$pars <- newmod@ParObjects$pars[c(pick, length(newmod@ParObjects$pars))]
                 newmod@Model$itemloc <- c(1L, 1L + cumsum(object@Data$K[pick]))
-                ret <- fscores(newmod, rotate=rotate, Target=Target, full.scores=TRUE, mixture=mixture,
+                ret <- fscores(newmod, rotate=rotate, Target=Target, full.scores=TRUE,
                                method=method, quadpts=quadpts, verbose=FALSE, full.scores.SE=TRUE,
                                response.pattern=NULL, return.acov=return.acov, theta_lim=theta_lim,
                                MI=MI, mean=gmean, cov=gcov, custom_den=custom_den, QMC=QMC, QMC.type=QMC.type,
-                               custom_theta=custom_theta, pis=pis, item_weights=item_weights[pick],
+                               custom_theta=custom_theta, item_weights=item_weights[pick],
                                start=start, use_dentype_estimate=use_dentype_estimate,
                                expected.info=expected.info, ...)
                 if(return.acov) return(ret)
@@ -229,7 +229,12 @@ setMethod(
         nfact <- object@Model$nfact
         itemloc <- object@Model$itemloc
         gp <- if(!discrete) ExtractGroupPars(object@ParObjects$pars[[length(itemloc)]]) else list()
-        if(object@Options$exploratory){
+        mix_rot <- NULL
+        if(mixture){
+            # class membership probabilities do not depend on the factor rotation
+            if(object@Options$exploratory && method != 'classify')
+                mix_rot <- mixture_rotations(object, rotate=rotate, Target=Target)
+        } else if(object@Options$exploratory){
             so <- summary(object, SE = FALSE, rotate=rotate, Target=Target, verbose = FALSE)
             a <- rotateLambdas(so, pars)
             for(i in seq_len(J))
@@ -246,7 +251,7 @@ setMethod(
                           item_weights=item_weights, return.acov=return.acov,
                           CUSTOM.IND=CUSTOM.IND, theta_lim=theta_lim,
                           discrete=discrete, QMC=QMC, QMC.type=QMC.type, den_fun=den_fun,
-                          min_expected=min_expected, pis=pis, mixture=mixture,
+                          min_expected=min_expected, pis=pis, mixture=mixture, mix_rot=mix_rot,
                           use_dentype_estimate=use_dentype_estimate,
                           leave_missing=leave_missing, nfact=nfact,
                           version2 = method == 'EAPsum_2.0', ...))
@@ -379,7 +384,7 @@ setMethod(
                     nfact <- 1
                 }
                 log_itemtrace <- log(itemtrace)
-                if(mixture) ThetaShort <- thetaStack(ThetaShort, length(pis))
+                if(mixture) ThetaShort <- thetaStack(ThetaShort, length(pis), mix_rot)
                 if(method == 'classify')
                     tmp <- myApply(X=matrix(seq_len(nrow(scores))), MARGIN=1L, progress=verbose,
                                    FUN=EAP_classify, log_itemtrace=log_itemtrace,
@@ -388,7 +393,7 @@ setMethod(
                     tmp <- myApply(X=matrix(seq_len(nrow(scores))), MARGIN=1L, FUN=EAP, progress=verbose,
                                    log_itemtrace=log_itemtrace,
                                    tabdata=tabdata, ThetaShort=ThetaShort, W=W, return.acov=TRUE,
-                                   scores=scores, classify=discrete, hessian=TRUE)
+                                   scores=scores, classify=discrete & !mixture, hessian=TRUE)
                 } else if(method == 'EAP_general' && return.acov){
                     tmp <- myApply(X=matrix(seq_len(nrow(scores))), MARGIN=1L,
                                    FUN=EAP_general, progress=verbose,
@@ -721,26 +726,6 @@ setMethod(
         pis <- extract.mirt(object, 'pis')
         if(!method %in% c('EAP', 'EAPsum', 'classify'))
             stop('factor score method not currently supported for mixture models', call.=FALSE)
-        dots <- list(...)
-        if(object@Options$exploratory){
-            # class membership probabilities do not depend on the factor rotation
-            if(method == 'classify' && !isTRUE(dots$plausible.draws > 0)){
-                object@Options$exploratory <- FALSE
-            } else {
-                stop(paste0('Factor scores and plausible values are not supported for exploratory ',
-                            'mixture models, as the rotation is not defined jointly across the ',
-                            'latent classes. Use method = \'classify\' for class membership ',
-                            'probabilities, or refit with a confirmatory model (see mirt.model()) ',
-                            'to obtain factor scores'), call.=FALSE)
-            }
-        }
-        if(!is.null(dots$plausible.draws) && dots$plausible.draws > 0){
-            if(!is.null(dots$plausible.type) && dots$plausible.type != 'normal')
-                stop(paste0('plausible.type = \'', dots$plausible.type, '\' is not supported for ',
-                            'mixture models; use plausible.type = \'normal\''), call.=FALSE)
-            return(mixture_plausible(object, pis=pis, draws=dots$plausible.draws,
-                                     item_weights=dots$item_weights))
-        }
         fscores.internal(object, mixture = TRUE, method=method,
                 gmean=NULL, gcov=NULL, pis=pis, ...)
     }
@@ -848,7 +833,7 @@ EAPsum <- function(x, full.scores = FALSE, full.scores.SE = FALSE,
                    which.items = 2:length(x@ParObjects$pars)-1,
                    use_dentype_estimate = FALSE, pis, leave_missing,
                    item_weights = rep(1, extract.mirt(x, 'nitems')),
-                   EAPsum.scores, return.acov, nfact, version2 = FALSE, ...){
+                   EAPsum.scores, return.acov, nfact, version2 = FALSE, mix_rot = NULL, ...){
     calcL1 <- function(itemtrace, K, itemloc){
         .Call('calcL1_cpp', itemtrace, as.integer(K), as.integer(itemloc))
     }
@@ -986,7 +971,7 @@ EAPsum <- function(x, full.scores = FALSE, full.scores.SE = FALSE,
         }
         return(Elist)
     }
-    if(mixture) ThetaShort <- thetaStack(ThetaShort, length(pis))
+    if(mixture) ThetaShort <- thetaStack(ThetaShort, length(pis), mix_rot)
     thetas <- SEthetas <- matrix(0, nrow(L1), nfact)
     if(return.acov){
         vcovs <- vector('list', nrow(thetas))
@@ -1341,7 +1326,7 @@ mixture_posterior <- function(object, pis, item_weights = NULL){
                                   CUSTOM.IND=object@Internals$CUSTOM.IND, pis=pis)
     if(!is.null(item_weights))
         itemtrace <- t(t(itemtrace)^rep(item_weights, K))
-    dat <- object@Data$fulldata[[1L]]
+    dat <- mixture_fulldata(object)
     LL <- dat %*% t(log(itemtrace))
     LL <- LL - apply(LL, 1L, max)
     post <- t(t(exp(LL)) * W)
@@ -1367,19 +1352,124 @@ mixture_posterior <- function(object, pis, item_weights = NULL){
     list(pclass=pclass, mus=mus, covs=covs)
 }
 
-mixture_plausible <- function(object, pis, draws, item_weights = NULL){
+# Response indicators for each row in the data. Objects created for the response.pattern input in
+# fscores() contain only the tabulated patterns, which are expanded to match the supplied rows
+mixture_fulldata <- function(object){
+    if(!is.null(object@Data$fulldata)) return(object@Data$fulldata[[1L]])
+    paste_rows <- function(x) apply(x, 1L, paste, sep='', collapse='/')
+    pick <- match(paste_rows(object@Data$data), paste_rows(object@Data$tabdata))
+    object@Data$tabdatalong[pick, , drop=FALSE]
+}
+
+# Rotations for exploratory mixture models. The orientation of the factors is arbitrary within
+# each class, so each class is rotated separately (as in summary()), after which the factors in
+# classes 2, 3, ... are reordered and reflected to best match the first class. Returns one matrix
+# M per class, where the rotated traits are M %*% theta. The slopes are standardized using the
+# latent metric of the estimated model rather than the within-class variances so that classes with
+# equal slopes receive the same rotation, thereby preserving their latent mean/variance differences
+mixture_rotations <- function(object, rotate, Target = NULL){
+    if(rotate == 'none') return(NULL)
+    clspars <- lapply(object@ParObjects$pars, function(x) x@ParObjects$pars)
+    ret <- vector('list', length(clspars))
+    for(g in seq_along(clspars)){
+        pars <- clspars[[g]]
+        FL <- unclass(Lambdas(pars, Names=extract.mirt(object, 'itemnames')))
+        sds <- sqrt(diag(ExtractGroupPars(pars[[length(pars)]])$gcov))
+        lambdas <- t(t(FL / sqrt(1 - rowSums(FL^2))) / sds)
+        FL <- lambdas / sqrt(1 + rowSums(lambdas^2))
+        L <- unclass(Rotate(FL, rotate, Target=Target)$loadings)
+        M <- try(solve(qr.solve(FL, L)), silent=TRUE)
+        if(is(M, 'try-error'))
+            stop(paste0('Factor loadings could not be rotated in latent class ', g,
+                        '. Use rotate = \'none\' to obtain the unrotated scores'), call.=FALSE)
+        if(g == 1L) L1 <- L
+        else {
+            # Tucker congruence with the factors in the first class
+            phi <- crossprod(L1, L) / sqrt(outer(colSums(L1^2), colSums(L^2)))
+            ord <- match_columns(abs(phi))
+            M <- sign(phi[cbind(seq_along(ord), ord)]) * M[ord, , drop=FALSE]
+        }
+        ret[[g]] <- unname(M)
+    }
+    ret
+}
+
+# column permutation of a square matrix with the largest trace
+match_columns <- function(x){
+    perms <- function(v){
+        if(length(v) == 1L) return(list(v))
+        do.call(c, lapply(seq_along(v), function(i)
+            lapply(perms(v[-i]), function(p) c(v[i], p))))
+    }
+    all_perms <- perms(seq_len(ncol(x)))
+    traces <- sapply(all_perms, function(p) sum(x[cbind(seq_along(p), p)]))
+    all_perms[[which.max(traces)]]
+}
+
+# Metropolis-Hastings sampler for the latent traits within one class. Returns a list of draws
+mixture_MH <- function(pars, start, fulldata, object, draws, technical = list()){
+    BURNIN <- if(is.null(technical$BURNIN)) 150L else technical$BURNIN
+    MHDRAWS <- if(is.null(technical$MHDRAWS)) 5L else technical$MHDRAWS
+    stopifnot('BURNIN and MHDRAWS must be at least 1' = BURNIN >= 1 && MHDRAWS >= 1)
+    gp <- ExtractGroupPars(pars[[length(pars)]])
+    tune <- is.null(technical$MHcand)
+    cand.t.var <- if(tune) mean(diag(gp$gcov)) else technical$MHcand[1L]
+    itemloc <- object@Model$itemloc
+    OffTerm <- matrix(0, 1L, length(itemloc) - 1L)
+    prodlist <- attr(object@ParObjects$pars, 'prodlist')
+    step <- function(theta)
+        draw.thetas(theta0=theta, pars=pars, fulldata=fulldata, itemloc=itemloc,
+                    cand.t.var=cand.t.var, CUSTOM.IND=object@Internals$CUSTOM.IND,
+                    prior.t.var=gp$gcov, OffTerm=OffTerm, prior.mu=gp$gmeans, prodlist=prodlist)
+    theta <- step(start) # first call only evaluates the starting values
+    if(tune){
+        PAs <- CTVs <- rep(NA, 25L)
+        for(i in seq_along(PAs)){
+            theta <- step(theta)
+            PAs[i] <- attr(theta, 'Proportion Accepted')
+            CTVs[i] <- cand.t.var
+            cand.t.var <- update_cand.var(PAs, CTVs)
+        }
+    }
+    for(i in seq_len(BURNIN)) theta <- step(theta)
+    ret <- vector('list', draws)
+    for(d in seq_len(draws)){
+        for(i in seq_len(MHDRAWS)) theta <- step(theta)
+        ret[[d]] <- matrix(as.numeric(theta), nrow(theta), ncol(theta))
+    }
+    ret
+}
+
+# Plausible values for mixture models: sample the class from its posterior probabilities, and then
+# the latent traits given this class (from a normal approximation or with an MH sampler)
+mixture_plausible <- function(object, pis, draws, item_weights = NULL, type = 'normal',
+                              rotate = 'none', Target = NULL, technical = NULL){
+    if(!(type %in% c('normal', 'MH')))
+        stop('plausible.type not supported', call.=FALSE)
     post <- mixture_posterior(object, pis=pis, item_weights=item_weights)
     pclass <- post$pclass; mus <- post$mus; covs <- post$covs
     nclass <- length(pis)
     N <- nrow(pclass)
-    nfact <- ncol(object@Model$Theta)
-    one_draw <- function(){
+    nfact <- object@Model$nfact
+    mix_rot <- if(object@Options$exploratory)
+        mixture_rotations(object, rotate=rotate, Target=Target)
+    if(type == 'MH'){
+        dat <- mixture_fulldata(object)
+        if(!is.null(item_weights))
+            dat <- t(t(dat) * rep(item_weights, object@Data$K))
+        MH <- lapply(seq_len(nclass), function(g)
+            mixture_MH(object@ParObjects$pars[[g]]@ParObjects$pars, start=mus[[g]],
+                       fulldata=dat, object=object, draws=draws, technical=technical))
+    }
+    one_draw <- function(d){
         cls <- apply(pclass, 1L, function(p) sample.int(nclass, 1L, prob=p))
         ret <- matrix(NA_real_, N, nfact)
         for(g in seq_len(nclass)){
             rows <- which(cls == g)
             if(!length(rows)) next
-            if(nfact == 1L){
+            if(type == 'MH'){
+                ret[rows, ] <- MH[[g]][[d]][rows, ]
+            } else if(nfact == 1L){
                 ret[rows, 1L] <- rnorm(length(rows), mean=mus[[g]][rows, 1L],
                                        sd=sqrt(pmax(covs[[g]][rows, 1L, 1L], 0)))
             } else {
@@ -1387,11 +1477,13 @@ mixture_plausible <- function(object, pis, draws, item_weights = NULL){
                     ret[i, ] <- mirt_rmvnorm(1L, mean=mus[[g]][i, ],
                                              sigma=matrix(covs[[g]][i,,], nfact, nfact))
             }
+            if(!is.null(mix_rot))
+                ret[rows, ] <- ret[rows, , drop=FALSE] %*% t(mix_rot[[g]])
         }
         colnames(ret) <- extract.mirt(object, 'factorNames')[seq_len(nfact)]
         add_completely.missing_back(ret, extract.mirt(object, 'completely_missing'))
     }
-    ret <- lapply(seq_len(draws), function(x) one_draw())
+    ret <- lapply(seq_len(draws), one_draw)
     if(draws == 1L) ret <- ret[[1L]]
     ret
 }

@@ -27,8 +27,6 @@ test_that('plausible values for mixture models', {
     expect_equal(fscores(mod, plausible.draws=1, verbose=FALSE), pv)
     pvs <- fscores(mod, plausible.draws=3, verbose=FALSE)
     expect_equal(length(pvs), 3L)
-    expect_error(fscores(mod, plausible.draws=2, plausible.type='MH', verbose=FALSE),
-                 'normal')
 })
 
 test_that('plausible values for multidimensional mixture models', {

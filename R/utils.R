@@ -44,10 +44,11 @@ thetaComb <- function(theta, nfact, intercept = FALSE)
 	return(Theta)
 }
 
-thetaStack <- function(theta, nclass){
+# rot is an optional list of class-specific matrices used to transform the theta values
+thetaStack <- function(theta, nclass, rot = NULL){
     thetalist <- vector('list', nclass)
     for(i in seq_len(nclass))
-        thetalist[[i]] <- theta
+        thetalist[[i]] <- if(is.null(rot)) theta else theta %*% t(rot[[i]])
     as.matrix(do.call(rbind, thetalist))
 }
 
