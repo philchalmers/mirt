@@ -9,7 +9,7 @@
 #   df    = sum(lambda)^2 / sum(lambda^2)   (second-order correction, matches the variance)
 # as in Rao and Scott (1984) and Satorra and Bentler (2001). When all lambda are equal the
 # second is the usual df.
-sampling_LR <- function(mod0, mod1){
+sampling_LR <- function(mod0, mod1, s0 = sampling_info(mod0), s1 = sampling_info(mod1)){
     sampling <- vapply(list(mod0, mod1), function(x) isTRUE(x@Data$sampling_weights), logical(1L))
     if(!any(sampling)) return(NULL)
     if(!all(sampling))
@@ -19,8 +19,6 @@ sampling_LR <- function(mod0, mod1){
     # design effect of the weights, as used by the fit statistics
     ret <- c(scale=design_effect(unlist(mod0@Data$sw)), df=abs(df))
     if(df == 0) return(ret)
-    s0 <- sampling_info(mod0)
-    s1 <- sampling_info(mod1)
     tr1 <- NaN
     if(!is.null(s0) && !is.null(s1) && ncol(s1$scores) - ncol(s0$scores) == df){
         B0 <- crossprod(s0$scores) %*% s0$bread
@@ -68,6 +66,7 @@ person_scores <- function(scores, pick, groups, full, Data){
 # Inverse of the weighted information and the weighted case-wise scores. Stored when the model
 # was fitted with SE = TRUE, and otherwise computed by evaluating the model at its estimates
 sampling_info <- function(mod){
+    if(!isTRUE(mod@Data$sampling_weights)) return(NULL)
     ret <- mod@Internals$sampling_info
     if(!is.null(ret)) return(ret)
     if(mod@Options$odentype %in% c('discrete', 'mixture')) return(NULL)

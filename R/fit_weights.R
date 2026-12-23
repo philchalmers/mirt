@@ -29,6 +29,9 @@ weighted_table <- function(x, y, w = NULL){
 
 # non-integer weights cannot be frequencies, so the reference distributions are approximate
 message_fit_weights <- function(obj, fun){
+    if(!is.null(obj@Data$survey_design))
+        message(fun, '() is adjusted for the sampling weights, but not for survey.strata and ',
+                'survey.clusters')
     if(isTRUE(obj@Data$sampling_weights)) return(invisible(NULL))
     w <- unlist(obj@Data$sw)
     if(length(w) && any(abs(w - round(w)) > 1e-8))

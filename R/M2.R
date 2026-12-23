@@ -417,7 +417,16 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
             Nkl <- crossprod(w * O, O)
             Xi2 <- Xi2 * Nkl / sqrt(outer(Nstar, Nstar))
         }
-        ret <- list(Xi2=Xi2, delta=delta, estpars=estpars,
+        # contributions of the persons to the residuals p - e
+        contrib <- NULL
+        if(!is.null(obj@Data$survey_design)){
+            pr <- which(lower.tri(diag(nitems)), arr.ind=TRUE)
+            first <- if(type == "C2") fulldata[ ,-itemloc, drop=FALSE] else dat
+            y <- cbind(first, dat[ ,pr[,1L], drop=FALSE] * dat[ ,pr[,2L], drop=FALSE])
+            contrib <- w * t((t(y) - e) / sqrt(Nstar))
+            contrib[is.na(contrib)] <- 0
+        }
+        ret <- list(contrib=contrib, Xi2=Xi2, delta=delta, estpars=estpars,
                     p=sqrt(Nstar)*p, e=sqrt(Nstar)*e, SRMSR=SRMSR, N=Nstar,
                     N.ratio=Nstar/N.full, N.full=N.full)
         ret
@@ -433,7 +442,9 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
                  call.=FALSE)
     }
     if(missing(obj)) missingMsg('obj')
-    message_fit_weights(obj, 'M2')
+    # the statistic is rescaled for the strata and clusters below
+    design <- obj@Data$survey_design
+    if(is.null(design)) message_fit_weights(obj, 'M2')
     if(is(obj, 'MixedClass'))
         stop('MixedClass objects are not yet supported', call.=FALSE)
     if(is(obj, 'MixtureClass'))
@@ -460,7 +471,8 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
             pars[[g]]@Data <- list(data=obj@Data$data[obj@Data$group == obj@Data$groupNames[g], ],
                                    mins=obj@Data$mins, K=obj@Data$K,
                                    fulldata=list(obj@Data$fulldata[[g]]), sw=obj@Data$sw[g],
-                                   sampling_weights=obj@Data$sampling_weights)
+                                   sampling_weights=obj@Data$sampling_weights,
+                                   survey_design=design)
             if(is(obj, 'MixtureClass')) pars[[g]]@Data$data <- extract.mirt(obj, 'data')
             ret[[g]] <- M2internal(pars[[g]], calcNull=FALSE, quadpts=quadpts, theta_lim=theta_lim,
                                    residmat=residmat, QMC=QMC, discrete=discrete, type=type, ...)
@@ -526,6 +538,21 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
     # parameters that do not affect the moments (rank deficiency) do not use up df
     df <- length(p) - (extract.mirt(obj, 'nestpars') - (ncol(delta) - qrd$rank))
     # df <- qr(deltac)$rank
+    if(!is.null(design)){
+        # first-order correction, as in Rao and Scott (1984). The weights within M2internal() were
+        # already divided by their design effect, so 'scale' is for the remaining effect
+        contrib <- matrix(0, nrow(obj@Data$data), length(p))
+        for(g in seq_len(ngroups)){
+            pick <- if(ngroups > 1L) obj@Data$group == obj@Data$groupNames[g]
+                else rep(TRUE, nrow(contrib))
+            contrib[pick, (g-1L)*ncol(ret[[g]]$contrib) + seq_len(ncol(ret[[g]]$contrib))] <-
+                ret[[g]]$contrib
+        }
+        contrib <- design_totals(contrib, design)
+        scale <- sum((contrib %*% C2) * contrib) / df
+        M2 <- M2 / scale
+        N <- N / scale
+    }
     newret <- list(X2=M2, df=df)
     newret$p <- 1 - pchisq(M2, df)
     newret$RMSEA <- rmsea(X2=M2, df=df, N=N)   # CHECKME this seems off with missing data
@@ -546,7 +573,9 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
         null.mod <- try(computeNullModel(data=obj@Data$data, group=obj@Data$group,
                                          key=obj@Internals$key,
                                          survey.weights=obj@Internals$survey.weights,
-                                         survey.weights.type=extract.mirt(obj, 'survey.weights.type')))
+                                         survey.weights.type=extract.mirt(obj, 'survey.weights.type'),
+                                         survey.strata=obj@Internals$survey.strata,
+                                         survey.clusters=obj@Internals$survey.clusters))
         if(is(null.mod, 'try-error'))
             stop('Null model did not converge or is not supported', call.=FALSE)
         null.fit <- suppressMessages(M2(null.mod, calcNull=FALSE, type=type, quadpts=2))

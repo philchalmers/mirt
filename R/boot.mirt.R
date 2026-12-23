@@ -14,6 +14,7 @@
 #' The model is refitted with the settings used to estimate \code{x} (e.g., \code{quadpts},
 #' \code{dentype}, and custom items), which can be replaced using \code{...}. Any
 #' \code{survey.weights} and person covariates are resampled together with the rows of the data.
+#' Persons are resampled individually, so the strata and clusters of a survey design are ignored.
 #'
 #' @aliases boot.mirt
 #' @param x an estimated model object
@@ -107,6 +108,11 @@ boot.mirt <- function(x, R = 100, boot.fun = NULL, technical = NULL, ...){
     group <- if(class %in% c('MultipleGroupClass', 'DiscreteClass')) x@Data$group else NULL
     # reuse the original estimation settings, letting arguments supplied in ... take precedence
     settings <- refit_settings(x)
+    if(!is.null(x@Data$survey_design)){
+        message('boot.mirt() resamples persons, and therefore does not account for survey.strata ',
+                'and survey.clusters')
+        settings$survey.strata <- settings$survey.clusters <- NULL
+    }
     settings$model <- x@Model$model
     settings$constrain <- if(length(x@Model$constrain)) x@Model$constrain
     settings$parprior <- if(length(x@Model$parprior)) x@Model$parprior

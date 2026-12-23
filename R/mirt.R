@@ -562,10 +562,23 @@
 #'       weighted Oakes information and \eqn{B = \sum_i w_i^2 s_i s_i'} is based on the case-wise scores;
 #'       other \code{SE.type}s are not adjusted. The limited- and full-information fit statistics
 #'       are divided by the design effect \eqn{\sum w^2 / \sum w}, which is a first-order
-#'       approximation. Likelihood-ratio tests are corrected for the weights (see
-#'       \code{\link{anova-method}}). Strata and clusters are not included, and
-#'       information criteria are not adjusted
+#'       approximation. Likelihood-ratio tests, AIC, and BIC are adjusted for the weights (see
+#'       \code{\link{anova-method}}). See \code{survey.strata} and \code{survey.clusters} for more
+#'       complex samples
 #'   }
+#' @param survey.strata,survey.clusters optional vectors with the stratum and the cluster (e.g., school)
+#'   that each person was sampled from. When either is supplied the weights are treated as sampling
+#'   weights, and if \code{survey.weights} is missing then everyone is weighted equally. The
+#'   parameter estimates do not change. In the robust covariance \eqn{B} is instead the covariance
+#'   of the weighted scores summed within the clusters, around their mean within each stratum, and so allows
+#'   for persons from the same cluster to be similar. This is also used by \code{\link{wald}},
+#'   \code{\link{anova-method}}, \code{\link{lagrange}}, and \code{\link{M2}}, while \code{\link{itemfit}}
+#'   and \code{residuals()} are only adjusted for the weights.
+#'
+#'   Clusters are nested within the strata, and are assumed to be sampled with replacement (i.e., there is
+#'   no finite population correction). If there were several stages of sampling then supply the clusters
+#'   from the first stage. Standard errors are unreliable with few clusters, for example fewer
+#'   than 30
 #' @param GenRandomPars logical; use random starting values instead of the default ones? Refitting a
 #'   model with different starting values helps to check whether the same solution is found
 #' @param covdata a data.frame of person-level covariates used to predict the latent traits (latent
@@ -1089,6 +1102,12 @@
 #' sampling <- mirt(Science, 1, survey.weights=survey.weights,
 #'                  survey.weights.type='sampling', SE=TRUE)
 #' coef(sampling, printSE=TRUE)
+#'
+#' # persons sampled within clusters (artificial here, as the rows are not clustered)
+#' cluster <- rep(1:49, each=8)
+#' clustered <- mirt(Science, 1, survey.weights=survey.weights,
+#'                   survey.weights.type='sampling', survey.clusters=cluster, SE=TRUE)
+#' coef(clustered, printSE=TRUE)
 #'
 #' ###########
 #' # empirical dimensionality testing that includes 'guessing'
@@ -1770,6 +1789,7 @@ mirt <- function(data, model = 1, itemtype = NULL, item_args = list(), SE = FALS
                  pars = NULL, constrain = NULL,
                  calcNull = FALSE, draws = 5000, survey.weights = NULL,
                  survey.weights.type = 'frequency',
+                 survey.strata = NULL, survey.clusters = NULL,
                  quadpts = NULL, TOL = NULL, key = NULL,
                  large = FALSE, GenRandomPars = FALSE,
                  accelerate = 'Ramsay', verbose = interactive(),
@@ -1780,10 +1800,14 @@ mirt <- function(data, model = 1, itemtype = NULL, item_args = list(), SE = FALS
     check_dots(names(list(...)), 'mirt', technical)
     latent.regression <- latentRegression_obj(data=data, covdata=covdata,
                                               dentype=dentype, formula=formula, method=method,
-                                              survey.weights=survey.weights)
+                                              survey.weights=survey.weights,
+                                              survey.strata=survey.strata,
+                                              survey.clusters=survey.clusters)
     if(!is.null(latent.regression$data)){
         data <- latent.regression$data
         survey.weights <- latent.regression$survey.weights
+        survey.strata <- latent.regression$survey.strata
+        survey.clusters <- latent.regression$survey.clusters
     }
     mixed.design <- make.mixed.design(item.formula=item.formula,
                                       itemdesign=itemdesign, data=data)
@@ -1796,6 +1820,7 @@ mirt <- function(data, model = 1, itemtype = NULL, item_args = list(), SE = FALS
                       quadpts=quadpts, mixed.design=mixed.design,
                       technical=technical, verbose=verbose, survey.weights=survey.weights,
                       survey.weights.type=survey.weights.type,
+                      survey.strata=survey.strata, survey.clusters=survey.clusters,
                       calcNull=calcNull, SE.type=SE.type, large=large, key=key,
                       accelerate=accelerate, draws=draws,
                       GenRandomPars=GenRandomPars, optimizer=optimizer,

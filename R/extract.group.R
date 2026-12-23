@@ -64,6 +64,8 @@ extract.group <- function(x, group){
     if(is.list(settings$customGroup)) settings$customGroup <- settings$customGroup[[group]]
     if(!is.null(settings$survey.weights))
         settings$survey.weights <- settings$survey.weights[pick]
+    settings$survey.strata <- settings$survey.strata[pick]
+    settings$survey.clusters <- settings$survey.clusters[pick]
     model <- nfact
     if(!is.null(settings$BFACTOR)){
         # only the factor definitions are required, as the remainder is within the parameter table

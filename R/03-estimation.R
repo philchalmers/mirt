@@ -7,7 +7,8 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
                        gpcm_mats=NULL, spline_args=list(), monopoly.k=NULL,
                        grsm.block = NULL, rsm.block = NULL,
                        item_args=list(), control = list(),
-                       survey.weights.type = 'frequency', ...)
+                       survey.weights.type = 'frequency', survey.strata = NULL,
+                       survey.clusters = NULL, ...)
 {
     start.time <- proc.time()[3L]
     old_seed <- get0('.Random.seed', envir=globalenv(), inherits=FALSE)
@@ -143,6 +144,14 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
             customGroup <- createGroup(par=par, est=est, den=den, nfact=1L,
                                        gen=function(object) rnorm(length(object@par), 0, 1/2))
         }
+        if(!is.null(survey.strata) || !is.null(survey.clusters)){
+            check_survey_design(survey.strata, survey.clusters, N=nrow(data), method=opts$method,
+                                frequency=!is.null(survey.weights) &&
+                                    !identical(survey.weights.type, 'sampling'))
+            # without weights every case represents the same number of people
+            if(is.null(survey.weights)) survey.weights <- rep(1, nrow(data))
+            survey.weights.type <- 'sampling'
+        }
         if(!is.null(survey.weights)){
             stopifnot(opts$method %in% c('EM', 'QMCEM', 'MCEM', 'AQEM'))
             stopifnot(length(survey.weights) == nrow(data))
@@ -155,6 +164,8 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
             group <- group[keep_grp]
             if(!is.null(survey.weights))
                 survey.weights <- survey.weights[keep_grp]
+            survey.strata <- survey.strata[keep_grp]
+            survey.clusters <- survey.clusters[keep_grp]
             if(!is.null(latent.regression))
                 latent.regression$df <- latent.regression$df[keep_grp, , drop=FALSE]
         }
@@ -265,6 +276,8 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
             group <- subset(group, pick)
             if(!is.null(survey.weights))
                 survey.weights <- survey.weights[pick]
+            survey.strata <- survey.strata[pick]
+            survey.clusters <- survey.clusters[pick]
             if(!is.null(latent.regression) && nrow(latent.regression$df) == length(pick))
                 latent.regression$df <- latent.regression$df[pick, , drop=FALSE]
             if(!is.null(mixed.design) && !is.null(attr(mixed.design, 'covdata')) &&
@@ -305,6 +318,8 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
         Data$sampling_weights <- !is.null(survey.weights) && survey.weights.type == 'sampling'
         if(Data$sampling_weights)
             survey.weights <- survey.weights / mean(survey.weights)
+        Data$survey_design <- survey_design(survey.strata, survey.clusters, N=nrow(Data$data),
+                                            message=opts$message && !opts$NULL.MODEL)
         if(is.character(model)){
             tmp <- any(sapply(colnames(data), grepl, x=model))
             model <- mirt.model(model, itemnames = if(tmp) colnames(data) else NULL)
@@ -1313,6 +1328,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
                       shortpars=as.numeric(ESTIMATE$shortpars), key=key,
                       bfactor=list(), CUSTOM.IND=CUSTOM.IND, SLOW.IND=SLOW.IND,
                       survey.weights=survey.weights, survey.weights.type=survey.weights.type,
+                      survey.strata=survey.strata, survey.clusters=survey.clusters,
                       sampling_info=sampling_info,
                       theta_lim = opts$theta_lim,
                       customGroup=customGroup, customItems=customItems,

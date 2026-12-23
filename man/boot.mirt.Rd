@@ -38,6 +38,7 @@ be equal.
 The model is refitted with the settings used to estimate \code{x} (e.g., \code{quadpts},
 \code{dentype}, and custom items), which can be replaced using \code{...}. Any
 \code{survey.weights} and person covariates are resampled together with the rows of the data.
+Persons are resampled individually, so the strata and clusters of a survey design are ignored.
 }
 \examples{
 

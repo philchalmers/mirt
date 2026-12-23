@@ -45,6 +45,8 @@
 #'   \item{survey.weights}{if supplied, the vector of survey weights used during estimation (NULL if missing).
 #'     Sampling weights are returned after rescaling them to sum to the number of cases}
 #'   \item{survey.weights.type}{how the survey weights were used, either 'frequency' or 'sampling'}
+#'   \item{survey.strata}{if supplied, the strata of the survey design}
+#'   \item{survey.clusters}{if supplied, the clusters of the survey design}
 #'   \item{converged}{a logical value indicating whether the estimation converged}
 #'   \item{iterations}{number of iterations used in the estimation}
 #'   \item{nestpars}{number of freely estimated parameters}
@@ -124,10 +126,7 @@ extract.mirt <- function(x, what, item = 1, ...){
                   CFI = x@Fit$CFI,
                   RMSEA = x@Fit$RMSEA,
                   df = x@Fit$df,
-                  AIC = x@Fit$AIC,
-                  HQ = x@Fit$HQ,
-                  BIC = x@Fit$BIC,
-                  SABIC = x@Fit$SABIC,
+                  AIC = , HQ = , BIC = , SABIC = information_criteria(x)[[what]],
                   method = x@Options$method,
                   logPrior = x@Fit$logPrior,
                   K = x@Data$K,
@@ -163,6 +162,8 @@ extract.mirt <- function(x, what, item = 1, ...){
                   groupNames = x@Data$groupNames,
                   time = x@time,
                   survey.weights = x@Internals$survey.weights,
+                  survey.strata = x@Internals$survey.strata,
+                  survey.clusters = x@Internals$survey.clusters,
                   survey.weights.type = if(is.null(x@Internals$survey.weights.type)) 'frequency'
                       else x@Internals$survey.weights.type,
                   rowID = x@Data$rowID,

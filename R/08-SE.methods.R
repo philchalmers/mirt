@@ -298,9 +298,11 @@ sampling_meat <- function(pars, L, ngroups, dentype, full, Data, estindex_unique
     scores <- if(!is.null(histogram)) histogram$scores
         else casewise_scores(pars=pars, ngroups=ngroups, dentype=dentype, full=full, Data=Data,
                              pick=pick, groups=groups, ...)
-    ret <- scores %*% (freq2[pick] * t(scores)) + prior_info(pars, L, estindex_unique)
-    # used by the likelihood-ratio tests
-    attr(ret, 'scores') <- person_scores(scores, pick=pick, groups=groups, full=full, Data=Data)
+    scores <- person_scores(scores, pick=pick, groups=groups, full=full, Data=Data)
+    scores <- design_totals(scores, Data$survey_design)
+    ret <- crossprod(scores) + prior_info(pars, L, estindex_unique)
+    # used by the likelihood-ratio tests and information criteria
+    attr(ret, 'scores') <- scores
     ret
 }
 

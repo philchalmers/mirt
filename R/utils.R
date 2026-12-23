@@ -2379,6 +2379,8 @@ refit_settings <- function(mod){
         ret$survey.weights <- extract.mirt(mod, 'survey.weights')
     if(!is.null(ret$survey.weights))
         ret$survey.weights.type <- extract.mirt(mod, 'survey.weights.type')
+    ret$survey.strata <- extract.mirt(mod, 'survey.strata')
+    ret$survey.clusters <- extract.mirt(mod, 'survey.clusters')
     if(is(mod, 'SingleGroupClass') || is(mod, 'DiscreteClass')){
         if(length(mod@ParObjects$lrPars)){
             formula <- mod@ParObjects$lrPars@formula
@@ -2416,8 +2418,11 @@ refit_technical <- function(mod, technical = list()){
 }
 
 # settings with the inputs supplied through ... taking precedence
-refit_dots <- function(settings, dots = list(), drop = NULL)
+refit_dots <- function(settings, dots = list(), drop = NULL){
+    # the survey design has one element for each person, as do the weights
+    if('survey.weights' %in% drop) drop <- c(drop, 'survey.strata', 'survey.clusters')
     c(settings[!(names(settings) %in% c(names(dots), drop))], dots)
+}
 
 # As refit_settings(), but after removing one of the items
 refit_drop_item <- function(settings, item, itemnames){
@@ -2718,15 +2723,18 @@ MGC2SC <- function(x, which){
 }
 
 computeNullModel <- function(data, key, group=NULL, survey.weights=NULL,
-                             survey.weights.type='frequency'){
+                             survey.weights.type='frequency', survey.strata=NULL,
+                             survey.clusters=NULL){
     if(!is.null(group) && !all(group == 'all')){
         null.mod <- suppressMessages(multipleGroup(data, 1L, group=group, verbose=FALSE,
                                   key=key, quadpts=3, survey.weights=survey.weights,
-                                  survey.weights.type=survey.weights.type, technical=list(NULL.MODEL=TRUE)))
+                                  survey.weights.type=survey.weights.type, survey.strata=survey.strata,
+                                  survey.clusters=survey.clusters, technical=list(NULL.MODEL=TRUE)))
     } else {
         null.mod <- suppressMessages(mirt(data, 1L, verbose=FALSE,
                                           key=key, quadpts=3, survey.weights=survey.weights,
-                                  survey.weights.type=survey.weights.type, technical=list(NULL.MODEL=TRUE)))
+                                  survey.weights.type=survey.weights.type, survey.strata=survey.strata,
+                                  survey.clusters=survey.clusters, technical=list(NULL.MODEL=TRUE)))
     }
     null.mod
 }
@@ -2799,7 +2807,8 @@ loadSplinePars <- function(pars, Theta, MG = TRUE){
     return(pars)
 }
 
-latentRegression_obj <- function(data, covdata, formula, dentype, method, survey.weights = NULL){
+latentRegression_obj <- function(data, covdata, formula, dentype, method, survey.weights = NULL,
+                                 survey.strata = NULL, survey.clusters = NULL){
     if(!is.null(covdata) && !is.null(formula)){
         if(!dentype %in% c("Gaussian", 'discrete'))
             stop('Only Guassian dentype currently supported for latent regression models',
@@ -2819,12 +2828,15 @@ latentRegression_obj <- function(data, covdata, formula, dentype, method, survey
             data <- data[!tmp, , drop=FALSE]
             if(!is.null(survey.weights))
                 survey.weights <- survey.weights[!tmp]
+            survey.strata <- survey.strata[!tmp]
+            survey.clusters <- survey.clusters[!tmp]
         }
         completely_missing <- which(rowSums(is.na(data)) == ncol(data))
         if(length(completely_missing))
             covdata <- covdata[-completely_missing, , drop=FALSE]
         latent.regression <- list(df=covdata, formula=formula, data=data,
-                                  survey.weights=survey.weights, EM=TRUE)
+                                  survey.weights=survey.weights, survey.strata=survey.strata,
+                                  survey.clusters=survey.clusters, EM=TRUE)
     } else latent.regression <- NULL
     latent.regression
 }

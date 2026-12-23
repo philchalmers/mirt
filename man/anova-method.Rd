@@ -78,7 +78,17 @@ uncorrected value.
 The matrices are available when the models were fitted with \code{SE = TRUE}, and are otherwise
 computed by \code{anova()}, which takes longer. If this is not possible, or
 \eqn{c} is not positive, then the design effect \eqn{\sum w^2 / \sum w} is used in its place and a
-message is printed. The information criteria are not corrected.
+message is printed.
+
+In the information criteria the number of parameters is replaced by the effective number of
+parameters \eqn{p = tr(A^{-1} B)}, which is about equal to the number of parameters when there are no
+weights and the model is correct. This gives the design-based AIC of Lumley and Scott (2015),
+\eqn{-2 \log L + 2 p}. The BIC, SABIC, and HQ use the same
+\eqn{p}, and replace the sample size by \eqn{N} divided by the design effect
+\eqn{\sum w^2 / \sum w} (e.g., \eqn{BIC = -2 \log L + p \log(N^*)}). Note that this is
+simpler than the BIC of Lumley and Scott (2015), which requires a maximal model that contains all
+of the others. If strata or clusters were supplied to \code{\link{mirt}} then these are included in
+\eqn{B}.
 }
 
 \examples{
@@ -137,6 +147,9 @@ attr(res, 'p_df')     # degrees of freedom used for the p-value
 Chalmers, R. P. (2012). mirt: A Multidimensional Item Response Theory
 Package for the R Environment. \emph{Journal of Statistical Software, 48}(6), 1-29.
 \doi{10.18637/jss.v048.i06}
+
+Lumley, T., & Scott, A. (2015). AIC and BIC for modeling with complex survey data.
+\emph{Journal of Survey Statistics and Methodology, 3}, 1-18.
 
 Rao, J. N. K., & Scott, A. J. (1984). On chi-squared tests for multiway contingency tables with
 cell proportions estimated from survey data. \emph{The Annals of Statistics, 12}, 46-60.

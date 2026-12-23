@@ -64,6 +64,8 @@ The elements which can be extracted include:
   \item{survey.weights}{if supplied, the vector of survey weights used during estimation (NULL if missing).
     Sampling weights are returned after rescaling them to sum to the number of cases}
   \item{survey.weights.type}{how the survey weights were used, either 'frequency' or 'sampling'}
+  \item{survey.strata}{if supplied, the strata of the survey design}
+  \item{survey.clusters}{if supplied, the clusters of the survey design}
   \item{converged}{a logical value indicating whether the estimation converged}
   \item{iterations}{number of iterations used in the estimation}
   \item{nestpars}{number of freely estimated parameters}

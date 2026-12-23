@@ -88,8 +88,7 @@ setMethod(
                     paste(', SE =', round(x@Fit$SElogLik,3)), "\n",sep='')
                 cat('Estimated parameters:', extract.mirt(x, 'nestpars'), '\n')
             }
-            cat("AIC = ", x@Fit$AIC, "\n", sep='')
-            cat("BIC = ", x@Fit$BIC, "; SABIC = ", x@Fit$SABIC, "\n", sep='')
+            print_information_criteria(x)
             if(!is.nan(x@Fit$p)){
                 cat("G2 (", x@Fit$df,") = ", round(x@Fit$G2,2), ", p = ", round(x@Fit$p,4), sep='')
                 cat("\nRMSEA = ", round(x@Fit$RMSEA,3), ", CFI = ", round(x@Fit$CFI,3),
@@ -535,7 +534,17 @@ setMethod(
 #' The matrices are available when the models were fitted with \code{SE = TRUE}, and are otherwise
 #' computed by \code{anova()}, which takes longer. If this is not possible, or
 #' \eqn{c} is not positive, then the design effect \eqn{\sum w^2 / \sum w} is used in its place and a
-#' message is printed. The information criteria are not corrected.
+#' message is printed.
+#'
+#' In the information criteria the number of parameters is replaced by the effective number of
+#' parameters \eqn{p = tr(A^{-1} B)}, which is about equal to the number of parameters when there are no
+#' weights and the model is correct. This gives the design-based AIC of Lumley and Scott (2015),
+#' \eqn{-2 \log L + 2 p}. The BIC, SABIC, and HQ use the same
+#' \eqn{p}, and replace the sample size by \eqn{N} divided by the design effect
+#' \eqn{\sum w^2 / \sum w} (e.g., \eqn{BIC = -2 \log L + p \log(N^*)}). Note that this is
+#' simpler than the BIC of Lumley and Scott (2015), which requires a maximal model that contains all
+#' of the others. If strata or clusters were supplied to \code{\link{mirt}} then these are included in
+#' \eqn{B}.
 #'
 #' @param object an object of class \code{SingleGroupClass},
 #'   \code{MultipleGroupClass}, or \code{MixedClass}, reflecting the most constrained model fitted
@@ -556,6 +565,9 @@ setMethod(
 #' Chalmers, R. P. (2012). mirt: A Multidimensional Item Response Theory
 #' Package for the R Environment. \emph{Journal of Statistical Software, 48}(6), 1-29.
 #' \doi{10.18637/jss.v048.i06}
+#'
+#' Lumley, T., & Scott, A. (2015). AIC and BIC for modeling with complex survey data.
+#' \emph{Journal of Survey Statistics and Methodology, 3}, 1-18.
 #'
 #' Rao, J. N. K., & Scott, A. J. (1984). On chi-squared tests for multiway contingency tables with
 #' cell proportions estimated from survey data. \emph{The Annals of Statistics, 12}, 46-60.
@@ -659,10 +671,11 @@ setMethod(
         }
         if(missing(object2)){
             hasPriors <- object@Fit$logPrior != 0
-            ret <- data.frame(AIC = object@Fit$AIC,
-                              SABIC = object@Fit$SABIC,
-                              HQ = object@Fit$HQ,
-                              BIC = object@Fit$BIC,
+            IC <- information_criteria(object)
+            ret <- data.frame(AIC = IC$AIC,
+                              SABIC = IC$SABIC,
+                              HQ = IC$HQ,
+                              BIC = IC$BIC,
                               logLik = object@Fit$logLik)
             if(hasPriors)
                 ret$logPost = object@Fit$logPrior + object@Fit$logLik
@@ -674,18 +687,25 @@ setMethod(
         # df not defined when continuous items are present; use the number of parameters
         if(is.nan(df))
             df <- abs(extract.mirt(object, 'nestpars') - extract.mirt(object2, 'nestpars'))
-        ret <- data.frame(AIC = c(object@Fit$AIC, object2@Fit$AIC),
-                          SABIC = c(object@Fit$SABIC, object2@Fit$SABIC),
-                          HQ = c(object@Fit$HQ, object2@Fit$HQ),
-                          BIC = c(object@Fit$BIC, object2@Fit$BIC),
+        # for sampling weights; otherwise NULL
+        info <- sampling_info(object)
+        info2 <- sampling_info(object2)
+        # otherwise sampling_LR() prints a message
+        hasPriors <- any(object2@Fit$logPrior != 0 || object@Fit$logPrior != 0)
+        IC <- information_criteria(object, info=info, message=hasPriors)
+        IC2 <- information_criteria(object2, info=info2, message=hasPriors && !is.null(info))
+        ret <- data.frame(AIC = c(IC$AIC, IC2$AIC),
+                          SABIC = c(IC$SABIC, IC2$SABIC),
+                          HQ = c(IC$HQ, IC2$HQ),
+                          BIC = c(IC$BIC, IC2$BIC),
                           logLik = c(object@Fit$logLik, object2@Fit$logLik))
-        if(any(object2@Fit$logPrior != 0 || object@Fit$logPrior != 0)){
+        if(hasPriors){
             ret$logPost = c(object@Fit$logLik + object@Fit$logPrior,
                             object2@Fit$logLik + object2@Fit$logPrior)
             ret$df <- c(NA, abs(df))
         } else {
             X2 <- 2*object2@Fit$logLik - 2*object@Fit$logLik
-            LR <- sampling_LR(object, object2)
+            LR <- sampling_LR(object, object2, info, info2)
             if(!is.null(LR)) X2 <- X2 / LR[['scale']]
             ret$X2 <- c(NA, X2)
             ret$df <- c(NA, df)
