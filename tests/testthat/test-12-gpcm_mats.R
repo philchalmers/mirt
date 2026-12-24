@@ -15,7 +15,7 @@ test_that('gpcm_mats', {
     sf.matrix<-matrix(0:(ncat-1),nrow=ncat,ncol=1)
     sf.list<-list()
     for(i in 1:ni){ sf.list[[i]]<-sf.matrix}
-    gpcm.sf.em<-mirt(dat,1,itemtype=rep("gpcm",ni),gpcm_mats=sf.list, verbose=FALSE)
+    gpcm.sf.em<-mirt(dat,1,itemtype=rep("gpcm",ni), item_args = list(gpcm_mats=sf.list), verbose=FALSE)
 
     expect_equal(extract.mirt(gpcm.em, 'logLik'), extract.mirt(gpcm.sf.em, 'logLik'), tolerance=1e-4)
 
@@ -37,7 +37,8 @@ test_that('gpcm_mats', {
      COV = F1*F2
     "
     model<-mirt.model(model)
-    gpcm.sf.em<-mirt(dat,model,itemtype=rep("gpcm",ni),gpcm_mats=sf.list, quadpts=21, verbose=FALSE)
+    gpcm.sf.em<-mirt(dat,model,itemtype=rep("gpcm",ni),
+                     item_args = list(gpcm_mats=sf.list), quadpts=21, verbose=FALSE)
 
     expect_equal(-1595.52, extract.mirt(gpcm.sf.em, 'logLik'), tolerance=.01)
     est<-coef(gpcm.sf.em)
