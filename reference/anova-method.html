@@ -173,13 +173,24 @@ uncorrected value.</p>
 <p>The matrices are available when the models were fitted with <code>SE = TRUE</code>, and are otherwise
 computed by <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code>, which takes longer. If this is not possible, or
 \(c\) is not positive, then the design effect \(\sum w^2 / \sum w\) is used in its place and a
-message is printed. The information criteria are not corrected.</p>
+message is printed.</p>
+<p>In the information criteria the number of parameters is replaced by the effective number of
+parameters \(p = tr(A^{-1} B)\), which is about equal to the number of parameters when there are no
+weights and the model is correct. This gives the design-based AIC of Lumley and Scott (2015),
+\(-2 \log L + 2 p\). The BIC, SABIC, and HQ use the same
+\(p\), and replace the sample size by \(N\) divided by the design effect
+\(\sum w^2 / \sum w\) (e.g., \(BIC = -2 \log L + p \log(N^*)\)). Note that this is
+simpler than the BIC of Lumley and Scott (2015), which requires a maximal model that contains all
+of the others. If strata or clusters were supplied to <code><a href="mirt.html">mirt</a></code> then these are included in
+\(B\).</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Chalmers, R. P. (2012). mirt: A Multidimensional Item Response Theory
 Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 1-29.
 <a href="https://doi.org/10.18637/jss.v048.i06" class="external-link">doi:10.18637/jss.v048.i06</a></p>
+<p>Lumley, T., &amp; Scott, A. (2015). AIC and BIC for modeling with complex survey data.
+<em>Journal of Survey Statistics and Methodology, 3</em>, 1-18.</p>
 <p>Rao, J. N. K., &amp; Scott, A. J. (1984). On chi-squared tests for multiway contingency tables with
 cell proportions estimated from survey data. <em>The Annals of Statistics, 12</em>, 46-60.</p>
 <p>Satorra, A., &amp; Bentler, P. M. (2001). A scaled difference chi-square test statistic for moment
@@ -261,8 +272,8 @@ structure analysis. <em>Psychometrika, 66</em>, 507-514.</p>
 <span class="r-in"><span>              survey.weights.type <span class="op">=</span> <span class="st">'sampling'</span>, SE <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">(</span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">rasch</span>, <span class="va">twopl</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            AIC    SABIC       HQ      BIC    logLik    X2 df     p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> rasch 5336.767 5347.157 5347.959 5366.213 -2662.383               </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> twopl 5333.682 5350.998 5352.334 5382.759 -2656.841 8.525  4 0.081</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> rasch 5339.809 5351.158 5353.344 5375.041 -2662.383               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> twopl 5339.126 5358.324 5362.021 5398.724 -2656.841 8.525  4 0.081</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">res</span>, <span class="st">'X2_scale'</span><span class="op">)</span> <span class="co"># X2 was divided by this value</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1.300311</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">res</span>, <span class="st">'p_df'</span><span class="op">)</span>     <span class="co"># degrees of freedom used for the p-value</span></span></span>

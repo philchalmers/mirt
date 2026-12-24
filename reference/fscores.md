@@ -108,7 +108,17 @@ fscores(
   rotation to apply before computing the scores. See
   [`summary-method`](https://philchalmers.github.io/mirt/reference/summary-method.md)
   for details. If the object is not an exploratory model then this
-  argument is ignored
+  argument is ignored.
+
+  For exploratory mixture models (`dentype = 'mixture-k'`) the factors
+  are rotated separately within each latent class. The rotated factors
+  in the second, third, ... classes are then reordered and reflected to
+  best match the loadings in the first class, and the scores are
+  averaged over the classes using each person's class membership
+  probabilities. These scores are only meaningful when the classes
+  measure similar factors, so compare the loadings with
+  [`summary-method`](https://philchalmers.github.io/mirt/reference/summary-method.md)
+  first
 
 - Target:
 
@@ -153,11 +163,12 @@ fscores(
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md),
   therefore arguments like `technical` can be supplied to increase the
   number of burn-in draws and discarded samples). For mixture models
-  (`dentype = 'mixture-k'`) only `'normal'` is available: each draw
-  first samples the latent class, and then samples from a normal
-  approximation within this class. For models with continuous `'crm'`
-  items, `'MH'` instead draws exactly from the (unidimensional)
-  posterior using the quadrature grid
+  (`dentype = 'mixture-k'`) each draw first samples the latent class,
+  and then samples the latent traits within this class, using either the
+  normal approximation or Metropolis-Hastings samples. In the latter
+  case `technical` may contain `BURNIN`, `MHDRAWS`, and `MHcand`. For
+  models with continuous `'crm'` items, `'MH'` instead draws exactly
+  from the (unidimensional) posterior using the quadrature grid
 
 - quadpts:
 

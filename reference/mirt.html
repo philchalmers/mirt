@@ -105,6 +105,8 @@ model can then be used to evaluate the items and test, and to score people.</p>
 <span>  draws <span class="op">=</span> <span class="fl">5000</span>,</span>
 <span>  survey.weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  survey.weights.type <span class="op">=</span> <span class="st">"frequency"</span>,</span>
+<span>  survey.strata <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  survey.clusters <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  quadpts <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  TOL <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  key <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -492,10 +494,25 @@ by <code><a href="itemfit.html">itemfit</a></code>, <code><a href="M2.html">M2</
       weighted Oakes information and \(B = \sum_i w_i^2 s_i s_i'\) is based on the case-wise scores;
       other <code>SE.type</code>s are not adjusted. The limited- and full-information fit statistics
       are divided by the design effect \(\sum w^2 / \sum w\), which is a first-order
-      approximation. Likelihood-ratio tests are corrected for the weights (see
-      <code><a href="anova-method.html">anova-method</a></code>). Strata and clusters are not included, and
-      information criteria are not adjusted</p></li>
+      approximation. Likelihood-ratio tests, AIC, and BIC are adjusted for the weights (see
+      <code><a href="anova-method.html">anova-method</a></code>). See <code>survey.strata</code> and <code>survey.clusters</code> for more
+      complex samples</p></li>
 </ul></dd>
+
+
+<dt id="arg-survey-strata-survey-clusters">survey.strata, survey.clusters<a class="anchor" aria-label="anchor" href="#arg-survey-strata-survey-clusters"></a></dt>
+<dd><p>optional vectors with the stratum and the cluster (e.g., school)
+  that each person was sampled from. When either is supplied the weights are treated as sampling
+  weights, and if <code>survey.weights</code> is missing then everyone is weighted equally. The
+  parameter estimates do not change. In the robust covariance \(B\) is instead the covariance
+  of the weighted scores summed within the clusters, around their mean within each stratum, and so allows
+  for persons from the same cluster to be similar. This is also used by <code><a href="wald.html">wald</a></code>,
+  <code><a href="anova-method.html">anova-method</a></code>, <code><a href="lagrange.html">lagrange</a></code>, and <code><a href="M2.html">M2</a></code>, while <code><a href="itemfit.html">itemfit</a></code>
+  and <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code> are only adjusted for the weights.</p>
+<p>Clusters are nested within the strata, and are assumed to be sampled with replacement (i.e., there is
+  no finite population correction). If there were several stages of sampling then supply the clusters
+  from the first stage. Standard errors are unreliable with few clusters, for example fewer
+  than 30</p></dd>
 
 
 <dt id="arg-quadpts">quadpts<a class="anchor" aria-label="anchor" href="#arg-quadpts"></a></dt>
@@ -2136,6 +2153,37 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> SE      NA     NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># persons sampled within clusters (artificial here, as the rows are not clustered)</span></span></span>
+<span class="r-in"><span><span class="va">cluster</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">49</span>, each<span class="op">=</span><span class="fl">8</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">clustered</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">Science</span>, <span class="fl">1</span>, survey.weights<span class="op">=</span><span class="va">survey.weights</span>,</span></span>
+<span class="r-in"><span>                  survey.weights.type<span class="op">=</span><span class="st">'sampling'</span>, survey.clusters<span class="op">=</span><span class="va">cluster</span>, SE<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">clustered</span>, printSE<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $Comfort</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        a1    d1    d2     d3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par 0.982 4.868 2.618 -1.433</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> SE  0.275 0.503 0.277  0.171</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $Work</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        a1    d1    d2     d3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par 1.081 2.752 0.829 -2.202</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> SE  0.188 0.255 0.161  0.224</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $Future</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        a1    d1    d2    d3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par 2.359 5.123 2.145 -2.07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> SE  0.675 1.009 0.484  0.44</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $Benefit</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        a1    d1    d2     d3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par 0.965 3.224 0.946 -1.641</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> SE  0.280 0.333 0.142  0.209</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $GroupPars</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     MEAN_1 COV_11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par      0      1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> SE      NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">###########</span></span></span>
 <span class="r-in"><span><span class="co"># empirical dimensionality testing that includes 'guessing'</span></span></span>
 <span class="r-in"><span></span></span>
@@ -2186,13 +2234,13 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod1</span>, <span class="st">'time'</span><span class="op">)</span> <span class="co">#time elapsed for each estimation component</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.266  0.030  0.053  0.162  0.000  0.000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.199  0.052  0.035  0.096  0.000  0.000 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># optionally use Newton-Raphson for (generally) faster convergence in the M-step's</span></span></span>
 <span class="r-in"><span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, optimizer <span class="op">=</span> <span class="st">'NR'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod1</span>, <span class="st">'time'</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.129  0.023  0.046  0.043  0.000  0.000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.090  0.016  0.032  0.028  0.000  0.000 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>

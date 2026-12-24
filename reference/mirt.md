@@ -29,6 +29,8 @@ mirt(
   draws = 5000,
   survey.weights = NULL,
   survey.weights.type = "frequency",
+  survey.strata = NULL,
+  survey.clusters = NULL,
   quadpts = NULL,
   TOL = NULL,
   key = NULL,
@@ -570,11 +572,34 @@ mirt(
     s_i s_i'\\ is based on the case-wise scores; other `SE.type`s are
     not adjusted. The limited- and full-information fit statistics are
     divided by the design effect \\\sum w^2 / \sum w\\, which is a
-    first-order approximation. Likelihood-ratio tests are corrected for
-    the weights (see
+    first-order approximation. Likelihood-ratio tests, AIC, and BIC are
+    adjusted for the weights (see
     [`anova-method`](https://philchalmers.github.io/mirt/reference/anova-method.md)).
-    Strata and clusters are not included, and information criteria are
-    not adjusted
+    See `survey.strata` and `survey.clusters` for more complex samples
+
+- survey.strata, survey.clusters:
+
+  optional vectors with the stratum and the cluster (e.g., school) that
+  each person was sampled from. When either is supplied the weights are
+  treated as sampling weights, and if `survey.weights` is missing then
+  everyone is weighted equally. The parameter estimates do not change.
+  In the robust covariance \\B\\ is instead the covariance of the
+  weighted scores summed within the clusters, around their mean within
+  each stratum, and so allows for persons from the same cluster to be
+  similar. This is also used by
+  [`wald`](https://philchalmers.github.io/mirt/reference/wald.md),
+  [`anova-method`](https://philchalmers.github.io/mirt/reference/anova-method.md),
+  [`lagrange`](https://philchalmers.github.io/mirt/reference/lagrange.md),
+  and [`M2`](https://philchalmers.github.io/mirt/reference/M2.md), while
+  [`itemfit`](https://philchalmers.github.io/mirt/reference/itemfit.md)
+  and [`residuals()`](https://rdrr.io/r/stats/residuals.html) are only
+  adjusted for the weights.
+
+  Clusters are nested within the strata, and are assumed to be sampled
+  with replacement (i.e., there is no finite population correction). If
+  there were several stages of sampling then supply the clusters from
+  the first stage. Standard errors are unreliable with few clusters, for
+  example fewer than 30
 
 - quadpts:
 
@@ -2444,6 +2469,37 @@ coef(sampling, printSE=TRUE)
 #> SE      NA     NA
 #> 
 
+# persons sampled within clusters (artificial here, as the rows are not clustered)
+cluster <- rep(1:49, each=8)
+clustered <- mirt(Science, 1, survey.weights=survey.weights,
+                  survey.weights.type='sampling', survey.clusters=cluster, SE=TRUE)
+coef(clustered, printSE=TRUE)
+#> $Comfort
+#>        a1    d1    d2     d3
+#> par 0.982 4.868 2.618 -1.433
+#> SE  0.275 0.503 0.277  0.171
+#> 
+#> $Work
+#>        a1    d1    d2     d3
+#> par 1.081 2.752 0.829 -2.202
+#> SE  0.188 0.255 0.161  0.224
+#> 
+#> $Future
+#>        a1    d1    d2    d3
+#> par 2.359 5.123 2.145 -2.07
+#> SE  0.675 1.009 0.484  0.44
+#> 
+#> $Benefit
+#>        a1    d1    d2     d3
+#> par 0.965 3.224 0.946 -1.641
+#> SE  0.280 0.333 0.142  0.209
+#> 
+#> $GroupPars
+#>     MEAN_1 COV_11
+#> par      0      1
+#> SE      NA     NA
+#> 
+
 ###########
 # empirical dimensionality testing that includes 'guessing'
 
@@ -2494,13 +2550,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.266  0.030  0.053  0.162  0.000  0.000 
+#>  0.199  0.052  0.035  0.096  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.129  0.023  0.046  0.043  0.000  0.000 
+#>  0.090  0.016  0.032  0.028  0.000  0.000 
 
 # }
 

@@ -54,7 +54,8 @@ be equal.
 The model is refitted with the settings used to estimate `x` (e.g.,
 `quadpts`, `dentype`, and custom items), which can be replaced using
 `...`. Any `survey.weights` and person covariates are resampled together
-with the rows of the data.
+with the rows of the data. Persons are resampled individually, so the
+strata and clusters of a survey design are ignored.
 
 ## References
 

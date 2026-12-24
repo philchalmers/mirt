@@ -170,8 +170,14 @@ is returned instead</p></dd>
 
 <dt id="arg-rotate">rotate<a class="anchor" aria-label="anchor" href="#arg-rotate"></a></dt>
 <dd><p>rotation to apply before computing the scores. See
-<code><a href="summary-method.html">summary-method</a></code> for details. If the object is not an exploratory model
-then this argument is ignored</p></dd>
+  <code><a href="summary-method.html">summary-method</a></code> for details. If the object is not an exploratory model
+  then this argument is ignored.</p>
+<p>For exploratory mixture models (<code>dentype = 'mixture-k'</code>) the factors are rotated separately
+  within each latent class. The rotated factors in the second, third, ... classes are then
+  reordered and reflected to best match the loadings in the first class, and the scores are
+  averaged over the classes using each person's class membership probabilities. These scores are
+  only meaningful when the classes measure similar factors, so compare the loadings
+  with <code><a href="summary-method.html">summary-method</a></code> first</p></dd>
 
 
 <dt id="arg-target">Target<a class="anchor" aria-label="anchor" href="#arg-target"></a></dt>
@@ -208,9 +214,10 @@ greater than 1 a list of plausible values will be returned</p></dd>
 to use a normal approximation, or <code>'MH'</code> to obtain Metropolis-Hastings
 samples from the posterior (silently passes object to <code><a href="mirt.html">mirt</a></code>, therefore arguments like
 <code>technical</code> can be supplied to increase the number of burn-in draws and discarded samples).
-For mixture models (<code>dentype = 'mixture-k'</code>) only <code>'normal'</code> is available: each
-draw first samples the latent class, and then
-samples from a normal approximation within this class. For models with
+For mixture models (<code>dentype = 'mixture-k'</code>) each draw first samples the latent class, and
+then samples the latent traits within this class, using either the normal approximation or
+Metropolis-Hastings samples. In the latter case <code>technical</code> may contain
+<code>BURNIN</code>, <code>MHDRAWS</code>, and <code>MHcand</code>. For models with
 continuous <code>'crm'</code> items, <code>'MH'</code> instead draws exactly from the (unidimensional)
 posterior using the quadrature grid</p></dd>
 

@@ -101,14 +101,29 @@ The matrices are available when the models were fitted with `SE = TRUE`,
 and are otherwise computed by
 [`anova()`](https://rdrr.io/r/stats/anova.html), which takes longer. If
 this is not possible, or \\c\\ is not positive, then the design effect
-\\\sum w^2 / \sum w\\ is used in its place and a message is printed. The
-information criteria are not corrected.
+\\\sum w^2 / \sum w\\ is used in its place and a message is printed.
+
+In the information criteria the number of parameters is replaced by the
+effective number of parameters \\p = tr(A^{-1} B)\\, which is about
+equal to the number of parameters when there are no weights and the
+model is correct. This gives the design-based AIC of Lumley and Scott
+(2015), \\-2 \log L + 2 p\\. The BIC, SABIC, and HQ use the same \\p\\,
+and replace the sample size by \\N\\ divided by the design effect \\\sum
+w^2 / \sum w\\ (e.g., \\BIC = -2 \log L + p \log(N^\*)\\). Note that
+this is simpler than the BIC of Lumley and Scott (2015), which requires
+a maximal model that contains all of the others. If strata or clusters
+were supplied to
+[`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) then
+these are included in \\B\\.
 
 ## References
 
 Chalmers, R. P. (2012). mirt: A Multidimensional Item Response Theory
 Package for the R Environment. *Journal of Statistical Software, 48*(6),
 1-29. [doi:10.18637/jss.v048.i06](https://doi.org/10.18637/jss.v048.i06)
+
+Lumley, T., & Scott, A. (2015). AIC and BIC for modeling with complex
+survey data. *Journal of Survey Statistics and Methodology, 3*, 1-18.
 
 Rao, J. N. K., & Scott, A. J. (1984). On chi-squared tests for multiway
 contingency tables with cell proportions estimated from survey data.
@@ -194,8 +209,8 @@ twopl <- mirt(dat, 1, survey.weights = w,
               survey.weights.type = 'sampling', SE = TRUE)
 (res <- anova(rasch, twopl))
 #>            AIC    SABIC       HQ      BIC    logLik    X2 df     p
-#> rasch 5336.767 5347.157 5347.959 5366.213 -2662.383               
-#> twopl 5333.682 5350.998 5352.334 5382.759 -2656.841 8.525  4 0.081
+#> rasch 5339.809 5351.158 5353.344 5375.041 -2662.383               
+#> twopl 5339.126 5358.324 5362.021 5398.724 -2656.841 8.525  4 0.081
 attr(res, 'X2_scale') # X2 was divided by this value
 #> [1] 1.300311
 attr(res, 'p_df')     # degrees of freedom used for the p-value

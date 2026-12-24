@@ -126,7 +126,8 @@ the order they appear in <code>mod2values(x)</code>, including parameters that w
 be equal.</p>
 <p>The model is refitted with the settings used to estimate <code>x</code> (e.g., <code>quadpts</code>,
 <code>dentype</code>, and custom items), which can be replaced using <code>...</code>. Any
-<code>survey.weights</code> and person covariates are resampled together with the rows of the data.</p>
+<code>survey.weights</code> and person covariates are resampled together with the rows of the data.
+Persons are resampled individually, so the strata and clusters of a survey design are ignored.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

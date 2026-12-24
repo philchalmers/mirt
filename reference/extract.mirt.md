@@ -177,6 +177,14 @@ The elements which can be extracted include:
 
   how the survey weights were used, either 'frequency' or 'sampling'
 
+- survey.strata:
+
+  if supplied, the strata of the survey design
+
+- survey.clusters:
+
+  if supplied, the clusters of the survey design
+
 - converged:
 
   a logical value indicating whether the estimation converged
