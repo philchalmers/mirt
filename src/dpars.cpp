@@ -343,6 +343,18 @@ static void _dEta(NumericMatrix &dEta, NumericMatrix &d2Eta, const NumericVector
     }
 }
 
+// Theta may contain extra columns for product terms (e.g., (F1*F2)), which are not part of
+// the latent trait distribution
+static NumericMatrix latentTheta(S4 &obj, const NumericMatrix &Theta)
+{
+    const int nfact = as<int>(obj.slot("nfact"));
+    if(nfact < 1 || Theta.ncol() <= nfact) return Theta;
+    NumericMatrix ret(Theta.nrow(), nfact);
+    for(int j = 0; j < nfact; ++j)
+        ret(_,j) = Theta(_,j);
+    return ret;
+}
+
 static void _dgroupEM(vector<double> &grad, NumericMatrix &hess, S4 &obj,
 	const NumericMatrix &Theta, const NumericMatrix &itemtrace, const vector<double> &prior,
 	const bool &estHess)
@@ -588,6 +600,7 @@ RcppExport SEXP dgroup(SEXP Robj, SEXP RTheta, SEXP Ritemtrace, SEXP RestHess, S
     NumericMatrix itemtrace(Ritemtrace);
     const bool estHess = as<bool>(RestHess);
     const bool randeff = as<bool>(Rrandeff);
+    if(!randeff) Theta = latentTheta(obj, Theta);
     const bool EM = as<bool>(REM);
     const bool EMcomplete = as<bool>(REMcomplete);
     const int nfact = Theta.ncol();
@@ -1886,6 +1899,7 @@ static void _computeDpars(vector<double> &grad, NumericMatrix &hess, const List 
                 _dgroupLCA(tmpgrad, tmphess, item, theta, estHess);
                 break;
             case 0 :
+                theta = latentTheta(item, theta);
                 if(EMcomplete){
                     _dgroupEMCD(tmpgrad, tmphess, item, theta, estHess);
                 } else {

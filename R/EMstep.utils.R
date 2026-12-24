@@ -327,7 +327,9 @@ Mstep.LL.group <- function(pars, Theta, keep_vcov_PD){
                                                             sqrt(gp$gcov[pick2,pick2]), log=TRUE))
             }
         } else {
-            LL <- sum(rr * mirt_dmvnorm(Theta, gp$gmeans, gp$gcov, log=TRUE))
+            # omit columns for product terms
+            LL <- sum(rr * mirt_dmvnorm(Theta[ ,seq_along(gp$gmeans), drop=FALSE],
+                                        gp$gmeans, gp$gcov, log=TRUE))
         }
     }
     if(pars[[pick]]@any.prior)

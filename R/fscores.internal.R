@@ -52,6 +52,15 @@ setMethod(
                 if(is.latent_regression(object))
                     stop('MH plausible.type currently not supported for latent regression model',
                          call.=FALSE)
+                if(is.null(object@Data$fulldata)){
+                    # response.pattern input, which may not contain all of the response categories
+                    dat <- expand_fulldata(object)
+                    start <- matrix(0, nrow(dat), object@Model$nfact)
+                    ret <- MH_draws(object@ParObjects$pars, start=start, fulldata=dat,
+                                    object=object, draws=plausible.draws, technical=technical)
+                    if(plausible.draws == 1L) return(ret[[1L]])
+                    else return(ret)
+                }
                 sv <- mod2values(object)
                 sv$est <- FALSE
                 ret <- mirt(extract.mirt(object, 'data'),
@@ -115,11 +124,14 @@ setMethod(
                                                           ncol(response.pattern), byrow=TRUE)
             colnames(response.pattern) <- colnames(object@Data$data)
             newmod <- object
-            # rotations and mixture models require the complete set of item parameters, so lone
-            # patterns are duplicated to avoid the item subsetting performed below
-            single_dup <- nrow(response.pattern) == 1L && (object@Options$exploratory || mixture)
-            if(single_dup)
+            # rotations, mixture models, and plausible values require the complete set of item
+            # parameters, so lone patterns are duplicated to avoid the item subsetting performed below
+            single_dup <- nrow(response.pattern) == 1L &&
+                (object@Options$exploratory || mixture || plausible.draws > 0)
+            if(single_dup){
                 response.pattern <- response.pattern[c(1L, 1L), , drop=FALSE]
+                if(!is.null(covdata)) covdata <- covdata[c(1L, 1L), , drop=FALSE]
+            }
             if(nrow(response.pattern) > 1L){
                 obs_K <- apply(response.pattern, 2L,
                                function(x) length(na.omit(unique(x))))
@@ -225,7 +237,7 @@ setMethod(
 		K <- object@Data$K
         J <- length(K)
         CUSTOM.IND <- object@Internals$CUSTOM.IND
-        prodlist <- attr(pars, 'prodlist')
+        prodlist <- if(mixture) object@Model$prodlist else attr(pars, 'prodlist')
         nfact <- object@Model$nfact
         itemloc <- object@Model$itemloc
         gp <- if(!discrete) ExtractGroupPars(object@ParObjects$pars[[length(itemloc)]]) else list()
@@ -336,6 +348,8 @@ setMethod(
             } else if(nfact < 3 || method %in% c('EAP', 'EAP_general', 'classify') && !mirtCAT){
                 if(discrete){
                     ThetaShort <- Theta <- object@Model$Theta
+                    if(mixture && length(prodlist) > 0L)
+                        Theta <- prodterms(Theta, prodlist)
                     W <- if(mixture) do.call(c, object@Internals$Prior) else object@Internals$Prior[[1L]]
                 } else {
                     if(method != 'EAP_general'){
@@ -416,7 +430,7 @@ setMethod(
                     }
                 }
                 if(method == 'classify') scores <- tmp
-                else {
+                else if(!(return.acov && method %in% c('EAP', 'EAP_general'))){
                     scores <- tmp[ ,seq_len(nfact), drop = FALSE]
                     SEscores <- tmp[ , seq_len(nfact) + nfact, drop = FALSE]
                 }
@@ -477,7 +491,7 @@ setMethod(
     		if(return.acov){
     		    scores <- tmp
     		    converge_info_vec <- rep(1, nrow(scores))
-                if(nrow(scores) < ncol(scores)) scores <- t(scores)
+                if(ncol(scores) != nfact^2) scores <- t(scores) # one row per pattern
     		} else {
     		    if(method != 'classify'){
     		        scores <- tmp[ ,seq_len(nfact), drop = FALSE]
@@ -865,7 +879,7 @@ EAPsum <- function(x, full.scores = FALSE, full.scores.SE = FALSE,
     }
 
     K <- extract.mirt(x, 'K')
-    prodlist <- attr(x@ParObjects$pars, 'prodlist')
+    prodlist <- if(mixture) x@Model$prodlist else attr(x@ParObjects$pars, 'prodlist')
     if(version2){
         blist <- extract.mirt(x, 'bfactor')
         if(is.null(blist$specific))
@@ -1322,11 +1336,12 @@ mixture_posterior <- function(object, pis, item_weights = NULL){
     nfact <- ncol(Theta)
     nq <- nrow(Theta)
     W <- do.call(c, object@Internals$Prior)
-    itemtrace <- computeItemtrace(pars=pars, Theta=Theta, itemloc=itemloc,
+    ThetaFull <- if(length(object@Model$prodlist)) prodterms(Theta, object@Model$prodlist) else Theta
+    itemtrace <- computeItemtrace(pars=pars, Theta=ThetaFull, itemloc=itemloc,
                                   CUSTOM.IND=object@Internals$CUSTOM.IND, pis=pis)
     if(!is.null(item_weights))
         itemtrace <- t(t(itemtrace)^rep(item_weights, K))
-    dat <- mixture_fulldata(object)
+    dat <- expand_fulldata(object)
     LL <- dat %*% t(log(itemtrace))
     LL <- LL - apply(LL, 1L, max)
     post <- t(t(exp(LL)) * W)
@@ -1354,7 +1369,7 @@ mixture_posterior <- function(object, pis, item_weights = NULL){
 
 # Response indicators for each row in the data. Objects created for the response.pattern input in
 # fscores() contain only the tabulated patterns, which are expanded to match the supplied rows
-mixture_fulldata <- function(object){
+expand_fulldata <- function(object){
     if(!is.null(object@Data$fulldata)) return(object@Data$fulldata[[1L]])
     paste_rows <- function(x) apply(x, 1L, paste, sep='', collapse='/')
     pick <- match(paste_rows(object@Data$data), paste_rows(object@Data$tabdata))
@@ -1406,8 +1421,9 @@ match_columns <- function(x){
     all_perms[[which.max(traces)]]
 }
 
-# Metropolis-Hastings sampler for the latent traits within one class. Returns a list of draws
-mixture_MH <- function(pars, start, fulldata, object, draws, technical = list()){
+# Metropolis-Hastings sampler for the latent traits given one set of item and group parameters
+# (e.g., one class in a mixture model). Returns a list of draws
+MH_draws <- function(pars, start, fulldata, object, draws, technical = list()){
     BURNIN <- if(is.null(technical$BURNIN)) 150L else technical$BURNIN
     MHDRAWS <- if(is.null(technical$MHDRAWS)) 5L else technical$MHDRAWS
     stopifnot('BURNIN and MHDRAWS must be at least 1' = BURNIN >= 1 && MHDRAWS >= 1)
@@ -1416,21 +1432,26 @@ mixture_MH <- function(pars, start, fulldata, object, draws, technical = list())
     cand.t.var <- if(tune) mean(diag(gp$gcov)) else technical$MHcand[1L]
     itemloc <- object@Model$itemloc
     OffTerm <- matrix(0, 1L, length(itemloc) - 1L)
-    prodlist <- attr(object@ParObjects$pars, 'prodlist')
-    step <- function(theta)
-        draw.thetas(theta0=theta, pars=pars, fulldata=fulldata, itemloc=itemloc,
+    prodlist <- object@Model$prodlist
+    step <- function(theta, dat = fulldata)
+        draw.thetas(theta0=theta, pars=pars, fulldata=dat, itemloc=itemloc,
                     cand.t.var=cand.t.var, CUSTOM.IND=object@Internals$CUSTOM.IND,
                     prior.t.var=gp$gcov, OffTerm=OffTerm, prior.mu=gp$gmeans, prodlist=prodlist)
-    theta <- step(start) # first call only evaluates the starting values
+    # note that the first call to step() only evaluates the starting values
     if(tune){
+        # replicate the rows in small datasets to obtain stable acceptance rates
+        pick <- rep_len(seq_len(nrow(fulldata)), max(nrow(fulldata), 500L))
+        tunedat <- fulldata[pick, , drop=FALSE]
+        theta <- step(start[pick, , drop=FALSE], dat=tunedat)
         PAs <- CTVs <- rep(NA, 25L)
         for(i in seq_along(PAs)){
-            theta <- step(theta)
+            theta <- step(theta, dat=tunedat)
             PAs[i] <- attr(theta, 'Proportion Accepted')
             CTVs[i] <- cand.t.var
             cand.t.var <- update_cand.var(PAs, CTVs)
         }
     }
+    theta <- step(start)
     for(i in seq_len(BURNIN)) theta <- step(theta)
     ret <- vector('list', draws)
     for(d in seq_len(draws)){
@@ -1454,12 +1475,12 @@ mixture_plausible <- function(object, pis, draws, item_weights = NULL, type = 'n
     mix_rot <- if(object@Options$exploratory)
         mixture_rotations(object, rotate=rotate, Target=Target)
     if(type == 'MH'){
-        dat <- mixture_fulldata(object)
+        dat <- expand_fulldata(object)
         if(!is.null(item_weights))
             dat <- t(t(dat) * rep(item_weights, object@Data$K))
         MH <- lapply(seq_len(nclass), function(g)
-            mixture_MH(object@ParObjects$pars[[g]]@ParObjects$pars, start=mus[[g]],
-                       fulldata=dat, object=object, draws=draws, technical=technical))
+            MH_draws(object@ParObjects$pars[[g]]@ParObjects$pars, start=mus[[g]],
+                     fulldata=dat, object=object, draws=draws, technical=technical))
     }
     one_draw <- function(d){
         cls <- apply(pclass, 1L, function(p) sample.int(nclass, 1L, prob=p))
