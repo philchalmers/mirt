@@ -44,6 +44,13 @@ split_item_args <- function(item_args, itemnames, old = list(), message = TRUE){
     supplied <- item_args[is_shared]
     supplied[names(old)] <- old
     items <- item_args[!is_shared]
+    # a single item has one scoring matrix, so gpcm_mat is accepted as well
+    for(i in which(names(items) %in% itemnames)){
+        pick <- which(names(items[[i]]) %in% c('gpcm_mat', 'gpcm_mats'))
+        if(length(pick) > 1L)
+            stop(sprintf('Only one gpcm_mat can be given for item %s', names(items)[i]), call.=FALSE)
+        if(length(pick)) names(items[[i]])[pick] <- 'gpcm_mats'
+    }
     shared <- defaults
     for(nm in names(defaults)){
         value <- if(is.null(supplied[[nm]])) defaults[[nm]] else supplied[[nm]]
@@ -68,7 +75,7 @@ split_item_args <- function(item_args, itemnames, old = list(), message = TRUE){
                 item_value <- items[[i]][[nm, exact=TRUE]]
                 if(nm == 'gpcm_mats'){
                     if(!is.matrix(item_value))
-                        stop(sprintf('gpcm_mats for item %s must be a matrix', names(items)[i]),
+                        stop(sprintf('gpcm_mat for item %s must be a matrix', names(items)[i]),
                              call.=FALSE)
                 } else if(is.list(item_value) || length(item_value) != 1L){
                     stop(sprintf('%s for item %s must be a single value', nm, names(items)[i]),

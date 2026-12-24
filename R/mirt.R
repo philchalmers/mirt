@@ -308,8 +308,20 @@
 #'  }
 #'
 #'  Other types of items can be defined using the \code{\link{createItem}} function
-#' @param item_args a named list of additional options for the items. Elements with the names
-#'   below apply to all items at once
+#' @param item_args a named list of additional options for the items, indexed by the item names
+#'   (the column names of \code{data}).
+#'   Each element is a list of options for that item, and items without options can be omitted.
+#'   For example,
+#'
+#'   \code{item_args = list(Item.1 = list(guess = 0.1), Item.2 = list(gpcm_mat = mat))}
+#'
+#'   sets the guessing parameter of the first item and the scoring matrix of the second. The options
+#'   below can be used in this way, with a single value for the item (or one matrix, written
+#'   \code{gpcm_mat} or \code{gpcm_mats}). They can also be given once for all items, by using the
+#'   option name in place of an item name; for example, \code{item_args = list(guess = 0.2)}.
+#'   The two forms can be combined, where the options of an item replace those given for all items;
+#'   for example, \code{item_args = list(guess = 0.2, Item.1 = list(guess = 0.25))}. The
+#'   descriptions refer to the form for all items
 #'   \describe{
 #'     \item{guess}{fixed guessing (lower bound) parameters. Can be a single
 #'       value to use for all items, or a numeric vector with one value per item (default 0)}
@@ -334,10 +346,6 @@
 #'       is \code{monopoly.k * 2 + 1} (e.g., \code{monopoly.k = 2} fits a
 #'       5th degree polynomial). Default is \code{monopoly.k = 1}, which fits a 3rd degree polynomial}
 #'   }
-#'   For example, \code{item_args = list(guess = 0.2)}. Elements can also be named after the items,
-#'   in which case each is a list of options for that item only. These lists accept a single value
-#'   (or matrix, for \code{gpcm_mats}) of any of the settings above, which replaces the value used
-#'   for all items; for example, \code{item_args = list(guess = 0.2, item1 = list(guess = 0.25))}.
 #'
 #'   The following options can only be given for specific items. The \code{'sequential'},
 #'   \code{'Tutz'}, and \code{'gsequential'} itemtypes accept
@@ -1143,6 +1151,11 @@
 #' # with fixed guessing parameters
 #' mod1g <- mirt(data, 1, item_args = list(guess = .1))
 #' coef(mod1g)
+#'
+#' # different values for specific items, using the item names
+#' mod1g2 <- mirt(data, 1, item_args = list(Item.1 = list(guess = .1),
+#'                                          Item.5 = list(guess = .2, upper = .95)))
+#' coef(mod1g2, simplify = TRUE)$items
 #'
 #' ###########
 #' # graded rating scale example

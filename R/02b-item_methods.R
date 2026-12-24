@@ -72,8 +72,10 @@ resolve_item_args <- function(item_args, itemnames, itemtype){
         } else if(itemtype[i] == 'crm'){
             ret[[i]] <- crm_args(args, itemnames[i])
         } else if(length(args)){
-            stop(sprintf('item_args are not supported for itemtype \'%s\' (item %s)',
-                         itemtype[i], itemnames[i]), call.=FALSE)
+            stop(sprintf('item_args not supported for itemtype \'%s\' (item %s): %s',
+                         itemtype[i], itemnames[i],
+                         paste(if(is.null(names(args))) 'unnamed' else names(args), collapse=', ')),
+                 call.=FALSE)
         }
     }
     ret
