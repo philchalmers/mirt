@@ -1,4 +1,4 @@
-context('ULL quadrature, PRIOR with fixed parameters, coef(IRTpars = TRUE)')
+# ULL quadrature, PRIOR with fixed parameters, coef(IRTpars = TRUE)
 
 test_that('ULL agrees with the equivalent graded model', {
     # the graded model with a normal trait, where theta in the ULL is exp(theta)
@@ -18,8 +18,8 @@ test_that('ULL agrees with the equivalent graded model', {
         probtrace(extract.item(graded, i), theta)[, x[p,i]]), 1, prod))
     eap <- colSums(post * exp(theta[,1])) / colSums(post)
     expect_equal(fscores(ull)[1:5, 1], eap, tolerance=1e-3)
-    expect_is(plot(ull, type='trace'), 'trellis')
-    expect_is(itemplot(ull, 1), 'trellis')
+    expect_s3_class(plot(ull, type='trace'), 'trellis')
+    expect_s3_class(itemplot(ull, 1), 'trellis')
 })
 
 test_that('PRIOR does not affect fixed parameters', {

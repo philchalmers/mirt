@@ -51,7 +51,7 @@ test_that('SE types agree for multiple-group EH and EHW models', {
         fit <- function(SE.type)
             multipleGroup(dat, 1, group, invariance = c('slopes', 'intercepts', 'free_means', 'free_var'),
                           dentype = dentype, SE = TRUE, SE.type = SE.type, verbose = FALSE,
-                          quadpts = 41, TOL = 1e-3)
+                          quadpts = 41, TOL = 1e-4)
         # EHW failed with Oakes, as the latent mean and variance were not counted as estimated
         oakes <- se(fit('Oakes'))
         expect_length(oakes, 2*J + 2)

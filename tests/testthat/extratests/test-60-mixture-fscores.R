@@ -11,7 +11,7 @@ a <- cbind(rep(c(1.8, 0), each=4), rep(c(0, 1.8), each=4))
 d <- matrix(seq(-1.5, 1.5, length.out=8))
 dat2 <- rbind(simdata(a, d, N, '2PL'), simdata(a, -d, N, '2PL'))
 mod2 <- multipleGroup(dat2, 2, dentype='mixture-2', verbose=FALSE,
-                      quadpts=15, TOL=.001)
+                      quadpts=15, TOL=1e-4)
 
 dat1 <- expand.table(LSAT7)
 set.seed(1)

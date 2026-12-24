@@ -18,11 +18,17 @@ my2PL <- createItem('my2PL', par = c(a = 1, b = 0), est = c(TRUE, TRUE), P = P)
 itemtype <- c(rep('2PL', J - 1), 'my2PL')
 custom <- fit(dat, 1, itemtype = itemtype, customItems = list(my2PL = my2PL))
 standard <- fit(dat, 1)
+# the location of the histogram is only weakly identified, so EM converges slowly and warns that the
+# log-likelihood may still be increasing. The tests below do not require the exact maximum
+eh <- fit(dat, 1, dentype = 'EH', technical = list(warn = FALSE))
+x <- Theta[, 1] + rnorm(nrow(dat))
+lr <- fit(dat, 1, 'Rasch', covdata = data.frame(x = x), formula = ~ x)
 
 info <- function(mod) c(LL = extract.mirt(mod, 'logLik'), quadpts = mod@Options$quadpts,
                         sumw = sum(extract.mirt(mod, 'survey.weights')))
 # the first element of boot() is the statistic for the original data
-t0 <- function(mod, ...) suppressWarnings(boot.mirt(mod, R = 1, boot.fun = info, ...))$t0
+t0 <- function(mod, ...)
+    suppressMessages(suppressWarnings(boot.mirt(mod, R = 1, boot.fun = info, ...)))$t0
 
 test_that('refit_settings() omits settings that do not apply', {
     mh <- fit(dat[, 1:4], 1, 'Rasch', method = 'MHRM')
@@ -39,18 +45,18 @@ test_that('refit_settings() omits settings that do not apply', {
 })
 
 test_that('boot.mirt() reuses the settings', {
-    mods <- list(EH = fit(dat, 1, dentype = 'EH'),
+    mods <- list(EH = eh,
                  weights = fit(dat, 1, survey.weights = w),
                  quadpts = fit(dat, 1, quadpts = 11),
                  custom = custom,
-                 covariate = fit(dat, 1, 'Rasch', covdata = data.frame(x = Theta[, 1]), formula = ~ x),
+                 covariate = lr,
                  MG = fitMG(dat, 1, group = group, quadpts = 21, survey.weights = w))
     for(nm in names(mods))
         expect_equal(t0(mods[[!!nm]]), info(mods[[!!nm]]), tolerance = 1e-4)
 
     # weights and covariates follow the resampled rows
     set.seed(3)
-    b <- boot.mirt(mods$weights, R = 2, boot.fun = info)
+    b <- suppressMessages(boot.mirt(mods$weights, R = 2, boot.fun = info))
     ind <- boot::boot.array(b, indices = TRUE)
     expect_equal(b$t[, 3], c(sum(w[ind[1, ]]), sum(w[ind[2, ]])))
     m <- fit(dat[ind[1, ], ], 1, survey.weights = w[ind[1, ]])
@@ -111,11 +117,9 @@ test_that('itemfit() bootstraps reuse the settings', {
     expect_equal(fs(custom, 'X2*', boot = 3), fs(standard, 'X2*', boot = 3), tolerance = 1e-2)
     expect_equal(fs(custom, 'PV_Q1*', boot = 2, pv_draws = 3)$p.PV_Q1_star,
                  fs(standard, 'PV_Q1*', boot = 2, pv_draws = 3)$p.PV_Q1_star)
-    lr <- fit(dat, 1, 'Rasch', covdata = data.frame(x = Theta[, 1]), formula = ~ x)
     expect_true(all(is.finite(fs(lr, 'X2*', boot = 2)$p.X2_star)))
 
     # observed counts are based on the estimated histogram
-    eh <- fit(dat, 1, dentype = 'EH')
     set.seed(1)
     tab <- itemfit(eh, 'X2*', which.items = 1, return.tables = TRUE, ETrange = c(-6, 6), ETpoints = 121)
     expect_equal(J * as.numeric(rowSums(tab$O)), eh@Internals$thetaPosterior[[1]]$posterior,
@@ -127,7 +131,6 @@ test_that('itemfit() bootstraps reuse the settings', {
 })
 
 test_that('simulated data use the estimated latent density', {
-    eh <- fit(dat, 1, dentype = 'EH')
     post <- eh@Internals$thetaPosterior[[1]]
     grid <- post$Theta
     expect_equal(mirt:::refit_prior(eh)[[1]](matrix(grid)), as.vector(eh@Internals$Prior[[1]]),
@@ -136,8 +139,7 @@ test_that('simulated data use the estimated latent density', {
     set.seed(1)
     expect_equal(dim(mirt:::refit_simdata(eh)), dim(dat))
     # expected total score depends on the covariate
-    lr <- fit(dat, 1, 'Rasch', covdata = data.frame(x = Theta[, 1]), formula = ~ x)
-    expect_gt(cor(rowSums(mirt:::refit_simdata(lr)), Theta[, 1]), .5)
+    expect_gt(cor(rowSums(mirt:::refit_simdata(lr)), x), .3)
 })
 
 test_that('boot.LR() uses the settings of each model', {
@@ -151,7 +153,6 @@ test_that('boot.LR() uses the settings of each model', {
 test_that('residuals() reuses the settings', {
     full <- function(mod) residuals(mod, type = 'expfull', verbose = FALSE)$exp
     expect_equal(full(custom), full(standard), tolerance = 1e-2)
-    eh <- fit(dat, 1, dentype = 'EH')
     ro <- residuals(eh, type = 'exp', verbose = FALSE)
     rf <- residuals(eh, type = 'expfull', verbose = FALSE)
     key <- function(x) apply(x[, 1:J], 1, paste, collapse = '')
@@ -180,7 +181,7 @@ test_that('extract.group(), DRF(), and RMSD_DIF() reuse the settings', {
     # group log-likelihoods sum to the total, including with weights and empirical histograms
     for(den in c('Gaussian', 'EH')){
         m <- suppressWarnings(fitMG(dat, 1, group = group, dentype = den, survey.weights = w))
-        gs <- lapply(c('A', 'B'), function(g) extract.group(m, g))
+        gs <- suppressMessages(lapply(c('A', 'B'), function(g) extract.group(m, g)))
         expect_equal(sum(sapply(gs, logLik)), logLik(m), tolerance = 1e-5)
         expect_equal(gs[[2]]@Options$quadpts, m@Options$quadpts)
         expect_equal(gs[[2]]@Options$odentype, m@Options$odentype)
