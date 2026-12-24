@@ -286,7 +286,7 @@ DRF(mod, DIF=TRUE)
 #> 9  Group_1,Group_2  Item_9 -0.001 0.019 0.021 -0.005 0.093 0.106
 #> 10 Group_1,Group_2 Item_10  0.058 0.058 0.061  0.281 0.282 0.299
 #> 11 Group_1,Group_2 Item_11 -0.001 0.009 0.010 -0.005 0.046 0.053
-#> 12 Group_1,Group_2 Item_12  0.016 0.024 0.032  0.082 0.123 0.160
+#> 12 Group_1,Group_2 Item_12  0.016 0.024 0.032  0.082 0.123 0.161
 #> 13 Group_1,Group_2 Item_13  0.034 0.045 0.057  0.177 0.233 0.299
 #> 14 Group_1,Group_2 Item_14 -0.010 0.010 0.011 -0.052 0.052 0.054
 #> 15 Group_1,Group_2 Item_15 -0.008 0.020 0.026 -0.042 0.098 0.126
@@ -300,7 +300,7 @@ DRF(mod, DIF=TRUE)
 #> 23 Group_1,Group_2 Item_23  0.031 0.036 0.044  0.166 0.189 0.234
 #> 24 Group_1,Group_2 Item_24  0.054 0.054 0.058  0.241 0.242 0.259
 #> 25 Group_1,Group_2 Item_25 -0.072 0.072 0.074 -0.364 0.364 0.376
-#> 26 Group_1,Group_2 Item_26  0.020 0.042 0.047  0.110 0.237 0.262
+#> 26 Group_1,Group_2 Item_26  0.020 0.042 0.047  0.110 0.236 0.262
 #> 27 Group_1,Group_2 Item_27 -0.079 0.086 0.095 -0.410 0.448 0.493
 #> 28 Group_1,Group_2 Item_28  0.003 0.020 0.024  0.013 0.095 0.116
 #> 29 Group_1,Group_2 Item_29  0.033 0.033 0.034  0.159 0.159 0.164
@@ -309,7 +309,7 @@ DRF(mod, DIF=TRUE, focal_items = 10:15)
 #>            groups    item   sDIF  uDIF  dDIF  sDIF* uDIF* dDIF*
 #> 1 Group_1,Group_2 Item_10  0.058 0.058 0.061  0.281 0.282 0.299
 #> 2 Group_1,Group_2 Item_11 -0.001 0.009 0.010 -0.005 0.046 0.053
-#> 3 Group_1,Group_2 Item_12  0.016 0.024 0.032  0.082 0.123 0.160
+#> 3 Group_1,Group_2 Item_12  0.016 0.024 0.032  0.082 0.123 0.161
 #> 4 Group_1,Group_2 Item_13  0.034 0.045 0.057  0.177 0.233 0.299
 #> 5 Group_1,Group_2 Item_14 -0.010 0.010 0.011 -0.052 0.052 0.054
 #> 6 Group_1,Group_2 Item_15 -0.008 0.020 0.026 -0.042 0.098 0.126
@@ -337,7 +337,7 @@ DRF(mod, DIF=TRUE, best_fitting=TRUE)
 #> 12 Group_1,Group_2 Item_12  0.016 0.024 0.032  0.082 0.124 0.161
 #> 13 Group_1,Group_2 Item_13  0.034 0.045 0.057  0.177 0.234 0.300
 #> 14 Group_1,Group_2 Item_14 -0.010 0.010 0.011 -0.052 0.052 0.054
-#> 15 Group_1,Group_2 Item_15 -0.009 0.020 0.026 -0.042 0.098 0.126
+#> 15 Group_1,Group_2 Item_15 -0.009 0.020 0.026 -0.042 0.098 0.127
 #> 16 Group_1,Group_2 Item_16 -0.026 0.041 0.047 -0.128 0.198 0.230
 #> 17 Group_1,Group_2 Item_17  0.037 0.042 0.052  0.194 0.218 0.269
 #> 18 Group_1,Group_2 Item_18  0.002 0.039 0.045  0.009 0.188 0.216
@@ -360,7 +360,7 @@ DRF(mod, DIF=TRUE, focal_items = 10:15, best_fitting=TRUE)
 #> 3 Group_1,Group_2 Item_12  0.016 0.024 0.032  0.082 0.124 0.161
 #> 4 Group_1,Group_2 Item_13  0.034 0.045 0.057  0.177 0.234 0.300
 #> 5 Group_1,Group_2 Item_14 -0.010 0.010 0.011 -0.052 0.052 0.054
-#> 6 Group_1,Group_2 Item_15 -0.009 0.020 0.026 -0.042 0.098 0.126
+#> 6 Group_1,Group_2 Item_15 -0.009 0.020 0.026 -0.042 0.098 0.127
 
 DRF(mod, plot = TRUE)
 
@@ -501,7 +501,7 @@ plot(mod3) #visable DTF happening
 # DIF(mod3, c('a1', 'd'), items2test=16:30)
 DRF(mod3) #unsigned bias. Signed bias (group 2 scores higher on average)
 #>            groups n_focal_items sDRF  uDRF  dDRF sDRF* uDRF* dDRF*
-#> 1 Group_1,Group_2            30 2.83 2.908 3.217 0.409  0.42 0.465
+#> 1 Group_1,Group_2            30 2.83 2.909 3.217 0.409  0.42 0.465
 # }
 
 if (FALSE) { # \dontrun{
@@ -681,7 +681,7 @@ DIF(mod, items2test=11:20,
 #> Item_16  D1,D2  30.337  5     0 0.000
 #> Item_17  D1,D2 113.095  5     0 0.000
 #> Item_18  D1,D2  51.260  5     0 0.000
-#> Item_19  D1,D2  78.474  5     0 0.000
+#> Item_19  D1,D2  78.475  5     0 0.000
 #> Item_20  D1,D2  39.556  5     0 0.000
 
 DRF(mod)

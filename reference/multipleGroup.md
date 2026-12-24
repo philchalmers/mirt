@@ -319,7 +319,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group,
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.311  0.045  0.075  0.164  0.000  0.001 
+#>  0.226  0.035  0.062  0.105  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the
 #  M-step's, though occasionally less stable
@@ -327,7 +327,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group, optimizer = 'NR',
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.199  0.046  0.076  0.054  0.000  0.001 
+#>  0.188  0.036  0.084  0.049  0.000  0.000 
 
 summary(mod_scalar2)
 #> 
@@ -994,7 +994,7 @@ mod_anchor
 #> 
 #> Information matrix estimated with method: Oakes
 #> Second-order test: model is a possible local maximum
-#> Condition number of information matrix =  80.49625
+#> Condition number of information matrix =  80.49624
 #> 
 #> Log-likelihood = -15509.23
 #> Estimated parameters: 48 

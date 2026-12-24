@@ -1177,15 +1177,15 @@ mod2 <- mirt(dat, model, itemtype = 'Rasch', covdata=covdata,
         formula = list(F1 = ~ group + contvar, F2 = ~ group))
 coef(mod2)[11:12]
 #> $GroupPars
-#>     MEAN_1 MEAN_2   COV_11 COV_21   COV_22
-#> par      0      0 1.038583      0 1.103669
+#>     MEAN_1 MEAN_2   COV_11 COV_21  COV_22
+#> par      0      0 1.038584      0 1.10367
 #> 
 #> $lr.betas
 #>                      F1        F2
 #> (Intercept)  0.00000000 0.0000000
-#> groupg2      0.72461934 0.9027812
-#> groupg3      1.74900313 1.6956536
-#> contvar     -0.05642135 0.0000000
+#> groupg2      0.72462156 0.9027837
+#> groupg3      1.74900976 1.6956588
+#> contvar     -0.05642155 0.0000000
 #> 
 mod2b <- mixedmirt(dat, covdata, model, fixed = ~ 0 + items,
         lr.fixed = list(F1 = ~ group + contvar, F2 = ~ group))
