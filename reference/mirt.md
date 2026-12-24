@@ -204,8 +204,21 @@ mirt(
 
 - item_args:
 
-  a named list of additional options for the items. Elements with the
-  names below apply to all items at once
+  a named list of additional options for the items, indexed by the item
+  names (the column names of `data`). Each element is a list of options
+  for that item, and items without options can be omitted. For example,
+
+  `item_args = list(Item.1 = list(guess = 0.1), Item.2 = list(gpcm_mat = mat))`
+
+  sets the guessing parameter of the first item and the scoring matrix
+  of the second. The options below can be used in this way, with a
+  single value for the item (or one matrix, written `gpcm_mat` or
+  `gpcm_mats`). They can also be given once for all items, by using the
+  option name in place of an item name; for example,
+  `item_args = list(guess = 0.2)`. The two forms can be combined, where
+  the options of an item replace those given for all items; for example,
+  `item_args = list(guess = 0.2, Item.1 = list(guess = 0.25))`. The
+  descriptions refer to the form for all items
 
   guess
 
@@ -252,13 +265,6 @@ mirt(
       where the degree of the polynomial is `monopoly.k * 2 + 1` (e.g.,
       `monopoly.k = 2` fits a 5th degree polynomial). Default is
       `monopoly.k = 1`, which fits a 3rd degree polynomial
-
-  For example, `item_args = list(guess = 0.2)`. Elements can also be
-  named after the items, in which case each is a list of options for
-  that item only. These lists accept a single value (or matrix, for
-  `gpcm_mats`) of any of the settings above, which replaces the value
-  used for all items; for example,
-  `item_args = list(guess = 0.2, item1 = list(guess = 0.25))`.
 
   The following options can only be given for specific items. The
   `'sequential'`, `'Tutz'`, and `'gsequential'` itemtypes accept
@@ -2550,13 +2556,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.199  0.052  0.035  0.096  0.000  0.000 
+#>  0.215  0.055  0.038  0.103  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.090  0.016  0.032  0.028  0.000  0.000 
+#>  0.108  0.020  0.038  0.036  0.000  0.000 
 
 # }
 
@@ -2709,6 +2715,44 @@ coef(mod1g)
 #>     MEAN_1 COV_11
 #> par      0      1
 #> 
+
+# different values for specific items, using the item names
+mod1g2 <- mirt(data, 1, item_args = list(Item.1 = list(guess = .1),
+                                         Item.5 = list(guess = .2, upper = .95)))
+coef(mod1g2, simplify = TRUE)$items
+#>                a1          d   g    u
+#> Item.1  1.1768414 -1.7119804 0.1 1.00
+#> Item.2  1.5006894  0.4368193 0.0 1.00
+#> Item.3  1.0765223 -1.1423052 0.0 1.00
+#> Item.4  0.5815302 -0.5300459 0.0 1.00
+#> Item.5  1.4581385  0.3941289 0.2 0.95
+#> Item.6  1.1441301 -2.0467313 0.0 1.00
+#> Item.7  0.9944552  1.3793548 0.0 1.00
+#> Item.8  0.6931920 -1.5084963 0.0 1.00
+#> Item.9  0.5250707  2.1406646 0.0 1.00
+#> Item.10 1.0038758 -0.3604016 0.0 1.00
+#> Item.11 1.7472191  5.2701216 0.0 1.00
+#> Item.12 0.1637105 -0.3454459 0.0 1.00
+#> Item.13 1.0997807  0.8498779 0.0 1.00
+#> Item.14 1.0311232  1.1720230 0.0 1.00
+#> Item.15 1.3008498  1.9291751 0.0 1.00
+#> Item.16 0.7282441 -0.3819339 0.0 1.00
+#> Item.17 1.5574912  4.1740203 0.0 1.00
+#> Item.18 1.6980240 -0.8518348 0.0 1.00
+#> Item.19 0.8345661  0.2366280 0.0 1.00
+#> Item.20 1.5362692  2.6105767 0.0 1.00
+#> Item.21 0.6016201  2.5158109 0.0 1.00
+#> Item.22 1.5417292  3.4818226 0.0 1.00
+#> Item.23 0.6366376 -0.8496796 0.0 1.00
+#> Item.24 1.2045103  1.2688058 0.0 1.00
+#> Item.25 0.7782646 -0.5676234 0.0 1.00
+#> Item.26 1.5342098 -0.1719625 0.0 1.00
+#> Item.27 1.8985074  2.7572028 0.0 1.00
+#> Item.28 1.0713785  0.1732266 0.0 1.00
+#> Item.29 0.8392952 -0.7508871 0.0 1.00
+#> Item.30 0.3842673 -0.2479970 0.0 1.00
+#> Item.31 2.3376697  2.7864373 0.0 1.00
+#> Item.32 0.1323636 -1.6518037 0.0 1.00
 
 ###########
 # graded rating scale example

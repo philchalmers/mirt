@@ -219,8 +219,18 @@ items measure which factors, along with constraints, prior distributions, etc</p
 
 
 <dt id="arg-item-args">item_args<a class="anchor" aria-label="anchor" href="#arg-item-args"></a></dt>
-<dd><p>a named list of additional options for the items. Elements with the names
-  below apply to all items at once</p><dl><dt>guess</dt>
+<dd><p>a named list of additional options for the items, indexed by the item names
+  (the column names of <code>data</code>).
+  Each element is a list of options for that item, and items without options can be omitted.
+  For example,</p>
+<p><code>item_args = list(Item.1 = list(guess = 0.1), Item.2 = list(gpcm_mat = mat))</code></p>
+<p>sets the guessing parameter of the first item and the scoring matrix of the second. The options
+  below can be used in this way, with a single value for the item (or one matrix, written
+  <code>gpcm_mat</code> or <code>gpcm_mats</code>). They can also be given once for all items, by using the
+  option name in place of an item name; for example, <code>item_args = list(guess = 0.2)</code>.
+  The two forms can be combined, where the options of an item replace those given for all items;
+  for example, <code>item_args = list(guess = 0.2, Item.1 = list(guess = 0.25))</code>. The
+  descriptions refer to the form for all items</p><dl><dt>guess</dt>
 <dd><p>fixed guessing (lower bound) parameters. Can be a single
       value to use for all items, or a numeric vector with one value per item (default 0)</p></dd>
 
@@ -255,11 +265,7 @@ items measure which factors, along with constraints, prior distributions, etc</p
       5th degree polynomial). Default is <code>monopoly.k = 1</code>, which fits a 3rd degree polynomial</p></dd>
 
 
-</dl><p>For example, <code>item_args = list(guess = 0.2)</code>. Elements can also be named after the items,
-  in which case each is a list of options for that item only. These lists accept a single value
-  (or matrix, for <code>gpcm_mats</code>) of any of the settings above, which replaces the value used
-  for all items; for example, <code>item_args = list(guess = 0.2, item1 = list(guess = 0.25))</code>.</p>
-<p>The following options can only be given for specific items. The <code>'sequential'</code>,
+</dl><p>The following options can only be given for specific items. The <code>'sequential'</code>,
   <code>'Tutz'</code>, and <code>'gsequential'</code> itemtypes accept</p><dl><dt>link</dt>
 <dd><p>the step function: <code>'logit'</code> (default), <code>'probit'</code>, or <code>'cloglog'</code></p></dd>
 
@@ -2234,13 +2240,13 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod1</span>, <span class="st">'time'</span><span class="op">)</span> <span class="co">#time elapsed for each estimation component</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.199  0.052  0.035  0.096  0.000  0.000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.215  0.055  0.038  0.103  0.000  0.000 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># optionally use Newton-Raphson for (generally) faster convergence in the M-step's</span></span></span>
 <span class="r-in"><span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, optimizer <span class="op">=</span> <span class="st">'NR'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod1</span>, <span class="st">'time'</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.090  0.016  0.032  0.028  0.000  0.000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.108  0.020  0.038  0.036  0.000  0.000 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
@@ -2393,6 +2399,44 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     MEAN_1 COV_11</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par      0      1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># different values for specific items, using the item names</span></span></span>
+<span class="r-in"><span><span class="va">mod1g2</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, item_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Item.1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>guess <span class="op">=</span> <span class="fl">.1</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                                         Item.5 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>guess <span class="op">=</span> <span class="fl">.2</span>, upper <span class="op">=</span> <span class="fl">.95</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod1g2</span>, simplify <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                a1          d   g    u</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.1  1.1768414 -1.7119804 0.1 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.2  1.5006894  0.4368193 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.3  1.0765223 -1.1423052 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.4  0.5815302 -0.5300459 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.5  1.4581385  0.3941289 0.2 0.95</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.6  1.1441301 -2.0467313 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.7  0.9944552  1.3793548 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.8  0.6931920 -1.5084963 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.9  0.5250707  2.1406646 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.10 1.0038758 -0.3604016 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.11 1.7472191  5.2701216 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.12 0.1637105 -0.3454459 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.13 1.0997807  0.8498779 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.14 1.0311232  1.1720230 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.15 1.3008498  1.9291751 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.16 0.7282441 -0.3819339 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.17 1.5574912  4.1740203 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.18 1.6980240 -0.8518348 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.19 0.8345661  0.2366280 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.20 1.5362692  2.6105767 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.21 0.6016201  2.5158109 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.22 1.5417292  3.4818226 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.23 0.6366376 -0.8496796 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.24 1.2045103  1.2688058 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.25 0.7782646 -0.5676234 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.26 1.5342098 -0.1719625 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.27 1.8985074  2.7572028 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.28 1.0713785  0.1732266 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.29 0.8392952 -0.7508871 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.30 0.3842673 -0.2479970 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.31 2.3376697  2.7864373 0.0 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.32 0.1323636 -1.6518037 0.0 1.00</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">###########</span></span></span>
 <span class="r-in"><span><span class="co"># graded rating scale example</span></span></span>
