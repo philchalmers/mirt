@@ -317,8 +317,7 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
                 Thetastar <- Theta
                 if(x@nfixedeffects > 0)
                     Thetastar <- cbind(x@fixed.design[rep(1, nrow(Theta)), , drop=FALSE], Theta)
-                tmp <- lapply(numDeriv_dP2(x, Thetastar), function(x) colSums(x * Prior))
-                dp <- if(length(tmp) == 1L) matrix(tmp[[1L]], nrow=1L) else do.call(rbind, tmp)
+                dp <- M2_dP(x, Thetastar, Prior)
                 delta1[pind1:(pind1+nrow(dp)-1L), pars[[i]]@parnum - offset] <- dp
                 pind1 <- pind1 + nrow(dp)
                 pind2 <- pind2 + ncol(dp)
@@ -523,18 +522,20 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
     }
     delta <- delta[ ,estpars, drop=FALSE]
     delta <- delta * unlist(lapply(ret, function(x) sqrt(x$N)))
-    # orthogonal complement in case Jacobian rank deficient
+    # the Jacobian can be rank deficient
     qrd <- qr(delta, tol=1e-12)
-    tmp <- qr.Q(qrd, complete=TRUE)
-    if((qrd$rank + 1L) > ncol(tmp))
+    if((qrd$rank + 1L) > nrow(delta))
         stop('Statistic cannot be calculated (too few degrees of freedom)',
              call.=FALSE)
-    deltac <- tmp[,(qrd$rank + 1L):ncol(tmp), drop=FALSE]
     N <- sum(sapply(ret, function(x) x$N.full))
-    C2 <- try(deltac %*% solve(t(deltac) %*% Xi2 %*% deltac) %*% t(deltac), TRUE)
-    if(is(C2, 'try-error'))
-        stop('Could not invert orthogonal complement matrix', call.=FALSE)
-    M2 <- abs(t(p - e) %*% C2 %*% (p - e))
+    M2 <- if(is.null(design)) M2_projected(p - e, delta=delta, Xi2=Xi2, qrd=qrd) else NULL
+    if(is.null(M2)){
+        deltac <- qr.Q(qrd, complete=TRUE)[,(qrd$rank + 1L):nrow(delta), drop=FALSE]
+        C2 <- try(deltac %*% solve(t(deltac) %*% Xi2 %*% deltac) %*% t(deltac), TRUE)
+        if(is(C2, 'try-error'))
+            stop('Could not invert orthogonal complement matrix', call.=FALSE)
+        M2 <- abs(t(p - e) %*% C2 %*% (p - e))
+    }
     # parameters that do not affect the moments (rank deficiency) do not use up df
     df <- length(p) - (extract.mirt(obj, 'nestpars') - (ncol(delta) - qrd$rank))
     # df <- qr(deltac)$rank
@@ -589,4 +590,34 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
     newret <- as.mirt_df(as.data.frame(newret))
     rownames(newret) <- type
     newret
+}
+
+# r' Dc (Dc' Xi2 Dc)^-1 Dc' r, where Dc is an orthogonal complement of delta. This equals the
+# residual sum of squares after regressing U^-T r on U^-T delta, where Xi2 = U'U, which avoids
+# forming and inverting matrices the size of Dc. Returns NULL if Xi2 is (nearly) singular
+M2_projected <- function(r, delta, Xi2, qrd){
+    U <- try(chol(Xi2), TRUE)
+    if(is(U, 'try-error') || rcond(U, triangular=TRUE) < 1e-7) return(NULL)
+    delta <- delta[ ,qrd$pivot[seq_len(qrd$rank)], drop=FALSE]
+    # scaled since the columns can differ by orders of magnitude
+    delta <- t(t(delta) / sqrt(colSums(delta^2)))
+    X <- backsolve(U, cbind(r, delta), transpose=TRUE)
+    qrX <- qr(X[ ,-1L, drop=FALSE], tol=1e-12)
+    if(qrX$rank < ncol(delta)) return(NULL)
+    matrix(sum(qr.resid(qrX, X[ ,1L])^2))
+}
+
+# derivatives of the marginal probabilities sum(P_k * Prior) for k = 2, ..., ncat (rows) with
+# respect to the item parameters. The gradient of the complete-data log-likelihood is
+# sum(dat_k / P_k * dP_k), and therefore gives these derivatives when dat_k = P_k * Prior
+M2_dP <- function(x, Theta, Prior){
+    x@any.prior <- FALSE
+    P <- ProbTrace(x, Theta)
+    dat <- matrix(0, nrow(P), ncol(P))
+    ret <- lapply(2L:ncol(P), function(k){
+        dat[ ,k] <- P[ ,k] * Prior
+        x@dat <- dat
+        as.vector(Deriv(x, Theta=Theta)$grad)
+    })
+    do.call(rbind, ret)
 }

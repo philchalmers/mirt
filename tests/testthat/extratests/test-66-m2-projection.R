@@ -1,0 +1,41 @@
+# M2() by its definition, with the inverse of the full orthogonal complement matrix
+test_that('the projected M2 statistic matches the definition', {
+    set.seed(1)
+    m <- 40
+    Xi2 <- crossprod(matrix(rnorm(m^2 * 2), ncol = m)) / m
+    delta <- matrix(rnorm(m * 6), m) %*% diag(10^(-2:3))
+    delta <- cbind(delta, delta[, 1] + delta[, 2]) # rank deficient
+    r <- rnorm(m)
+    qrd <- qr(delta, tol = 1e-12)
+    expect_equal(qrd$rank, 6)
+    Dc <- qr.Q(qrd, complete = TRUE)[, -(1:6)]
+    definition <- t(r) %*% Dc %*% solve(t(Dc) %*% Xi2 %*% Dc) %*% t(Dc) %*% r
+    expect_equal(mirt:::M2_projected(r, delta, Xi2, qrd), definition)
+    # singular matrices are left to the original computations
+    Xi2[1, ] <- Xi2[, 1] <- 0
+    expect_null(mirt:::M2_projected(r, delta, Xi2, qrd))
+})
+
+test_that('C2 item derivatives match numerical derivatives', {
+    set.seed(1)
+    J <- 6
+    dat <- matrix(sample(0:3, 400 * J, TRUE), 400, J,
+                  dimnames = list(NULL, paste0('Item.', 1:J)))
+    for(itemtype in c('graded', 'gpcm', 'nominal', 'gpcmIRT', 'ggum', '2PLNRM')){
+        key <- if(itemtype == '2PLNRM') rep(1, J) else NULL
+        mod <- mirt(dat, 1, itemtype = itemtype, key = key, TOL = NaN, verbose = FALSE)
+        x <- extract.item(mod, 2)
+        Theta <- mod@Model$Theta
+        Prior <- mod@Internals$Prior[[1]]
+        old <- t(sapply(mirt:::numDeriv_dP2(x, Theta), function(dP) colSums(dP * Prior)))
+        new <- mirt:::M2_dP(x, Theta, Prior)
+        expect_equal(new[, x@est], old[, x@est], tolerance = 1e-6, info = itemtype)
+    }
+    # priors are not part of the derivatives
+    prior <- mirt(dat, 'F = 1-6
+                        PRIOR = (1-6, a1, lnorm, .2, .3)', itemtype = 'graded', TOL = NaN,
+                  verbose = FALSE)
+    x <- x2 <- extract.item(prior, 2)
+    x2@any.prior <- FALSE
+    expect_equal(mirt:::M2_dP(x, Theta, Prior), mirt:::M2_dP(x2, Theta, Prior))
+})
