@@ -211,7 +211,7 @@ test_that('fixedCalib() uses the item settings of the old model', {
     old <- fit(dat[1:400, 1:7], 1, itemtype = c(rep('2PL', 6), 'my2PL'),
                customItems = list(my2PL = my2PL))
     new <- fixedCalib(dat[401:800, ], 1, old, itemtype = c(rep('2PL', 6), 'my2PL', '2PL'),
-                      customItems = list(my2PL = my2PL))
+                      customItems = list(my2PL = my2PL), technical = list(warn = FALSE))
     expect_equal(coef(new)[[7]], coef(old)[[7]], ignore_attr = TRUE)
     expect_true(is.finite(coef(new)[[8]][1, 'a1']))
 })
