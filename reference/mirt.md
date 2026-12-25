@@ -2556,13 +2556,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.313  0.039  0.059  0.166  0.000  0.000 
+#>  0.160  0.022  0.033  0.071  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.149  0.028  0.052  0.052  0.000  0.000 
+#>  0.091  0.018  0.029  0.029  0.000  0.000 
 
 # }
 
@@ -4480,8 +4480,8 @@ itemfit(mod)
 #> 3  Future 15.579      10      0.038  0.112
 #> 4 Benefit 11.039      10      0.016  0.355
 M2(mod, type = 'C2')
-#>        X2 df p RMSEA RMSEA_5 RMSEA_95   TLI   CFI
-#> C2 18.141  2 0 0.144   0.088    0.207 0.746 0.915
+#>       X2 df p RMSEA RMSEA_5 RMSEA_95   TLI   CFI
+#> C2 18.14  2 0 0.144   0.088    0.207 0.746 0.915
 
 ###########
 # 5PL and restricted 5PL example

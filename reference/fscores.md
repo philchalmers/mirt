@@ -783,12 +783,12 @@ acovs
 if(interactive()) mirtCluster()
 head(fscores(mod, method='WLE', full.scores = FALSE))
 #>      Comfort Work Future Benefit         F1     SE_F1
-#> [1,]       1    1      1       1 -5.7021724 1.5796449
-#> [2,]       1    3      2       1 -2.1164612 0.6321960
-#> [3,]       1    4      2       3 -1.1387281 0.6544591
-#> [4,]       1    4      3       1 -0.8464696 0.6981627
-#> [5,]       2    1      1       1 -4.0133947 1.1445787
-#> [6,]       2    1      2       4 -1.8947017 0.6690236
+#> [1,]       1    1      1       1 -5.7021695 1.5796812
+#> [2,]       1    3      2       1 -2.1164605 0.6321772
+#> [3,]       1    4      2       3 -1.1387275 0.6544804
+#> [4,]       1    4      3       1 -0.8464711 0.6981521
+#> [5,]       2    1      1       1 -4.0133927 1.1446045
+#> [6,]       2    1      2       4 -1.8947011 0.6689897
 
 # multiple imputation using 30 draws for EAP scores. Requires information matrix
 mod <- mirt(Science, 1, SE=TRUE)

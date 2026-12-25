@@ -201,11 +201,11 @@ centering argument contributed by Rudolf Debelak
 <span class="r-in"><span><span class="va">sc3</span> <span class="op">&lt;-</span> <span class="fu">estfun.AllModelClass</span><span class="op">(</span><span class="va">mod3</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">sc3</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          a1.1          a3.3           d.4          a1.7          a3.9 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1.419507e-03  3.368176e-04 -1.508604e-05  6.068012e-04 -7.148554e-03 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  1.419510e-03  3.368183e-04 -1.508591e-05  6.068022e-04 -7.148564e-03 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          d.10         a1.13         a2.14          d.16         a1.19 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  4.858443e-04  9.747999e-05 -1.191961e-02  1.879968e-04  9.324793e-04 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  4.858451e-04  9.747950e-05 -1.191962e-02  1.879971e-04  9.324806e-04 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         a2.20          d.22         a1.25         a3.27          d.28 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -6.281691e-03 -5.622772e-05 -6.933449e-04 -5.367476e-03  1.437887e-04 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -6.281686e-03 -5.622762e-05 -6.933464e-04 -5.367483e-03  1.437889e-04 </span>
 <span class="r-in"><span><span class="va">vc3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">mod3</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/crossprod.html" class="external-link">crossprod</a></span><span class="op">(</span><span class="va">sc3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/chol2inv.html" class="external-link">chol2inv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/chol.html" class="external-link">chol</a></span><span class="op">(</span><span class="va">vc3</span><span class="op">)</span><span class="op">)</span>, check.attributes <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
