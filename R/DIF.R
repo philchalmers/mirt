@@ -341,7 +341,7 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
                 }
             }
         } else {
-            sv <- NULL
+            sv <- DIF_add_values(model, parnum)
             for(i in seq_len(length(parnum)))
                 constrain[[length(constrain) + 1L]] <- parnum[[i]]
         }
@@ -681,4 +681,27 @@ stop_if_pirt <- function(what, mods, instead = 'wald()'){
     if(any(sapply(mods, is_pirt)))
         stop(what, ' not appropriate for pirt() models. Use ', instead, ' instead', call.=FALSE)
     invisible(NULL)
+}
+
+# starting values when the parameters in each element of parnum become equal across groups:
+# the estimates from the fitted model, using the average of the newly constrained parameters.
+# Returns NULL (default starting values) if these are not suitable: the model did not converge
+# (its refits would start with a head start), the latent density is not Gaussian (no faster),
+# or lower/upper asymptotes are estimated (local maxima)
+DIF_add_values <- function(model, parnum){
+    values <- mod2values(model)
+    if(!extract.mirt(model, 'converged') || model@Options$dentype != 'Gaussian' ||
+       any(values$est & values$parname %in% c('g', 'u'))) return(NULL)
+    values$const <- 'none'
+    for(pn in parnum){
+        pick <- values$parnum %in% pn
+        if(!all(values$est[pick]) || !all(is.finite(values$value[pick]))) return(NULL)
+        values$value[pick] <- mean(values$value[pick])
+    }
+    # graded intercepts must be ordered, which can fail if only some of them are averaged
+    pick <- values$class == 'graded' & grepl('^d[0-9]*$', values$parname)
+    ordered <- tapply(values$value[pick], paste(values$group, values$item)[pick],
+                      function(d) all(diff(d) < 0))
+    if(!all(ordered)) return(NULL)
+    values
 }
