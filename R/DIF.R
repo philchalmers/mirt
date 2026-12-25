@@ -530,13 +530,12 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
             lastkeep <- keep
             if(verbose)
                 printf('\rChecking for DIF in %d more items', if(drop) sum(keep) else sum(!keep))
-            if(ifelse(drop, sum(keep), sum(!keep)) == 0) break
             constrain <- updatedModel@Model$constrain
             for(j in seq_len(length(keep))){
                 parnum <- list()
                 for(i in seq_len(length(which.par)))
                     parnum[[i]] <- values$parnum[values$parname == which.par[i] &
-                                                     values$item == itemnames[j]]
+                                                     values$item == itemnames[items2test[j]]]
                 for(i in length(parnum):1L)
                     if(!length(parnum[[i]])) parnum[[i]] <- NULL
                 if(!length(parnum)) break
@@ -567,6 +566,7 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
                                       refit_args, known_dots(list(...))), envir=environment())
             pick <- !keep
             if(drop) pick <- !pick
+            if(!any(pick)) break
             tmp <- myLapply(X=items2test[pick], FUN=loop_test, progress=verbose, model=updatedModel,
                             which.par=which.par, values=values, Wald=Wald, drop=drop,
                             itemnames=itemnames, invariance=invariance, return_models=FALSE,
@@ -583,6 +583,7 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
             cat('\nComputing final DIF estimates...\n')
         pick <- !lastkeep
         if(return_seq_model) return(updatedModel)
+        if(!any(pick)) return(as.mirt_df(data.frame())) # no items display DIF
         if(!(scheme %in% c('add', 'drop'))){ # will equal 'add/drop' if all items on first loop have DIF
             res <- myLapply(X=items2test[pick], FUN=loop_test, progress=verbose, model=updatedModel,
                             which.par=which.par, values=values, Wald=Wald, drop=FALSE,
