@@ -325,7 +325,7 @@ Estep.crm <- function(pars, tabdata, freq, Theta, prior, itemloc, wmiss, itemtra
 }
 
 crm_cont_ind <- function(pars){
-    which(vapply(pars, function(x) is(x, 'crm'), logical(1L)))
+    which(vapply(pars, function(x) class(x)[1L] == 'crm', logical(1L)))
 }
 
 # store the transformed responses in the continuous item objects and set data-based starting
