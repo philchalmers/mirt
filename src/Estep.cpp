@@ -243,7 +243,6 @@ void _Estepbfactor(vector<double> &expected, vector<double> &r1, vector<double> 
     const int nbquad = Priorbetween.size();
     const int nquad = nbquad * npquad;
     const int npat = r.size();
-    vector<double> r1vec(nquad*nitems*sfact, 0.0);
     NumericMatrix Prior(nquad, sfact);
     for (int fact = 0; fact < sfact; ++fact){
         int ind = 0;
@@ -257,34 +256,33 @@ void _Estepbfactor(vector<double> &expected, vector<double> &r1, vector<double> 
 
     #pragma omp parallel
     {
-        vector<double> L(nquad), Elk(nbquad*sfact), posterior(nquad*sfact);
-        vector<double> likelihoods(nquad*sfact), Plk(nbquad*sfact), Pls(nbquad), PlsPlk(nbquad), tempsum(nbquad);
-        #pragma omp for reduction(vec_double_plus : r1vec, ri, ris)
+        vector<double> Elk(nbquad*sfact), posterior(nquad*sfact);
+        vector<double> likelihoods(nquad*sfact), Plk(nbquad*sfact), Pls(nbquad), PlsPlk(nbquad);
+        #pragma omp for reduction(vec_double_plus : r1, ri, ris)
         for (int pat = 0; pat < npat; ++pat){
         if(r[pat] < ABSMIN) continue;
         std::fill(likelihoods.begin(), likelihoods.end(), 1.0);
+        std::fill(Plk.begin(), Plk.end(), 0.0);
         for (int fact = 0; fact < sfact; ++fact){
             for (int item = 0; item < nitems; ++item){
-                if (data(pat,item) && sitems(item,fact))
+                if (data(pat,item) && sitems(item,fact)){
+                    double *lik = &likelihoods[nquad*fact];
+                    const double *P = &itemtrace(0,item);
+                    #pragma omp simd
                     for (int k = 0; k < nquad; ++k)
-                        likelihoods[k + nquad*fact] = likelihoods[k + nquad*fact] * itemtrace(k,item);
+                        lik[k] *= P[k];
+                }
             }
         }
         for (int fact = 0; fact < sfact; ++fact){
-            int k = 0;
+            double *plk = &Plk[nbquad*fact];
             for (int q = 0; q < npquad; ++q){
-                for (int i = 0; i < nbquad; ++i){
-                    L[k] = likelihoods[k + nquad*fact] * prior(q, fact);
-                    ++k;
-                }
+                const double *lik = &likelihoods[nquad*fact + nbquad*q];
+                const double pr = prior(q, fact);
+                #pragma omp simd
+                for (int i = 0; i < nbquad; ++i)
+                    plk[i] += lik[i] * pr;
             }
-            const double maxL = *std::max_element(L.begin(), L.end());
-            std::fill(tempsum.begin(), tempsum.end(), 0.0);
-            for (int i = 0; i < npquad; ++i)
-                for (int q = 0; q < nbquad; ++q)
-                    tempsum[q] += L[q + i*nbquad]/maxL;
-            for (int i = 0; i < nbquad; ++i)
-                Plk[i + fact*nbquad] = tempsum[i] * maxL;
         }
         std::fill(Pls.begin(), Pls.end(), 1.0);
         for (int i = 0; i < nbquad; ++i){
@@ -300,11 +298,16 @@ void _Estepbfactor(vector<double> &expected, vector<double> &r1, vector<double> 
         if(Etable){
             for (int fact = 0; fact < sfact; ++fact)
                 for (int i = 0; i < nbquad; ++i)
-                    Elk[i + fact*nbquad] = Pls[i] / Plk[i + fact*nbquad];
+                    Elk[i + fact*nbquad] = r[pat] * Pls[i] / Plk[i + fact*nbquad] / expected[pat];
             for (int fact = 0; fact < sfact; ++fact){
-                for (int i = 0; i < nquad; ++i)
-                    posterior[i + nquad*fact] = likelihoods[i + nquad*fact] * r[pat] * Elk[i % nbquad + fact*nbquad] /
-                                                expected[pat];
+                const double *E = &Elk[nbquad*fact];
+                for (int q = 0; q < npquad; ++q){
+                    const double *lik = &likelihoods[nquad*fact + nbquad*q];
+                    double *post = &posterior[nquad*fact + nbquad*q];
+                    #pragma omp simd
+                    for (int i = 0; i < nbquad; ++i)
+                        post[i] = lik[i] * E[i];
+                }
             }
             for (int fact = 0; fact < sfact; ++fact)
             	for (int i = 0; i < npquad; ++i)
@@ -316,8 +319,13 @@ void _Estepbfactor(vector<double> &expected, vector<double> &r1, vector<double> 
             for (int item = 0; item < nitems; ++item)
                 if (data(pat,item))
                     for (int fact = 0; fact < sfact; ++fact)
-                        for(int q = 0; q < nquad; ++q)
-                            r1vec[q + fact*nquad*nitems + nquad*item] += posterior[q + fact*nquad];
+                        if (sitems(item,fact)){
+                            double *r1item = &r1[nquad*item];
+                            const double *post = &posterior[nquad*fact];
+                            #pragma omp simd
+                            for(int q = 0; q < nquad; ++q)
+                                r1item[q] += post[q];
+                        }
         }
         }   //end main
     }
@@ -327,7 +335,7 @@ void _Estepbfactor(vector<double> &expected, vector<double> &r1, vector<double> 
             for (int fact = 0; fact < sfact; ++fact)
                 if(sitems(item, fact))
                     for(int q = 0; q < nquad; ++q)
-                        r1[q + nquad*item] = r1vec[q + nquad*item + nquad*nitems*fact] * Prior(q, fact);
+                        r1[q + nquad*item] *= Prior(q, fact);
     }
 }
 
