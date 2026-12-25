@@ -738,11 +738,13 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                                MC=MC, qmc_logden=qmc_logden_se)
             prior <- tmp$prior; Prior <- tmp$Prior; Priorbetween <- tmp$Priorbetween
             # AQ, continuous items, and customized technical settings need SE.Oakes()
-            onepass <- if(plain_gaussian && !AQ && list$Norder == 2L &&
+            onepass <- if((plain_gaussian || dentype == 'bfactor') && !AQ && list$Norder == 2L &&
                                is.null(list$customPriorFun) && !length(crm_cont_ind(pars[[1L]])))
                 missing_info_onepass(pars=pars, L=L, est=est, gTheta=gTheta, Prior=Prior,
                                      Data=Data, J=J, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
-                                     omp_threads=list$omp_threads, h=list$delta) else NULL
+                                     omp_threads=list$omp_threads, h=list$delta, prior=prior,
+                                     Priorbetween=Priorbetween,
+                                     sitems=if(dentype == 'bfactor') sitems else NULL) else NULL
             if(!is.null(onepass)){
                 missing_info <- onepass
             } else if(list$Norder >= 2){
