@@ -737,7 +737,15 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                                rlist=rlist, full=full, lrPars=lrPars,
                                MC=MC, qmc_logden=qmc_logden_se)
             prior <- tmp$prior; Prior <- tmp$Prior; Priorbetween <- tmp$Priorbetween
-            if(list$Norder >= 2){
+            # AQ, continuous items, and customized technical settings need SE.Oakes()
+            onepass <- if(plain_gaussian && !AQ && list$Norder == 2L &&
+                               is.null(list$customPriorFun) && !length(crm_cont_ind(pars[[1L]])))
+                missing_info_onepass(pars=pars, L=L, est=est, gTheta=gTheta, Prior=Prior,
+                                     Data=Data, J=J, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND,
+                                     omp_threads=list$omp_threads, h=list$delta) else NULL
+            if(!is.null(onepass)){
+                missing_info <- onepass
+            } else if(list$Norder >= 2){
                 missing_info <- mySapply(seq_len(length(shortpars)), SE.Oakes,
                                        pars=pars, L=L, constrain=constrain, delta=list$delta,
                                        est=est, shortpars=shortpars, longpars=longpars,
