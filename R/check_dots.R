@@ -13,7 +13,8 @@ technical_args <- function()
 # names that the estimation functions accept through '...'
 estimation_args <- function(){
     ret <- c(names(formals(ESTIMATION)), names(formals(makeopts)),
-             'theta_lim', 'structure', 'PrepList', 'Return_PrepList', 'ignore_invariance_warn')
+             'theta_lim', 'structure', 'PrepList', 'Return_PrepList', 'Return_EMargs',
+             'ignore_invariance_warn')
     unique(ret[ret != '...'])
 }
 
@@ -33,7 +34,8 @@ check_dots <- function(nms, fun, technical = list()){
     unknown <- unknown_dots(nms)
     if(!length(unknown)) return(invisible(NULL))
     internal <- c('hasCustomGroup', 'BFACTOR', 'mixed.design', 'latent.regression', 'item.Q',
-                  'structure', 'PrepList', 'Return_PrepList', 'ignore_invariance_warn')
+                  'structure', 'PrepList', 'Return_PrepList', 'Return_EMargs',
+                  'ignore_invariance_warn')
     candidates <- setdiff(c(names(formals(get(fun, envir=environment(ESTIMATION)))),
                             estimation_args()), c(internal, '...'))
     hints <- vapply(unknown, function(nm){

@@ -1282,19 +1282,20 @@ UpdatePrepList <- function(PrepList, pars, random, lr.random, clist, nclist,
                       ncol = PrepList[[1L]]$nfact, byrow=TRUE)
         PrepList[[1L]]$exploratory <- all(sort(colSums(!mat)) == seq(0L, PrepList[[1L]]$nfact - 1L))
     }
+    pars <- as.list(pars) # avoids slow data.frame indexing below
     ind <- 1L
     for(g in seq_len(length(PrepList))){
         for(i in seq_len(length(PrepList[[g]]$pars))){
             for(j in seq_len(length(PrepList[[g]]$pars[[i]]@par))){
-                PrepList[[g]]$pars[[i]]@par[j] <- pars[ind,'value']
-                PrepList[[g]]$pars[[i]]@est[j] <- as.logical(pars[ind,'est'])
-                PrepList[[g]]$pars[[i]]@lbound[j] <- pars[ind,'lbound']
-                PrepList[[g]]$pars[[i]]@ubound[j] <- pars[ind,'ubound']
-                tmp <- as.character(pars[ind,'prior.type'])
+                PrepList[[g]]$pars[[i]]@par[j] <- pars$value[ind]
+                PrepList[[g]]$pars[[i]]@est[j] <- as.logical(pars$est[ind])
+                PrepList[[g]]$pars[[i]]@lbound[j] <- pars$lbound[ind]
+                PrepList[[g]]$pars[[i]]@ubound[j] <- pars$ubound[ind]
+                tmp <- as.character(pars$prior.type[ind])
                 PrepList[[g]]$pars[[i]]@prior.type[j] <-
                     switch(tmp, norm=1L, lnorm=2L, beta=3L, expbeta=4L, 0L)
-                PrepList[[g]]$pars[[i]]@prior_1[j] <- pars[ind,'prior_1']
-                PrepList[[g]]$pars[[i]]@prior_2[j] <- pars[ind,'prior_2']
+                PrepList[[g]]$pars[[i]]@prior_1[j] <- pars$prior_1[ind]
+                PrepList[[g]]$pars[[i]]@prior_2[j] <- pars$prior_2[ind]
                 ind <- ind + 1L
             }
             if(is(PrepList[[g]]$pars[[i]], 'graded')){
@@ -1310,10 +1311,10 @@ UpdatePrepList <- function(PrepList, pars, random, lr.random, clist, nclist,
     if(length(random)){
         for(i in seq_len(length(random))){
             for(j in seq_len(length(random[[i]]@par))){
-                random[[i]]@par[j] <- pars[ind,'value']
-                random[[i]]@est[j] <- as.logical(pars[ind,'est'])
-                random[[i]]@lbound[j] <- pars[ind,'lbound']
-                random[[i]]@ubound[j] <- pars[ind,'ubound']
+                random[[i]]@par[j] <- pars$value[ind]
+                random[[i]]@est[j] <- as.logical(pars$est[ind])
+                random[[i]]@lbound[j] <- pars$lbound[ind]
+                random[[i]]@ubound[j] <- pars$ubound[ind]
                 ind <- ind + 1L
             }
         }
@@ -1321,20 +1322,20 @@ UpdatePrepList <- function(PrepList, pars, random, lr.random, clist, nclist,
     }
     if(length(lrPars)){
         for(j in seq_len(length(lrPars@par))){
-            lrPars@par[j] <- pars[ind,'value']
-            lrPars@est[j] <- as.logical(pars[ind,'est'])
-            lrPars@lbound[j] <- pars[ind,'lbound']
-            lrPars@ubound[j] <- pars[ind,'ubound']
+            lrPars@par[j] <- pars$value[ind]
+            lrPars@est[j] <- as.logical(pars$est[ind])
+            lrPars@lbound[j] <- pars$lbound[ind]
+            lrPars@ubound[j] <- pars$ubound[ind]
             ind <- ind + 1L
         }
     }
     if(length(lr.random)){
         for(i in seq_len(length(lr.random))){
             for(j in seq_len(length(lr.random[[i]]@par))){
-                lr.random[[i]]@par[j] <- pars[ind,'value']
-                lr.random[[i]]@est[j] <- as.logical(pars[ind,'est'])
-                lr.random[[i]]@lbound[j] <- pars[ind,'lbound']
-                lr.random[[i]]@ubound[j] <- pars[ind,'ubound']
+                lr.random[[i]]@par[j] <- pars$value[ind]
+                lr.random[[i]]@est[j] <- as.logical(pars$est[ind])
+                lr.random[[i]]@lbound[j] <- pars$lbound[ind]
+                lr.random[[i]]@ubound[j] <- pars$ubound[ind]
                 ind <- ind + 1L
             }
         }

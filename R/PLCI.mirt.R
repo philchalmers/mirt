@@ -89,28 +89,11 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
 
     #silently accepts print_debug = TRUE for printing the minimization criteria
 
-    compute.LL <- function(dat, model, sv, large, parprior, PrepList, itemtype, constrain,
-                           technical, ...){
-        if(missing(technical))
-            technical <- list(message=FALSE, warn=FALSE, parallel=FALSE, PLCI=TRUE)
-        else {
-            technical$message <- technical$warn <- technical$parallel <- FALSE
-            technical$PLCI <- TRUE
-        }
-        technical$omp <- FALSE
-        tmpmod <- mirt::mirt(dat, model, itemtype=itemtype, pars = sv, verbose = FALSE,
-                             parprior=parprior, PrepList=PrepList, large=large, calcNull=FALSE,
-                             technical=technical, constrain=constrain, ...)
-        # coef(tmpmod, simplify=TRUE)
-        ret <- list(LL=tmpmod@Fit$logLik + tmpmod@Fit$logPrior, vals=mod2values(tmpmod))
-        ret
-    }
-
-    f.min <- function(value, dat, model, which, sv, get.LL, large, parprior, asigns,
-                      PrepList, itemtype, constrain, print_debug = FALSE, ...){
+    f.min <- function(value, which, sv, get.LL, asigns, EMargs, constrain, path,
+                      print_debug = FALSE){
+        sv$value <- path_values(path, value=value, sv=sv)
         sv$est[which] <- FALSE
         sv$value[which] <- value
-        drop_contraint <- logical(length(constrain))
         if(length(constrain)){
             for(i in length(constrain):1L){
                 if(which %in% constrain[[i]]){
@@ -137,28 +120,35 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
                 }
             }
         }
-        got.LL <- try(compute.LL(dat=dat, model=model, itemtype=itemtype,
-                                 sv=sv, large=large, parprior=parprior,
-                                 PrepList=PrepList, constrain=constrain, ...), silent=TRUE)
-        sv2 <- got.LL$vals
-        got.LL <- got.LL$LL
-        as <- sv2$value[sv2$parname %in% paste0('a', 1L:30L)]
+        fit <- EM_refit(EMargs, sv=sv, constrain=constrain)
+        as <- fit$value[sv$parname %in% paste0('a', 1L:30L)]
         if(sum(asigns * sign(as)) < 0L) return(-1e10)
-        ret <- (got.LL - get.LL)
+        path$x <- c(path$x, value)
+        path$values <- cbind(path$values, fit$value)
+        ret <- fit$LL - get.LL
         if(print_debug) cat('parnum = ', which, '; value = ', round(value, 3),
                             '; min = ', round(ret, 3), '\n')
-        attr(ret, 'value') <- value
         ret
     }
 
-    f.min2 <- function(value, upperBound, ...){
-        if(upperBound) value <- -value
-        f.min(value=value, ...)^2 + value
+    # starting values for the other parameters: linear prediction from the two closest models
+    # already fitted along the profile, or the values from mod if none of these are nearby
+    path_values <- function(path, value, sv){
+        pick <- order(abs(path$x - value))
+        pick <- pick[abs(path$x[pick] - value) <= 1]
+        if(!length(pick)) return(sv$value)
+        ret <- path$values[ , pick[1L]]
+        if(length(pick) > 1L && path$x[pick[1L]] != path$x[pick[2L]]){
+            slope <- (ret - path$values[ , pick[2L]]) / (path$x[pick[1L]] - path$x[pick[2L]])
+            pred <- ret + slope * (value - path$x[pick[1L]])
+            ok <- sv$est & is.finite(pred) & pred > sv$lbound & pred < sv$ubound
+            ret[ok] <- pred[ok]
+        }
+        ret
     }
 
-    LLpar <- function(X, parnums, dat, model, large, constrain, direction,
-                      sv, get.LL, parprior, asigns, PrepList, inf2val, itemtype,
-                      maxLL, estlower, estupper, search_bound, step, NealeMiller, ...){
+    LLpar <- function(X, parnums, constrain, direction, sv, get.LL, asigns, EMargs, inf2val,
+                      maxLL, search_bound, step, NealeMiller, ...){
         parnum <- parnums[X]
         TOL <- .001
         lower <- ifelse(sv$lbound[parnum] == -Inf, -inf2val, sv$lbound[parnum])
@@ -168,89 +158,59 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
             step <- step/10
         if(closeEnough(lower, -1e-2, 1e-2) && upper > 10L) step <- step/3
         conv <- TRUE
-        if(direction[X] == 'lower'){
-            possible_bound <- TRUE
-            if(search_bound){
-                grid <- mid - cumsum(rep(step, floor(abs(upper/step))))
-                for(g in grid){
-                    Xval <- f.min(g, dat=dat, model=model, constrain=constrain,
-                                   large=large, which=parnum, sv=sv, get.LL=get.LL,
-                                   parprior=parprior, asigns=asigns,
-                                   PrepList=PrepList, itemtype=itemtype, ...)
-                    if(abs(Xval) > abs(get.LL - maxLL)){
-                        lower <- g
-                        break
-                    }
-                    if(Xval == -1e10){
-                        possible_bound <- FALSE
-                        break
-                    }
-                }
-                if(g == grid[length(grid)] && abs(Xval) < abs(get.LL - maxLL))
-                    possible_bound <- FALSE
+        path <- new.env()
+        reset <- function(){
+            path$x <- mid
+            path$values <- matrix(sv$value)
+        }
+        reset()
+        fn <- function(value){
+            fit <- function() f.min(value, which=parnum, sv=sv, get.LL=get.LL, asigns=asigns,
+                                    EMargs=EMargs, constrain=constrain, path=path, ...)
+            ret <- try(fit(), silent=TRUE)
+            if(is(ret, 'try-error')){ # use the starting values from mod
+                reset()
+                ret <- try(fit(), silent=TRUE)
             }
-            if(possible_bound){
-                if(NealeMiller){
-                    opt <- try(optimize(f.min2, c(lower, mid), upperBound=FALSE, dat=dat, model=model,
-                                           large=large, which=parnum, sv=sv, get.LL=get.LL,
-                                           parprior=parprior, asigns=asigns,
-                                           PrepList=PrepList, itemtype=itemtype, constrain=constrain,
-                                           ..., f.upper=maxLL-get.LL, tol = TOL),
-                                     silent = TRUE)
-                    if(!is(opt, 'try-error'))
-                        opt <- list(root=opt$minimum, f.root=TOL/10)
-                } else {
-                    opt <- try(uniroot(f.min, c(lower, mid), dat=dat, model=model,
-                                             large=large, which=parnum, sv=sv, get.LL=get.LL,
-                                             parprior=parprior, asigns=asigns,
-                                             PrepList=PrepList, itemtype=itemtype, constrain=constrain,
-                                             ..., f.upper=maxLL-get.LL, tol = TOL/10),
-                                     silent = TRUE)
+            # values that are not permitted (e.g., correlations above 1) are outside of the interval
+            if(is(ret, 'try-error')) -1e10 else ret
+        }
+        # search from the estimate to the limit, where fn() changes from positive to negative
+        sgn <- if(direction[X] == 'lower') -1 else 1
+        bound <- if(direction[X] == 'lower') lower else upper
+        inside <- mid
+        f.inside <- maxLL - get.LL
+        f.bound <- NULL
+        possible_bound <- TRUE
+        if(search_bound){
+            for(g in mid + sgn * cumsum(rep(step, floor(abs(upper/step))))){
+                Xval <- fn(g)
+                if(Xval < 0){
+                    bound <- g
+                    f.bound <- Xval
+                    break
                 }
-            } else opt <- try(uniroot(), TRUE)
-            if(is(opt, 'try-error')) opt <- list(root = lower, f.root=1e10)
-        } else if(direction[X] == 'upper'){
-            possible_bound <- TRUE
-            if(search_bound){
-                grid <- mid + cumsum(rep(step, floor(abs(upper/step))))
-                for(g in grid){
-                    Xval <- f.min(g, dat=dat, model=model, constrain=constrain,
-                                   large=large, which=parnum, sv=sv, get.LL=get.LL,
-                                   parprior=parprior, asigns=asigns,
-                                   PrepList=PrepList, itemtype=itemtype, ...)
-                    if(abs(Xval) > abs(get.LL - maxLL)){
-                        upper <- g
-                        break
-                    }
-                    if(Xval == -1e10){
-                        possible_bound <- FALSE
-                        break
-                    }
-                }
-                if(g == grid[length(grid)] && abs(Xval) < abs(get.LL - maxLL))
-                    possible_bound <- FALSE
+                inside <- g
+                f.inside <- Xval
             }
-            if(possible_bound){
-                if(NealeMiller){
-                    opt <- try(optimize(f.min2, c(mid, upper), upperBound=TRUE, dat=dat, model=model,
-                                              large=large, which=parnum, sv=sv, get.LL=get.LL,
-                                              parprior=parprior, asigns=asigns,
-                                              PrepList=PrepList, itemtype=itemtype, constrain=constrain,
-                                              ..., f.upper=maxLL-get.LL, tol = TOL),
-                                     silent = TRUE)
-                    if(!is(opt, 'try-error'))
-                        opt <- list(root=opt$minimum, f.root=TOL/10)
-                } else {
-                    opt <- try(uniroot(f.min, c(mid, upper), dat=dat, model=model,
-                                             large=large, which=parnum, sv=sv, get.LL=get.LL,
-                                             parprior=parprior, asigns=asigns,
-                                             PrepList=PrepList, itemtype=itemtype, constrain=constrain,
-                                             ..., f.lower=maxLL-get.LL, tol = TOL/10),
-                                     silent = TRUE)
-                }
-            } else opt <- try(uniroot(), TRUE)
-            if(is(opt, 'try-error')) opt <- list(root = upper, f.root=1e10)
-        } else opt <- list(root = upper, f.root=1e10)
+            possible_bound <- !is.null(f.bound)
+        }
+        opt <- if(!possible_bound){
+            NULL
+        } else if(NealeMiller){
+            tmp <- try(optimize(function(value) fn(value)^2 - sgn * value,
+                                sort(c(mid, bound)), tol = TOL), silent = TRUE)
+            if(!is(tmp, 'try-error')) list(root=tmp$minimum, f.root=TOL/10)
+        } else {
+            tmp <- try({
+                if(is.null(f.bound)) f.bound <- fn(bound)
+                ord <- order(c(inside, bound))
+                f <- c(f.inside, f.bound)[ord]
+                uniroot(fn, c(inside, bound)[ord], f.lower=f[1L], f.upper=f[2L], tol = TOL/10)
+            }, silent = TRUE)
+            if(!is(tmp, 'try-error')) tmp
+        }
+        if(is.null(opt)) opt <- list(root = bound, f.root=1e10)
         if(abs(opt$f.root) > TOL) conv <- FALSE
         c(CI=opt$root, conv=conv)
     }
@@ -266,17 +226,20 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
     parprior <- mod@Model$parprior
     if(length(parprior))
         stop('Confidence intervals cannot be computed for models that include priors', call.=FALSE)
-    if(length(parprior) == 0L) parprior <- NULL
     sv <- mod2values(mod)
     itemtype <- extract.mirt(mod, 'itemtype')
     # reuse the original estimation settings (dentype, quadpts, weights, ...), letting
     # arguments supplied in ... take precedence
     settings <- refit_dots(refit_settings(mod), list(...), drop='itemtype')
     settings$technical <- refit_technical(mod, as.list(settings$technical))
-    est_args <- c(list(data=dat, model=model, itemtype=itemtype),
-                  settings[names(settings) != 'print_debug'])
-    PrepList <- do.call(mirt::mirt, c(est_args, list(Return_PrepList=TRUE)))
-    large <- do.call(mirt::mirt, c(est_args, list(large='return')))
+    settings$technical[c('message', 'warn', 'parallel', 'omp')] <- FALSE
+    settings$technical$PLCI <- TRUE
+    settings$verbose <- settings$calcNull <- FALSE
+    constraints <- extract.mirt(mod, 'constrain')
+    # the data and model are only organized once, and then reused by EM_refit()
+    EMargs <- do.call(mirt::mirt, c(list(data=dat, model=model, itemtype=itemtype, pars=sv,
+                                         constrain=constraints, Return_EMargs=TRUE),
+                                    settings[names(settings) != 'print_debug']))
     as <- sv$value[sv$parname %in% paste0('a', 1L:30L)]
     asigns <- sign(as)
     if(!is.null(parnum)){
@@ -287,7 +250,6 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
     }
     LL <- mod@Fit$logLik
     get.LL <- LL - qchisq(1-alpha, 1)/2
-    constraints <- extract.mirt(mod, 'constrain')
     if(length(constraints)){
         for(i in seq_len(length(constraints))){
             match <- which(parnums %in% constraints[[i]])
@@ -304,13 +266,11 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
     if(lower && upper)
         parnums <- rep(parnums, each = 2)
     X <- 1L:length(parnums)
-    result <- do.call(mySapply, c(list(X=X, FUN=LLpar, progress=verbose,
-                       parnums=parnums, asigns=asigns,
-                       dat=dat, constrain=constraints, itemtype=itemtype,
-                       model=model, large=large, sv=sv, get.LL=get.LL, parprior=parprior,
-                       PrepList=PrepList, inf2val=inf2val, maxLL=LL,
-                       direction=direction, search_bound=search_bound,
-                       step=step, NealeMiller=NealeMiller), settings))
+    result <- mySapply(X=X, FUN=LLpar, progress=verbose, parnums=parnums, asigns=asigns,
+                       constrain=constraints, sv=sv, get.LL=get.LL, EMargs=EMargs,
+                       inf2val=inf2val, maxLL=LL, direction=direction,
+                       search_bound=search_bound, step=step, NealeMiller=NealeMiller,
+                       print_debug=isTRUE(settings$print_debug))
     lowerCIs <- lowerconv <- upperCIs <- upperconv <- NA
     if(lower){
         lowerCIs <- result[direction == 'lower', 'CI']
@@ -329,4 +289,33 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
     if(!lower) ret <- ret[,!grepl('lower', colnames(ret)), drop=FALSE]
     if(!upper) ret <- ret[,!grepl('upper', colnames(ret)), drop=FALSE]
     ret
+}
+
+# Refit a single-group model with the EM algorithm after changing the starting values or
+# estimated parameters (sv, in the form of mod2values()) and equality constraints. EMargs is from
+# mirt(..., Return_EMargs = TRUE), which avoids organizing the data and model on repeated calls.
+# Returns the log-likelihood (plus log-prior) and the parameter estimates in the order of sv
+EM_refit <- function(EMargs, sv, constrain){
+    logits <- sv$parname %in% c('g', 'u')
+    value <- sv$value
+    value[logits] <- logit(value[logits])
+    pars <- EMargs$pars[[1L]]
+    for(i in seq_along(pars)){
+        pick <- match(pars[[i]]@parnum, sv$parnum)
+        pars[[i]]@par[] <- value[pick]
+        pars[[i]]@est[] <- sv$est[pick]
+        if(is(pars[[i]], 'graded') && any(diff(ExtractZetas(pars[[i]])) >= 0))
+            stop('Graded model intercepts are not in descending order', call.=FALSE)
+    }
+    EMargs$pars[[1L]] <- pars
+    EMargs$constrain <- EMargs$list$constrain <- constrain
+    EMargs$Ls <- makeLmats(EMargs$pars, constrain, nconstrain=EMargs$nconstrain)
+    fit <- do.call(EM.group, EMargs)
+    freq <- if(EMargs$list$full) EMargs$Data$sw[[1L]] else EMargs$Data$Freq[[1L]]
+    pick <- freq != 0
+    LL <- sum(freq[pick] * logExpected(fit$rlist[[1L]])[pick]) + fit$logPrior
+    value <- unlist(lapply(fit$pars[[1L]], function(x) x@par))
+    value <- value[match(sv$parnum, unlist(lapply(fit$pars[[1L]], function(x) x@parnum)))]
+    value[logits] <- antilogit(value[logits])
+    list(LL=LL, value=unname(value))
 }

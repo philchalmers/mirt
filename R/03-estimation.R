@@ -853,26 +853,29 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
             }
             pars <- loadSplinePars(pars, Theta)
         } #end Theta def
-        ESTIMATE <- EM.group(pars=pars, constrain=constrain, Ls=Ls, PrepList=PrepList, Data=Data,
-                             list = list(NCYCLES=opts$NCYCLES, TOL=opts$TOL, MSTEPTOL=opts$MSTEPTOL,
-                                         nfactNames=PrepList[[1L]]$nfactNames, theta=theta,
-                                         itemloc=PrepList[[1L]]$itemloc, dentype=opts$dentype,
-                                         sitems=sitems, specific=specific, NULL.MODEL=opts$NULL.MODEL,
-                                         nfact=nfact, constrain=constrain, verbose=opts$verbose,
-                                         SE = opts$SE, SE.type=opts$SE.type, delta=opts$delta, quadpts=opts$quadpts,
-                                         accelerate=opts$accelerate, CUSTOM.IND=CUSTOM.IND, SLOW.IND=SLOW.IND,
-                                         customPriorFun=opts$customPriorFun, Moptim=opts$Moptim, warn=opts$warn,
-                                         message=opts$message, method=opts$method, full=opts$full,
-                                         lrPars=lrPars, SE=opts$SE && opts$SE.type == 'numerical', Etable=opts$Etable,
-                                         NULL.MODEL=opts$NULL.MODEL, PLCI=opts$PLCI, Norder=opts$Norder,
-                                         keep_vcov_PD=opts$keep_vcov_PD, symmetric=opts$technical$symmetric,
-                                         MCEM_draws=opts$MCEM_draws, omp_threads=opts$omp_threads,
-                                         QMC.type=opts$QMC.type, AQ_tol=opts$AQ_tol,
-                                         AQ_maxit=opts$AQ_maxit, AQ_type=opts$AQ_type,
-                                         AQ_prune=opts$AQ_prune, AQ_freeze=opts$AQ_freeze,
-                                         AQ_refresh=opts$AQ_refresh, hyper=hyper),
-                             Theta=Theta, DERIV=DERIV, solnp_args=opts$solnp_args, control=control,
-                             nconstrain=opts$technical$nconstrain, fixedEtable=opts$technical$fixedEtable)
+        EMargs <- list(pars=pars, constrain=constrain, Ls=Ls, PrepList=PrepList, Data=Data,
+                       list = list(NCYCLES=opts$NCYCLES, TOL=opts$TOL, MSTEPTOL=opts$MSTEPTOL,
+                                   nfactNames=PrepList[[1L]]$nfactNames, theta=theta,
+                                   itemloc=PrepList[[1L]]$itemloc, dentype=opts$dentype,
+                                   sitems=sitems, specific=specific, NULL.MODEL=opts$NULL.MODEL,
+                                   nfact=nfact, constrain=constrain, verbose=opts$verbose,
+                                   SE = opts$SE, SE.type=opts$SE.type, delta=opts$delta, quadpts=opts$quadpts,
+                                   accelerate=opts$accelerate, CUSTOM.IND=CUSTOM.IND, SLOW.IND=SLOW.IND,
+                                   customPriorFun=opts$customPriorFun, Moptim=opts$Moptim, warn=opts$warn,
+                                   message=opts$message, method=opts$method, full=opts$full,
+                                   lrPars=lrPars, SE=opts$SE && opts$SE.type == 'numerical', Etable=opts$Etable,
+                                   NULL.MODEL=opts$NULL.MODEL, PLCI=opts$PLCI, Norder=opts$Norder,
+                                   keep_vcov_PD=opts$keep_vcov_PD, symmetric=opts$technical$symmetric,
+                                   MCEM_draws=opts$MCEM_draws, omp_threads=opts$omp_threads,
+                                   QMC.type=opts$QMC.type, AQ_tol=opts$AQ_tol,
+                                   AQ_maxit=opts$AQ_maxit, AQ_type=opts$AQ_type,
+                                   AQ_prune=opts$AQ_prune, AQ_freeze=opts$AQ_freeze,
+                                   AQ_refresh=opts$AQ_refresh, hyper=hyper),
+                       Theta=Theta, DERIV=DERIV, solnp_args=opts$solnp_args, control=control,
+                       nconstrain=opts$technical$nconstrain, fixedEtable=opts$technical$fixedEtable)
+        if(isTRUE(dots$Return_EMargs)) return(EMargs)
+        ESTIMATE <- do.call(EM.group, EMargs)
+        rm(EMargs)
         if(opts$method == 'MCEM')
             opts$quadpts <- opts$MCEM_draws(ESTIMATE$cycles)
         opts$Moptim <- ESTIMATE$Moptim
