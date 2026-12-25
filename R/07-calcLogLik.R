@@ -45,20 +45,29 @@ setMethod(
         N <- nrow(fulldata)
 	    J <- length(pars)-1L
 	    nfact <- length(ExtractLambdas(pars[[1L]])) - length(object@Model$prodlist) - pars[[1L]]@nfixedeffects
-        LL <- matrix(0, N, draws)
         grp <- ExtractGroupPars(pars[[length(pars)]])
-        if(length(object@ParObjects$random) == 0L){
-            ot <- matrix(0, 1L, J)
-        } else ot <- OffTerm(object@ParObjects$random, J=J, N=N)
-        LL <- t(myApply(X=LL, MARGIN=2L, FUN=LLdraws, nfact=nfact, lrPars=lrPars, pars=pars, itemloc=itemloc,
-                        N=N, grp=grp, prodlist=prodlist, fulldata=fulldata, object=object, J=J,
-                        random=object@ParObjects$random, ot=ot, CUSTOM.IND=object@Internals$CUSTOM.IND,
-                        lr.random=object@ParObjects$lr.random))
-        LL <- exp(LL)
-        LL[is.nan(LL)] <- 0
-        rwmeans <- rowMeans(LL)
-        logLik <- sum(log(rwmeans))
-        SElogLik <- sqrt(var(log(rowMeans(LL))) / draws)
+        LL <- quad_logLik(pars=pars, fulldata=fulldata, grp=grp, prodlist=prodlist,
+                          itemloc=itemloc, CUSTOM.IND=object@Internals$CUSTOM.IND, lrPars=lrPars,
+                          random=c(object@ParObjects$random, object@ParObjects$lr.random))
+        if(!is.null(LL)){
+            rwmeans <- exp(LL)
+            logLik <- sum(LL)
+            SElogLik <- 0
+        } else {
+            LL <- matrix(0, N, draws)
+            if(length(object@ParObjects$random) == 0L){
+                ot <- matrix(0, 1L, J)
+            } else ot <- OffTerm(object@ParObjects$random, J=J, N=N)
+            LL <- t(myApply(X=LL, MARGIN=2L, FUN=LLdraws, nfact=nfact, lrPars=lrPars, pars=pars, itemloc=itemloc,
+                            N=N, grp=grp, prodlist=prodlist, fulldata=fulldata, object=object, J=J,
+                            random=object@ParObjects$random, ot=ot, CUSTOM.IND=object@Internals$CUSTOM.IND,
+                            lr.random=object@ParObjects$lr.random))
+            LL <- exp(LL)
+            LL[is.nan(LL)] <- 0
+            rwmeans <- rowMeans(LL)
+            logLik <- sum(log(rwmeans))
+            SElogLik <- sqrt(var(log(rowMeans(LL))) / draws)
+        }
         logLikpre <- 0
         if(G2 == 'return'){
             logLikpre <- logLik
@@ -122,3 +131,38 @@ setMethod(
 
     }
 )
+
+# log-likelihood of each person by numerical integration, for models with at most three latent
+# dimensions (one with latent regression effects). Returns NULL when Monte Carlo integration is
+# required instead
+quad_logLik <- function(pars, fulldata, grp, prodlist, itemloc, CUSTOM.IND, lrPars, random){
+    nfact <- length(grp$gmeans)
+    if(nfact > (if(length(lrPars)) 1L else 3L) || length(random) ||
+       any(vapply(pars[-length(pars)], function(x) x@nfixedeffects > 0, logical(1L)) |
+           seq_along(pars[-length(pars)]) %in% crm_cont_ind(pars))) return(NULL)
+    N <- nrow(fulldata)
+    if(length(lrPars)){
+        # person-specific prior means on a grid covering all of them
+        mus <- lrPars@mus[, 1L]
+        s <- sqrt(grp$gcov[1L, 1L])
+        if(s < 1e-4) return(NULL)
+        Theta <- matrix(seq(min(mus) - 6 * s, max(mus) + 6 * s,
+                            length.out=201L + ceiling(17 * diff(range(mus)) / s)))
+        prior <- outer(mus, Theta[, 1L], function(m, t) dnorm(t, m, s))
+        prior <- prior / rowSums(prior)
+    } else {
+        # nodes for independent N(0,1) variables, rotated and scaled to the latent distribution
+        Theta <- thetaComb(seq(-6, 6, length.out=c(201L, 61L, 31L)[nfact]), nfact)
+        prior <- exp(rowSums(dnorm(Theta, log=TRUE)))
+        prior <- prior / sum(prior)
+        ev <- eigen(grp$gcov, symmetric=TRUE)
+        root <- ev$vectors %*% (sqrt(pmax(ev$values, 0)) * t(ev$vectors))
+        Theta <- sweep(Theta %*% root, 2L, grp$gmeans, '+')
+    }
+    if(length(prodlist))
+        Theta <- prodterms(Theta, prodlist)
+    rlist <- Estep.mirt(pars=pars, tabdata=fulldata, freq=rep(1, N), Theta=Theta, prior=prior,
+                        itemloc=itemloc, CUSTOM.IND=CUSTOM.IND, wmiss=rep(1, N),
+                        full=length(lrPars) > 0L, omp_threads=1L, Etable=FALSE)
+    logExpected(rlist)
+}

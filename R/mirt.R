@@ -624,7 +624,9 @@
 #'   \code{mod <- mirt(Science, 1, large = internaldat)}}
 #' }
 #' @param draws the number of Monte Carlo draws to estimate the log-likelihood for the MH-RM
-#'   algorithm. Default is 5000
+#'   algorithm. Default is 5000. Only used for models with random effects or more than three
+#'   latent traits (or more than one with latent regression effects), as the log-likelihood is
+#'   otherwise computed with numerical integration
 #' @param verbose logical; print the progress of the estimation, including the log-likelihood
 #'   after each iteration? Default is TRUE in interactive sessions
 #' @param spline_args a named list of lists containing the settings for items that use the

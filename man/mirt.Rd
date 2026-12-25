@@ -366,7 +366,9 @@ statistics (e.g., TLI)?
 Only applicable if the data contains no NA's and the data is not overly sparse}
 
 \item{draws}{the number of Monte Carlo draws to estimate the log-likelihood for the MH-RM
-algorithm. Default is 5000}
+algorithm. Default is 5000. Only used for models with random effects or more than three
+latent traits (or more than one with latent regression effects), as the log-likelihood is
+otherwise computed with numerical integration}
 
 \item{survey.weights}{an optional numeric vector containing a weight for each person in the
 data (EM estimation only). If not specified, everyone is weighted equally. By default these are
