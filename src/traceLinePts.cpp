@@ -6,6 +6,19 @@
 const int ITEMTRACE_OMP_MIN_WORK = 10000;
 #endif
 
+// Work space for the trace line functions below. These are called within an OpenMP loop
+// (see computeItemTrace()), where allocating R objects such as a NumericMatrix is not safe
+class WorkMatrix {
+    vector<double> x;
+    const int nr, nc;
+public:
+    WorkMatrix(const int &nrow, const int &ncol) :
+        x((size_t) nrow * ncol, 0.0), nr(nrow), nc(ncol) {}
+    double &operator()(const int &i, const int &j) { return x[i + (size_t) j * nr]; }
+    int nrow() const { return nr; }
+    int ncol() const { return nc; }
+};
+
 void itemTrace(vector<double> &P, vector<double> &Pstar, const vector<double> &a, const double *d,
         const NumericMatrix &Theta, const double *g, const double *u, const NumericVector &ot)
 {
@@ -77,7 +90,7 @@ void P_graded(vector<double> &P, const vector<double> &par,
             P[i] = 0.0;
     } else {
         const double nullzero = 0.0, nullone = 1.0;
-        NumericMatrix Pk(N, nint + 2);
+        WorkMatrix Pk(N, nint + 2);
 
         for(int i = 0; i < N; ++i)
             Pk(i,0) = 1.0;
@@ -120,7 +133,7 @@ void P_gpcmIRT(vector<double> &P, const vector<double> &par,
     for(int i = 1; i < (parsize-1); ++i)
         b[i-1] = par[i];
     const double c = par[parsize-1];
-    NumericMatrix Pk(N, ncat);
+    WorkMatrix Pk(N, ncat);
     for (int i = 0; i < N; ++i){
         vector<double> z(ncat, 1.0);
         for (int j = 1; j < ncat; ++j)
@@ -166,7 +179,7 @@ void P_nominal(vector<double> &P, const vector<double> &par,
         }
     }
     const int USEOT = ot.size() > 1;
-    NumericMatrix Num(N, ncat);
+    WorkMatrix Num(N, ncat);
     vector<double> z(ncat);
     vector<double> Den(N, 0.0);
     vector<double> innerprod(N, 0.0);
@@ -223,7 +236,7 @@ void P_nominal2(vector<double> &P, const vector<double> &par,
     const int &israting)
 {
     vector<double> a(nfact), d(ncat);
-    NumericMatrix ak(ncat, nfact);
+    WorkMatrix ak(ncat, nfact);
     for(int i = 0; i < nfact; ++i)
         a[i] = par[i];
     int ind = nfact;
@@ -236,7 +249,7 @@ void P_nominal2(vector<double> &P, const vector<double> &par,
     for(int i = 0; i < ncat; ++i)
         d[i] = par[i + nfact + ncat*nfact];
     const int USEOT = ot.size() > 1;
-    NumericMatrix Num(N, ncat);
+    WorkMatrix Num(N, ncat);
     vector<double> z(ncat);
     vector<double> Den(N, 0.0);
 
@@ -291,9 +304,8 @@ void P_nominal2(vector<double> &P, const vector<double> &par,
 
 void P_nested(vector<double> &P, const vector<double> &par,
     const NumericMatrix &Theta, const int &N, const int &nfact, const int &ncat,
-    const int &correct)
+    const int &correct, const NumericVector &no_ot)
 {
-    NumericVector dummy(1);
 	const int par_size = par.size();
     vector<double> dpar(nfact+3), npar(par_size - (nfact + 3) + nfact, 1.0);
     for(int i = 0; i < nfact+3; ++i)
@@ -301,22 +313,20 @@ void P_nested(vector<double> &P, const vector<double> &par,
     for(int i = nfact+3; i < par_size; ++i)
         npar[i - (nfact+3) + nfact] = par[i];
     vector<double> Pd(N*2), Pn(N*(ncat-1));
-    P_dich(Pd, dpar, Theta, dummy, N, nfact);
-    P_nominal(Pn, npar, Theta, dummy, N, nfact, ncat-1, 0, 0);
-    NumericMatrix PD = vec2mat(Pd, N, 2);
-    NumericMatrix PN = vec2mat(Pn, N, ncat-1);
+    P_dich(Pd, dpar, Theta, no_ot, N, nfact);
+    P_nominal(Pn, npar, Theta, no_ot, N, nfact, ncat-1, 0, 0);
 
     int k = 0, which = 0;
     for(int i = 0; i < ncat; ++i){
         if((i+1) == correct){
             for(int j = 0; j < N; ++j){
-                P[which] = PD(j,1);
+                P[which] = Pd[j + N];
                 ++which;
             }
             --k;
         } else {
             for(int j = 0; j < N; ++j){
-                P[which] = PD(j,0) * PN(j,k);
+                P[which] = Pd[j] * Pn[j + k*N];
                 if(P[which] < 1e-50) P[which] = 1e-50;
                 else if((1.0 - P[which]) < 1e-50) P[which] = 1.0 - 1e-50;
                 ++which;
@@ -364,7 +374,7 @@ void P_lca(vector<double> &P, const vector<double> &par, const NumericMatrix &Th
     const NumericMatrix &item_Q, const int &N, const int &ncat, const int &nfact,
     const int &returnNum)
 {
-    NumericMatrix Num(N, ncat);
+    WorkMatrix Num(N, ncat);
     vector<double> Den(N, 0.0);
 
     for(int i = 0; i < N; ++i){
@@ -491,7 +501,7 @@ void P_monopoly(vector<double> &P, const vector<double> &par,
     }
     vector<double> a(2*k + 1);
     vector<double> b(2*k + 1);
-    NumericMatrix Num(N, ncat);
+    WorkMatrix Num(N, ncat);
     vector<double> Den(N);
     for (int i = 0; i < N; ++i){
         double zp = 0;
@@ -534,7 +544,7 @@ void P_ggum(vector<double> &P, const vector<double> &par,
         dist[i] = sqrt(sumdist);
     }
 
-    NumericMatrix Num(N, ncat);
+    WorkMatrix Num(N, ncat);
     vector<double> Den(N);
     for (int i = 0; i < N; ++i){
         double sumtau = 0;
@@ -702,7 +712,7 @@ RcppExport SEXP nestlogitTraceLinePts(SEXP Rpar, SEXP RTheta, SEXP Rcorrect, SEX
     const int nfact = Theta.ncol();
     const int N = Theta.nrow();
     vector<double> P(N*ncat);
-    P_nested(P, par, Theta, N, nfact, ncat, correct);
+    P_nested(P, par, Theta, N, nfact, ncat, correct, NumericVector(1));
     NumericMatrix ret = vec2mat(P, N, ncat);
     return(ret);
 
@@ -863,7 +873,7 @@ void _computeItemTrace_serial(vector<double> &itemtrace, const NumericMatrix &Th
             P_comp(P, par, theta, N, nfact2, cpow, factor_ind, fixed_ind);
             break;
         case 8 :
-            P_nested(P, par, theta, N, nfact2, ncat, correct);
+            P_nested(P, par, theta, N, nfact2, ncat, correct, NumericVector(1));
             break;
         case 9 :
             P_ideal(P, par, theta, ot, N, nfact2);
@@ -940,7 +950,7 @@ void _computeItemTrace(vector<double> &itemtrace, const NumericMatrix &Theta,
             P_comp(P, par, theta, N, nfact2, item.cpow, item.factor_ind, item.fixed_ind);
             break;
         case 8 :
-            P_nested(P, par, theta, N, nfact2, ncat, item.correct);
+            P_nested(P, par, theta, N, nfact2, ncat, item.correct, item.ot);
             break;
         case 9 :
             P_ideal(P, par, theta, item.ot, N, nfact2);
@@ -997,6 +1007,8 @@ RcppExport SEXP computeItemTrace(SEXP Rpars, SEXP RTheta, SEXP Ritemloc, SEXP Ro
             itemdat.ot = NumericVector(offterm.nrow());
             for(int i = 0; i < offterm.nrow(); ++i)
                 itemdat.ot[i] = offterm(i, which);
+            if(itemdat.itemclass == 8) // offsets are not used by nested logit items
+                itemdat.ot = NumericVector(1);
             if(itemdat.itemclass == 7){
                 itemdat.cpow = clone(as<IntegerVector>(item.slot("cpow")));
                 itemdat.factor_ind = clone(as<IntegerVector>(item.slot("factor.ind")));

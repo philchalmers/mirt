@@ -25,7 +25,7 @@ void P_nominal2(vector<double> &, const vector<double> &,
 
 void P_nested(vector<double> &, const vector<double> &,
     const NumericMatrix &, const int &, const int &, const int &,
-    const int &);
+    const int &, const NumericVector &);
 
 void P_comp(vector<double> &, const vector<double> &,
     const NumericMatrix &, const int &, const int &,
