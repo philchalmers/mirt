@@ -2556,13 +2556,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.246  0.031  0.052  0.142  0.000  0.001 
+#>  0.313  0.039  0.059  0.166  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.156  0.024  0.047  0.068  0.000  0.000 
+#>  0.149  0.028  0.052  0.052  0.000  0.000 
 
 # }
 
