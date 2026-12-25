@@ -134,16 +134,16 @@ mod <- mirt(dat, 1)
 result <- PLCI.mirt(mod)
 result
 #>      Item class parname parnum     value lower_2.5 upper_97.5 lower_conv
-#> 1  Item.1  dich      a1      1 0.9876446 0.6705379  1.3819753       TRUE
-#> 2  Item.1  dich       d      2 1.8558847 1.6203331  2.1474205       TRUE
-#> 3  Item.2  dich      a1      5 1.0808513 0.7816284  1.4614706       TRUE
-#> 4  Item.2  dich       d      6 0.8079553 0.6373158  0.9994387       TRUE
-#> 5  Item.3  dich      a1      9 1.7070221 1.1965709  2.6063082       TRUE
-#> 6  Item.3  dich       d     10 1.8049279 1.4754055  2.3765488       TRUE
-#> 7  Item.4  dich      a1     13 0.7651173 0.5211910  1.0554399       TRUE
-#> 8  Item.4  dich       d     14 0.4860022 0.3417043  0.6365805       TRUE
-#> 9  Item.5  dich      a1     17 0.7357343 0.4551544  1.0555075       TRUE
-#> 10 Item.5  dich       d     18 1.8544629 1.6438381  2.0976036       TRUE
+#> 1  Item.1  dich      a1      1 0.9876446 0.6705380  1.3819514       TRUE
+#> 2  Item.1  dich       d      2 1.8558847 1.6203330  2.1474205       TRUE
+#> 3  Item.2  dich      a1      5 1.0808513 0.7816282  1.4614914       TRUE
+#> 4  Item.2  dich       d      6 0.8079553 0.6373156  0.9994387       TRUE
+#> 5  Item.3  dich      a1      9 1.7070221 1.1965648  2.6063267       TRUE
+#> 6  Item.3  dich       d     10 1.8049279 1.4754054  2.3765373       TRUE
+#> 7  Item.4  dich      a1     13 0.7651173 0.5211911  1.0554400       TRUE
+#> 8  Item.4  dich       d     14 0.4860022 0.3417043  0.6365804       TRUE
+#> 9  Item.5  dich      a1     17 0.7357343 0.4551542  1.0555076       TRUE
+#> 10 Item.5  dich       d     18 1.8544629 1.6438381  2.0976037       TRUE
 #>    upper_conv
 #> 1        TRUE
 #> 2        TRUE

@@ -1135,7 +1135,7 @@ mod1b <- mixedmirt(dat, covdata, 1, fixed = ~ 0 + items, lr.fixed = ~group, item
 anova(mod0, mod1b)
 #>            AIC    SABIC       HQ      BIC    logLik      X2 df p
 #> mod0  9706.089 9738.620 9742.780 9802.136 -4833.044             
-#> mod1b 9481.042 9516.826 9521.402 9586.694 -4718.521 229.047  2 0
+#> mod1b 9479.376 9515.161 9519.736 9585.029 -4717.688 230.712  2 0
 coef(mod1a)$lr.betas
 #>                    F1
 #> (Intercept) 0.0000000

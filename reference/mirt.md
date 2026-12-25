@@ -547,7 +547,10 @@ mirt(
 - draws:
 
   the number of Monte Carlo draws to estimate the log-likelihood for the
-  MH-RM algorithm. Default is 5000
+  MH-RM algorithm. Default is 5000. Only used for models with random
+  effects or more than three latent traits (or more than one with latent
+  regression effects), as the log-likelihood is otherwise computed with
+  numerical integration
 
 - survey.weights:
 
@@ -2556,13 +2559,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.160  0.022  0.033  0.071  0.000  0.000 
+#>  0.192  0.034  0.042  0.097  0.000  0.001 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.091  0.018  0.029  0.029  0.000  0.000 
+#>  0.145  0.044  0.042  0.043  0.000  0.000 
 
 # }
 
@@ -3373,12 +3376,12 @@ fulldata <- expand.table(LSAT7)
 #> Latent density type: Gaussian 
 #> Average MH acceptance ratio(s): 0.4 
 #> 
-#> Log-likelihood = -2659.472, SE = 0.018
+#> Log-likelihood = -2658.834, SE = 0
 #> Estimated parameters: 10 
-#> AIC = 5338.944
-#> BIC = 5388.022; SABIC = 5356.261
-#> G2 (21) = 32.89, p = 0.0475
-#> RMSEA = 0.024, CFI = NaN, TLI = NaN
+#> AIC = 5337.668
+#> BIC = 5386.746; SABIC = 5354.985
+#> G2 (21) = 31.76, p = 0.0619
+#> RMSEA = 0.023, CFI = NaN, TLI = NaN
 
 # Confirmatory models
 
