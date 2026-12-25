@@ -199,10 +199,12 @@ fixedCalib <- function(data, model = 1, old_mod, PAU = 'MWU', NEMC = "MEM",
         # item settings from old_mod, while the grid must match the models fitted below
         settings <- refit_dots(refit_settings(old_mod),
                                drop=c('dentype', 'quadpts', 'method', 'customGroup'))
+        dots <- list(...)
+        dots$verbose <- NULL
         old_args <- c(list(data=extract.mirt(old_mod, 'data'), model=extract.mirt(old_mod, 'model'),
                            pars=sv, dentype='EH', verbose=FALSE,
                            technical=list(NCYCLES = 1L, message = FALSE)),
-                      refit_dots(list(...), settings, drop='survey.weights'))
+                      refit_dots(dots, settings, drop='survey.weights'))
         FC_mod_den <- SimDesign::manageWarnings(do.call(mirt::mirt, old_args),
                            suppress = "EM cycles terminated after 1 iterations.")
         global_prior <- FC_mod_den@Internals$Prior[[1L]]
@@ -222,8 +224,10 @@ fixedCalib <- function(data, model = 1, old_mod, PAU = 'MWU', NEMC = "MEM",
              technical=technical, ...), suppress = "EM cycles terminated after 1 iterations.")
     }
     sv_final <- mod2values(mod)
-    FC_mod_den <- SimDesign::manageWarnings(mirt(fulldata, model, pars=sv_final,
-                       dentype='EH', TOL=NaN, ...),
+    # evaluated at the final estimates only, so TOL in ... applies just to the calibration above
+    final_mod <- function(..., TOL)
+        mirt(fulldata, model, pars=sv_final, dentype='EH', TOL=NaN, ...)
+    FC_mod_den <- SimDesign::manageWarnings(final_mod(...),
                        suppress = "EM cycles terminated after 1 iterations.")
     FC_mod_den
 }
