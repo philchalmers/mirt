@@ -480,10 +480,19 @@ setMethod(
     		    cls <- sapply(object@ParObjects$pars, class)
     		    for(i in seq_len(length(cls)-1L))
     		        DERIV[[i]] <- selectMethod(DerivTheta, c(cls[i], 'matrix'))
-                tmp <- myApply(X=matrix(seq_len(nrow(scores))), MARGIN=1L, FUN=WLE, progress=verbose,
+                # raw responses in the rows of tabdata, which omits patterns that are not in the group
+                dat <- if(USETABDATA) object@Data$tabdata[keep, , drop=FALSE] else object@Data$data
+                # arguments for nlm() need the person-by-person estimation
+                all_persons <- nfact == 1L && !length(prodlist) &&
+                    !any(names(list(...)) %in% names(formals(nlm)))
+                tmp <- if(all_persons)
+                    WLE_all(scores=scores, pars=pars, item_weights=item_weights_long,
+                            tabdata=tabdata, itemloc=itemloc, DERIV=DERIV, CUSTOM.IND=CUSTOM.IND,
+                            hessian=estHess, data=dat, return.acov=return.acov, ...)
+                else myApply(X=matrix(seq_len(nrow(scores))), MARGIN=1L, FUN=WLE, progress=verbose,
                                scores=scores, pars=pars, item_weights=item_weights_long,
                                tabdata=tabdata, itemloc=itemloc, gp=gp, prodlist=prodlist, DERIV=DERIV,
-                               CUSTOM.IND=CUSTOM.IND, hessian=estHess, data=object@Data$tabdata, ...)
+                               CUSTOM.IND=CUSTOM.IND, hessian=estHess, data=dat, ...)
             } else {
                 stop('method not defined', call.=FALSE)
             }
@@ -1190,6 +1199,34 @@ WLE <- function(ID, scores, pars, tabdata, itemloc, gp, prodlist, CUSTOM.IND,
         SEest <- try(sqrt(diag(vcov)))
     } else SEest <- rep(NA, ncol(scores))
     return(c(estimate$estimate, SEest, estimate$code))
+}
+
+# WLE() for all persons at once in unidimensional models, where the objective function in
+# WLE.mirt() is evaluated for every person in one call. Returns the same rows as WLE()
+WLE_all <- function(scores, pars, tabdata, itemloc, CUSTOM.IND, hessian, item_weights, data,
+                    DERIV, return.acov=FALSE, max_theta, ...){
+    observed <- !is.na(data)
+    fn <- function(theta, idx){
+        Theta <- matrix(theta)
+        itemtrace <- computeItemtrace(pars=pars, Theta=Theta, itemloc=itemloc,
+                                      CUSTOM.IND=CUSTOM.IND)
+        itemtrace <- t(t(itemtrace)^item_weights)
+        log_itemtrace <- log(itemtrace)
+        log_itemtrace[tabdata[idx, , drop=FALSE] == 0] <- 0
+        infos <- numeric(length(theta))
+        for(i in seq_len(ncol(data))){
+            pick <- observed[idx, i]
+            if(!any(pick)) next
+            infos[pick] <- infos[pick] +
+                ItemInfo2(x=pars[[i]], Theta=Theta[pick, , drop=FALSE], DERIV=DERIV[[i]],
+                          P=itemtrace[pick, itemloc[i]:(itemloc[i+1L]-1L), drop=FALSE])
+        }
+        rowSums(log_itemtrace) + suppressWarnings(log(infos)) / 2
+    }
+    opt <- crm_newton(fn, start=scores[ ,1L], max_theta=max_theta)
+    vcov <- if(hessian) -1 / opt$hess else rep(NA_real_, nrow(scores))
+    if(return.acov) return(matrix(vcov))
+    cbind(opt$theta, suppressWarnings(sqrt(vcov)), opt$code)
 }
 
 # log(sum(exp(x))) without underflow
