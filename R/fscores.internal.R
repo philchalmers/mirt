@@ -240,7 +240,8 @@ setMethod(
         J <- length(K)
         CUSTOM.IND <- object@Internals$CUSTOM.IND
         prodlist <- if(mixture) object@Model$prodlist else attr(pars, 'prodlist')
-        nfact <- object@Model$nfact
+        # latent class models have one score for each class (row of Theta)
+        nfact <- if(discrete && !mixture) nrow(object@Model$Theta) else object@Model$nfact
         itemloc <- object@Model$itemloc
         gp <- if(!discrete) ExtractGroupPars(object@ParObjects$pars[[length(itemloc)]]) else list()
         mix_rot <- NULL
@@ -507,7 +508,8 @@ setMethod(
     		    if(method != 'classify'){
     		        scores <- tmp[ ,seq_len(nfact), drop = FALSE]
     		        SEscores <- tmp[ , seq_len(nfact) + nfact, drop = FALSE]
-    		        factorNames <- extract.mirt(object, 'factorNames')
+    		        factorNames <- if(discrete && !mixture) paste0('Class_', seq_len(nfact))
+    		            else extract.mirt(object, 'factorNames')
     		        if(!is.null(project))
     		            factorNames <- factorNames[project]
     		        colnames(scores) <- factorNames[!grepl('\\(',factorNames)][1:nfact]
@@ -647,19 +649,8 @@ setMethod(
                        full.scores.SE=FALSE, return.acov = FALSE, rotate='none', ...)
         if(!full.scores){
             if(method == 'Discrete'){
-                nclass <- ncol(object@Model$Theta)
-                ret <- lapply(ret, function(x, nclass){
-                  nx <- x[,seq_len(ncol(x)-nclass)]
-                  names <- colnames(x)
-                  colnames(nx) <- c(names[seq_len(ncol(nx)-nclass)], paste0('Class_', seq_len(nclass)))
-                  nx
-                }, nclass=nclass)
-            } else {
-                ret <- lapply(ret, function(x){
-                    nms <- colnames(x)
-                    colnames(x) <- gsub('Theta.', 'Class_', nms)
-                    x
-                })
+                nclass <- nrow(object@Model$Theta)
+                ret <- lapply(ret, function(x) x[,seq_len(ncol(x)-nclass)])
             }
         }
         if(length(ret) == 1L) ret <- ret[[1L]]
@@ -916,7 +907,7 @@ EAPsum <- function(x, full.scores = FALSE, full.scores.SE = FALSE,
     } else {
         if(discrete){
             Theta <- ThetaShort <- x@Model$Theta
-            prior <- if(mixture) do.call(c, x@Internals$Prior) else x@Internals$Prior[[1L]]
+            prior <- if(mixture) do.call(c, x@Internals$Prior) else lr_discrete_marginal(x)
         } else {
             nfact <- x@Model$nfact
             ThetaShort <- Theta <- if(QMC){
@@ -947,7 +938,7 @@ EAPsum <- function(x, full.scores = FALSE, full.scores.SE = FALSE,
     pars <- x@ParObjects$pars
     J <- length(K)
     itemloc <- extract.mirt(x, 'itemloc')
-    nfact <- extract.mirt(x, 'nfact')
+    nfact <- if(discrete && !mixture) nrow(x@Model$Theta) else extract.mirt(x, 'nfact')
     if(version2){
         if(length(CUSTOM.IND))
             stop('Custom items not yet supported for EAPsum_2.0', call.=FALSE) ## TODO
@@ -1044,7 +1035,8 @@ EAPsum <- function(x, full.scores = FALSE, full.scores.SE = FALSE,
             } else thetas[i, ] <- expLW / nc
         }
     }
-    factorNames <- extract.mirt(x, 'factorNames')
+    factorNames <- if(discrete && !mixture) paste0('Class_', seq_len(nfact))
+        else extract.mirt(x, 'factorNames')
     if(version2) factorNames <- factorNames[1]
     colnames(thetas) <- factorNames[!grepl('\\(',factorNames)]
     colnames(SEthetas) <- paste0('SE_', colnames(thetas))
@@ -1058,8 +1050,6 @@ EAPsum <- function(x, full.scores = FALSE, full.scores.SE = FALSE,
         EAPscores <- ret[match(scores, Sum.Scores), -1L, drop=FALSE]
         if(return.acov)
             return(vcovs[match(scores, Sum.Scores)])
-        if(discrete && !mixture)
-            colnames(EAPscores) <- gsub('Theta.', 'Class_', colnames(EAPscores))
         pick <- if(full.scores.SE) seq_len(nfact*2) else 1L:nfact
         ret <- as.matrix(EAPscores[,pick, drop=FALSE])
         rownames(ret) <- NULL
@@ -1273,7 +1263,7 @@ EAP <- function(ID, log_itemtrace, tabdata, ThetaShort, W, hessian, scores,
                 return.acov = FALSE, return_zeros = FALSE, classify = FALSE){
     if(any(is.na(scores[ID, ])))
         return(c(scores[ID, ], rep(NA, ncol(scores))))
-    nfact <- ncol(ThetaShort)
+    nfact <- if(classify) nrow(ThetaShort) else ncol(ThetaShort)
     L <- rowSums(log_itemtrace[ ,as.logical(tabdata[ID,]), drop = FALSE])
     LW <- if(is.matrix(W)) L + log(W[ID, ]) else L + log(W)
     # normalised posterior weights on the log scale (avoids underflow for long tests)

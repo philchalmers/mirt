@@ -1164,9 +1164,7 @@ Theta_discrete_den <- function(obj, Theta, mus = 0){
     if(length(Theta) == 1) return(1)
     par <- obj@par
     if(length(mus) > 1L){
-        ret <- t(apply(mus, 1L, function(x)
-            c(exp(par + x[-ncol(mus)]), 1)))
-        ret <- ret / rowSums(ret)
+        ret <- lr_discrete_probs(obj, Theta=Theta, mus=mus)
     } else if(length(obj@structure)){
         d <- exp(obj@structure %*% par)
         d[length(d)] <- 1

@@ -947,7 +947,7 @@ setMethod(
                     prior <- prior/sum(prior)
                 }
             } else {
-                prior <- object@Internals$Prior[[1L]]
+                prior <- lr_discrete_marginal(object)
             }
             mins <- extract.mirt(object, 'mins')
             df <- (object@Data$K - 1) %o% (object@Data$K - 1)

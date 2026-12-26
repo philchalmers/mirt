@@ -111,6 +111,10 @@ Mstep <- function(pars, est, longpars, ngroups, J, gTheta, itemloc, PrepList, L,
                   lrPars, keep_vcov_PD, control, nconstrain = NULL, sw = NULL, split_latent = FALSE){
     # taken first because the optimizers below change pars in place
     lr_cov <- if(full && dentype != 'discrete') ExtractGroupPars(pars[[1L]][[J+1L]])$gcov
+    if(full && dentype == 'discrete')
+        lr_posterior <- lr_discrete_posterior(pars=pars[[1L]], Theta=gTheta[[1L]], prior=Prior[[1L]],
+                                              itemloc=itemloc, fulldata=PrepList[[1L]]$fulldata,
+                                              CUSTOM.IND=CUSTOM.IND)
     if(split_latent){
         tmp <- Mstep.latent(pars=pars, est=est, longpars=longpars, J=J, gTheta=gTheta,
                             constrain=constrain, nconstrain=nconstrain, LBOUND=LBOUND, UBOUND=UBOUND)
@@ -236,14 +240,18 @@ Mstep <- function(pars, est, longpars, ngroups, J, gTheta, itemloc, PrepList, L,
                 longpars[pick] <- optMix[g]
         }
     }
-    if(full){
+    if(full && dentype == 'discrete'){
+        gp <- pars[[1L]][[J+1L]]
+        res <- lr_discrete_update(gp, lrPars=lrPars, Theta=gTheta[[1L]], posterior=lr_posterior, w=sw)
+        longpars[gp@parnum] <- res$group
+        longpars[lrPars@parnum] <- res$beta
+    } else if(full){
         res <- Mstep.LR(Theta=gTheta[[1L]], CUSTOM.IND=CUSTOM.IND, pars=pars[[1L]], lrPars=lrPars,
                         itemloc=itemloc, fulldata=PrepList[[1L]]$fulldata, prior=Prior[[1L]], sw=sw,
                         cov=lr_cov)
         longpars[lrPars@parnum] <- res$beta
-        if(dentype != 'discrete')
-            longpars[pars[[1L]][[J+1L]]@parnum[pars[[1L]][[J+1L]]@est]] <-
-                res$siglong[pars[[1L]][[J+1L]]@est]
+        longpars[pars[[1L]][[J+1L]]@parnum[pars[[1L]][[J+1L]]@est]] <-
+            res$siglong[pars[[1L]][[J+1L]]@est]
     }
     longpars <- longpars_constrain(longpars=longpars, constrain=constrain,
                                    nconstrain=nconstrain)
@@ -566,7 +574,7 @@ BL.grad <- function(x, ...){
 }
 
 Mstep.LR <- function(Theta, CUSTOM.IND, pars, itemloc, fulldata, prior,
-                     lrPars, retscores=FALSE, sw=NULL, cov=NULL){
+                     lrPars, sw=NULL, cov=NULL){
     itemtrace <- computeItemtrace(pars=pars, Theta=Theta, itemloc=itemloc,
                                   CUSTOM.IND=CUSTOM.IND)
     mu <- lrPars@mus
@@ -577,7 +585,6 @@ Mstep.LR <- function(Theta, CUSTOM.IND, pars, itemloc, fulldata, prior,
                      mu=mu, cont.ind=cont.ind)
         else .Call('EAPgroup', itemtrace, fulldata, Theta, prior, mu)
     scores <- ret[[1L]]; vars <- ret[[2L]]
-    if(retscores) return(scores)
     w <- if(is.null(sw)) rep(1, nrow(X)) else as.numeric(sw)
     beta <- lr_update_beta(lrPars, XS=crossprod(X, w * scores), cov=cov,
                            absorbed=all(sapply(pars[-length(pars)], function(x) any(x@est))))
@@ -592,7 +599,7 @@ lr_update_beta <- function(lrPars, XS, cov, absorbed){
     # the regression intercepts are absorbed by the item intercepts, unless items are fixed. Updating
     # them here as well gives the same estimates in fewer iterations
     if(absorbed) est[1L, ] <- TRUE
-    if(all(est) || is.null(cov)){
+    if(all(est)){
         beta <- qr.coef(lrPars@qr_XX$qr, XS)
     } else {
         beta <- matrix(lrPars@par, nrow(XS), ncol(XS))

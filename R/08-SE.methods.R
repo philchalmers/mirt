@@ -519,11 +519,11 @@ SE.Oakes <- function(pick, pars, L, constrain, est, shortpars, longpars,
             } else if(length(lrPars)){
                 lr_scores <- vector('list', ngroups)
                 for(group in seq_len(ngroups))
-                    lr_scores[[group]] <- Mstep.LR(Theta=gTheta[[group]], CUSTOM.IND=CUSTOM.IND,
-                                                   pars=pars[[group]], itemloc=itemloc,
-                                                   fulldata=Data$fulldata[[group]],
-                                                   prior=Prior[[group]], lrPars=lrPars,
-                                                   retscores=TRUE)
+                    lr_scores[[group]] <- lr_discrete_posterior(pars=pars[[group]],
+                                                                Theta=gTheta[[group]],
+                                                                prior=Prior[[group]], itemloc=itemloc,
+                                                                fulldata=Data$fulldata[[group]],
+                                                                CUSTOM.IND=CUSTOM.IND)
             }
             longpars <- longpars_old
             pars <- reloadPars(longpars=longpars, pars=pars,
@@ -583,10 +583,11 @@ SE.Oakes <- function(pick, pars, L, constrain, est, shortpars, longpars,
                 }
             } else if(length(lrPars)){
                 for(group in seq_len(ngroups)){
-                    gp <- ExtractGroupPars(pars[[group]][[J+1L]])
-                    deriv <- Deriv(lrPars, cov=gp$gcov, theta=lr_scores[[group]],
-                                   weights=Data$sw[[group]])
-                    g[lrPars@parnum] <- as.vector(deriv$grad * lrPars@est)
+                    gp <- pars[[group]][[J+1L]]
+                    g[c(gp@parnum, lrPars@parnum)] <-
+                        lr_discrete_deriv(gp, lrPars, Theta=gTheta[[group]],
+                                          posterior=lr_scores[[group]], w=Data$sw[[group]],
+                                          estHess=FALSE)$grad
                 }
             }
             tmp <- g %*% L

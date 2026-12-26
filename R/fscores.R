@@ -387,20 +387,15 @@ fscores <- function(object, method = "EAP", full.scores = TRUE, rotate = 'oblimi
     if(theta_lim[2L] > max_theta) theta_lim[2L] <- max_theta
     if(is(object, 'DiscreteClass') && plausible.draws > 0L){
         fs <- fscores(object, item_weights=item_weights)
-        ret <- lapply(seq_len(plausible.draws), function(ind, fs){
-            mat <- matrix(0L, nrow(fs), ncol(fs))
-            for(i in seq_len(ncol(fs))){
-                if(all(fs[,i] > 1-1e-10)){
-                    mat[,i] <- 1L
-                } else if(all(fs[,i] < 1e-10)){
-                    mat[,i] <- 0L
-                } else {
-                    mat[,i] <- sapply(fs[,i], function(prob)
-                        sample(c(0L,1L), 1L, prob = c(1-prob, prob)))
-                }
-            }
+        # draw one class for each person from the class probabilities
+        cumprobs <- matrix(apply(fs, 1L, cumsum), nrow(fs), ncol(fs), byrow=TRUE)
+        ret <- lapply(seq_len(plausible.draws), function(ind){
+            class <- 1L + rowSums(runif(nrow(fs)) > cumprobs[,-ncol(fs), drop=FALSE])
+            mat <- outer(class, seq_len(ncol(fs)), `==`)
+            storage.mode(mat) <- 'integer'
+            mat[is.na(fs)] <- NA
             mat
-        }, fs=fs)
+        })
         return(ret)
     }
     stopifnot(is.numeric(item_weights) ||

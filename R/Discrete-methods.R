@@ -78,11 +78,7 @@ setMethod(
                 rownames(P) <- prof
                 ret[[g]][[i]] <- P
             }
-            if(is.matrix(object@Internals$Prior[[g]])){
-                ret[[g]][[i+1L]] <- data.frame(Theta, prob=colMeans(object@Internals$Prior[[g]]))
-            } else {
-                ret[[g]][[i+1L]] <- data.frame(Theta, prob=object@Internals$Prior[[g]])
-            }
+            ret[[g]][[i+1L]] <- data.frame(Theta, prob=lr_discrete_marginal(object, g))
             rownames(ret[[g]][[i+1L]]) <- paste0('Profile_', 1L:nrow(ret[[g]][[i+1L]]))
         }
         names(ret) <- extract.mirt(object, 'groupNames')

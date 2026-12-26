@@ -452,6 +452,8 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
     if(nrow(extract.mirt(obj, 'data')) == 0L) stop('No data!', call.=FALSE)
     discrete <- FALSE
     if(is(obj, 'DiscreteClass')){
+        if(has_lr_population(obj))
+            stop('Latent regression models not yet supported', call.=FALSE)
         discrete <- TRUE
         class(obj) <- 'MultipleGroupClass'
     }

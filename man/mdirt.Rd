@@ -69,7 +69,11 @@ attributes}
 \code{covdata} predict the latent classes or attributes. If a named list
 of formulas is supplied (where the names correspond to the latent trait/attribute names in \code{model})
 then specific regression effects can be estimated for each factor. Supplying a single formula
-will use the same predictors for all latent variables}
+will use the same predictors for all latent variables
+(one factor for each class in the traditional latent class model). The class probabilities follow
+a multinomial logit model in which the last class is the reference, so its coefficients are 0.
+When \code{customTheta} defines attributes, the coefficients of an attribute describe the change in the
+log-odds of having the attribute, holding the other attributes constant}
 
 \item{itemtype}{a vector indicating the itemtype associated with each item.
 For discrete models this is limited to only 'lca' or items defined using a

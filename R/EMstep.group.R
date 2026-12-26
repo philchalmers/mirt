@@ -115,6 +115,9 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
            est <- c(est, tmp)
        }
     }
+    lr_discrete <- length(lrPars) && list$dentype == 'discrete'
+    if(lr_discrete) # updated together with the regression coefficients
+        est[pars[[1L]][[J+1L]]@parnum] <- FALSE
     for(i in seq_len(length(constrain)))
         est[constrain[[i]][-1L]] <- FALSE
     if(list$dentype %in% c('Davidian', 'EHW')) # dont estimate mean/var for extrapolation
@@ -685,7 +688,7 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                     pick <- seq_len(ncol(tmp$hess))
                     deriv$hess[pick, pick] <- tmp$hess
                 }
-            } else if(lr_gaussian){ # added below, together with the regression coefficients
+            } else if(lr_gaussian || lr_discrete){ # added below, together with the regression coefficients
                 np <- length(pars[[group]][[i+1L]]@par)
                 deriv <- list(grad=numeric(np), hess=matrix(0, np, np))
             } else {
@@ -716,14 +719,15 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                 h[lrPars@parnum, gp@parnum] <- t(deriv$cross)
                 h[lrPars@parnum, lrPars@parnum] <- deriv$beta
                 est[lrPars@parnum] <- lrPars@est
-            } else if(length(lrPars)){
-                gp <- ExtractGroupPars(pars[[group]][[J+1L]])
-                tmp <- Mstep.LR(Theta=gTheta[[group]], CUSTOM.IND=CUSTOM.IND, pars=pars[[group]],
-                                itemloc=itemloc, fulldata=Data$fulldata[[1L]], prior=Prior[[group]],
-                                lrPars=lrPars, retscores=TRUE)
-                deriv <- Deriv(lrPars, cov=gp$gcov, theta=tmp, weights=Data$sw[[group]])
-                h[lrPars@parnum, lrPars@parnum] <- deriv$hess
-                est[lrPars@parnum] <- lrPars@est
+            } else if(lr_discrete){
+                gp <- pars[[group]][[J+1L]]
+                tmp <- lr_discrete_posterior(pars=pars[[group]], Theta=gTheta[[group]],
+                                             prior=Prior[[group]], itemloc=itemloc,
+                                             fulldata=Data$fulldata[[group]], CUSTOM.IND=CUSTOM.IND)
+                pick <- c(gp@parnum, lrPars@parnum)
+                h[pick, pick] <- lr_discrete_deriv(gp, lrPars, Theta=gTheta[[group]], posterior=tmp,
+                                                   w=Data$sw[[group]])$hess
+                est[pick] <- c(gp@est, lrPars@est)
             }
         }
         if(dentype == 'mixture'){

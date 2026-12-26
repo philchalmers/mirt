@@ -452,11 +452,11 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
             lrPars@parnum <- parnumber:(parnumber - 1L + length(lrPars@par))
             parnumber <- max(lrPars@parnum) + 1L
             if(opts$dentype == 'discrete'){
-                tmp <- matrix(1L:length(lrPars@beta), nrow(lrPars@beta), ncol(lrPars@beta))
-                tmp2 <- tmp[1, ]
-                lrPars@est[tmp2[-length(tmp2)]] <- TRUE
-                lrPars@est[tmp[,ncol(tmp)]] <- FALSE
-                PrepList$all$pars[[ncol(data) + 1L]]@est <- FALSE
+                tmp <- opts$technical$customTheta
+                if(is.null(tmp)) tmp <- diag(PrepListFull$nfact)
+                lrPars@est[] <- lr_discrete_est(lrPars, Theta=tmp)
+                if(lr_is_classes(tmp)) # the regression has its own intercepts
+                    PrepList$all$pars[[ncol(data) + 1L]]@est[] <- FALSE
             }
         } else lrPars <- list()
         if(length(latent.regression$lr.random) > 0L){
