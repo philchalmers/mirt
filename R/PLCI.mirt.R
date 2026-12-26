@@ -9,7 +9,8 @@
 #' \code{dentype}, and \code{survey.weights}), which can be replaced using \code{...}.
 #'
 #' The output contains the confidence intervals, and indicates whether each limit could be found.
-#' Models with equality constraints are supported. Not available for projective IRT
+#' Models with equality constraints and multiple-group models are supported. Parameters that are
+#' constrained to be equal (e.g., across groups) are listed once. Not available for projective IRT
 #' models from \code{\link{pirt}}, as these are not fitted by maximizing the likelihood of the
 #' observed data; use the Wald-based intervals from \code{\link{coef-method}} instead.
 #'
@@ -61,13 +62,6 @@
 #' result <- PLCI.mirt(mod)
 #' result
 #'
-# # TODO: model with constraints
-# mod <- mirt(dat, 'F = 1-5
-#                   CONSTRAIN = (1-5, a1)')
-#
-# result <- PLCI.mirt(mod)
-# result
-#'
 #' }
 #'
 #' \dontrun{
@@ -80,6 +74,13 @@
 #' parnum <- sv$parnum[sv$parname == 'a1']
 #' result3 <- PLCI.mirt(mod2, parnum)
 #' result3
+#'
+#' # multiple-group model: latent mean and variance in the second group
+#' group <- rep(c('G1', 'G2'), length.out = nrow(Science))
+#' mod3 <- multipleGroup(Science, 1, group = group,
+#'                       invariance = c('slopes', 'intercepts', 'free_means', 'free_var'))
+#' sv <- mod2values(mod3)
+#' PLCI.mirt(mod3, parnum = sv$parnum[sv$group == 'G2' & sv$item == 'GROUP'])
 #'
 #' }
 PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
@@ -107,7 +108,8 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
             if(!(sv$parname[which] %in% paste0('a', 1L:30L))){
                 itemname <- sv$item[which]
                 itemnum <- sv$parnum[which]
-                itemsv <- sv[sv$item == itemname & !(sv$parname %in% paste0('a', 1L:30L)), ]
+                itemsv <- sv[sv$group == sv$group[which] & sv$item == itemname &
+                                 !(sv$parname %in% paste0('a', 1L:30L)), ]
                 ds <- dsnew <- itemsv$value
                 srtds <- sort(ds, decreasing = TRUE)
                 if(!all(ds == srtds)){
@@ -217,6 +219,9 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
 
     stop_if_pirt('Profiled-likelihood confidence intervals are', list(mod),
                  instead = 'the Wald-based intervals from coef()')
+    MULTIPLE <- is(mod, 'MultipleGroupClass')
+    if(!MULTIPLE && !is(mod, 'SingleGroupClass'))
+        stop('Only models from mirt(), bfactor(), and multipleGroup() are supported', call.=FALSE)
     stopifnot(extract.mirt(mod, 'converged'))
     if(.hasSlot(mod@Model$lrPars, 'beta'))
         stop('Latent regression models not yet supported', call.=FALSE)
@@ -237,9 +242,11 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
     settings$verbose <- settings$calcNull <- FALSE
     constraints <- extract.mirt(mod, 'constrain')
     # the data and model are only organized once, and then reused by EM_refit()
-    EMargs <- do.call(mirt::mirt, c(list(data=dat, model=model, itemtype=itemtype, pars=sv,
-                                         constrain=constraints, Return_EMargs=TRUE),
-                                    settings[names(settings) != 'print_debug']))
+    EMargs <- do.call(if(MULTIPLE) mirt::multipleGroup else mirt::mirt,
+                      c(list(data=dat, model=model, itemtype=itemtype, pars=sv,
+                             constrain=constraints, Return_EMargs=TRUE),
+                        if(MULTIPLE) list(group=extract.mirt(mod, 'group')),
+                        settings[names(settings) != 'print_debug']))
     as <- sv$value[sv$parname %in% paste0('a', 1L:30L)]
     asigns <- sign(as)
     if(!is.null(parnum)){
@@ -284,14 +291,15 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
                          upper_conv=upperconv)
     colnames(result) <- c(paste0('lower_', alpha/2*100), paste0('upper_', (1-alpha/2)*100),
                                  'lower_conv', 'upper_conv')
-    ret <- data.frame(Item=sv$item[parnumsold], class=sv$class[parnumsold], parname=sv$parname[parnumsold],
+    ret <- data.frame(group=sv$group[parnumsold], Item=sv$item[parnumsold], class=sv$class[parnumsold], parname=sv$parname[parnumsold],
                       parnum=parnumsold, value=sv$value[parnumsold], result, row.names=NULL)
+    if(!MULTIPLE) ret$group <- NULL
     if(!lower) ret <- ret[,!grepl('lower', colnames(ret)), drop=FALSE]
     if(!upper) ret <- ret[,!grepl('upper', colnames(ret)), drop=FALSE]
     ret
 }
 
-# Refit a single-group model with the EM algorithm after changing the starting values or
+# Refit a model with the EM algorithm after changing the starting values or
 # estimated parameters (sv, in the form of mod2values()) and equality constraints. EMargs is from
 # mirt(..., Return_EMargs = TRUE), which avoids organizing the data and model on repeated calls.
 # Returns the log-likelihood (plus log-prior) and the parameter estimates in the order of sv
@@ -299,23 +307,29 @@ EM_refit <- function(EMargs, sv, constrain){
     logits <- sv$parname %in% c('g', 'u')
     value <- sv$value
     value[logits] <- logit(value[logits])
-    pars <- EMargs$pars[[1L]]
-    for(i in seq_along(pars)){
-        pick <- match(pars[[i]]@parnum, sv$parnum)
-        pars[[i]]@par[] <- value[pick]
-        pars[[i]]@est[] <- sv$est[pick]
-        if(is(pars[[i]], 'graded') && any(diff(ExtractZetas(pars[[i]])) >= 0))
-            stop('Graded model intercepts are not in descending order', call.=FALSE)
+    for(g in seq_along(EMargs$pars)){
+        pars <- EMargs$pars[[g]]
+        for(i in seq_along(pars)){
+            pick <- match(pars[[i]]@parnum, sv$parnum)
+            pars[[i]]@par[] <- value[pick]
+            pars[[i]]@est[] <- sv$est[pick]
+            if(is(pars[[i]], 'graded') && any(diff(ExtractZetas(pars[[i]])) >= 0))
+                stop('Graded model intercepts are not in descending order', call.=FALSE)
+        }
+        EMargs$pars[[g]] <- pars
     }
-    EMargs$pars[[1L]] <- pars
     EMargs$constrain <- EMargs$list$constrain <- constrain
     EMargs$Ls <- makeLmats(EMargs$pars, constrain, nconstrain=EMargs$nconstrain)
     fit <- do.call(EM.group, EMargs)
-    freq <- if(EMargs$list$full) EMargs$Data$sw[[1L]] else EMargs$Data$Freq[[1L]]
-    pick <- freq != 0
-    LL <- sum(freq[pick] * logExpected(fit$rlist[[1L]])[pick]) + fit$logPrior
-    value <- unlist(lapply(fit$pars[[1L]], function(x) x@par))
-    value <- value[match(sv$parnum, unlist(lapply(fit$pars[[1L]], function(x) x@parnum)))]
+    LL <- fit$logPrior
+    for(g in seq_along(fit$rlist)){
+        freq <- if(EMargs$list$full) EMargs$Data$sw[[g]] else EMargs$Data$Freq[[g]]
+        pick <- freq != 0
+        LL <- LL + sum(freq[pick] * logExpected(fit$rlist[[g]])[pick])
+    }
+    pars <- unlist(fit$pars, recursive=FALSE)
+    value <- unlist(lapply(pars, function(x) x@par))
+    value <- value[match(sv$parnum, unlist(lapply(pars, function(x) x@parnum)))]
     value[logits] <- antilogit(value[logits])
     list(LL=LL, value=unname(value))
 }
