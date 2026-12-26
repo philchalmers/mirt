@@ -790,7 +790,7 @@ WLE.mirt <- function(Theta, pars, patdata, itemloc, gp, prodlist, CUSTOM.IND, ID
                                   CUSTOM.IND=CUSTOM.IND)
     itemtrace <- itemtrace^item_weights
     L <- sum(log(itemtrace)[as.logical(patdata)])
-    if(ncol(ThetaShort) == 1L){
+    if(ncol(Theta) == 1L){
         infos <- numeric(length(data))
         for(i in seq_len(length(infos))){
             if(!is.na(data[i]))
@@ -805,6 +805,11 @@ WLE.mirt <- function(Theta, pars, patdata, itemloc, gp, prodlist, CUSTOM.IND, ID
                 infos <- infos + ItemInfo2(x=pars[[i]], Theta=Theta, total.info=TRUE,
                                            MD=TRUE, DERIV=DERIV[[i]],
                                            P=itemtrace[,itemloc[i]:(itemloc[i+1L]-1L),drop=FALSE])
+        }
+        # information about the latent traits when there are also product terms (chain rule)
+        if(length(prodlist) > 0L){
+            jac <- prodterms_jacobian(ThetaShort, prodlist)
+            infos <- t(jac) %*% infos %*% jac
         }
         infos <- det(infos)
         if(closeEnough(infos, -1e-20, 1e-20))

@@ -119,6 +119,16 @@ prodterms <- function(theta0, prodlist)
     ret
 }
 
+# derivatives of the columns in prodterms() (rows) with respect to the latent traits (columns)
+# at one vector of latent trait values
+prodterms_jacobian <- function(theta0, prodlist)
+{
+    products <- t(sapply(prodlist, function(tmp)
+        sapply(seq_along(theta0), function(k)
+            sum(sapply(which(tmp == k), function(j) prod(theta0[tmp[-j]]))))))
+    rbind(diag(length(theta0)), matrix(products, length(prodlist)))
+}
+
 gain_fun <- function(gain, t) (gain[1L] / t)^gain[2L]
 
 update_cand.var <- function(PAs, CTVs, target = .5){
