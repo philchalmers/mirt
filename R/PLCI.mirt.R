@@ -13,6 +13,9 @@
 #' constrained to be equal (e.g., across groups) are listed once. Not available for projective IRT
 #' models from \code{\link{pirt}}, as these are not fitted by maximizing the likelihood of the
 #' observed data; use the Wald-based intervals from \code{\link{coef-method}} instead.
+#' Also not available for models with \code{dentype = 'EH'}, because the mean and variance of the
+#' empirical histogram are not fixed, which leaves the limits undefined; use \code{dentype = 'EHW'}
+#' instead.
 #'
 #' @aliases PLCI.mirt
 #' @param mod a converged mirt model
@@ -236,6 +239,12 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
     # reuse the original estimation settings (dentype, quadpts, weights, ...), letting
     # arguments supplied in ... take precedence
     settings <- refit_dots(refit_settings(mod), list(...), drop='itemtype')
+    # moving or rescaling the histogram together with the item parameters gives the same likelihood,
+    # so the profile is flat and the limits are not defined
+    if(isTRUE(settings$dentype %in% c('EH', 'empiricalhist')))
+        stop('Profiled-likelihood confidence intervals are not defined for dentype = \'EH\', because ',
+             'the mean and variance of the empirical histogram are not fixed. ',
+             'Please fit the model with dentype = \'EHW\' instead', call.=FALSE)
     settings$technical <- refit_technical(mod, as.list(settings$technical))
     settings$technical[c('message', 'warn', 'parallel', 'omp')] <- FALSE
     settings$technical$PLCI <- TRUE

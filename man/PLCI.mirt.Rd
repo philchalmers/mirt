@@ -63,6 +63,9 @@ Models with equality constraints and multiple-group models are supported. Parame
 constrained to be equal (e.g., across groups) are listed once. Not available for projective IRT
 models from \code{\link{pirt}}, as these are not fitted by maximizing the likelihood of the
 observed data; use the Wald-based intervals from \code{\link{coef-method}} instead.
+Also not available for models with \code{dentype = 'EH'}, because the mean and variance of the
+empirical histogram are not fixed, which leaves the limits undefined; use \code{dentype = 'EHW'}
+instead.
 }
 \examples{
 
