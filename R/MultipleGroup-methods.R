@@ -399,6 +399,10 @@ setMethod(
         ret <- vector('list', length(object@Data$groupNames))
         names(ret) <- object@Data$groupNames
         for(g in 1L:length(ret)){
+            if(type == 'expfull' && is.null(list(...)$discrete)){
+                ret[[g]] <- residuals(extract.group(object, g), type = type, verbose = verbose, ...)
+                next
+            }
             cmod <- object@ParObjects$pars[[g]]
             attr(cmod, 'fit_message') <- FALSE
             cmod@Data <- object@Data
