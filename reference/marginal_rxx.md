@@ -32,7 +32,9 @@ marginal_rxx(mod, density = dnorm, ...)
 
 a single reliability estimate, generally between 0 and 1. When using the
 default normal density the mean and variance of the latent trait are
-taken from `mod`, unless `mean` or `sd` are supplied through `...`
+taken from `mod`, unless `mean` or `sd` are supplied through `...`. For
+latent regression models the density is that of the whole sample, which
+includes the differences between people explained by the covariates
 
 ## References
 

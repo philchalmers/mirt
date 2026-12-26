@@ -205,8 +205,8 @@ under-identification</p></dd>
 
 
 <dt id="arg-technical">technical<a class="anchor" aria-label="anchor" href="#arg-technical"></a></dt>
-<dd><p>the technical list passed to the MH-RM estimation engine, with the
-SEtol default increased to .0001. Additionally, the argument <code>RANDSTART</code> is available
+<dd><p>the technical list passed to the MH-RM estimation engine.
+Additionally, the argument <code>RANDSTART</code> is available
 to indicate at which iteration (during the burn-in stage) the additional random effect
 variables should begin to be approximated (i.e.,
 elements in <code>lr.random</code> and <code>random</code>). The default for <code>RANDSTART</code> is to start
@@ -328,7 +328,7 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">mod0</span>, <span class="va">mod1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           AIC    SABIC       HQ      BIC    logLik      X2 df p</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mod0 8799.543 8815.435 8819.126 8850.364 -4388.772             </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mod1 8111.326 8130.107 8134.469 8171.387 -4042.663 692.217  2 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mod1 8110.087 8128.868 8133.229 8170.148 -4042.043 693.457  2 0</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Call:</span>
@@ -338,9 +338,9 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span> --------------</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> FIXED EFFECTS:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         Estimate Std.Error z.value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> groupG1   -1.858     0.100 -18.495</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> groupG2   -0.748     0.094  -7.979</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> groupG3    0.515     0.094   5.493</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> groupG1   -1.858     0.101 -18.331</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> groupG2   -0.748     0.094  -7.943</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> groupG3    0.515     0.094   5.485</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> --------------</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> RANDOM EFFECT COVARIANCE(S):</span>
@@ -354,68 +354,68 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         groupG1 groupG2 groupG3 a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par      -1.858  -0.748   0.515  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5   -2.055  -0.931   0.331 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  -1.661  -0.564   0.699 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5   -2.057  -0.932   0.331 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  -1.659  -0.563   0.699 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         groupG1 groupG2 groupG3 a1      d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par      -1.858  -0.748   0.515  1 -0.152  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5   -2.055  -0.931   0.331 NA -0.388 NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  -1.661  -0.564   0.699 NA  0.084 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5   -2.057  -0.932   0.331 NA -0.388 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  -1.659  -0.563   0.699 NA  0.084 NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         groupG1 groupG2 groupG3 a1     d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par      -1.858  -0.748   0.515  1 0.340  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5   -2.055  -0.931   0.331 NA 0.109 NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  -1.661  -0.564   0.699 NA 0.572 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5   -2.057  -0.932   0.331 NA 0.109 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  -1.659  -0.563   0.699 NA 0.572 NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         groupG1 groupG2 groupG3 a1     d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par      -1.858  -0.748   0.515  1 0.763  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5   -2.055  -0.931   0.331 NA 0.532 NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  -1.661  -0.564   0.699 NA 0.994 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5   -2.057  -0.932   0.331 NA 0.532 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  -1.659  -0.563   0.699 NA 0.994 NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         groupG1 groupG2 groupG3 a1     d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par      -1.858  -0.748   0.515  1 1.353  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5   -2.055  -0.931   0.331 NA 1.119 NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  -1.661  -0.564   0.699 NA 1.588 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5   -2.057  -0.932   0.331 NA 1.118 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  -1.659  -0.563   0.699 NA 1.589 NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_6</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         groupG1 groupG2 groupG3 a1     d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par      -1.858  -0.748   0.515  1 0.563  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5   -2.055  -0.931   0.331 NA 0.332 NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  -1.661  -0.564   0.699 NA 0.793 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5   -2.057  -0.932   0.331 NA 0.332 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  -1.659  -0.563   0.699 NA 0.793 NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_7</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         groupG1 groupG2 groupG3 a1      d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par      -1.858  -0.748   0.515  1  0.120  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5   -2.055  -0.931   0.331 NA -0.113 NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  -1.661  -0.564   0.699 NA  0.353 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5   -2.057  -0.932   0.331 NA -0.113 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  -1.659  -0.563   0.699 NA  0.353 NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         groupG1 groupG2 groupG3 a1      d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par      -1.858  -0.748   0.515  1 -0.339  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5   -2.055  -0.931   0.331 NA -0.578 NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  -1.661  -0.564   0.699 NA -0.101 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5   -2.057  -0.932   0.331 NA -0.578 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  -1.659  -0.563   0.699 NA -0.101 NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_9</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         groupG1 groupG2 groupG3 a1      d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par      -1.858  -0.748   0.515  1 -0.241  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5   -2.055  -0.931   0.331 NA -0.478 NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  -1.661  -0.564   0.699 NA -0.004 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5   -2.057  -0.932   0.331 NA -0.478 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  -1.659  -0.563   0.699 NA -0.004 NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_10</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         groupG1 groupG2 groupG3 a1     d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par      -1.858  -0.748   0.515  1 3.432  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5   -2.055  -0.931   0.331 NA 3.117 NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  -1.661  -0.564   0.699 NA 3.747 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5   -2.057  -0.932   0.331 NA 3.115 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  -1.659  -0.563   0.699 NA 3.749 NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $GroupPars</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         MEAN_1 COV_11</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par          0  0.118</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5      NA  0.072</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5     NA  0.164</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5      NA  0.048</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5     NA  0.188</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
@@ -531,14 +531,14 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         a1      d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par      1 -0.713  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  NA -0.927 NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5 NA -0.500 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  NA -0.931 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5 NA -0.495 NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         a1      d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par      1 -0.867  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  NA -1.081 NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5 NA -0.653 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  NA -1.088 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5 NA -0.646 NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         a1      d  g  u</span>
@@ -549,56 +549,56 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         a1      d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par      1  0.057  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  NA -0.161 NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5 NA  0.276 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  NA -0.152 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5 NA  0.267 NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         a1     d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par      1 0.654  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  NA 0.422 NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5 NA 0.886 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  NA 0.444 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5 NA 0.864 NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_6</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         a1      d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par      1 -0.145  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  NA -0.361 NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5 NA  0.071 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  NA -0.356 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5 NA  0.066 NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_7</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         a1      d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par      1 -0.592  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  NA -0.805 NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5 NA -0.379 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  NA -0.808 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5 NA -0.376 NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         a1      d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par      1 -1.057  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  NA -1.273 NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5 NA -0.842 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  NA -1.282 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5 NA -0.832 NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_9</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         a1      d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par      1 -0.957  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  NA -1.172 NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5 NA -0.743 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  NA -1.180 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5 NA -0.735 NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item_10</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         a1     d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par      1 2.769  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  NA 2.425 NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5 NA 3.113 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  NA 2.480 NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5 NA 3.058 NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $GroupPars</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         MEAN_1 COV_11</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par          0  0.062</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5      NA  0.004</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5     NA  0.120</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5      NA    NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5     NA    NaN</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $group</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         COV_group_group</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               1.112</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.631</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           1.592</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.656</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           1.567</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
@@ -730,8 +730,8 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span> --------------</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> FIXED EFFECTS:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 Estimate Std.Error z.value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> itemordereasier    0.165     0.029   5.746</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> itemorderharder    0.456     0.029  15.757</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> itemordereasier    0.165     0.033   5.029</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> itemorderharder    0.456     0.033  13.781</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> --------------</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> RANDOM EFFECT COVARIANCE(S):</span>
@@ -745,200 +745,200 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.6</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.7</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.9</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.10</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.11</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.12</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.13</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.14</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.15</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.16</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.17</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.18</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.19</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.20</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.21</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.22</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.23</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.24</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.25</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.26</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.27</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.28</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.29</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.30</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.31</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Item.32</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         itemordereasier itemorderharder a1  d  g  u</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par               0.165           0.456  1  0  0  1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.109           0.400 NA NA NA NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.221           0.513 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5            0.101           0.392 NA NA NA NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5           0.229           0.521 NA NA NA NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $GroupPars</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         MEAN_1 COV_11</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par          0  0.359</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5      NA  0.300</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5     NA  0.417</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5      NA  0.299</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5     NA  0.418</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="wald.html">wald</a></span><span class="op">(</span><span class="va">LLTM</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> itemordereasier.1.7.13.19.25.31.37.43.49.55.61.67.73.79.85.91.97.103.109.115.121.127.133.139.145.151.157.163.169.175.181.187 </span>
@@ -950,7 +950,7 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="va">L</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="wald.html">wald</a></span><span class="op">(</span><span class="va">LLTM</span>, <span class="va">L</span><span class="op">)</span> <span class="co">#first half different from second</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        W df p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 92.085  1 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 92.107  1 0</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
@@ -999,32 +999,32 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Comfort</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         groupm a1 ak0 ak1 ak2 ak3 d0    d1    d2    d3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par     -0.084  1   0   1   2   3  0 3.098 5.718 4.364</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  -0.336 NA  NA  NA  NA  NA NA 2.086 4.677 3.257</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  0.167 NA  NA  NA  NA  NA NA 4.110 6.759 5.472</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  -0.338 NA  NA  NA  NA  NA NA 2.069 4.648 3.231</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  0.169 NA  NA  NA  NA  NA NA 4.126 6.788 5.498</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Work</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         groupm a1 ak0 ak1 ak2 ak3 d0    d1    d2    d3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par     -0.084  1   0   1   2   3  0 1.919 2.859 1.038</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  -0.336 NA  NA  NA  NA  NA NA 1.455 2.311 0.352</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  0.167 NA  NA  NA  NA  NA NA 2.382 3.406 1.723</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  -0.338 NA  NA  NA  NA  NA NA 1.443 2.292 0.336</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  0.169 NA  NA  NA  NA  NA NA 2.394 3.426 1.740</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Future</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         groupm a1 ak0 ak1 ak2 ak3 d0    d1    d2    d3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par     -0.084  1   0   1   2   3  0 2.665 4.114 3.013</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  -0.336 NA  NA  NA  NA  NA NA 2.026 3.406 2.214</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  0.167 NA  NA  NA  NA  NA NA 3.304 4.822 3.813</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  -0.338 NA  NA  NA  NA  NA NA 2.012 3.381 2.192</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  0.169 NA  NA  NA  NA  NA NA 3.318 4.846 3.835</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $Benefit</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         groupm a1 ak0 ak1 ak2 ak3 d0    d1    d2    d3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par     -0.084  1   0   1   2   3  0 2.469 3.398 2.076</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  -0.336 NA  NA  NA  NA  NA NA 1.932 2.779 1.349</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  0.167 NA  NA  NA  NA  NA NA 3.006 4.016 2.803</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5  -0.338 NA  NA  NA  NA  NA NA 1.920 2.758 1.330</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5  0.169 NA  NA  NA  NA  NA NA 3.019 4.037 2.821</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $GroupPars</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         MEAN_1 COV_11</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par          0  0.985</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5      NA  0.707</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5     NA  1.264</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_2.5      NA  0.666</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> CI_97.5     NA  1.305</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
@@ -1113,7 +1113,7 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">rmod0</span>, <span class="va">rmod1b</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             AIC    SABIC       HQ      BIC    logLik      X2 df p</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> rmod0  9698.484 9716.376 9718.664 9751.311 -4838.242             </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> rmod1b 9472.610 9493.755 9496.459 9535.041 -4723.305 229.875  2 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> rmod1b 9474.419 9495.565 9498.268 9536.850 -4724.210 228.065  2 0</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">rmod1a</span>, simplify<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $items</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         a1      d g u</span>
@@ -1151,8 +1151,8 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span> --------------</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> FIXED EFFECTS:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         Estimate Std.Error z.value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> groupg2    0.821     0.118   6.972</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> groupg3    1.683     0.111  15.140</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> groupg2    0.821     0.104   7.865</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> groupg3    1.683     0.111  15.208</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> --------------</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> RANDOM EFFECT COVARIANCE(S):</span>
@@ -1205,10 +1205,10 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span> groupg2     0.767</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> groupg3     1.711</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             Std.Error_F1 z_F1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)           NA   NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> groupg2              NaN  NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> groupg3              NaN  NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             Std.Error_F1   z_F1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)           NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> groupg2             0.11  6.984</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> groupg3             0.13 13.175</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># specifying specific regression effects is accomplished by passing a list of formula</span></span></span>
 <span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="st">'F1 = 1-5</span></span></span>
@@ -1261,11 +1261,11 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-out co"><span class="r-pr">#&gt;</span> groupg3      1.742 1.656</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> contvar     -0.068 0.000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             Std.Error_F1 Std.Error_F2   z_F1 z_F2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)           NA           NA     NA   NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> groupg2              NaN          NaN    NaN  NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> groupg3            0.084          NaN 20.784  NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> contvar            0.051           NA -1.334   NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             Std.Error_F1 Std.Error_F2   z_F1   z_F2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)           NA           NA     NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> groupg2            0.156        0.147  4.616  5.756</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> groupg3            0.183        0.156  9.543 10.584</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> contvar            0.055           NA -1.229     NA</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>

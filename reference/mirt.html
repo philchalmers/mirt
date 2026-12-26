@@ -343,7 +343,8 @@ associated <code>'d'</code> intercepts to 0, where applicable</p></dd>
       forward difference, and central difference evaluation of observed Hessian matrix</p></li>
 <li><p><code>'crossprod'</code> and <code>'Louis'</code> for standard error computations based on the variance of the
       Fisher scores as well as Louis' (1982) exact computation of the observed information matrix.
-      Note that Louis' estimates can take a long time to obtain for large sample sizes and long tests</p></li>
+      Note that Louis' estimates can take a long time to obtain for large sample sizes and long tests
+      (models from <code><a href="bfactor.html">bfactor</a></code> use Oakes' method instead, which gives the same information matrix)</p></li>
 <li><p><code>'sandwich'</code> for the sandwich covariance estimate based on the
       <code>'crossprod'</code> and <code>'Oakes'</code> estimates (see Chalmers, 2018, for details)</p></li>
 <li><p><code>'sandwich.Louis'</code> for the sandwich covariance estimate based on the
@@ -354,7 +355,9 @@ associated <code>'d'</code> intercepts to 0, where applicable</p></dd>
 <li><p><code>'Fisher'</code> for the expected information, <code>'complete'</code> for information based
       on the complete-data Hessian used in EM algorithm</p></li>
 <li><p><code>'MHRM'</code> and <code>'FMHRM'</code> for stochastic approximations of observed information matrix
-      based on the Robbins-Monro filter or a fixed number of MHRM draws without the RM filter.
+      based on the MH-RM draws. <code>'MHRM'</code> stops early when the Monte Carlo error is estimated to be
+      below 5<!-- % of each standard error, while \code{'FMHRM'} uses a fixed number of draws -->
+      (see <code>MHRM_SE_draws</code> in <code>technical</code>).
       These are the only options supported when <code>method = 'MHRM'</code></p></li>
 <li><p><code>'numerical'</code> to obtain the numerical estimate from a call to <code><a href="https://rdrr.io/r/stats/optim.html" class="external-link">optim</a></code>
       when <code>method = 'BL'</code></p></li>
@@ -643,7 +646,7 @@ not need to change these. May be:</p><dl><dt>NCYCLES</dt>
 <dd><p>seed number used during estimation. Default is 12345</p></dd>
 
   <dt>SEtol</dt>
-<dd><p>standard error tolerance criteria for the S-EM and MHRM computation of the
+<dd><p>standard error tolerance criteria for the S-EM computation of the
     information matrix. Default is 1e-3</p></dd>
 
   <dt>symmetric</dt>
@@ -723,7 +726,7 @@ not need to change these. May be:</p><dl><dt>NCYCLES</dt>
 
   <dt>gain</dt>
 <dd><p>a vector of two values specifying the numerator and exponent
-       values for the RM gain function \((val1 / cycle)^val2\).
+       values for the RM gain function \((val1 / cycle)^val2\) used to estimate the parameters.
        Default is <code>c(0.10, 0.75)</code></p></dd>
 
   <dt>BURNIN</dt>
@@ -2244,13 +2247,13 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod1</span>, <span class="st">'time'</span><span class="op">)</span> <span class="co">#time elapsed for each estimation component</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.167  0.026  0.041  0.084  0.000  0.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.233  0.029  0.040  0.147  0.000  0.000 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># optionally use Newton-Raphson for (generally) faster convergence in the M-step's</span></span></span>
 <span class="r-in"><span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, optimizer <span class="op">=</span> <span class="st">'NR'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod1</span>, <span class="st">'time'</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.116  0.022  0.039  0.041  0.000  0.000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.120  0.021  0.042  0.042  0.000  0.000 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
@@ -3770,7 +3773,7 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $GroupPars</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     MEAN_1 COV_11</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> par      0  0.876</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> SE      NA  0.057</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> SE      NA  0.056</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $lr.betas</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $lr.betas$betas</span>
@@ -3831,15 +3834,15 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $lr.betas$CI_2.5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 F1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)     NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> X1           0.120</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> X2          -0.348</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> X1           0.121</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> X2          -0.347</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> X3          -0.075</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $lr.betas$CI_97.5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 F1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)     NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> X1           0.255</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> X2          -0.210</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> X1           0.254</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> X2          -0.211</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> X3           0.057</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -3853,9 +3856,9 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span><span class="op">(</span><span class="va">z</span> <span class="op">&lt;-</span> <span class="va">cfs</span><span class="op">$</span><span class="va">lr.betas</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">cfs</span><span class="op">$</span><span class="va">lr.betas</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                     F1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)         NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> X1           5.4728847</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> X2          -7.9449119</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> X3          -0.2748306</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> X1           5.4891412</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> X2          -8.0018894</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> X3          -0.2748309</span>
 <span class="r-in"><span><span class="va">ps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">z</span><span class="op">[</span>,<span class="fl">1</span><span class="op">]</span><span class="op">)</span>, lower.tail<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span><span class="op">*</span><span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">ps</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">'p.'</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">ps</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ps</span></span></span>

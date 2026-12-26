@@ -143,14 +143,13 @@ mixedmirt(
 
 - technical:
 
-  the technical list passed to the MH-RM estimation engine, with the
-  SEtol default increased to .0001. Additionally, the argument
-  `RANDSTART` is available to indicate at which iteration (during the
-  burn-in stage) the additional random effect variables should begin to
-  be approximated (i.e., elements in `lr.random` and `random`). The
-  default for `RANDSTART` is to start at iteration 100, and when random
-  effects are included the default number of burn-in iterations is
-  increased from 150 to 200. See
+  the technical list passed to the MH-RM estimation engine.
+  Additionally, the argument `RANDSTART` is available to indicate at
+  which iteration (during the burn-in stage) the additional random
+  effect variables should begin to be approximated (i.e., elements in
+  `lr.random` and `random`). The default for `RANDSTART` is to start at
+  iteration 100, and when random effects are included the default number
+  of burn-in iterations is increased from 150 to 200. See
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) for
   further details
 
@@ -287,7 +286,7 @@ mod1 <- mixedmirt(data, covdata, model, fixed = ~ 0 + group + items)
 anova(mod0, mod1)
 #>           AIC    SABIC       HQ      BIC    logLik      X2 df p
 #> mod0 8799.543 8815.435 8819.126 8850.364 -4388.772             
-#> mod1 8111.326 8130.107 8134.469 8171.387 -4042.663 692.217  2 0
+#> mod1 8110.087 8128.868 8133.229 8170.148 -4042.043 693.457  2 0
 summary(mod1)
 #> 
 #> Call:
@@ -297,9 +296,9 @@ summary(mod1)
 #> --------------
 #> FIXED EFFECTS:
 #>         Estimate Std.Error z.value
-#> groupG1   -1.858     0.100 -18.495
-#> groupG2   -0.748     0.094  -7.979
-#> groupG3    0.515     0.094   5.493
+#> groupG1   -1.858     0.101 -18.331
+#> groupG2   -0.748     0.094  -7.943
+#> groupG3    0.515     0.094   5.485
 #> 
 #> --------------
 #> RANDOM EFFECT COVARIANCE(S):
@@ -313,68 +312,68 @@ coef(mod1)
 #> $Item_1
 #>         groupG1 groupG2 groupG3 a1  d  g  u
 #> par      -1.858  -0.748   0.515  1  0  0  1
-#> CI_2.5   -2.055  -0.931   0.331 NA NA NA NA
-#> CI_97.5  -1.661  -0.564   0.699 NA NA NA NA
+#> CI_2.5   -2.057  -0.932   0.331 NA NA NA NA
+#> CI_97.5  -1.659  -0.563   0.699 NA NA NA NA
 #> 
 #> $Item_2
 #>         groupG1 groupG2 groupG3 a1      d  g  u
 #> par      -1.858  -0.748   0.515  1 -0.152  0  1
-#> CI_2.5   -2.055  -0.931   0.331 NA -0.388 NA NA
-#> CI_97.5  -1.661  -0.564   0.699 NA  0.084 NA NA
+#> CI_2.5   -2.057  -0.932   0.331 NA -0.388 NA NA
+#> CI_97.5  -1.659  -0.563   0.699 NA  0.084 NA NA
 #> 
 #> $Item_3
 #>         groupG1 groupG2 groupG3 a1     d  g  u
 #> par      -1.858  -0.748   0.515  1 0.340  0  1
-#> CI_2.5   -2.055  -0.931   0.331 NA 0.109 NA NA
-#> CI_97.5  -1.661  -0.564   0.699 NA 0.572 NA NA
+#> CI_2.5   -2.057  -0.932   0.331 NA 0.109 NA NA
+#> CI_97.5  -1.659  -0.563   0.699 NA 0.572 NA NA
 #> 
 #> $Item_4
 #>         groupG1 groupG2 groupG3 a1     d  g  u
 #> par      -1.858  -0.748   0.515  1 0.763  0  1
-#> CI_2.5   -2.055  -0.931   0.331 NA 0.532 NA NA
-#> CI_97.5  -1.661  -0.564   0.699 NA 0.994 NA NA
+#> CI_2.5   -2.057  -0.932   0.331 NA 0.532 NA NA
+#> CI_97.5  -1.659  -0.563   0.699 NA 0.994 NA NA
 #> 
 #> $Item_5
 #>         groupG1 groupG2 groupG3 a1     d  g  u
 #> par      -1.858  -0.748   0.515  1 1.353  0  1
-#> CI_2.5   -2.055  -0.931   0.331 NA 1.119 NA NA
-#> CI_97.5  -1.661  -0.564   0.699 NA 1.588 NA NA
+#> CI_2.5   -2.057  -0.932   0.331 NA 1.118 NA NA
+#> CI_97.5  -1.659  -0.563   0.699 NA 1.589 NA NA
 #> 
 #> $Item_6
 #>         groupG1 groupG2 groupG3 a1     d  g  u
 #> par      -1.858  -0.748   0.515  1 0.563  0  1
-#> CI_2.5   -2.055  -0.931   0.331 NA 0.332 NA NA
-#> CI_97.5  -1.661  -0.564   0.699 NA 0.793 NA NA
+#> CI_2.5   -2.057  -0.932   0.331 NA 0.332 NA NA
+#> CI_97.5  -1.659  -0.563   0.699 NA 0.793 NA NA
 #> 
 #> $Item_7
 #>         groupG1 groupG2 groupG3 a1      d  g  u
 #> par      -1.858  -0.748   0.515  1  0.120  0  1
-#> CI_2.5   -2.055  -0.931   0.331 NA -0.113 NA NA
-#> CI_97.5  -1.661  -0.564   0.699 NA  0.353 NA NA
+#> CI_2.5   -2.057  -0.932   0.331 NA -0.113 NA NA
+#> CI_97.5  -1.659  -0.563   0.699 NA  0.353 NA NA
 #> 
 #> $Item_8
 #>         groupG1 groupG2 groupG3 a1      d  g  u
 #> par      -1.858  -0.748   0.515  1 -0.339  0  1
-#> CI_2.5   -2.055  -0.931   0.331 NA -0.578 NA NA
-#> CI_97.5  -1.661  -0.564   0.699 NA -0.101 NA NA
+#> CI_2.5   -2.057  -0.932   0.331 NA -0.578 NA NA
+#> CI_97.5  -1.659  -0.563   0.699 NA -0.101 NA NA
 #> 
 #> $Item_9
 #>         groupG1 groupG2 groupG3 a1      d  g  u
 #> par      -1.858  -0.748   0.515  1 -0.241  0  1
-#> CI_2.5   -2.055  -0.931   0.331 NA -0.478 NA NA
-#> CI_97.5  -1.661  -0.564   0.699 NA -0.004 NA NA
+#> CI_2.5   -2.057  -0.932   0.331 NA -0.478 NA NA
+#> CI_97.5  -1.659  -0.563   0.699 NA -0.004 NA NA
 #> 
 #> $Item_10
 #>         groupG1 groupG2 groupG3 a1     d  g  u
 #> par      -1.858  -0.748   0.515  1 3.432  0  1
-#> CI_2.5   -2.055  -0.931   0.331 NA 3.117 NA NA
-#> CI_97.5  -1.661  -0.564   0.699 NA 3.747 NA NA
+#> CI_2.5   -2.057  -0.932   0.331 NA 3.115 NA NA
+#> CI_97.5  -1.659  -0.563   0.699 NA 3.749 NA NA
 #> 
 #> $GroupPars
 #>         MEAN_1 COV_11
 #> par          0  0.118
-#> CI_2.5      NA  0.072
-#> CI_97.5     NA  0.164
+#> CI_2.5      NA  0.048
+#> CI_97.5     NA  0.188
 #> 
 
 if (FALSE) { # \dontrun{
@@ -490,14 +489,14 @@ coef(rmod1)
 #> $Item_1
 #>         a1      d  g  u
 #> par      1 -0.713  0  1
-#> CI_2.5  NA -0.927 NA NA
-#> CI_97.5 NA -0.500 NA NA
+#> CI_2.5  NA -0.931 NA NA
+#> CI_97.5 NA -0.495 NA NA
 #> 
 #> $Item_2
 #>         a1      d  g  u
 #> par      1 -0.867  0  1
-#> CI_2.5  NA -1.081 NA NA
-#> CI_97.5 NA -0.653 NA NA
+#> CI_2.5  NA -1.088 NA NA
+#> CI_97.5 NA -0.646 NA NA
 #> 
 #> $Item_3
 #>         a1      d  g  u
@@ -508,56 +507,56 @@ coef(rmod1)
 #> $Item_4
 #>         a1      d  g  u
 #> par      1  0.057  0  1
-#> CI_2.5  NA -0.161 NA NA
-#> CI_97.5 NA  0.276 NA NA
+#> CI_2.5  NA -0.152 NA NA
+#> CI_97.5 NA  0.267 NA NA
 #> 
 #> $Item_5
 #>         a1     d  g  u
 #> par      1 0.654  0  1
-#> CI_2.5  NA 0.422 NA NA
-#> CI_97.5 NA 0.886 NA NA
+#> CI_2.5  NA 0.444 NA NA
+#> CI_97.5 NA 0.864 NA NA
 #> 
 #> $Item_6
 #>         a1      d  g  u
 #> par      1 -0.145  0  1
-#> CI_2.5  NA -0.361 NA NA
-#> CI_97.5 NA  0.071 NA NA
+#> CI_2.5  NA -0.356 NA NA
+#> CI_97.5 NA  0.066 NA NA
 #> 
 #> $Item_7
 #>         a1      d  g  u
 #> par      1 -0.592  0  1
-#> CI_2.5  NA -0.805 NA NA
-#> CI_97.5 NA -0.379 NA NA
+#> CI_2.5  NA -0.808 NA NA
+#> CI_97.5 NA -0.376 NA NA
 #> 
 #> $Item_8
 #>         a1      d  g  u
 #> par      1 -1.057  0  1
-#> CI_2.5  NA -1.273 NA NA
-#> CI_97.5 NA -0.842 NA NA
+#> CI_2.5  NA -1.282 NA NA
+#> CI_97.5 NA -0.832 NA NA
 #> 
 #> $Item_9
 #>         a1      d  g  u
 #> par      1 -0.957  0  1
-#> CI_2.5  NA -1.172 NA NA
-#> CI_97.5 NA -0.743 NA NA
+#> CI_2.5  NA -1.180 NA NA
+#> CI_97.5 NA -0.735 NA NA
 #> 
 #> $Item_10
 #>         a1     d  g  u
 #> par      1 2.769  0  1
-#> CI_2.5  NA 2.425 NA NA
-#> CI_97.5 NA 3.113 NA NA
+#> CI_2.5  NA 2.480 NA NA
+#> CI_97.5 NA 3.058 NA NA
 #> 
 #> $GroupPars
 #>         MEAN_1 COV_11
 #> par          0  0.062
-#> CI_2.5      NA  0.004
-#> CI_97.5     NA  0.120
+#> CI_2.5      NA    NaN
+#> CI_97.5     NA    NaN
 #> 
 #> $group
 #>         COV_group_group
 #> par               1.112
-#> CI_2.5            0.631
-#> CI_97.5           1.592
+#> CI_2.5            0.656
+#> CI_97.5           1.567
 #> 
 
 # }
@@ -689,8 +688,8 @@ summary(LLTM)
 #> --------------
 #> FIXED EFFECTS:
 #>                 Estimate Std.Error z.value
-#> itemordereasier    0.165     0.029   5.746
-#> itemorderharder    0.456     0.029  15.757
+#> itemordereasier    0.165     0.033   5.029
+#> itemorderharder    0.456     0.033  13.781
 #> 
 #> --------------
 #> RANDOM EFFECT COVARIANCE(S):
@@ -704,200 +703,200 @@ coef(LLTM)
 #> $Item.1
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.2
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.3
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.4
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.5
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.6
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.7
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.8
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.9
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.10
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.11
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.12
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.13
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.14
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.15
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.16
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.17
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.18
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.19
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.20
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.21
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.22
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.23
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.24
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.25
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.26
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.27
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.28
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.29
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.30
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.31
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $Item.32
 #>         itemordereasier itemorderharder a1  d  g  u
 #> par               0.165           0.456  1  0  0  1
-#> CI_2.5            0.109           0.400 NA NA NA NA
-#> CI_97.5           0.221           0.513 NA NA NA NA
+#> CI_2.5            0.101           0.392 NA NA NA NA
+#> CI_97.5           0.229           0.521 NA NA NA NA
 #> 
 #> $GroupPars
 #>         MEAN_1 COV_11
 #> par          0  0.359
-#> CI_2.5      NA  0.300
-#> CI_97.5     NA  0.417
+#> CI_2.5      NA  0.299
+#> CI_97.5     NA  0.418
 #> 
 wald(LLTM)
 #> itemordereasier.1.7.13.19.25.31.37.43.49.55.61.67.73.79.85.91.97.103.109.115.121.127.133.139.145.151.157.163.169.175.181.187 
@@ -909,7 +908,7 @@ wald(LLTM)
 L <- matrix(c(-1, 1, 0), 1)
 wald(LLTM, L) #first half different from second
 #>        W df p
-#> 1 92.085  1 0
+#> 1 92.107  1 0
 
 # }
 
@@ -958,32 +957,32 @@ coef(mod)
 #> $Comfort
 #>         groupm a1 ak0 ak1 ak2 ak3 d0    d1    d2    d3
 #> par     -0.084  1   0   1   2   3  0 3.098 5.718 4.364
-#> CI_2.5  -0.336 NA  NA  NA  NA  NA NA 2.086 4.677 3.257
-#> CI_97.5  0.167 NA  NA  NA  NA  NA NA 4.110 6.759 5.472
+#> CI_2.5  -0.338 NA  NA  NA  NA  NA NA 2.069 4.648 3.231
+#> CI_97.5  0.169 NA  NA  NA  NA  NA NA 4.126 6.788 5.498
 #> 
 #> $Work
 #>         groupm a1 ak0 ak1 ak2 ak3 d0    d1    d2    d3
 #> par     -0.084  1   0   1   2   3  0 1.919 2.859 1.038
-#> CI_2.5  -0.336 NA  NA  NA  NA  NA NA 1.455 2.311 0.352
-#> CI_97.5  0.167 NA  NA  NA  NA  NA NA 2.382 3.406 1.723
+#> CI_2.5  -0.338 NA  NA  NA  NA  NA NA 1.443 2.292 0.336
+#> CI_97.5  0.169 NA  NA  NA  NA  NA NA 2.394 3.426 1.740
 #> 
 #> $Future
 #>         groupm a1 ak0 ak1 ak2 ak3 d0    d1    d2    d3
 #> par     -0.084  1   0   1   2   3  0 2.665 4.114 3.013
-#> CI_2.5  -0.336 NA  NA  NA  NA  NA NA 2.026 3.406 2.214
-#> CI_97.5  0.167 NA  NA  NA  NA  NA NA 3.304 4.822 3.813
+#> CI_2.5  -0.338 NA  NA  NA  NA  NA NA 2.012 3.381 2.192
+#> CI_97.5  0.169 NA  NA  NA  NA  NA NA 3.318 4.846 3.835
 #> 
 #> $Benefit
 #>         groupm a1 ak0 ak1 ak2 ak3 d0    d1    d2    d3
 #> par     -0.084  1   0   1   2   3  0 2.469 3.398 2.076
-#> CI_2.5  -0.336 NA  NA  NA  NA  NA NA 1.932 2.779 1.349
-#> CI_97.5  0.167 NA  NA  NA  NA  NA NA 3.006 4.016 2.803
+#> CI_2.5  -0.338 NA  NA  NA  NA  NA NA 1.920 2.758 1.330
+#> CI_97.5  0.169 NA  NA  NA  NA  NA NA 3.019 4.037 2.821
 #> 
 #> $GroupPars
 #>         MEAN_1 COV_11
 #> par          0  0.985
-#> CI_2.5      NA  0.707
-#> CI_97.5     NA  1.264
+#> CI_2.5      NA  0.666
+#> CI_97.5     NA  1.305
 #> 
 
 # }
@@ -1072,7 +1071,7 @@ rmod1b <- mixedmirt(dat, covdata, 1, fixed = ~ 0 + items + group)
 anova(rmod0, rmod1b)
 #>             AIC    SABIC       HQ      BIC    logLik      X2 df p
 #> rmod0  9698.484 9716.376 9718.664 9751.311 -4838.242             
-#> rmod1b 9472.610 9493.755 9496.459 9535.041 -4723.305 229.875  2 0
+#> rmod1b 9474.419 9495.565 9498.268 9536.850 -4724.210 228.065  2 0
 coef(rmod1a, simplify=TRUE)
 #> $items
 #>         a1      d g u
@@ -1110,8 +1109,8 @@ summary(rmod1b)
 #> --------------
 #> FIXED EFFECTS:
 #>         Estimate Std.Error z.value
-#> groupg2    0.821     0.118   6.972
-#> groupg3    1.683     0.111  15.140
+#> groupg2    0.821     0.104   7.865
+#> groupg3    1.683     0.111  15.208
 #> 
 #> --------------
 #> RANDOM EFFECT COVARIANCE(S):
@@ -1164,10 +1163,10 @@ summary(mod1b)
 #> groupg2     0.767
 #> groupg3     1.711
 #> 
-#>             Std.Error_F1 z_F1
-#> (Intercept)           NA   NA
-#> groupg2              NaN  NaN
-#> groupg3              NaN  NaN
+#>             Std.Error_F1   z_F1
+#> (Intercept)           NA     NA
+#> groupg2             0.11  6.984
+#> groupg3             0.13 13.175
 
 # specifying specific regression effects is accomplished by passing a list of formula
 model <- 'F1 = 1-5
@@ -1220,11 +1219,11 @@ summary(mod2b)
 #> groupg3      1.742 1.656
 #> contvar     -0.068 0.000
 #> 
-#>             Std.Error_F1 Std.Error_F2   z_F1 z_F2
-#> (Intercept)           NA           NA     NA   NA
-#> groupg2              NaN          NaN    NaN  NaN
-#> groupg3            0.084          NaN 20.784  NaN
-#> contvar            0.051           NA -1.334   NA
+#>             Std.Error_F1 Std.Error_F2   z_F1   z_F2
+#> (Intercept)           NA           NA     NA     NA
+#> groupg2            0.156        0.147  4.616  5.756
+#> groupg3            0.183        0.156  9.543 10.584
+#> contvar            0.055           NA -1.229     NA
 
 # }
 

@@ -365,7 +365,9 @@ mirt(
     the variance of the Fisher scores as well as Louis' (1982) exact
     computation of the observed information matrix. Note that Louis'
     estimates can take a long time to obtain for large sample sizes and
-    long tests
+    long tests (models from
+    [`bfactor`](https://philchalmers.github.io/mirt/reference/bfactor.md)
+    use Oakes' method instead, which gives the same information matrix)
 
   - `'sandwich'` for the sandwich covariance estimate based on the
     `'crossprod'` and `'Oakes'` estimates (see Chalmers, 2018, for
@@ -384,9 +386,10 @@ mirt(
     information based on the complete-data Hessian used in EM algorithm
 
   - `'MHRM'` and `'FMHRM'` for stochastic approximations of observed
-    information matrix based on the Robbins-Monro filter or a fixed
-    number of MHRM draws without the RM filter. These are the only
-    options supported when `method = 'MHRM'`
+    information matrix based on the MH-RM draws. `'MHRM'` stops early
+    when the Monte Carlo error is estimated to be below 5 (see
+    `MHRM_SE_draws` in `technical`). These are the only options
+    supported when `method = 'MHRM'`
 
   - `'numerical'` to obtain the numerical estimate from a call to
     [`optim`](https://rdrr.io/r/stats/optim.html) when `method = 'BL'`
@@ -756,8 +759,8 @@ mirt(
 
   SEtol
 
-  :   standard error tolerance criteria for the S-EM and MHRM
-      computation of the information matrix. Default is 1e-3
+  :   standard error tolerance criteria for the S-EM computation of the
+      information matrix. Default is 1e-3
 
   symmetric
 
@@ -867,8 +870,8 @@ mirt(
   gain
 
   :   a vector of two values specifying the numerator and exponent
-      values for the RM gain function \\(val1 / cycle)^val2\\. Default
-      is `c(0.10, 0.75)`
+      values for the RM gain function \\(val1 / cycle)^val2\\ used to
+      estimate the parameters. Default is `c(0.10, 0.75)`
 
   BURNIN
 
@@ -2562,13 +2565,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.167  0.026  0.041  0.084  0.000  0.001 
+#>  0.233  0.029  0.040  0.147  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.116  0.022  0.039  0.041  0.000  0.000 
+#>  0.120  0.021  0.042  0.042  0.000  0.000 
 
 # }
 
@@ -4088,7 +4091,7 @@ coef(mod1, printSE=TRUE)
 #> $GroupPars
 #>     MEAN_1 COV_11
 #> par      0  0.876
-#> SE      NA  0.057
+#> SE      NA  0.056
 #> 
 #> $lr.betas
 #> $lr.betas$betas
@@ -4149,15 +4152,15 @@ coef(mod1, simplify=TRUE)
 #> $lr.betas$CI_2.5
 #>                 F1
 #> (Intercept)     NA
-#> X1           0.120
-#> X2          -0.348
+#> X1           0.121
+#> X2          -0.347
 #> X3          -0.075
 #> 
 #> $lr.betas$CI_97.5
 #>                 F1
 #> (Intercept)     NA
-#> X1           0.255
-#> X2          -0.210
+#> X1           0.254
+#> X2          -0.211
 #> X3           0.057
 #> 
 #> 
@@ -4171,9 +4174,9 @@ cfs <- coef(mod1, printSE=TRUE)
 (z <- cfs$lr.betas[[1]] / cfs$lr.betas[[2]])
 #>                     F1
 #> (Intercept)         NA
-#> X1           5.4728847
-#> X2          -7.9449119
-#> X3          -0.2748306
+#> X1           5.4891412
+#> X2          -8.0018894
+#> X3          -0.2748309
 ps <- round(pnorm(abs(z[,1]), lower.tail=FALSE)*2, 3)
 names(ps) <- paste0('p.', names(ps))
 ps
