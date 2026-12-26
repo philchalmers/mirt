@@ -656,7 +656,7 @@ setMethod(
         inv_sigma <- solve(cov)
         res <- if(is.null(weights)) theta - x@mus else (theta - x@mus) * as.numeric(weights)
         tmp <- t(inv_sigma %*% t(res) %*% x@X)
-        tmp2 <- -det(inv_sigma) * x@tXX
+        tmp2 <- -kronecker(inv_sigma, x@tXX)
         list(grad=tmp, hess=tmp2)
     }
 )

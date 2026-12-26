@@ -52,9 +52,7 @@ MHRM.deriv <- function(pars, gtheta, OffTerm, longpars, USE.FIXED, list, ngroups
                        theta=gtheta[[1L]][,1L:nfact, drop=FALSE], estHess=estHess)
         g[lrPars@parnum] <- deriv3$grad
         if(estHess)
-            for(i in 0L:(ncol(deriv3$grad)-1L))
-                h[lrPars@parnum[1L:nrow(deriv3$grad) + nrow(deriv3$grad)*i],
-                  lrPars@parnum[1L:nrow(deriv3$grad) + nrow(deriv3$grad)*i]] <- deriv3$hess
+            h[lrPars@parnum, lrPars@parnum] <- deriv3$hess
 
     }
     if(LR.RAND){

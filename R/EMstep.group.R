@@ -119,7 +119,8 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
         est[constrain[[i]][-1L]] <- FALSE
     if(list$dentype %in% c('Davidian', 'EHW')) # dont estimate mean/var for extrapolation
         est[names(est) %in% c('MEAN_1', 'COV_11')] <- FALSE
-    if(all(!est) && list$SE)
+    est_lr <- length(lrPars) && any(lrPars@est)
+    if(all(!est) && !est_lr && list$SE)
         stop('Computing ACOV matrix is meaningless when no parameters are estimated', call.=FALSE)
     names(longpars) <- names(est)
     if(list$Moptim != 'BFGS') {
@@ -382,7 +383,7 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                 hyper_pre2 <- if(cycles > 1L) hyper_pre else hyper_scale(hyper)
                 hyper_pre <- hyper_scale(hyper)
             }
-            if(all(!est)) break
+            if(all(!est) && !est_lr) break
             if(is.nan(TOL)) break
             longpars <- Mstep(pars=pars, est=est, longpars=longpars, ngroups=ngroups, J=J,
                               gTheta=gTheta, itemloc=itemloc, Prior=Prior, ANY.PRIOR=ANY.PRIOR,
@@ -721,9 +722,7 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                                 itemloc=itemloc, fulldata=Data$fulldata[[1L]], prior=Prior[[group]],
                                 lrPars=lrPars, retscores=TRUE)
                 deriv <- Deriv(lrPars, cov=gp$gcov, theta=tmp, weights=Data$sw[[group]])
-                for(i in 0L:(ncol(deriv$grad)-1L))
-                    h[lrPars@parnum[1L:nrow(deriv$grad) + nrow(deriv$grad)*i],
-                      lrPars@parnum[1L:nrow(deriv$grad) + nrow(deriv$grad)*i]] <- deriv$hess
+                h[lrPars@parnum, lrPars@parnum] <- deriv$hess
                 est[lrPars@parnum] <- lrPars@est
             }
         }

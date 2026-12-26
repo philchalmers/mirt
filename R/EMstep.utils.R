@@ -109,6 +109,8 @@ Mstep <- function(pars, est, longpars, ngroups, J, gTheta, itemloc, PrepList, L,
                   UBOUND, LBOUND, constrain, DERIV, Prior, rlist, CUSTOM.IND, solnp_args,
                   SLOW.IND, dentype, nfact, Moptim, Mrate, TOL, full,
                   lrPars, keep_vcov_PD, control, nconstrain = NULL, sw = NULL, split_latent = FALSE){
+    # taken first because the optimizers below change pars in place
+    lr_cov <- if(full && dentype != 'discrete') ExtractGroupPars(pars[[1L]][[J+1L]])$gcov
     if(split_latent){
         tmp <- Mstep.latent(pars=pars, est=est, longpars=longpars, J=J, gTheta=gTheta,
                             constrain=constrain, nconstrain=nconstrain, LBOUND=LBOUND, UBOUND=UBOUND)
@@ -236,7 +238,8 @@ Mstep <- function(pars, est, longpars, ngroups, J, gTheta, itemloc, PrepList, L,
     }
     if(full){
         res <- Mstep.LR(Theta=gTheta[[1L]], CUSTOM.IND=CUSTOM.IND, pars=pars[[1L]], lrPars=lrPars,
-                        itemloc=itemloc, fulldata=PrepList[[1L]]$fulldata, prior=Prior[[1L]], sw=sw)
+                        itemloc=itemloc, fulldata=PrepList[[1L]]$fulldata, prior=Prior[[1L]], sw=sw,
+                        cov=lr_cov)
         longpars[lrPars@parnum] <- res$beta
         if(dentype != 'discrete')
             longpars[pars[[1L]][[J+1L]]@parnum[pars[[1L]][[J+1L]]@est]] <-
@@ -563,7 +566,7 @@ BL.grad <- function(x, ...){
 }
 
 Mstep.LR <- function(Theta, CUSTOM.IND, pars, itemloc, fulldata, prior,
-                     lrPars, retscores=FALSE, sw=NULL){
+                     lrPars, retscores=FALSE, sw=NULL, cov=NULL){
     itemtrace <- computeItemtrace(pars=pars, Theta=Theta, itemloc=itemloc,
                                   CUSTOM.IND=CUSTOM.IND)
     mu <- lrPars@mus
@@ -575,14 +578,30 @@ Mstep.LR <- function(Theta, CUSTOM.IND, pars, itemloc, fulldata, prior,
         else .Call('EAPgroup', itemtrace, fulldata, Theta, prior, mu)
     scores <- ret[[1L]]; vars <- ret[[2L]]
     if(retscores) return(scores)
-    if(is.null(sw)){
-        beta <- qr.coef(lrPars@qr_XX$qr, crossprod(X, scores))
-        siglong <- colMeans(vars)
+    w <- if(is.null(sw)) rep(1, nrow(X)) else as.numeric(sw)
+    beta <- lr_update_beta(lrPars, XS=crossprod(X, w * scores), cov=cov,
+                           absorbed=all(sapply(pars[-length(pars)], function(x) any(x@est))))
+    siglong <- colSums(w * vars) / sum(w)
+    return(list(beta=beta, siglong=c(rep(0, ncol(Theta)), siglong)))
+}
+
+# regression coefficients given the posterior means. When the factors have different predictors the
+# update depends on their covariance matrix, as in seemingly unrelated regressions. XS is X'(scores)
+lr_update_beta <- function(lrPars, XS, cov, absorbed){
+    est <- matrix(lrPars@est, nrow(XS), ncol(XS))
+    # the regression intercepts are absorbed by the item intercepts, unless items are fixed. Updating
+    # them here as well gives the same estimates in fewer iterations
+    if(absorbed) est[1L, ] <- TRUE
+    if(all(est) || is.null(cov)){
+        beta <- qr.coef(lrPars@qr_XX$qr, XS)
     } else {
-        w <- as.numeric(sw)
-        beta <- qr.coef(lrPars@qr_XX$qr, crossprod(X, w * scores))
-        siglong <- colSums(w * vars) / sum(w)
+        beta <- matrix(lrPars@par, nrow(XS), ncol(XS))
+        inv <- solve(cov)
+        A <- kronecker(inv, lrPars@tXX)
+        rhs <- as.vector(XS %*% inv)
+        beta[est] <- qr.coef(qr(A[est, est, drop=FALSE]),
+                             rhs[est] - A[est, !est, drop=FALSE] %*% beta[!est])
     }
     beta[!lrPars@est] <- lrPars@par[!lrPars@est]
-    return(list(beta=beta, siglong=c(rep(0, ncol(Theta)), siglong)))
+    beta
 }
