@@ -396,7 +396,9 @@ associated <code>'d'</code> intercepts to 0, where applicable</p></dd>
 <dd><p>a character string indicating which numerical optimizer to use. Most users do not
   need to change this. By default, the EM
   algorithm will use the <code>'BFGS'</code> when there are no upper and lower bounds box-constraints and
-  <code>'nlminb'</code> when there are.</p>
+  <code>'nlminb'</code> when there are. When the latent variances are the only bounded
+  parameters in a Gaussian model (e.g., multiple-group models with freed variances) the latent
+  parameters are updated separately from the items, which then use <code>'BFGS'</code></p>
 <p>Other options include the Newton-Raphson (<code>'NR'</code>),
   which can be more efficient than the <code>'BFGS'</code> (steps use the absolute eigenvalues of the
   Hessian so that saddle points are avoided) but not as stable for more complex
@@ -2242,13 +2244,13 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod1</span>, <span class="st">'time'</span><span class="op">)</span> <span class="co">#time elapsed for each estimation component</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.150  0.025  0.035  0.076  0.000  0.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.167  0.026  0.041  0.084  0.000  0.001 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># optionally use Newton-Raphson for (generally) faster convergence in the M-step's</span></span></span>
 <span class="r-in"><span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, optimizer <span class="op">=</span> <span class="st">'NR'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod1</span>, <span class="st">'time'</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.113  0.035  0.034  0.029  0.000  0.000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.116  0.022  0.039  0.041  0.000  0.000 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
@@ -4607,20 +4609,20 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 30 Item_30 29.452      21      0.020  0.104</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">lltm</span><span class="op">)</span><span class="op">)</span>  <span class="co">#EAP estimates</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                F1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]  0.267556992</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.709533482</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.007644592</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.283006607</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]  0.842194919</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [6,] -1.174979989</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]  0.267551898</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.709538467</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.007649679</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.283011669</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]  0.842189862</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,] -1.174984826</span>
 <span class="r-in"><span><span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">lltm</span>, method<span class="op">=</span><span class="st">'EAPsum'</span>, full.scores<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Sum.Scores     F1 SE_F1 observed expected std.res</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 0           0 -2.741 0.576        1    1.363   0.311</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1           1 -2.435 0.533        4    4.197   0.096</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2           2 -2.169 0.499        6    8.157   0.755</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3           3 -1.933 0.472       10   12.860   0.798</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3           3 -1.933 0.472       10   12.860   0.797</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4           4 -1.721 0.450       15   17.983   0.703</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5           5 -1.526 0.433       26   23.274   0.565</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5           5 -1.526 0.433       26   23.273   0.565</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6           6 -1.345 0.418       35   28.534   1.210</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 7           7 -1.175 0.407       33   33.606   0.105</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 8           8 -1.013 0.397       41   38.360   0.426</span>
@@ -4636,12 +4638,12 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 18         18  0.407 0.375       40   52.522   1.728</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 19         19  0.549 0.378       49   50.033   0.146</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 20         20  0.693 0.383       47   46.898   0.015</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21         21  0.842 0.389       52   43.173   1.343</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22         22  0.996 0.397       40   38.926   0.172</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21         21  0.842 0.389       52   43.174   1.343</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22         22  0.996 0.397       40   38.927   0.172</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 23         23  1.158 0.406       34   34.238   0.041</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 24         24  1.327 0.418       32   29.207   0.517</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 25         25  1.508 0.432       19   23.953   1.012</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26         26  1.702 0.450       19   18.625   0.087</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26         26  1.702 0.450       19   18.626   0.087</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 27         27  1.914 0.472       14   13.417   0.159</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 28         28  2.150 0.499        8    8.583   0.199</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 29         29  2.416 0.534        5    4.459   0.256</span>
@@ -4650,13 +4652,13 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          X2  df     p RMSEA RMSEA_5 RMSEA_95 SRMSR   TLI CFI</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M2* 428.195 461 0.861     0       0    0.006 0.029 1.003   1</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="personfit.html">personfit</a></span><span class="op">(</span><span class="va">lltm</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      outfit    z.outfit     infit    z.infit          Zh</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.8616902 -0.84266078 0.8881350 -0.7807882  0.81723616</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 0.8067871 -0.90515395 0.8276250 -1.0799043  1.01667955</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 1.1099032  0.75521532 1.1014336  0.7541193 -0.73107267</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 0.8800494 -0.72405159 0.8790441 -0.8350240  0.81350507</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 0.9905739  0.04050727 1.0281366  0.2217830 -0.09559311</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 0.7677145 -0.74451001 0.8985145 -0.4507791  0.59424951</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      outfit   z.outfit     infit    z.infit          Zh</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.8616902 -0.8426600 0.8881351 -0.7807873  0.81723536</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 0.8067869 -0.9051552 0.8276249 -1.0799057  1.01668072</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 1.1099032  0.7552155 1.1014336  0.7541197 -0.73107299</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 0.8800494 -0.7240521 0.8790441 -0.8350242  0.81350537</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 0.9905741  0.0405085 1.0281369  0.2217843 -0.09559443</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 0.7677143 -0.7445117 0.8985142 -0.4507812  0.59425129</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">lltm</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> LD matrix (lower triangle) and standardized residual correlations (upper triangle)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -4669,32 +4671,32 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_2   1.759         0.033 -0.039  0.036  0.048  0.087 -0.051 -0.060   0.043</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_3   5.558  1.099         0.036 -0.027  0.048  0.079  0.020  0.049  -0.038</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_4   3.203  1.488  1.330         0.069  0.057  0.091  0.030 -0.056   0.060</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5   1.143  1.288  0.721  4.760        -0.043  0.079 -0.048 -0.054  -0.056</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_5   1.144  1.289  0.721  4.760        -0.043  0.079 -0.048 -0.054  -0.056</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_6   3.817  2.326  2.333  3.222  1.821         0.095  0.045  0.063   0.050</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_7   8.759  7.630  6.312  8.199  6.168  8.983         0.073 -0.079   0.074</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8   1.753  2.585  0.389  0.919  2.325  2.042  5.366        -0.047   0.033</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8   1.753  2.586  0.390  0.919  2.325  2.042  5.365        -0.047   0.033</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_9   5.253  3.585  2.424  3.097  2.882  3.908  6.291  2.252         -0.054</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10  2.298  1.829  1.431  3.567  3.175  2.518  5.490  1.065  2.933        </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11  2.558  2.406  3.959  1.942 10.462  3.067  8.073  2.045  4.038   3.939</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12  1.620  1.938  0.887  1.265  3.247  2.214  6.888  0.946  2.995   1.824</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13  1.441  1.292  0.292  0.974  3.659  1.542  6.348  0.887  3.622   0.840</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14  2.955  2.807  1.930  5.582  1.837  3.903  5.996  2.578  2.785   1.711</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15  3.595  3.815  2.763  3.130  2.649  4.148  7.901  1.967  3.704   2.328</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10  2.298  1.829  1.431  3.567  3.175  2.518  5.489  1.065  2.933        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_11  2.559  2.406  3.959  1.943 10.462  3.067  8.073  2.045  4.038   3.939</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_12  1.620  1.938  0.887  1.266  3.247  2.214  6.888  0.946  2.995   1.824</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13  1.441  1.293  0.292  0.974  3.659  1.542  6.348  0.887  3.622   0.840</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_14  2.955  2.807  1.930  5.582  1.837  3.903  5.995  2.577  2.785   1.711</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15  3.595  3.815  2.762  3.129  2.649  4.148  7.901  1.967  3.704   2.328</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_16  1.892  2.581  1.142  1.299  1.360  2.215  5.907  0.718  2.574   1.458</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17  3.141  3.548  0.912  1.170  0.718  2.581  5.274  0.825  3.731   0.550</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_17  3.141  3.548  0.912  1.170  0.718  2.581  5.273  0.824  3.731   0.550</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_18  2.146  2.291  1.319  2.158  1.514  3.034  7.575  1.530  2.144   1.509</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19  2.204  1.731  3.611  6.420  2.071  2.754  8.568  1.264  3.428   2.048</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20  2.375  3.765  1.209  2.153  1.291  2.324  7.845  1.411  3.539   2.112</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_19  2.204  1.731  3.611  6.421  2.072  2.755  8.567  1.265  3.428   2.048</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20  2.376  3.766  1.210  2.154  1.292  2.325  7.845  1.411  3.539   2.112</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_21  2.733  4.140  0.684  1.731  0.837  1.777  5.263  0.640  2.003   0.750</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_22  4.545  2.314  1.990  2.247  1.852  2.757  8.908  1.891  4.023   2.629</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_23  4.340  2.654  1.750  2.239  2.256  4.890  5.977  1.546  2.615   1.545</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_23  4.340  2.654  1.750  2.239  2.256  4.890  5.976  1.545  2.614   1.545</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_24  2.530  1.256  0.469  1.993  0.457  1.839  6.817  1.619  3.074   1.003</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_25  2.054  3.604  0.269  1.692  0.396  1.814  5.815  0.890  2.668   2.145</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_26  1.455  8.938  2.028  2.032  0.738  2.506  5.730  1.027  3.373   0.744</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_27  3.063  3.942  1.928  6.841  1.881  3.248  6.125  3.568  2.801   4.669</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_28  2.750  4.142  5.416  0.685  0.894  1.574  5.728  2.090  4.058   0.726</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_25  2.054  3.604  0.269  1.692  0.396  1.815  5.815  0.890  2.668   2.145</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_26  1.456  8.938  2.028  2.032  0.738  2.506  5.730  1.027  3.373   0.744</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_27  3.063  3.942  1.928  6.841  1.880  3.248  6.125  3.568  2.801   4.669</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_28  2.750  4.142  5.416  0.685  0.894  1.574  5.728  2.090  4.058   0.725</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_29  1.542  1.527  0.538  2.980  3.038  2.139  6.376  0.687  3.621   1.964</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_30  8.063  2.729  3.459  2.240  1.495  2.651  7.585  3.928  5.338   2.113</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_30  8.064  2.729  3.459  2.240  1.495  2.651  7.585  3.928  5.338   2.113</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         Item_11 Item_12 Item_13 Item_14 Item_15 Item_16 Item_17 Item_18 Item_19</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_1   -0.051   0.040  -0.038  -0.054  -0.060  -0.044  -0.056  -0.046  -0.047</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_2    0.049   0.044  -0.036   0.053  -0.062   0.051  -0.060   0.048  -0.042</span>
@@ -4708,24 +4710,24 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_10  -0.063  -0.043  -0.029   0.041   0.048  -0.038  -0.023  -0.039  -0.045</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_11          -0.045  -0.041  -0.061  -0.076  -0.052  -0.048   0.064  -0.066</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_12   2.002          -0.028  -0.054   0.059   0.036  -0.035   0.060  -0.039</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13   1.687   0.782           0.043  -0.051  -0.029   0.033   0.048   0.033</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_13   1.688   0.783           0.043  -0.051  -0.029   0.033   0.048   0.033</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_14   3.708   2.937   1.823          -0.067  -0.054  -0.037  -0.043   0.053</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_15   5.731   3.436   2.565   4.473           0.046  -0.046   0.056  -0.083</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16   2.665   1.306   0.847   2.893   2.116          -0.031   0.035   0.063</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_16   2.665   1.306   0.847   2.892   2.116          -0.031   0.035   0.063</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_17   2.279   1.198   1.109   1.369   2.074   0.990          -0.040  -0.036</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18   4.147   3.561   2.312   1.824   3.185   1.239   1.574          -0.046</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_18   4.147   3.561   2.312   1.824   3.185   1.238   1.573          -0.046</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_19   4.347   1.486   1.104   2.832   6.944   3.984   1.286   2.119        </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20   2.377   1.576   1.253   7.636   5.023   6.514   1.446   2.273   1.840</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_20   2.377   1.576   1.253   7.636   5.023   6.514   1.447   2.273   1.840</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_21   2.040   2.278   3.941   1.334   2.326   0.471   2.494   8.071   1.839</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_22   2.780   2.946   1.776   6.127   4.965   2.717   4.487   2.766   2.795</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_23   4.530   4.543   3.836   3.841   4.486   1.449   1.789   1.666   3.653</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_24   3.125   0.790   2.036   2.114   3.558   0.811   0.434   2.558   1.124</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_22   2.780   2.946   1.777   6.127   4.965   2.717   4.487   2.766   2.795</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_23   4.530   4.543   3.835   3.841   4.486   1.449   1.789   1.665   3.653</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_24   3.125   0.790   2.037   2.114   3.557   0.811   0.434   2.558   1.124</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_25   3.292   0.774   0.395   1.682   2.449   0.797   2.218   1.536   1.109</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_26   2.468   2.392   5.749   1.459   2.057   0.758   2.979   5.361   2.754</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_27   3.430   4.669   1.673   2.212   5.277   1.512   4.694   1.638   2.757</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_28   1.690   0.881   0.285   5.096   3.977   0.778   0.835   1.236   1.206</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_26   2.469   2.393   5.749   1.459   2.056   0.758   2.978   5.361   2.754</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_27   3.430   4.669   1.673   2.212   5.276   1.512   4.694   1.638   2.757</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_28   1.691   0.882   0.285   5.096   3.977   0.778   0.835   1.236   1.206</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_29   8.632   1.719   0.603   2.339   3.302   1.968   1.022   1.300   2.936</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_30   3.190   5.970   1.450   3.775   4.379   2.086   2.212   3.057   3.148</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_30   3.190   5.971   1.450   3.775   4.379   2.086   2.212   3.057   3.149</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         Item_20 Item_21 Item_22 Item_23 Item_24 Item_25 Item_26 Item_27 Item_28</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_1   -0.049   0.052  -0.067   0.066  -0.050  -0.045   0.038   0.055   0.052</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_2    0.061   0.064  -0.048   0.052  -0.035   0.060   0.095   0.063  -0.064</span>
@@ -4750,13 +4752,13 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_21   2.283           0.045   0.045   0.032   0.054   0.038   0.045   0.027</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_22   2.674   1.988           0.060   0.041   0.054   0.062   0.071   0.048</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_23   4.549   1.991   3.589           0.045   0.040  -0.036   0.068   0.044</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_24   1.336   1.024   1.706   2.052           0.035   0.046  -0.041   0.017</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_24   1.336   1.024   1.707   2.052           0.035   0.046  -0.041   0.017</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_25   1.533   2.874   2.970   1.561   1.195           0.040  -0.050   0.038</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_26   1.650   1.421   3.873   1.322   2.117   1.593           0.039   0.027</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_27   3.699   1.991   5.031   4.558   1.653   2.544   1.534          -0.040</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_28   1.810   0.742   2.292   1.939   0.280   1.474   0.743   1.592        </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_29   2.433   0.704   2.413   5.421   0.898   1.300   4.067   1.435   0.549</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_30   4.883   3.735   2.552   3.201   1.626   2.936   2.919   3.339   2.591</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_26   1.651   1.421   3.873   1.321   2.117   1.593           0.039   0.027</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_27   3.699   1.991   5.031   4.557   1.653   2.544   1.534          -0.040</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_28   1.810   0.742   2.292   1.939   0.280   1.475   0.743   1.592        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_29   2.433   0.704   2.413   5.420   0.898   1.300   4.066   1.435   0.549</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_30   4.883   3.735   2.552   3.201   1.626   2.937   2.919   3.339   2.592</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         Item_29 Item_30</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_1   -0.039   0.090</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_2    0.039   0.052</span>

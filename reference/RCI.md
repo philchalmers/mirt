@@ -6482,7 +6482,7 @@ coef(mod, printSE=TRUE)
 #> 
 #> $Item.pre_10
 #>        a1 a2      d logit(g) logit(u)
-#> par 1.325  0 -0.109     -999      999
+#> par 1.326  0 -0.109     -999      999
 #> SE  0.123 NA  0.098       NA       NA
 #> 
 #> $Item.pre_11
@@ -6582,7 +6582,7 @@ coef(mod, printSE=TRUE)
 #> 
 #> $Item.post_10
 #>     a1    a2      d logit(g) logit(u)
-#> par  0 1.325 -0.109     -999      999
+#> par  0 1.326 -0.109     -999      999
 #> SE  NA 0.123  0.098       NA       NA
 #> 
 #> $Item.post_11
@@ -6652,7 +6652,7 @@ coef(mod, simplify=TRUE)
 #> Item.pre_7   1.293 0.000 -1.113 0 1
 #> Item.pre_8   1.460 0.000 -1.452 0 1
 #> Item.pre_9   1.291 0.000  0.427 0 1
-#> Item.pre_10  1.325 0.000 -0.109 0 1
+#> Item.pre_10  1.326 0.000 -0.109 0 1
 #> Item.pre_11  1.949 0.000 -1.896 0 1
 #> Item.pre_12  1.355 0.000  1.487 0 1
 #> Item.pre_13  1.143 0.000 -0.950 0 1
@@ -6672,7 +6672,7 @@ coef(mod, simplify=TRUE)
 #> Item.post_7  0.000 1.293 -1.113 0 1
 #> Item.post_8  0.000 1.460 -1.452 0 1
 #> Item.post_9  0.000 1.291  0.427 0 1
-#> Item.post_10 0.000 1.325 -0.109 0 1
+#> Item.post_10 0.000 1.326 -0.109 0 1
 #> Item.post_11 0.000 1.949 -1.896 0 1
 #> Item.post_12 0.000 1.355  1.487 0 1
 #> Item.post_13 0.000 1.143 -0.950 0 1
@@ -6696,7 +6696,7 @@ coef(mod, simplify=TRUE)
 summary(mod)
 #>              thetapre thetapost    h2
 #> Item.pre_1      0.504           0.254
-#> Item.pre_2      0.371           0.137
+#> Item.pre_2      0.371           0.138
 #> Item.pre_3      0.565           0.319
 #> Item.pre_4      0.708           0.501
 #> Item.pre_5      0.476           0.226

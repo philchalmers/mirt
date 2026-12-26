@@ -144,12 +144,12 @@ lagrange(mod, parnum)
 mod2 <- mirt(dat, 'F = 1-5
                    FREE = (1, a1)', 'Rasch')
 coef(mod2, simplify=TRUE)$items
-#>              a1         d g u
-#> Item.1 1.158017 1.9393429 0 1
-#> Item.2 1.000000 0.7850362 0 1
-#> Item.3 1.000000 1.4501782 0 1
-#> Item.4 1.000000 0.5175801 0 1
-#> Item.5 1.000000 1.9787221 0 1
+#>             a1         d g u
+#> Item.1 1.15796 1.9392845 0 1
+#> Item.2 1.00000 0.7850338 0 1
+#> Item.3 1.00000 1.4501769 0 1
+#> Item.4 1.00000 0.5175770 0 1
+#> Item.5 1.00000 1.9787228 0 1
 anova(mod, mod2)
 #>           AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> mod  5341.802 5352.192 5352.994 5371.248 -2664.901               
@@ -159,11 +159,11 @@ mod2 <- mirt(dat, 'F = 1-5
                    FREE = (2, a1)', 'Rasch')
 coef(mod2, simplify=TRUE)$items
 #>               a1         d g u
-#> Item.1 1.0000000 1.8746626 0 1
-#> Item.2 0.9464702 0.7810629 0 1
-#> Item.3 1.0000000 1.4661198 0 1
-#> Item.4 1.0000000 0.5234068 0 1
-#> Item.5 1.0000000 1.9997347 0 1
+#> Item.1 1.0000000 1.8746482 0 1
+#> Item.2 0.9465154 0.7810704 0 1
+#> Item.3 1.0000000 1.4661077 0 1
+#> Item.4 1.0000000 0.5234053 0 1
+#> Item.5 1.0000000 1.9997199 0 1
 anova(mod, mod2)
 #>           AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> mod  5341.802 5352.192 5352.994 5371.248 -2664.901               
@@ -173,11 +173,11 @@ mod2 <- mirt(dat, 'F = 1-5
                    FREE = (3, a1)', 'Rasch')
 coef(mod2, simplify=TRUE)$items
 #>              a1         d g u
-#> Item.1 1.000000 1.8101786 0 1
-#> Item.2 1.000000 0.7649578 0 1
-#> Item.3 1.848191 1.7774734 0 1
-#> Item.4 1.000000 0.5042544 0 1
-#> Item.5 1.000000 1.9316302 0 1
+#> Item.1 1.000000 1.8101633 0 1
+#> Item.2 1.000000 0.7649556 0 1
+#> Item.3 1.848165 1.7773817 0 1
+#> Item.4 1.000000 0.5042538 0 1
+#> Item.5 1.000000 1.9316139 0 1
 anova(mod, mod2)
 #>           AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> mod  5341.802 5352.192 5352.994 5371.248 -2664.901               
@@ -185,15 +185,15 @@ anova(mod, mod2)
 
 # test slopes first two slopes and last three slopes jointly
 lagrange(mod, list(parnum[1:2], parnum[3:5]))
-#>             X2 df     p
-#> 1.5      0.516  2 0.773
-#> 9.13.17 15.848  3 0.001
+#>            X2 df     p
+#> 1.5     0.516  2 0.773
+#> 9.13.17 15.85  3 0.001
 
 # test all 5 slopes and first + last jointly
 lagrange(mod, list(parnum[1:5], parnum[c(1, 5)]))
 #>                 X2 df     p
-#> 1.5.9.13.17 -0.086  5     1
-#> 1.17         4.439  2 0.109
+#> 1.5.9.13.17 -0.084  5     1
+#> 1.17          4.44  2 0.109
 
 ######
 ## DIF using score (Lagrange) test example
@@ -248,7 +248,7 @@ parnum_d  <- i1$parnum[i1$parname == 'd'& i1$group == 'Focal']
 # focal group improve fit relative to the constrained baseline?
 lagrange(mod_baseline, list(c(parnum_a1, parnum_d)))
 #>         X2 df p
-#> 1.2 24.333  2 0
+#> 1.2 24.334  2 0
 
 # compare to LR and Wald tests
 mod_nest <- multipleGroup(dat, model = 1, itemtype = '2PL', group = group,
@@ -267,7 +267,7 @@ wald(mod_nest)
 #>     1.428     1.622     1.032     0.796     1.226     1.107     0.073     0.932 
 wald(mod_nest, c('a1.1 = a1.43', 'd.2 = d.44'))
 #>        W df p
-#> 1 22.944  2 0
+#> 1 22.945  2 0
 
 # separate 1-df tests: slope-only DIF vs. intercept-only DIF
 lagrange(mod_baseline, list(parnum_a1, parnum_d))

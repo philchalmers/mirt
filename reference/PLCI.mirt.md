@@ -99,7 +99,9 @@ projective IRT models from
 these are not fitted by maximizing the likelihood of the observed data;
 use the Wald-based intervals from
 [`coef-method`](https://philchalmers.github.io/mirt/reference/coef-method.md)
-instead.
+instead. Also not available for models with `dentype = 'EH'`, because
+the mean and variance of the empirical histogram are not fixed, which
+leaves the limits undefined; use `dentype = 'EHW'` instead.
 
 ## References
 

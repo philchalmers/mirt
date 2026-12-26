@@ -590,7 +590,7 @@ coef(mod, simplify=TRUE)
 #> $items
 #>         a1      d g u
 #> Item.1   1 -1.077 0 1
-#> Item.2   1  0.332 0 1
+#> Item.2   1  0.331 0 1
 #> Item.3   1 -1.096 0 1
 #> Item.4   1 -0.574 0 1
 #> Item.5   1  0.581 0 1
@@ -606,9 +606,9 @@ coef(mod, simplify=TRUE)
 #> Item.15  1  1.724 0 1
 #> Item.16  1 -0.402 0 1
 #> Item.17  1  3.620 0 1
-#> Item.18  1 -0.708 0 1
+#> Item.18  1 -0.709 0 1
 #> Item.19  1  0.237 0 1
-#> Item.20  1  2.205 0 1
+#> Item.20  1  2.204 0 1
 #> Item.21  1  2.684 0 1
 #> Item.22  1  2.991 0 1
 #> Item.23  1 -0.910 0 1
@@ -620,7 +620,7 @@ coef(mod, simplify=TRUE)
 #> Item.29  1 -0.769 0 1
 #> Item.30  1 -0.274 0 1
 #> Item.31  1  1.852 0 1
-#> Item.32  1 -1.898 0 1
+#> Item.32  1 -1.899 0 1
 #> 
 #> $means
 #> Theta 

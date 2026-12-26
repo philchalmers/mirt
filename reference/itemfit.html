@@ -240,7 +240,9 @@ the latent trait? Default is <code>FALSE</code></p></dd>
 <dt id="arg-empirical-plot">empirical.plot<a class="anchor" aria-label="anchor" href="#arg-empirical-plot"></a></dt>
 <dd><p>a single numeric value or character of the item name indicating which
 item to plot, where the observed proportions are drawn over the curves implied by the model.
-Uses the same groups as the <code>'X2'</code> and <code>'G2'</code> methods</p></dd>
+Uses the same groups as the <code>'X2'</code> and <code>'G2'</code> methods. For mixture IRT models one plot is
+drawn for each class, where the responses are weighted by the probability that each person
+belongs to the class</p></dd>
 
 
 <dt id="arg-empirical-ci">empirical.CI<a class="anchor" aria-label="anchor" href="#arg-empirical-ci"></a></dt>
@@ -645,53 +647,53 @@ Test Statistics in IRT Models. <em>Journal of Educational Measurement, 37</em>, 
 <span class="r-in"><span><span class="fu">itemfit</span><span class="op">(</span><span class="va">raschfit</span>, <span class="st">'X2'</span>, return.tables<span class="op">=</span><span class="cn">TRUE</span>, Theta<span class="op">=</span><span class="va">Theta</span>, which.items<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`theta = -1.7718`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       Observed  Expected z.Residual</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1      177 166.44926  0.8177906</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       23  33.55074 -1.8215117</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1      177 166.44927  0.8177897</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       23  33.55073 -1.8215102</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`theta = -1.0782`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`theta = -1.0781`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       Observed  Expected z.Residual</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1      145 142.51602  0.2080732</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       55  57.48398 -0.3276232</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1      149 142.51603  0.5431363</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       51  57.48397 -0.8551992</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`theta = -0.7497`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       Observed  Expected z.Residual</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1      135 128.19072  0.6014131</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       65  71.80928 -0.8035463</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1      138 128.19074  0.8663793</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       62  71.80926 -1.1575670</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`theta = -0.4577`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       Observed Expected z.Residual</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1      118 114.2782  0.3481537</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       82  85.7218 -0.4019824</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       Observed  Expected z.Residual</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1      110 114.27822 -0.4002041</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       90  85.72178  0.4620805</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`theta = -0.193`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       Observed  Expected z.Residual</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       85 101.13957  -1.604839</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2      115  98.86043   1.623232</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       92 101.13959 -0.9087952</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2      108  98.86041  0.9192114</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`theta = 0.0765`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       Observed Expected z.Residual</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       80  87.7275 -0.8250327</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2      120 112.2725  0.7292935</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       Observed  Expected z.Residual</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       82  87.72752 -0.6115032</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2      118 112.27248  0.5405427</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`theta = 0.3374`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       Observed  Expected  z.Residual</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       75  75.15333 -0.01768688</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2      125 124.84667  0.01372261</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       Observed  Expected z.Residual</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       66  75.15335  -1.055859</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2      134 124.84665   0.819203</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`theta = 0.6728`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       Observed  Expected z.Residual</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       49  60.18187 -1.4413901</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2      151 139.81813  0.9456548</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       46  60.18189  -1.828105</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2      154 139.81811   1.199368</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`theta = 1.0787`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       Observed  Expected z.Residual</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       46  44.57924  0.2127923</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2      154 155.42076 -0.1139640</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       49  44.57925  0.6621089</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2      151 155.42075 -0.3546021</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`theta = 1.9249`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       Observed  Expected z.Residual</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       20  21.91506 -0.4090828</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2      180 178.08494  0.1435056</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       Observed  Expected  z.Residual</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       21  21.91507 -0.19547154</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2      179 178.08493  0.06857114</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># fit a new more flexible model for the mis-fitting item</span></span></span>
@@ -858,19 +860,19 @@ Test Statistics in IRT Models. <em>Journal of Educational Measurement, 37</em>, 
 <span class="r-in"><span><span class="va">mod2</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">dat</span>, <span class="fl">1</span>, <span class="st">'Rasch'</span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Observed log-likelihood/log-posterior may still be increasing.</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   Final values were: </span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   -29706.336, -29706.334, -29706.333</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   -29706.338, -29706.335, -29706.334</span>
 <span class="r-in"><span><span class="fu">itemfit</span><span class="op">(</span><span class="va">mod2</span>, <span class="st">'infit'</span>, method <span class="op">=</span> <span class="st">'ML'</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       item outfit z.outfit infit z.infit</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   Item_1  0.942   -2.052 0.937  -2.555</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   Item_2  1.121    3.974 1.077   2.852</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   Item_3  0.956   -1.531 0.953  -1.860</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   Item_4  0.956   -1.542 0.955  -1.803</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5   Item_5  1.046    1.602 1.042   1.613</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6   Item_6  0.985   -0.512 0.982  -0.706</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7   Item_7  0.872   -4.701 0.893  -4.497</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8   Item_8  0.879   -4.350 0.874  -5.227</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9   Item_9  0.869   -4.830 0.885  -4.838</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10 Item_10  0.871   -4.716 0.880  -5.006</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   Item_1  0.942   -2.051 0.937  -2.553</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   Item_2  1.121    3.975 1.077   2.853</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   Item_3  0.957   -1.529 0.953  -1.859</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   Item_4  0.956   -1.540 0.955  -1.801</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   Item_5  1.046    1.604 1.042   1.615</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6   Item_6  0.985   -0.511 0.982  -0.704</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7   Item_7  0.872   -4.700 0.893  -4.495</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8   Item_8  0.879   -4.349 0.874  -5.226</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9   Item_9  0.869   -4.829 0.885  -4.837</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 Item_10  0.871   -4.715 0.880  -5.005</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># massive list of tables for S-X2</span></span></span>
 <span class="r-in"><span><span class="va">tables</span> <span class="op">&lt;-</span> <span class="fu">itemfit</span><span class="op">(</span><span class="va">mod</span>, return.tables <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
@@ -951,118 +953,121 @@ Test Statistics in IRT Models. <em>Journal of Educational Measurement, 37</em>, 
 <span class="r-in"><span><span class="co"># fit stats with missing data (run in parallel using all cores)</span></span></span>
 <span class="r-in"><span><span class="va">dat</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/prod.html" class="external-link">prod</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span><span class="op">)</span>, <span class="fl">100</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span></span>
 <span class="r-in"><span><span class="va">raschfit</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">dat</span>, <span class="fl">1</span>, itemtype<span class="op">=</span><span class="st">'Rasch'</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Observed log-likelihood/log-posterior may still be increasing.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Final values were: </span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   -29553.771, -29553.768, -29553.767</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># use only valid data by removing rows with missing terms</span></span></span>
 <span class="r-in"><span><span class="fu">itemfit</span><span class="op">(</span><span class="va">raschfit</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'S_X2'</span>, <span class="st">'infit'</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Sample size after row-wise response data removal: 1904</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       item outfit z.outfit infit z.infit    S_X2 df.S_X2 RMSEA.S_X2 p.S_X2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   Item_1  0.904   -3.858 0.910  -3.835 114.994      97      0.010  0.103</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   Item_2  1.002    0.089 1.000   0.010 149.764      98      0.017  0.001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   Item_3  0.916   -3.220 0.926  -2.996 115.615      98      0.010  0.108</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   Item_4  0.918   -3.217 0.926  -3.063 106.840      98      0.007  0.254</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5   Item_5  0.964   -1.336 0.975  -1.001 121.794      98      0.011  0.052</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6   Item_6  0.928   -2.832 0.938  -2.550  99.604      98      0.003  0.436</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7   Item_7  0.860   -5.900 0.872  -5.684 112.402      97      0.009  0.136</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8   Item_8  0.856   -5.786 0.868  -5.680 120.107      96      0.011  0.049</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9   Item_9  0.861   -5.805 0.871  -5.668 120.281      98      0.011  0.063</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10 Item_10  0.862   -5.665 0.872  -5.570 123.829      97      0.012  0.034</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   Item_1  0.904   -3.856 0.910  -3.832 115.000      97      0.010  0.103</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   Item_2  1.002    0.092 1.000   0.013 149.787      98      0.017  0.001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   Item_3  0.916   -3.218 0.926  -2.993 115.616      98      0.010  0.108</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   Item_4  0.918   -3.215 0.926  -3.061 106.842      98      0.007  0.254</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   Item_5  0.965   -1.333 0.975  -0.998 121.808      98      0.011  0.052</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6   Item_6  0.928   -2.830 0.938  -2.547  99.607      98      0.003  0.436</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7   Item_7  0.860   -5.898 0.872  -5.682 112.398      97      0.009  0.136</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8   Item_8  0.856   -5.785 0.868  -5.678 120.103      96      0.011  0.049</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9   Item_9  0.861   -5.803 0.871  -5.666 120.273      98      0.011  0.063</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 Item_10  0.862   -5.663 0.872  -5.568 123.824      97      0.012  0.034</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># note that X2, G2, PV-Q1, and X2* do not require complete datasets</span></span></span>
 <span class="r-in"><span><span class="va">thetas</span> <span class="op">&lt;-</span> <span class="fu"><a href="fscores.html">fscores</a></span><span class="op">(</span><span class="va">raschfit</span>, method <span class="op">=</span> <span class="st">'ML'</span><span class="op">)</span> <span class="co"># save for faster computations</span></span></span>
 <span class="r-in"><span><span class="fu">itemfit</span><span class="op">(</span><span class="va">raschfit</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'X2'</span>, <span class="st">'G2'</span><span class="op">)</span>, Theta<span class="op">=</span><span class="va">thetas</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       item      X2 df.X2 RMSEA.X2  p.X2     G2 df.G2 RMSEA.G2  p.G2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   Item_1  46.726    36    0.012 0.109 42.328    36    0.009 0.217</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   Item_2 124.830    36    0.035 0.000 88.819    36    0.027 0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   Item_3  52.199    36    0.015 0.040 52.306    36    0.015 0.039</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   Item_4  43.996    36    0.011 0.169 45.242    36    0.011 0.139</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5   Item_5  69.918    36    0.022 0.001 66.703    36    0.021 0.001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6   Item_6  64.374    36    0.020 0.003 62.784    36    0.019 0.004</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7   Item_7  59.265    36    0.018 0.009 63.398    36    0.020 0.003</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8   Item_8  60.503    36    0.018 0.006 69.971    35    0.022 0.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9   Item_9  64.119    36    0.020 0.003 66.987    36    0.021 0.001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10 Item_10  48.309    36    0.013 0.082 50.163    36    0.014 0.059</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   Item_1  46.185    36    0.012 0.119 46.554    36    0.012 0.112</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   Item_2 124.613    36    0.035 0.000 94.098    36    0.028 0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   Item_3  52.157    36    0.015 0.040 53.149    36    0.015 0.033</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   Item_4  46.334    36    0.012 0.116 47.590    36    0.013 0.094</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   Item_5  66.959    36    0.021 0.001 65.044    36    0.020 0.002</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6   Item_6  50.584    36    0.014 0.054 48.928    36    0.013 0.074</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7   Item_7  69.569    36    0.022 0.001 74.313    36    0.023 0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8   Item_8  58.079    36    0.018 0.011 68.003    35    0.022 0.001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9   Item_9  66.660    36    0.021 0.001 71.810    36    0.022 0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 Item_10  55.633    36    0.017 0.019 57.716    36    0.017 0.012</span>
 <span class="r-in"><span><span class="fu">itemfit</span><span class="op">(</span><span class="va">raschfit</span>, empirical.plot<span class="op">=</span><span class="fl">1</span>, Theta<span class="op">=</span><span class="va">thetas</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="itemfit-10.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu">itemfit</span><span class="op">(</span><span class="va">raschfit</span>, <span class="st">'X2'</span>, return.tables<span class="op">=</span><span class="cn">TRUE</span>, which.items<span class="op">=</span><span class="fl">1</span>, Theta<span class="op">=</span><span class="va">thetas</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`theta = -0.8993`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       Observed  Expected z.Residual</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       79 84.940619 -0.6445758</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       91 88.292144  0.2881805</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_3       20 22.320877 -0.4912431</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_4        2  3.263283 -0.6993159</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_5       10  3.183077  3.8208930</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       Observed  Expected  z.Residual</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       80 84.938142 -0.53581168</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       91 88.295192  0.28785111</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_3       22 22.321236 -0.06799317</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_4        2  3.263053 -0.69921291</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_5        7  3.182377  2.14001670</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`theta = -0.4529`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       Observed Expected  z.Residual</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       55 54.45513  0.07383675</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       84 88.45161 -0.47333021</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_3       36 34.94260  0.17887981</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_4       13  7.98287  1.77572553</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_5       10 12.16779 -0.62145692</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       Observed  Expected  z.Residual</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       55 54.451972  0.07426698</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       85 88.454763 -0.36733102</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_3       32 34.944249 -0.49806581</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_4       13  7.982793  1.77576124</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_5       13 12.166223  0.23904089</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`theta = -0.2632`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       Observed Expected z.Residual</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       46 42.69418  0.5059351</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       85 83.83526  0.1272082</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_3       44 40.03753  0.6262273</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_4        5 11.05763 -1.8216795</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_5       18 20.37539 -0.5262378</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       47 42.69100  0.6594901</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       86 83.83795  0.2361271</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_3       43 40.03979  0.4678170</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_4        6 11.05777 -1.5209871</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_5       16 20.37348 -0.9689354</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`theta = -0.1421`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       Observed Expected z.Residual</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       35 35.62389 -0.1045285</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       87 78.95527  0.9053592</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_3       43 42.56018  0.0674169</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_4        9 13.26723 -1.1715365</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_5       24 27.59343 -0.6840793</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       Observed Expected  z.Residual</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       36 35.62083  0.06352968</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       82 78.95751  0.34239919</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_3       45 42.56275  0.37358167</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_4        9 13.26754 -1.17160925</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_5       26 27.59136 -0.30295846</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`theta = -0.0391`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       Observed Expected z.Residual</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       22 29.99269 -1.4594365</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       76 73.68672  0.2694846</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_3       49 44.02968  0.7490506</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_4       13 15.21445 -0.5677247</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_5       38 35.07646  0.4936299</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       18 29.98983 -2.1894044</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       72 73.68852 -0.1967007</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_3       51 44.03242  1.0500155</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_4       13 15.21493 -0.5678386</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_5       44 35.07430  1.5071190</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`theta = 0.0602`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       Observed Expected z.Residual</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       19 24.97693 -1.1959381</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       72 67.77172  0.5136175</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_3       50 44.72398  0.7889258</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_4       20 17.06816  0.7096539</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_5       37 43.45921 -0.9798023</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       22 24.97431 -0.5951683</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       81 67.77308  1.6066831</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_3       49 44.72679  0.6389547</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_4       16 17.06880 -0.2586990</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_5       30 43.45702 -2.0413566</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`theta = 0.1426`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       Observed Expected z.Residual</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       17 21.17172 -0.9066455</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       74 62.38083  1.4711246</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_3       46 44.70217  0.1941119</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_4       20 18.52510  0.3426759</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_5       41 51.22017 -1.4280314</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       15 21.16934  -1.340864</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       72 62.38183   1.217764</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_3       46 44.70498   0.193686</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_4       23 18.52586   1.039490</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_5       42 51.21799  -1.288027</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`theta = 0.2521`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       Observed Expected z.Residual</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       13 16.66626 -0.8980573</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       55 54.78913  0.0284886</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_3       46 43.80596  0.3314955</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_4       17 20.25473 -0.7231881</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_5       67 62.48393  0.5713167</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       13 16.66420 -0.8976087</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       57 54.78969  0.2986097</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_3       43 43.80867 -0.1221773</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_4       19 20.25564 -0.2789919</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_5       66 62.48180  0.4450855</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`theta = 0.4032`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`theta = 0.4033`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       Observed Expected z.Residual</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       11 11.54170 -0.1594505</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       37 44.13338 -1.0737717</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_3       47 41.04376  0.9297128</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_4       29 22.07402  1.4741472</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_5       74 79.20714 -0.5850826</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1       11 11.54011 -0.1589921</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       32 44.13345 -1.8264186</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_3       49 41.04618  1.2414789</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_4       29 22.07508  1.4738848</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_5       77 79.20518 -0.2477807</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`theta = 0.6948`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       Observed   Expected  z.Residual</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1        4   5.190766 -0.52264974</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       25  26.568317 -0.30426480</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_3       33  33.073425 -0.01276739</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_4       29  23.809410  1.06375697</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cat_5      112 114.358083 -0.22050865</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`theta = 0.6949`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       Observed   Expected z.Residual</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_1        4   5.189904 -0.5223148</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_2       28  26.567875  0.2778450</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_3       34  33.075101  0.1608214</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_4       27  23.810593  0.6536193</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cat_5      110 114.356527 -0.4073896</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>

@@ -163,7 +163,10 @@ Decreasing this too much may not allow a suitable limit to be located. Default i
 Models with equality constraints and multiple-group models are supported. Parameters that are
 constrained to be equal (e.g., across groups) are listed once. Not available for projective IRT
 models from <code><a href="pirt.html">pirt</a></code>, as these are not fitted by maximizing the likelihood of the
-observed data; use the Wald-based intervals from <code><a href="coef-method.html">coef-method</a></code> instead.</p>
+observed data; use the Wald-based intervals from <code><a href="coef-method.html">coef-method</a></code> instead.
+Also not available for models with <code>dentype = 'EH'</code>, because the mean and variance of the
+empirical histogram are not fixed, which leaves the limits undefined; use <code>dentype = 'EHW'</code>
+instead.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

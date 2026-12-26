@@ -212,9 +212,9 @@ twopl <- mirt(dat, 1, survey.weights = w,
 #> rasch 5339.809 5351.158 5353.344 5375.041 -2662.383               
 #> twopl 5339.126 5358.324 5362.021 5398.724 -2656.841 8.525  4 0.081
 attr(res, 'X2_scale') # X2 was divided by this value
-#> [1] 1.300311
+#> [1] 1.300312
 attr(res, 'p_df')     # degrees of freedom used for the p-value
-#> [1] 3.632106
+#> [1] 3.632109
 
 # }
 ```

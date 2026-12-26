@@ -300,26 +300,26 @@ empirical_ES(mod)
 #> Item_15       0.511
 empirical_ES(mod, DIF=FALSE)
 #>           Effect Size       Value
-#> 1                STDS -0.07661233
-#> 2                UTDS  0.26031931
-#> 3              UETSDS  0.17264775
-#> 4               ETSSD -0.02323069
-#> 5         Starks.DTFR -0.09544417
-#> 6               UDTFR  0.25601320
-#> 7              UETSDN  0.16289130
-#> 8 theta.of.max.test.D -2.45813383
-#> 9           Test.Dmax  0.26941641
+#> 1                STDS -0.07661296
+#> 2                UTDS  0.26031574
+#> 3              UETSDS  0.17263114
+#> 4               ETSSD -0.02323095
+#> 5         Starks.DTFR -0.09544333
+#> 6               UDTFR  0.25601103
+#> 7              UETSDN  0.16287857
+#> 8 theta.of.max.test.D -2.45810177
+#> 9           Test.Dmax  0.26938655
 empirical_ES(mod, DIF=FALSE, focal_items = 10:15)
 #>           Effect Size       Value
-#> 1                STDS -0.07539414
-#> 2                UTDS  0.15119130
-#> 3              UETSDS  0.09872941
-#> 4               ETSSD -0.05674280
-#> 5         Starks.DTFR -0.08439437
-#> 6               UDTFR  0.15707719
-#> 7              UETSDN  0.09980000
-#> 8 theta.of.max.test.D  1.07204229
-#> 9           Test.Dmax -0.15994571
+#> 1                STDS -0.07539417
+#> 2                UTDS  0.15118996
+#> 3              UETSDS  0.09872097
+#> 4               ETSSD -0.05674304
+#> 5         Starks.DTFR -0.08439349
+#> 6               UDTFR  0.15707667
+#> 7              UETSDN  0.09979297
+#> 8 theta.of.max.test.D  1.07202547
+#> 9           Test.Dmax -0.15993232
 
 empirical_ES(mod, plot=TRUE)
 
@@ -435,15 +435,15 @@ empirical_ES(mod)
 #> Item_15       0.488
 empirical_ES(mod, DIF = FALSE)
 #>           Effect Size       Value
-#> 1                STDS -0.22662455
-#> 2                UTDS  0.52105485
-#> 3              UETSDS  0.28623746
-#> 4               ETSSD -0.06745448
-#> 5         Starks.DTFR -0.23111028
-#> 6               UDTFR  0.52640298
-#> 7              UETSDN  0.27935073
-#> 8 theta.of.max.test.D -1.13367896
-#> 9           Test.Dmax -0.61820571
+#> 1                STDS -0.22661555
+#> 2                UTDS  0.52104858
+#> 3              UETSDS  0.28622806
+#> 4               ETSSD -0.06745174
+#> 5         Starks.DTFR -0.23110079
+#> 6               UDTFR  0.52639657
+#> 7              UETSDN  0.27934097
+#> 8 theta.of.max.test.D -1.13368648
+#> 9           Test.Dmax -0.61818894
 empirical_ES(mod, plot=TRUE)
 
 empirical_ES(mod, plot=TRUE, DIF=FALSE)
