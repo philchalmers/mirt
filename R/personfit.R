@@ -121,6 +121,11 @@ personfit <- function(x, method = 'EAP', Theta = NULL, stats.only = TRUE, return
         ret <- vector('list', x@Data$ngroups)
         if(is.null(Theta))
             Theta <- fscores(x, method=method, full.scores=TRUE, rotate = 'none', ...)
+        # rows without any responses are not in the data
+        completely_missing <- x@Data$completely_missing
+        if(length(completely_missing) &&
+           nrow(Theta) == nrow(x@Data$data) + length(completely_missing))
+            Theta <- Theta[-completely_missing, , drop=FALSE]
         for(g in seq_len(x@Data$ngroups)){
             pick <- x@Data$groupNames[g] == x@Data$group
             tmp_obj <- MGC2SC(x, g)
