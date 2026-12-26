@@ -8,7 +8,7 @@ hypothesis can be written using the parameter names (e.g.,
 ## Usage
 
 ``` r
-wald(object, L, C = NULL)
+wald(object, L, C = NULL, B = NULL, acov = NULL)
 ```
 
 ## Arguments
@@ -31,6 +31,18 @@ wald(object, L, C = NULL)
   a vector of constants that the contrasts in `L` are compared to, with
   one value for each row in `L`. By default a vector of 0's is used.
   Note that when using the syntax input for `L` this argument is ignored
+
+- B:
+
+  (optional) a vector of parameter estimates to use instead of the
+  estimates in `object`
+
+- acov:
+
+  (optional) the covariance matrix of the estimates to use instead of
+  the matrix in `object`. If both `B` and `acov` are supplied then
+  `object` is not needed. To write `L` with parameter names, name the
+  elements of `B` or the columns of `acov`
 
 ## Details
 
@@ -189,6 +201,17 @@ anova(mod2, mod)
 #>           AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> mod2 5333.763 5347.616 5348.685 5373.025 -2658.881               
 #> mod  5337.610 5354.927 5356.263 5386.688 -2658.805 0.152  2 0.927
+
+#####
+# supply the estimates and their covariance matrix directly
+B <- extract.mirt(mod, 'parvec')
+acov <- vcov(mod)
+wald(L = "a1.5 = 0", B=B, acov=acov)
+#>        W df p
+#> 1 41.013  1 0
+wald(L = "a1.1 = a1.5", B=B, acov=acov)
+#>       W df     p
+#> 1 0.132  1 0.716
 
 #####
 # test equality of means in multi-group model:

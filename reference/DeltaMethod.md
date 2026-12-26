@@ -11,7 +11,7 @@ for checking results that were derived analytically.
 ## Usage
 
 ``` r
-DeltaMethod(fn, par, acov, ...)
+DeltaMethod(fn, par, acov, ..., type = "Richardson", return.jacobian = FALSE)
 ```
 
 ## Arguments
@@ -20,7 +20,7 @@ DeltaMethod(fn, par, acov, ...)
 
   a function that computes the new quantity of interest from the
   parameters. Must be of the form `fn(par, ...)`, or more simply
-  `fn(par)`, and return a numeric vector with one element
+  `fn(par)`, and return a numeric vector with one or more elements
 
 - par:
 
@@ -36,10 +36,22 @@ DeltaMethod(fn, par, acov, ...)
 
   additional arguments passed to `fn`
 
+- type:
+
+  type of numerical derivative to use; see
+  [`numerical_deriv`](https://philchalmers.github.io/mirt/reference/numerical_deriv.md)
+
+- return.jacobian:
+
+  logical; also return the matrix of derivatives (one row for each
+  element returned by `fn`, one column for each parameter)?
+
 ## Value
 
-a list with the transformed parameter, its sampling variance, and its
-standard error
+a list with the transformed parameters (`fn_par`), their sampling
+covariance matrix (`acov`), and their standard errors (`se`). If
+`return.jacobian = TRUE` then the derivatives are included as well
+(`jacobian`)
 
 ## Examples
 
@@ -82,4 +94,24 @@ DeltaMethod(fn, estmean, estvar, index=1:2)$se
 #> [1] 0.0379759
 DeltaMethod(fn, estmean, estvar, index=1:3)$se
 #> [1] 0.05207695
+
+# both quantities at once, which also gives their sampling covariance
+fn <- function(par) c(1 / sum(par[1:2]), 1 / sum(par[1:3]))
+(out <- DeltaMethod(fn, estmean, estvar))
+#> $fn_par
+#> [1] 0.1908922 0.1436236
+#> 
+#> $acov
+#>             [,1]        [,2]
+#> [1,] 0.001442169 0.001465548
+#> [2,] 0.001465548 0.002712009
+#> 
+#> $se
+#> [1] 0.03797590 0.05207695
+#> 
+
+# test whether the two quantities are equal
+wald(L = matrix(c(1, -1), 1), B = out$fn_par, acov = out$acov)
+#>       W df     p
+#> 1 1.827  1 0.177
 ```
