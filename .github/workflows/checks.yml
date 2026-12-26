@@ -8,7 +8,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: checks-${{ github.event.pull_request.number || github.ref }}
+  # pushes get their own group, so a later push cannot cancel a queued version-change run
+  group: checks-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -29,20 +30,32 @@ jobs:
   Discover_Tests:
     runs-on: ubuntu-latest
 
-    container:
-      image: ghcr.io/philchalmers/container-mirt:latest
-
     outputs:
       test_files: ${{ steps.discover.outputs.test_files }}
 
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Discover test files (tests/testthat and tests/testthat/extratests)
+      # tests/testthat runs every time. tests/testthat/extratests is added only when the
+      # Version field in DESCRIPTION changed, when started manually from the Actions tab, or
+      # when the earlier version cannot be found (e.g., after a force push).
+      - name: Discover test files
         id: discover
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          Rscript -e 'files <- sort(c(list.files("tests/testthat", full.names = TRUE), list.files("tests/testthat/extratests", full.names = TRUE))); files <- files[startsWith(basename(files), "test-") & endsWith(basename(files), ".R")]; json <- paste0("[", paste(sprintf("\"%s\"", files), collapse = ","), "]"); cat(sprintf("test_files=%s\n", json), file = Sys.getenv("GITHUB_OUTPUT"), append = TRUE)'
+          new=$(sed -n 's/^Version: *//p' DESCRIPTION)
+          old=$(git show "$BASE_SHA:DESCRIPTION" 2>/dev/null | sed -n 's/^Version: *//p' || true)
+          dirs="tests/testthat"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] || [ "$old" != "$new" ]; then
+            dirs="$dirs tests/testthat/extratests"
+          fi
+          echo "Version: '$old' -> '$new'; testing: $dirs"
+          files=$(find $dirs -maxdepth 1 -name 'test-*.R' | sort | jq -R . | jq -sc .)
+          echo "test_files=$files" >> "$GITHUB_OUTPUT"
 
   Tests:
     needs: Discover_Tests
