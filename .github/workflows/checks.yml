@@ -39,18 +39,18 @@ jobs:
         with:
           fetch-depth: 0
 
-      # tests/testthat runs every time. tests/testthat/extratests is added only when the
-      # Version field in DESCRIPTION changed, when started manually from the Actions tab, or
-      # when the earlier version cannot be found (e.g., after a force push).
+      # tests/testthat runs every time. tests/testthat/extratests is added for pull requests,
+      # for manual runs from the Actions tab, and for pushes that change the Version field in
+      # DESCRIPTION (or whose earlier version cannot be found, e.g., after a force push).
       - name: Discover test files
         id: discover
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE_SHA: ${{ github.event.before }}
         run: |
           new=$(sed -n 's/^Version: *//p' DESCRIPTION)
           old=$(git show "$BASE_SHA:DESCRIPTION" 2>/dev/null | sed -n 's/^Version: *//p' || true)
           dirs="tests/testthat"
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] || [ "$old" != "$new" ]; then
+          if [ "$GITHUB_EVENT_NAME" != "push" ] || [ "$old" != "$new" ]; then
             dirs="$dirs tests/testthat/extratests"
           fi
           echo "Version: '$old' -> '$new'; testing: $dirs"
