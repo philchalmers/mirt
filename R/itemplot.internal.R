@@ -230,14 +230,12 @@ itemplot.main <- function(x, item, type, degrees, CE, CEalpha, CEdraws, drop.zer
             CEinfo <- iteminfo(tmpitem, ThetaFullstar, degrees=degrees)
             CEprob <- ProbTrace(tmpitem, ThetaFullstar)
             CEscore <- expected.item(tmpitem, ThetaFullstar, min = x@Data$mins[item])
-            CEinfoupper <- apply(cbind(CEinfoupper, CEinfo), 1, max)
-            CEinfolower <- apply(cbind(CEinfolower, CEinfo), 1, min)
-            CEscoreupper <- apply(cbind(CEscoreupper, CEscore), 1, max)
-            CEscorelower <- apply(cbind(CEscorelower, CEscore), 1, min)
-            for(j in 1:ncol(CEprobupper)){
-                CEprobupper[,j] <- apply(cbind(CEprobupper[,j], CEprob[,j]), 1, max)
-                CEproblower[,j] <- apply(cbind(CEproblower[,j], CEprob[,j]), 1, min)
-            }
+            CEinfoupper <- pmax(CEinfoupper, CEinfo)
+            CEinfolower <- pmin(CEinfolower, CEinfo)
+            CEscoreupper <- pmax(CEscoreupper, CEscore)
+            CEscorelower <- pmin(CEscorelower, CEscore)
+            CEprobupper <- pmax(CEprobupper, CEprob)
+            CEproblower <- pmin(CEproblower, CEprob)
         }
     }
     if(type == 'RETURN') return(data.frame(P=P, info=info, Theta=Theta))
