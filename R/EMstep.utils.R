@@ -108,7 +108,13 @@ Estep.mixture <- function(pars, tabdata, freq, Theta, prior, itemloc, CUSTOM.IND
 Mstep <- function(pars, est, longpars, ngroups, J, gTheta, itemloc, PrepList, L, ANY.PRIOR,
                   UBOUND, LBOUND, constrain, DERIV, Prior, rlist, CUSTOM.IND, solnp_args,
                   SLOW.IND, dentype, nfact, Moptim, Mrate, TOL, full,
-                  lrPars, keep_vcov_PD, control, nconstrain = NULL, sw = NULL){
+                  lrPars, keep_vcov_PD, control, nconstrain = NULL, sw = NULL, split_latent = FALSE){
+    if(split_latent){
+        tmp <- Mstep.latent(pars=pars, est=est, longpars=longpars, J=J, gTheta=gTheta,
+                            constrain=constrain, nconstrain=nconstrain, LBOUND=LBOUND, UBOUND=UBOUND)
+        pars <- tmp$pars; est <- tmp$est; longpars <- tmp$longpars
+        if(all(c(LBOUND[est], UBOUND[est]) %in% c(-Inf, Inf))) Moptim <- 'BFGS'
+    }
     p <- longpars[est]
     if(length(p)){
         if(Moptim == 'BFGS'){

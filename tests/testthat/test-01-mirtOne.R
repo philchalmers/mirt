@@ -34,7 +34,7 @@ test_that('dich', {
     expect_equal(extract.mirt(modm3, 'df'), 25)
     expect_equal(extract.mirt(modm3, 'condnum'), 4.4933065, tolerance = 1e-4)
     LG <- lagrange(modm3, parnum = list(1, 5))
-    expect_equal(LG$X2, c(0.4813066, 0.08410318), tolerance = 1e-4)
+    expect_equal(LG$X2, c(0.4812355, 0.08416399), tolerance = 1e-4)
     LG2 <- lagrange(modm3, parnum = list(c(1, 5)))
     expect_equal(LG2$X2, 0.5155328, tolerance = 1e-4)
     modm3b <- mirt(data, 'F = 1-5

@@ -127,6 +127,9 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
     } else {
         Moptim <- if(all(c(LBOUND[est], UBOUND[est]) %in% c(-Inf, Inf))) 'BFGS' else 'nlminb'
     }
+    # latent parameters have bounds but can be updated on their own, leaving the items to BFGS
+    split_latent <- list$Moptim == 'BFGS' && Moptim == 'nlminb' && !length(control) &&
+        is.null(fixedEtable) && !full && !AQ && dentype == 'Gaussian'
     if(Moptim == 'NR' && sum(est) > 300L && list$message)
         message('NR optimizer should not be used for models with a large number of parameters.
                 Use the optimizer = \'BFGS\' or \'nlminb\' instead.')
@@ -388,7 +391,8 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                               dentype=dentype, nfact=nfact, keep_vcov_PD=list$keep_vcov_PD,
                               rlist=rlist, constrain=constrain, nconstrain=nconstrain, DERIV=DERIV, Mrate=Mrate,
                               TOL=list$MSTEPTOL, solnp_args=solnp_args, full=full, lrPars=lrPars,
-                              control=control, sw=if(full) Data$sw[[1L]] else NULL)
+                              control=control, sw=if(full) Data$sw[[1L]] else NULL,
+                              split_latent=split_latent)
             if(dentype == 'EHW' && cycles > 1L){
                 for(g in seq_len(ngroups)){
                     tmpparnum <- pars[[g]][[J+1L]]@parnum

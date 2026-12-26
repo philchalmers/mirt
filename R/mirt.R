@@ -395,7 +395,9 @@
 #' @param optimizer a character string indicating which numerical optimizer to use. Most users do not
 #'   need to change this. By default, the EM
 #'   algorithm will use the \code{'BFGS'} when there are no upper and lower bounds box-constraints and
-#'   \code{'nlminb'} when there are.
+#'   \code{'nlminb'} when there are. When the latent variances are the only bounded
+#'   parameters in a Gaussian model (e.g., multiple-group models with freed variances) the latent
+#'   parameters are updated separately from the items, which then use \code{'BFGS'}
 #'
 #'   Other options include the Newton-Raphson (\code{'NR'}),
 #'   which can be more efficient than the \code{'BFGS'} (steps use the absolute eigenvalues of the
