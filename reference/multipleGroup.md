@@ -319,7 +319,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group,
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.228  0.040  0.070  0.093  0.000  0.001 
+#>  0.208  0.040  0.061  0.086  0.000  0.000 
 
 summary(mod_scalar2)
 #> 
