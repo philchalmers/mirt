@@ -949,6 +949,7 @@ setMethod(
             } else {
                 prior <- object@Internals$Prior[[1L]]
             }
+            mins <- extract.mirt(object, 'mins')
             df <- (object@Data$K - 1) %o% (object@Data$K - 1)
             diag(df) <- NA
             colnames(df) <- rownames(df) <- colnames(res)
@@ -962,7 +963,9 @@ setMethod(
                             Theta2 <- cbind(object@ParObjects$pars[[j]]@fixed.design[rep(1, nrow(Theta)), , drop=FALSE], Theta)
                         P1 <- ProbTrace(x=object@ParObjects$pars[[i]], Theta=Theta1)
                         P2 <- ProbTrace(x=object@ParObjects$pars[[j]], Theta=Theta2)
-                        tab <- weighted_table(data[,i], data[,j], w)
+                        # categories may not be observed (e.g., within a group)
+                        tab <- weighted_table(factor(data[,i], levels=seq_len(K[i]) - 1L + mins[i]),
+                                              factor(data[,j], levels=seq_len(K[j]) - 1L + mins[j]), w)
                         Etab <- matrix(0,K[i],K[j])
                         NN <- sum(tab)
                         for(k in seq_len(K[i]))
@@ -1145,11 +1148,14 @@ setMethod(
                 tmpdat <- extract.mirt(mod, 'data')[,-item]
                 settings <- refit_drop_item(refit_settings(mod), item=item,
                                             itemnames=extract.mirt(mod, 'itemnames'))
-                tmpmod <- do.call(mirt::mirt, c(list(data=tmpdat, model=1L, SE=TRUE, verbose=FALSE,
-                                                     technical=technical),
-                                                refit_dots(settings, list(...))))
-                ret <- sapply(coef(tmpmod, printSE=TRUE)[1:ncol(tmpdat)], function(x) x[1L:2L, 'a1'])
-                ret
+                args <- c(list(data=tmpdat, model=1L, technical=technical),
+                          refit_dots(settings, list(...)))
+                # keep the priors, constraints, and fixed parameters of the remaining items
+                sv <- refit_values(mod, do.call(mirt::mirt, c(args, list(pars='values'))))
+                tmpmod <- do.call(mirt::mirt, c(args, list(pars=sv, SE=TRUE, verbose=FALSE)))
+                # SEs are missing when the information matrix could not be inverted
+                sapply(coef(tmpmod, printSE=TRUE)[1:ncol(tmpdat)], function(x)
+                    c(x[1L, 'a1'], if(nrow(x) > 1L) x[2L, 'a1'] else NA))
             }, mod=object, technical=technical, ...)
             as <- sapply(coef(object)[1:nitems], function(x) x[1L, 'a1'])
             retmat <- matrix(NA, nitems, nitems)
@@ -1505,9 +1511,8 @@ setMethod(
                     if(x@Options$exploratory) main <- paste0(main, ' (rotate = \'', rotate, '\')')
                 }
                 return(contourplot(score ~ Theta1 * Theta2 | Theta3, data = plt,
-                                   ylim=c(sum(mins)-ybump_full, sum(maxs)+ybump_full),
                                    main = main, xlab = expression(theta[1]),
-                                   ylab = expression(theta[2]), ylim=c(sum(mins)-.1, sum(maxs)+.1),
+                                   ylab = expression(theta[2]),
                                    par.strip.text=par.strip.text, par.settings=par.settings, ...))
             } else if(type == 'info'){
                 if(is.null(main)){
@@ -1533,11 +1538,10 @@ setMethod(
                     if(x@Options$exploratory) main <- paste0(main, ' (rotate = \'', rotate, '\')')
                 }
                 return(wireframe(score ~ Theta1 + Theta2 | Theta3, data = plt, main = main,
-                                 ylim=c(sum(mins)-ybump_full, sum(maxs)+ybump_full),
+                                 zlim=c(sum(mins)-ybump_full, sum(maxs)+ybump_full),
                                  zlab=expression(Total(theta)), xlab=expression(theta[1]), ylab=expression(theta[2]),
                                  scales = list(arrows = FALSE), screen = rot, colorkey = colorkey, drape = drape,
-                                 par.strip.text=par.strip.text, par.settings=par.settings,
-                                 ylim=c(sum(mins)-.1, sum(maxs)+.1), ...))
+                                 par.strip.text=par.strip.text, par.settings=par.settings, ...))
             } else if(type == 'SE'){
                 if(is.null(main)){
                     main <- "Test Standard Errors"
@@ -1568,7 +1572,6 @@ setMethod(
                     if(x@Options$exploratory) main <- paste0(main, ' (rotate = \'', rotate, '\')')
                 }
                 return(contourplot(score ~ Theta1 * Theta2, data = plt,
-                                   ylim=c(sum(mins)-ybump_full, sum(maxs)+ybump_full),
                                    main = main, xlab = expression(theta[1]),
                                    ylab = expression(theta[2]),
                                    par.strip.text=par.strip.text, par.settings=par.settings, ...))

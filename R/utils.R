@@ -2455,6 +2455,20 @@ refit_drop_item <- function(settings, item, itemnames){
     settings
 }
 
+# Parameter table for a refitted model (sv) with the values, priors, constraints, and estimated
+# parameters from the original model, where some of the items may have been removed
+refit_values <- function(mod, sv){
+    org <- mod2values(mod)
+    pick <- match(paste(sv$item, sv$parname), paste(org$item, org$parname))
+    found <- !is.na(pick)
+    cols <- setdiff(intersect(colnames(sv), colnames(org)),
+                    c('group', 'item', 'class', 'parname', 'parnum'))
+    sv[found, cols] <- org[pick[found], cols]
+    for(nm in intersect(cols, c('const', 'nconst'))) # constraints require two or more parameters
+        sv[[nm]][!(sv[[nm]] %in% names(which(table(sv[[nm]]) > 1L)))] <- 'none'
+    sv
+}
+
 # Empirical histograms are not part of the parameter table, so models evaluated at fixed
 # parameter values need the estimated histogram as a customPriorFun (one for each group).
 # Returns NULL for the other latent densities

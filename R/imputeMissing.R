@@ -56,11 +56,17 @@ imputeMissing <- function(x, Theta, warn = TRUE, ...){
                 call.=FALSE)
     if(is(x, 'MultipleGroupClass') || is(x, 'DiscreteClass')){
         pars <- extract.mirt(x, 'pars')
-        group <- extract.mirt(x, 'group')
+        group <- as.character(extract.mirt(x, 'group'))
+        if(length(completely_missing) && length(group) < nrow(data)){
+            # empty response patterns do not belong to a group, and are not imputed
+            tmp <- rep(NA_character_, nrow(data))
+            tmp[-completely_missing] <- group
+            group <- tmp
+        }
         groupNames <- extract.mirt(x, 'groupNames')
         uniq_rows <- apply(data, 2L, function(x) list(sort(na.omit(unique(x)))))
         for(g in seq_len(length(pars))){
-            sel <- group == groupNames[g]
+            sel <- which(group == groupNames[g])
             Thetatmp <- Theta[sel, , drop = FALSE]
             pars[[g]]@Data$data <- data[sel, ]
             pars[[g]]@Data$mins <- extract.mirt(x, 'mins')

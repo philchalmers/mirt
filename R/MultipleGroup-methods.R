@@ -100,6 +100,7 @@ setMethod(
         prodlist <- attr(x@ParObjects$pars, 'prodlist')
         if(length(prodlist) > 0)
             ThetaFull <- prodterms(Theta,prodlist)
+        if(length(degrees) == 1L) degrees <- rep(degrees, ncol(ThetaFull))
         infolist <- vector('list', ngroups)
         info <- 0
         if(type %in% c('info', 'infocontour', 'SE', 'RE', 'infoSE', 'infotrace')){
@@ -184,7 +185,22 @@ setMethod(
                                  scales = list(arrows = FALSE), screen = rot, colorkey = TRUE, drape = TRUE,
                                  auto.key = auto.key, par.strip.text=par.strip.text, par.settings=par.settings,
                                  ...))
-            else stop('type not supported for two-dimensional models', call.=FALSE)
+            if(type == 'infotrace'){
+                items <- colnames(x@Data$data)[which.items]
+                plt <- do.call(rbind, lapply(seq_len(ngroups), function(g)
+                    do.call(rbind, lapply(which.items, function(i)
+                        data.frame(I=iteminfo(extract.item(x, i, group=g), ThetaFull, degrees=degrees),
+                                   Theta1=Theta[,1L], Theta2=Theta[,2L],
+                                   item=colnames(x@Data$data)[i], group=x@Data$groupNames[g])))))
+                plt$item <- factor(plt$item, levels=items)
+                plt$group <- factor(plt$group, levels=x@Data$groupNames)
+                return(wireframe(I ~ Theta1 + Theta2|item*group, data = plt, main = 'Item Information',
+                                 zlab=expression(I(theta)), xlab=expression(theta[1]), ylab=expression(theta[2]),
+                                 scales = list(arrows = FALSE), screen = rot, colorkey = TRUE, drape = TRUE,
+                                 auto.key = auto.key, par.strip.text=par.strip.text, par.settings=par.settings,
+                                 ...))
+            }
+            stop('type not supported for two-dimensional models', call.=FALSE)
         } else {  # one factor
             colnames(plt) <- c("info", "score", "Theta", "group")
             plt$SE <- 1 / sqrt(plt$info)
@@ -399,8 +415,13 @@ setMethod(
         ret <- vector('list', length(object@Data$groupNames))
         names(ret) <- object@Data$groupNames
         for(g in 1L:length(ret)){
-            if(type == 'expfull' && is.null(list(...)$discrete)){
-                ret[[g]] <- residuals(extract.group(object, g), type = type, verbose = verbose, ...)
+            if(type %in% c('expfull', 'JSI') && is.null(list(...)$discrete)){
+                # these refit the model, which requires the complete model for this group
+                cmod <- extract.group(object, g)
+                # the latent distribution is not identified without the other groups
+                if(type == 'JSI')
+                    cmod@ParObjects$pars[[object@Data$nitems + 1L]]@est[] <- FALSE
+                ret[[g]] <- residuals(cmod, type = type, verbose = verbose, ...)
                 next
             }
             cmod <- object@ParObjects$pars[[g]]

@@ -72,7 +72,9 @@
 #'   by Bock, 1972)
 #' @param empirical.plot a single numeric value or character of the item name indicating which
 #'   item to plot, where the observed proportions are drawn over the curves implied by the model.
-#'   Uses the same groups as the \code{'X2'} and \code{'G2'} methods
+#'   Uses the same groups as the \code{'X2'} and \code{'G2'} methods. For mixture IRT models one plot is
+#'   drawn for each class, where the responses are weighted by the probability that each person
+#'   belongs to the class
 #' @param S_X2.plot same as \code{empirical.plot}, however the observed proportions
 #'   are computed for each total score, as in the S-X2 statistic
 #' @param S_X2.plot_raw.score logical; use the total scores on the x-axis of the S-X2 plot instead of
@@ -477,8 +479,11 @@ itemfit <- function(x, fit_stats = 'S_X2',
     X2 <- 'X2' %in% fit_stats
     G2 <- 'G2' %in% fit_stats
     infit <- 'infit' %in% fit_stats
-    if(!is.null(empirical.plot))
+    if(!is.null(empirical.plot)){
+        if(is.character(empirical.plot))
+            empirical.plot <- which(extract.mirt(x, 'itemnames') == empirical.plot)
         which.items <- empirical.plot
+    }
     which.items <- sort(which.items)
     if(!is.null(empirical.plot) || (return.tables && fit_stats == 'X2')){
         Zh <- FALSE
@@ -506,6 +511,24 @@ itemfit <- function(x, fit_stats = 'S_X2',
                       nrow(Theta) == nrow(x@Data$data))
     }
 
+    if(is(x, 'MixtureClass') && !is.null(empirical.plot)){
+        # one plot for each class, where the responses are weighted by the class probabilities
+        probs <- fscores(x, method='classify', full.scores=TRUE, leave_missing=TRUE)
+        ret <- lapply(seq_len(ncol(probs)), function(g){
+            tmp_obj <- extract.group(x, g)
+            attr(tmp_obj, 'fit_message') <- FALSE
+            sw <- tmp_obj@Data$sw[[1L]]
+            tmp_obj@Data$sw <- list(if(is.null(sw)) probs[,g] else sw * probs[,g])
+            ret <- itemfit(tmp_obj, group.size=group.size, group.bins=group.bins, group.fun=group.fun,
+                           mincell.X2=mincell.X2, empirical.plot=empirical.plot,
+                           empirical.CI=empirical.CI, empirical.poly.collapse=empirical.poly.collapse,
+                           Theta=Theta, method=method, par.strip.text=par.strip.text,
+                           par.settings=par.settings, auto.key=auto.key, ...)
+            ret$main <- sprintf("%s (%s)", ret$main, extract.mirt(x, 'groupNames')[g])
+            ret
+        })
+        return(do.call(gridExtra::grid.arrange, ret))
+    }
     if(is(x, 'MultipleGroupClass') || is(x, 'DiscreteClass')){
         discrete <- is(x, 'DiscreteClass')
         if(discrete)

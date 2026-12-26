@@ -122,7 +122,9 @@ the latent trait? Default is \code{FALSE}}
 
 \item{empirical.plot}{a single numeric value or character of the item name indicating which
 item to plot, where the observed proportions are drawn over the curves implied by the model.
-Uses the same groups as the \code{'X2'} and \code{'G2'} methods}
+Uses the same groups as the \code{'X2'} and \code{'G2'} methods. For mixture IRT models one plot is
+drawn for each class, where the responses are weighted by the probability that each person
+belongs to the class}
 
 \item{empirical.CI}{a numeric value indicating the width of the confidence intervals in the
 empirical plot, ranging between 0 and 1. The default of 0 does not plot intervals, while
