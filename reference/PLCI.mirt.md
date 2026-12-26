@@ -91,8 +91,10 @@ The model is refitted with the settings used to estimate `mod` (e.g.,
 `...`.
 
 The output contains the confidence intervals, and indicates whether each
-limit could be found. Models with equality constraints are supported.
-Not available for projective IRT models from
+limit could be found. Models with equality constraints and
+multiple-group models are supported. Parameters that are constrained to
+be equal (e.g., across groups) are listed once. Not available for
+projective IRT models from
 [`pirt`](https://philchalmers.github.io/mirt/reference/pirt.md), as
 these are not fitted by maximizing the likelihood of the observed data;
 use the Wald-based intervals from
@@ -156,7 +158,6 @@ result
 #> 9        TRUE
 #> 10       TRUE
 
-
 # }
 
 if (FALSE) { # \dontrun{
@@ -169,6 +170,13 @@ sv <- m2v(mod2)
 parnum <- sv$parnum[sv$parname == 'a1']
 result3 <- PLCI.mirt(mod2, parnum)
 result3
+
+# multiple-group model: latent mean and variance in the second group
+group <- rep(c('G1', 'G2'), length.out = nrow(Science))
+mod3 <- multipleGroup(Science, 1, group = group,
+                      invariance = c('slopes', 'intercepts', 'free_means', 'free_var'))
+sv <- mod2values(mod3)
+PLCI.mirt(mod3, parnum = sv$parnum[sv$group == 'G2' & sv$item == 'GROUP'])
 
 } # }
 ```
