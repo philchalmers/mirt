@@ -4,7 +4,7 @@
 \alias{wald}
 \title{Wald tests for model parameters}
 \usage{
-wald(object, L, C = NULL)
+wald(object, L, C = NULL, B = NULL, acov = NULL)
 }
 \arguments{
 \item{object}{estimated object from \code{mirt}, \code{bfactor},
@@ -19,6 +19,12 @@ estimates}
 \item{C}{a vector of constants that the contrasts in \code{L} are compared to, with one value for
 each row in \code{L}. By default a vector of 0's is used. Note that when using
 the syntax input for \code{L} this argument is ignored}
+
+\item{B}{(optional) a vector of parameter estimates to use instead of the estimates in \code{object}}
+
+\item{acov}{(optional) the covariance matrix of the estimates to use instead of the matrix in
+\code{object}. If both \code{B} and \code{acov} are supplied then \code{object} is not needed.
+To write \code{L} with parameter names, name the elements of \code{B} or the columns of \code{acov}}
 }
 \description{
 Tests hypotheses about one or more parameters in a fitted model, such as whether two slopes
@@ -85,6 +91,13 @@ mod2 <- mirt(data, cmodel)
 # or, equivalently
 #mod2 <- mirt(data, 1, constrain = list(c(1,5), c(13,17)))
 anova(mod2, mod)
+
+#####
+# supply the estimates and their covariance matrix directly
+B <- extract.mirt(mod, 'parvec')
+acov <- vcov(mod)
+wald(L = "a1.5 = 0", B=B, acov=acov)
+wald(L = "a1.1 = a1.5", B=B, acov=acov)
 
 #####
 # test equality of means in multi-group model:

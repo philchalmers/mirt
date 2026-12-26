@@ -20,6 +20,10 @@
 #' @param C a vector of constants that the contrasts in \code{L} are compared to, with one value for
 #'   each row in \code{L}. By default a vector of 0's is used. Note that when using
 #'   the syntax input for \code{L} this argument is ignored
+#' @param B (optional) a vector of parameter estimates to use instead of the estimates in \code{object}
+#' @param acov (optional) the covariance matrix of the estimates to use instead of the matrix in
+#'   \code{object}. If both \code{B} and \code{acov} are supplied then \code{object} is not needed.
+#'   To write \code{L} with parameter names, name the elements of \code{B} or the columns of \code{acov}
 #'
 #' @details
 #' The following description is borrowed from \code{car} package documentation pertaining to the character vector
@@ -85,6 +89,13 @@
 #' anova(mod2, mod)
 #'
 #' #####
+#' # supply the estimates and their covariance matrix directly
+#' B <- extract.mirt(mod, 'parvec')
+#' acov <- vcov(mod)
+#' wald(L = "a1.5 = 0", B=B, acov=acov)
+#' wald(L = "a1.1 = a1.5", B=B, acov=acov)
+#'
+#' #####
 #' # test equality of means in multi-group model:
 #' #    H0: (mu1 - mu2) = (mu3 - mu4)
 #'
@@ -113,15 +124,23 @@
 #'
 #'
 #' }
-wald <- function(object, L, C = NULL){
-    if(missing(object)) missingMsg('object')
-    covB <- extract.mirt(object, 'vcov')
+wald <- function(object, L, C = NULL, B = NULL, acov = NULL){
+    if(missing(object) && (is.null(B) || is.null(acov))){
+        if(is.null(B) && is.null(acov)) missingMsg('object')
+        stop('B and acov must both be supplied when object is not', call.=FALSE)
+    }
+    covB <- if(is.null(acov)) extract.mirt(object, 'vcov') else as.matrix(acov)
     if(all(dim(covB) == c(1,1)))
         if(covB[1,1] == 0L || is.na(covB[1,1]))
             stop('No information matrix has been calculated for the model', call.=FALSE)
     Names <- colnames(covB)
-    B <- extract.mirt(object, 'parvec')
-    names(B) <- colnames(covB)
+    if(is.null(B)) B <- extract.mirt(object, 'parvec')
+    if(length(B) != ncol(covB) || nrow(covB) != ncol(covB))
+        stop('acov must have one row and one column for each parameter', call.=FALSE)
+    if(is.null(Names)) Names <- names(B)
+    else if(!is.null(names(B)) && !identical(names(B), Names))
+        stop('names(B) and colnames(acov) do not match', call.=FALSE)
+    names(B) <- Names
     if(missing(L)){
         ret <- round(B, 3)
         names(ret) <- Names
@@ -134,7 +153,8 @@ wald <- function(object, L, C = NULL){
 wald.test <- function(B, covB, L, C = NULL){
     Names <- names(B)
     if(is.character(L)){
-        stopifnot(length(Names) > 0)
+        if(!length(Names))
+            stop('Parameters must be named when L is a character vector', call.=FALSE)
         tmp <- makeHypothesis(Names, L)
         C <- tmp[, NCOL(tmp)]
         L <- tmp[, -NCOL(tmp), drop = FALSE]
@@ -143,7 +163,7 @@ wald.test <- function(B, covB, L, C = NULL){
     if(is.null(C)) C <- numeric(nrow(L))
     if(!is.matrix(L)){
         stop('L must be a matrix', call.=FALSE)
-    } else if(ncol(L) != length(Names)){
+    } else if(ncol(L) != length(B)){
         stop('L does not have an appropriate number of columns', call.=FALSE)
     }
     if(!is.vector(C))

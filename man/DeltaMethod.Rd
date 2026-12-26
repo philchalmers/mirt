@@ -4,12 +4,12 @@
 \alias{DeltaMethod}
 \title{Standard errors for transformed parameters (delta method)}
 \usage{
-DeltaMethod(fn, par, acov, ...)
+DeltaMethod(fn, par, acov, ..., type = "Richardson", return.jacobian = FALSE)
 }
 \arguments{
 \item{fn}{a function that computes the new quantity of interest from the parameters.
 Must be of the form \code{fn(par, ...)}, or more simply
-\code{fn(par)}, and return a numeric vector with one element}
+\code{fn(par)}, and return a numeric vector with one or more elements}
 
 \item{par}{numeric vector of parameter estimates passed to \code{fn(par)}
 (typically maximum-likelihood estimates)}
@@ -17,10 +17,16 @@ Must be of the form \code{fn(par, ...)}, or more simply
 \item{acov}{the covariance matrix of the parameter estimates (e.g., from \code{vcov()})}
 
 \item{...}{additional arguments passed to \code{fn}}
+
+\item{type}{type of numerical derivative to use; see \code{\link{numerical_deriv}}}
+
+\item{return.jacobian}{logical; also return the matrix of derivatives (one row for each element
+returned by \code{fn}, one column for each parameter)?}
 }
 \value{
-a list with the transformed parameter, its sampling variance,
-  and its standard error
+a list with the transformed parameters (\code{fn_par}), their sampling covariance matrix
+  (\code{acov}), and their standard errors (\code{se}). If \code{return.jacobian = TRUE} then the
+  derivatives are included as well (\code{jacobian})
 }
 \description{
 Computes the standard error of a quantity that is calculated from estimated parameters, such as
@@ -60,5 +66,12 @@ DeltaMethod(fn2, estmean, estvar)$se
 fn <- function(par, index) 1 / sum(par[index])
 DeltaMethod(fn, estmean, estvar, index=1:2)$se
 DeltaMethod(fn, estmean, estvar, index=1:3)$se
+
+# both quantities at once, which also gives their sampling covariance
+fn <- function(par) c(1 / sum(par[1:2]), 1 / sum(par[1:3]))
+(out <- DeltaMethod(fn, estmean, estvar))
+
+# test whether the two quantities are equal
+wald(L = matrix(c(1, -1), 1), B = out$fn_par, acov = out$acov)
 
 }

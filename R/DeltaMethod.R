@@ -8,15 +8,19 @@
 #'
 #' @param fn a function that computes the new quantity of interest from the parameters.
 #'   Must be of the form \code{fn(par, ...)}, or more simply
-#'   \code{fn(par)}, and return a numeric vector with one element
+#'   \code{fn(par)}, and return a numeric vector with one or more elements
 #' @param par numeric vector of parameter estimates passed to \code{fn(par)}
 #'   (typically maximum-likelihood estimates)
 #' @param acov the covariance matrix of the parameter estimates (e.g., from \code{vcov()})
 #' @param ... additional arguments passed to \code{fn}
+#' @param type type of numerical derivative to use; see \code{\link{numerical_deriv}}
+#' @param return.jacobian logical; also return the matrix of derivatives (one row for each element
+#'   returned by \code{fn}, one column for each parameter)?
 #'
 #' @export
-#' @return a list with the transformed parameter, its sampling variance,
-#'   and its standard error
+#' @return a list with the transformed parameters (\code{fn_par}), their sampling covariance matrix
+#'   (\code{acov}), and their standard errors (\code{se}). If \code{return.jacobian = TRUE} then the
+#'   derivatives are included as well (\code{jacobian})
 #'
 #' @examples
 #'
@@ -50,12 +54,22 @@
 #' DeltaMethod(fn, estmean, estvar, index=1:2)$se
 #' DeltaMethod(fn, estmean, estvar, index=1:3)$se
 #'
-DeltaMethod <- function(fn, par, acov, ...){
+#' # both quantities at once, which also gives their sampling covariance
+#' fn <- function(par) c(1 / sum(par[1:2]), 1 / sum(par[1:3]))
+#' (out <- DeltaMethod(fn, estmean, estvar))
+#'
+#' # test whether the two quantities are equal
+#' wald(L = matrix(c(1, -1), 1), B = out$fn_par, acov = out$acov)
+#'
+DeltaMethod <- function(fn, par, acov, ..., type = 'Richardson', return.jacobian = FALSE){
     stopifnot(length(par) == ncol(acov))
     vals <- unname(fn(par, ...))
-    dfn <- matrix(numerical_deriv(par, fn, ...), 1)
+    dfn <- matrix(0, length(vals), length(par))
+    for(i in seq_along(vals))
+        dfn[i, ] <- numerical_deriv(par, function(par, ...) fn(par, ...)[i], type=type, ...)
     acov_vals <- dfn %*% acov %*% t(dfn)
     ret <- list(fn_par=vals, acov=acov_vals,
                 se=sqrt(diag(acov_vals)))
+    if(return.jacobian) ret$jacobian <- dfn
     ret
 }
