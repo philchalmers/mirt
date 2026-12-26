@@ -39,9 +39,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      # tests/testthat runs every time. tests/testthat/extratests is added for pull requests,
+      # The test files (tests/testthat and tests/testthat/extratests) run for pull requests,
       # for manual runs from the Actions tab, and for pushes that change the Version field in
       # DESCRIPTION (or whose earlier version cannot be found, e.g., after a force push).
+      # For all other pushes the list is empty and the Tests job is skipped.
       - name: Discover test files
         id: discover
         env:
@@ -49,16 +50,16 @@ jobs:
         run: |
           new=$(sed -n 's/^Version: *//p' DESCRIPTION)
           old=$(git show "$BASE_SHA:DESCRIPTION" 2>/dev/null | sed -n 's/^Version: *//p' || true)
-          dirs="tests/testthat"
+          files="[]"
           if [ "$GITHUB_EVENT_NAME" != "push" ] || [ "$old" != "$new" ]; then
-            dirs="$dirs tests/testthat/extratests"
+            files=$(find tests/testthat tests/testthat/extratests -maxdepth 1 -name 'test-*.R' | sort | jq -R . | jq -sc .)
           fi
-          echo "Version: '$old' -> '$new'; testing: $dirs"
-          files=$(find $dirs -maxdepth 1 -name 'test-*.R' | sort | jq -R . | jq -sc .)
+          echo "Version: '$old' -> '$new'; test files: $(echo "$files" | jq length)"
           echo "test_files=$files" >> "$GITHUB_OUTPUT"
 
   Tests:
     needs: Discover_Tests
+    if: needs.Discover_Tests.outputs.test_files != '[]'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
