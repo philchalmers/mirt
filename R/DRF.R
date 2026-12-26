@@ -824,10 +824,10 @@ draw_parameters <- function(mod, draws, method = c('parametric', 'boostrap'),
                 longpars[constrain[[i]][-1L]] <- longpars[constrain[[i]][1L]]
             if(any((longpars < lbound | longpars > ubound) & est)) next
             if(any(MGmod@Model$itemtype %in% c('graded', 'grsm'))){
-                pars <- reloadPars(longpars=longpars, pars=pars, ngroups=2L, J=length(pars[[1L]])-1L)
+                pars <- reloadPars(longpars=longpars, pars=pars, ngroups=length(pars),
+                                   J=length(pars[[1L]])-1L)
                 pick <- c(MGmod@Model$itemtype %in% c('graded', 'grsm'), FALSE)
-                if(!all(sapply(pars[[1L]][pick], CheckIntercepts) &
-                        sapply(pars[[2L]][pick], CheckIntercepts))) next
+                if(!all(sapply(pars, function(x) sapply(x[pick], CheckIntercepts)))) next
             }
             return(longpars)
         }
