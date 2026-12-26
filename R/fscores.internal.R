@@ -1060,19 +1060,19 @@ EAPsum <- function(x, full.scores = FALSE, full.scores.SE = FALSE,
         if(any(is.na(dat)))
             stop('EAPsum scores are not meaningful when data contains missing values. If possible, pass na.rm=TRUE',
                  call.=FALSE)
-        E <- L1 %*% prior * nrow(dat)
+        sw <- fit_weights(x)
+        if(is.null(sw)) sw <- rep(1, nrow(dat))
+        E <- L1 %*% prior * sum(sw)
         adj <- mins <- extract.mirt(x, 'mins')
         dat <- t(t(dat) - adj)
-        Otmp <- matrix(table(sort(rowSums(dat))))
-        got <- as.numeric(names(table(sort(rowSums(dat))))) + 1L
+        Otmp <- tapply(sw, rowSums(dat), sum)
         O <- matrix(0, nrow(E), 1)
-        O[got, 1] <- Otmp
+        O[as.numeric(names(Otmp)) + 1L, 1] <- Otmp
         ret$observed <- as.numeric(O)
         ret$expected <- as.numeric(E)
         tmp <- collapseTotals(ret, min_expected)
         df <- tmp$df
         X2 <- tmp$X2
-        tmp <- suppressWarnings(expand.table(cbind(ret[,2L:(ncol(ret)-1L)], ret$observed)))
         pick <- seq_len(nfact)
         EX <- sum(Sum.Scores * rowSums(t(t(L1) * prior))) + sum(mins)
         VARX <- sum(( (Sum.Scores + sum(mins)) - EX)^2 *
@@ -1089,9 +1089,12 @@ EAPsum <- function(x, full.scores = FALSE, full.scores.SE = FALSE,
             itemx[i,1L] <- ex + mins[i]
             itemx[i,2L] <- varx
         }
-        rxx <- apply(tmp[,pick, drop=FALSE], 2L, var) /
-            (apply(tmp[,pick, drop=FALSE], 2L, var) + apply(tmp[,pick+nfact, drop=FALSE], 2L,
-                                                            function(x) mean(x^2)))
+        got <- which(O > 0)
+        w <- O[got]
+        scores_var <- apply(thetas[got, pick, drop=FALSE], 2L, function(x)
+            sum(w * (x - sum(w * x) / sum(w))^2) / (sum(w) - 1))
+        error_var <- colSums(w * SEthetas[got, pick, drop=FALSE]^2) / sum(w)
+        rxx <- scores_var / (scores_var + error_var)
         names(rxx) <- paste0('rxx_', factorNames)
         fit <- data.frame(df=df, X2=X2, p.X2 = suppressWarnings(pchisq(X2, df, lower.tail=FALSE)))
         rxx.alpha <- (J / (J-1)) * (1 - sum(itemx[,2])/VARX)
