@@ -95,8 +95,8 @@
 #' @param internal_constraints logical; use the internally defined constraints for constraining
 #'   effects across persons and items? Default is TRUE. Setting this to FALSE runs the risk of
 #'   under-identification
-#' @param technical the technical list passed to the MH-RM estimation engine, with the
-#'   SEtol default increased to .0001. Additionally, the argument \code{RANDSTART} is available
+#' @param technical the technical list passed to the MH-RM estimation engine.
+#'   Additionally, the argument \code{RANDSTART} is available
 #'   to indicate at which iteration (during the burn-in stage) the additional random effect
 #'   variables should begin to be approximated (i.e.,
 #'   elements in \code{lr.random} and \code{random}). The default for \code{RANDSTART} is to start

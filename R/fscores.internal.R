@@ -153,6 +153,7 @@ setMethod(
                         make.lrdesign(covdata, attr(object@Model$lrPars, 'formula')[[1L]],
                                   factorNames = colnames(covdata), TOL=NA)
                     newmod@ParObjects$lrPars@beta <- lrPars@beta
+                    attr(newmod@ParObjects$lrPars, 'population') <- lr_population(object)
                 }
                 pis <- NULL
                 if(mixture){
@@ -197,6 +198,7 @@ setMethod(
                         make.lrdesign(covdata, attr(object@Model$lrPars, 'formula')[[1L]],
                                       factorNames = colnames(covdata), TOL=NA)
                     newmod@ParObjects$lrPars@beta <- lrPars@beta
+                    attr(newmod@ParObjects$lrPars, 'population') <- lr_population(object)
                 }
                 newmod@ParObjects$pars <- newmod@ParObjects$pars[c(pick, length(newmod@ParObjects$pars))]
                 newmod@Model$itemloc <- c(1L, 1L + cumsum(object@Data$K[pick]))
@@ -266,7 +268,7 @@ setMethod(
                           min_expected=min_expected, pis=pis, mixture=mixture, mix_rot=mix_rot,
                           use_dentype_estimate=use_dentype_estimate,
                           leave_missing=leave_missing, nfact=nfact,
-                          version2 = method == 'EAPsum_2.0', ...))
+                          version2 = method == 'EAPsum_2.0', lr_prior=is.null(gmean), ...))
 		theta <- as.matrix(if(discrete || mixture) seq(theta_lim[1L], theta_lim[2L], length.out=quadpts)
 		                   else quad_nodes(theta_lim, quadpts, pars[[J+1L]]))
 		LR <- .hasSlot(object@Model$lrPars, 'beta')
@@ -861,7 +863,8 @@ EAPsum <- function(x, full.scores = FALSE, full.scores.SE = FALSE,
                    which.items = 2:length(x@ParObjects$pars)-1,
                    use_dentype_estimate = FALSE, pis, leave_missing,
                    item_weights = rep(1, extract.mirt(x, 'nitems')),
-                   EAPsum.scores, return.acov, nfact, version2 = FALSE, mix_rot = NULL, ...){
+                   EAPsum.scores, return.acov, nfact, version2 = FALSE, mix_rot = NULL,
+                   lr_prior = TRUE, ...){
     calcL1 <- function(itemtrace, K, itemloc){
         .Call('calcL1_cpp', itemtrace, as.integer(K), as.integer(itemloc))
     }
@@ -927,6 +930,11 @@ EAPsum <- function(x, full.scores = FALSE, full.scores.SE = FALSE,
             prior <- if(QMC) rep(1, nrow(Theta)) else
                 den_fun(Theta, mean=gp$gmeans, sigma=gp$gcov, ...)
             prior <- prior/sum(prior)
+            if(lr_prior && has_lr_population(x) && identical(den_fun, mirt_dmvnorm)){
+                tmp <- lr_population_prior(x, Theta=Theta, sigma=gp$gcov, QMC=QMC)
+                Theta <- ThetaShort <- tmp$Theta
+                prior <- tmp$prior
+            }
         }
     }
     if(length(prodlist) > 0L)
@@ -1184,6 +1192,15 @@ ML <- function(ID, scores, pars, tabdata, itemloc, gp, prodlist, CUSTOM.IND,
     } else SEest <- rep(NA, ncol(scores))
     # an estimate that ran into the max_theta bound diverged: the ML is infinite there
     diverged <- is.finite(est) & abs(est) > .95 * max_theta
+    # nlm() can also stop earlier in a flat tail, where moving to the bound is not any worse
+    for(i in which(is.finite(est) & abs(est) > 6 & !diverged)){
+        bound <- ifelse(is.finite(est), est, sign(est) * max_theta)
+        bound[i] <- sign(est[i]) * max_theta
+        f.bound <- MAP.mirt(bound, pars=pars, patdata=tabdata[ID, ], den_fun=NULL, itemloc=itemloc,
+                            gp=gp, prodlist=prodlist, ML=TRUE, max_theta=max_theta,
+                            item_weights=item_weights, CUSTOM.IND=CUSTOM.IND, ID=ID)
+        diverged[i] <- isTRUE(f.bound <= estimate$minimum + 1e-8)
+    }
     if(any(diverged)){
         est[diverged] <- Inf * sign(est[diverged])
         SEest[diverged] <- NA

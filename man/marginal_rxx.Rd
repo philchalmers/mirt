@@ -17,7 +17,8 @@ normal distribution}
 \value{
 a single reliability estimate, generally between 0 and 1. When using the default normal
   density the mean and variance of the latent trait are taken from \code{mod}, unless \code{mean}
-  or \code{sd} are supplied through \code{...}
+  or \code{sd} are supplied through \code{...}. For latent regression models the density is that of
+  the whole sample, which includes the differences between people explained by the covariates
 }
 \description{
 Computes a single value that summarizes how reliably a test is expected to measure the people in the

@@ -126,6 +126,16 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
             }
         }
         fit <- EM_refit(EMargs, sv=sv, constrain=constrain)
+        # the likelihood is flat in the logit of g and u near 0 and 1, so asymptotes that start there
+        # do not move. Try again from interior values, and keep the better fit
+        at_bound <- sv$est & ((sv$parname == 'g' & fit$value < .01) |
+                                  (sv$parname == 'u' & fit$value > .99))
+        if(any(at_bound)){
+            sv$value <- fit$value
+            sv$value[at_bound] <- ifelse(sv$parname[at_bound] == 'g', .1, .9)
+            fit2 <- try(EM_refit(EMargs, sv=sv, constrain=constrain), silent=TRUE)
+            if(!is(fit2, 'try-error') && isTRUE(fit2$LL > fit$LL)) fit <- fit2
+        }
         as <- fit$value[sv$parname %in% paste0('a', 1L:30L)]
         if(sum(asigns * sign(as)) < 0L) return(-1e10)
         path$x <- c(path$x, value)

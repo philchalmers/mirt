@@ -6,7 +6,7 @@ test_that('exploratory mods', {
     onefact <- mirt(fulldata, 1, verbose = FALSE, SE.type='MHRM', SE=TRUE)
     expect_class(onefact, 'SingleGroupClass')
     cfs <- as.numeric(do.call(c, coef(onefact)))
-    expect_equal(cfs, c(0.9876446,0.5743796,1.400910,1.85588,1.578207,2.133563,0,NA,NA,1,NA,NA,1.080851,0.778940,1.382762,0.8079553,0.6325247,0.983386,0,NA,NA,1,NA,NA,1.707022,0.9389692,2.475075,1.804928,1.333380,2.276476,0,NA,NA,1,NA,NA,0.7651173,0.4854984,1.044736,0.4860022,0.3381376,0.6338668,0,NA,NA,1,NA,NA,0.735734,0.4230982,1.048370,1.854463,1.62424,2.084681,0,NA,NA,1,NA,NA,0,NA,NA,1,NA,NA),
+    expect_equal(cfs, c(0.9876446,0.6337776,1.341512,1.855885,1.598072,2.113698,0,NA,NA,1,NA,NA,1.080851,0.7577615,1.403941,0.8079553,0.628936,0.9869746,0,NA,NA,1,NA,NA,1.707022,1.078235,2.335809,1.804928,1.402009,2.207847,0,NA,NA,1,NA,NA,0.7651173,0.5103724,1.019862,0.4860022,0.3395294,0.632475,0,NA,NA,1,NA,NA,0.7357343,0.4394893,1.031979,1.854463,1.630346,2.07858,0,NA,NA,1,NA,NA,0,NA,NA,1,NA,NA),
                  tolerance = 1e-2)
     names <- wald(onefact)
     L <- matrix(0, 1, length(names))
@@ -16,8 +16,8 @@ test_that('exploratory mods', {
     L2[1, 7] <- L2[2, 9] <- -1
     W1 <- wald(onefact, L)
     W2 <- wald(onefact, L2)
-    expect_true(mirt:::closeEnough(W1$W - 227.7773, -1e-2, 1e-2))
-    expect_true(mirt:::closeEnough(W2$W - 4.087707, -1e-2, 1e-2))
+    expect_true(mirt:::closeEnough(W1$W - 213.0777, -1e-2, 1e-2))
+    expect_true(mirt:::closeEnough(W2$W - 3.648568, -1e-2, 1e-2))
     onefactSEM <- mirt(fulldata, 1, verbose = FALSE, method='SEM')
     cfs <- as.numeric(do.call(c, coef(onefactSEM, verbose = FALSE)))
     expect_equal(cfs, c(0.97,1.843,0,1,1.08,0.805,0,1,1.741,1.819,0,1,

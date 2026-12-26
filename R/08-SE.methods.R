@@ -485,6 +485,7 @@ SE.Oakes <- function(pick, pars, L, constrain, est, shortpars, longpars,
         row <- ifelse(is.null(zero_g), 1L, 2L)
         for(sign in signs){
             longpars_old <- longpars
+            lr_mus <- if(length(lrPars)) lrPars@mus
             d <- sign * delta
             longpars[which(est)[pick]] <- shortpars[pick] + d
             longpars <- longpars_constrain(longpars, constrain)
@@ -508,7 +509,14 @@ SE.Oakes <- function(pick, pars, L, constrain, est, shortpars, longpars,
                            dentype=dentype, rlist=rlist, full=full, Etable=list$Etable,
                            omp_threads=omp_threads)
             rlist <- Elist$rlist
-            if(length(lrPars)){
+            if(length(lrPars) && dentype == 'Gaussian'){
+                # posterior from the perturbed parameters, evaluated about the original means
+                lr_scores <- lapply(seq_len(ngroups), function(group)
+                    lr_moments(pars=pars[[group]], lrPars=lrPars, Theta=gTheta[[group]],
+                               prior=Prior[[group]], itemloc=itemloc,
+                               fulldata=Data$fulldata[[group]], CUSTOM.IND=CUSTOM.IND,
+                               sw=Data$sw[[group]], mus=lr_mus))
+            } else if(length(lrPars)){
                 lr_scores <- vector('list', ngroups)
                 for(group in seq_len(ngroups))
                     lr_scores[[group]] <- Mstep.LR(Theta=gTheta[[group]], CUSTOM.IND=CUSTOM.IND,
@@ -566,7 +574,14 @@ SE.Oakes <- function(pick, pars, L, constrain, est, shortpars, longpars,
                 deriv <- Deriv.mix(mixtype)
                 g[mixtype$parnum] <- deriv$grad
             }
-            if(length(lrPars)){
+            if(length(lrPars) && dentype == 'Gaussian'){
+                for(group in seq_len(ngroups)){
+                    gp <- pars[[group]][[J+1L]]
+                    deriv <- lr_complete_grad(gp, lrPars, lr_scores[[group]])
+                    g[gp@parnum] <- deriv$group
+                    g[lrPars@parnum] <- deriv$beta * lrPars@est
+                }
+            } else if(length(lrPars)){
                 for(group in seq_len(ngroups)){
                     gp <- ExtractGroupPars(pars[[group]][[J+1L]])
                     deriv <- Deriv(lrPars, cov=gp$gcov, theta=lr_scores[[group]],

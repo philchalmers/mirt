@@ -516,6 +516,10 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
     }
     if(opts$returnPrepList) return(PrepList)
     if(opts$dentype == 'bfactor'){
+        # Louis' method needs the posterior of all factors jointly, which the dimension reduction
+        # does not provide; Oakes' method gives the same observed information
+        if(opts$SE.type == 'Louis') opts$SE.type <- 'Oakes'
+        if(opts$SE.type == 'sandwich.Louis') opts$SE.type <- 'sandwich'
         #better start values
         if((PrepList[[1L]]$nfact - attr(model, 'nspec')) == 1L){
             nfact <- PrepListFull$nfact
@@ -1128,7 +1132,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
             if(opts$dentype %in% c('EH', 'EHW'))
                 stop('MHRM standard error methods not available when using empirical histograms', call.=FALSE)
             ESTIMATE <- MHRM.group(pars=pars, constrain=constrain, Ls=Ls, PrepList=PrepList, Data=Data,
-                                   list = list(NCYCLES=1000L, BURNIN=1L, SEMCYCLES=opts$SEMCYCLES,
+                                   list = list(NCYCLES=opts$MHRM_SE_draws, BURNIN=1L, SEMCYCLES=opts$SEMCYCLES,
                                                KDRAWS=opts$KDRAWS, MHDRAWS=opts$MHDRAWS,
                                                TOL=opts$SEtol, SE=TRUE, SE.type=opts$SE.type,
                                                gain=opts$gain, nfactNames=PrepList[[1L]]$nfactNames,

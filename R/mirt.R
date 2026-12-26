@@ -434,6 +434,7 @@
 #'     \item \code{'crossprod'} and \code{'Louis'} for standard error computations based on the variance of the
 #'       Fisher scores as well as Louis' (1982) exact computation of the observed information matrix.
 #'       Note that Louis' estimates can take a long time to obtain for large sample sizes and long tests
+#'       (models from \code{\link{bfactor}} use Oakes' method instead, which gives the same information matrix)
 #'     \item \code{'sandwich'} for the sandwich covariance estimate based on the
 #'       \code{'crossprod'} and \code{'Oakes'} estimates (see Chalmers, 2018, for details)
 #'     \item \code{'sandwich.Louis'} for the sandwich covariance estimate based on the
@@ -444,7 +445,9 @@
 #'     \item \code{'Fisher'} for the expected information, \code{'complete'} for information based
 #'       on the complete-data Hessian used in EM algorithm
 #'     \item \code{'MHRM'} and \code{'FMHRM'} for stochastic approximations of observed information matrix
-#'       based on the Robbins-Monro filter or a fixed number of MHRM draws without the RM filter.
+#'       based on the MH-RM draws. \code{'MHRM'} stops early when the Monte Carlo error is estimated to be
+#'       below 5% of each standard error, while \code{'FMHRM'} uses a fixed number of draws
+#'       (see \code{MHRM_SE_draws} in \code{technical}).
 #'       These are the only options supported when \code{method = 'MHRM'}
 #'     \item \code{'numerical'} to obtain the numerical estimate from a call to \code{\link{optim}}
 #'       when \code{method = 'BL'}
@@ -653,7 +656,7 @@
 #'       This may also be passed directly as an argument (e.g., \code{mirt(..., theta_lim = c(-4, 4))}). For
 #'       \code{itemtype = 'ULL'} the range refers to the log of the trait}
 #'     \item{set.seed}{seed number used during estimation. Default is 12345}
-#'     \item{SEtol}{standard error tolerance criteria for the S-EM and MHRM computation of the
+#'     \item{SEtol}{standard error tolerance criteria for the S-EM computation of the
 #'       information matrix. Default is 1e-3}
 #'     \item{symmetric}{logical; force S-EM/Oakes information matrix estimates to be symmetric? Default is TRUE
 #'       so that computation of standard errors are more stable. Setting this to FALSE can help
@@ -703,7 +706,7 @@
 #'       IRT models (e.g., 'grsm' itemtype). Disable this if you want to use special optimizers
 #'       such as the solnp. Default is \code{TRUE}}
 #'     \item{gain}{a vector of two values specifying the numerator and exponent
-#'          values for the RM gain function \eqn{(val1 / cycle)^val2}.
+#'          values for the RM gain function \eqn{(val1 / cycle)^val2} used to estimate the parameters.
 #'          Default is \code{c(0.10, 0.75)}}
 #'     \item{BURNIN}{number of burn in cycles (stage 1) in MH-RM; default is 150}
 #'     \item{SEMCYCLES}{number of SEM cycles (stage 2) in MH-RM; default is 100}

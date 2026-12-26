@@ -313,19 +313,40 @@ MHRM.group <- function(pars, constrain, Ls, Data, PrepList, list, random = list(
         if(hasConverged(longpars0, longpars, TOL)) conv <- conv + 1L
             else conv <- 0L
         if(!list$SE && conv >= 3L) break
-        if(list$SE.type == 'MHRM' && list$SE &&
-           cycles >= (400L + BURNIN + SEMCYCLES) && conv >= 3L) break
         #Extra: Approximate information matrix.	sqrt(diag(solve(info))) == SE
         if(cycles == (BURNIN + SEMCYCLES + 1L)){
-            if(list$SE.type == 'MHRM'){
-                phi <- grad
-                Phi <- ave.h
-            } else phi <- Phi <- 0
+            phi <- Phi <- 0
+            batches <- list()
+            if(list$SE.type == 'MHRM' && list$SE)
+                blocks <- MHRM_blocks(pars=pars, lrPars=lrPars, gstructgrouppars=gstructgrouppars,
+                                      gtheta=gtheta0, J=J, independent=!RAND && !LR.RAND)
         }
         if(list$SE.type != 'none' && list$SE){
             if(list$SE.type == 'MHRM'){
-                phi <- phi + gamma*(grad - phi)
-                Phi <- Phi + gamma*(ave.h - outer(grad,grad) - Phi)
+                # all draws have the same weight. The default gain favours the first draws, which
+                # gives SEs that depend strongly on the seed
+                t <- cycles - SEMCYCLES - BURNIN
+                G <- if(is.null(blocks)) matrix(grad, 1L) else
+                    t(sapply(blocks, function(b)
+                        MHRM.deriv(pars=b$pars, gtheta=Map(function(x, pick) x[pick, , drop=FALSE],
+                                                           gthetatmp, b$rows),
+                                   lrPars=b$lrPars, OffTerm=b$OffTerm, longpars=longpars,
+                                   USE.FIXED=USE.FIXED, list=list, ngroups=ngroups, LR.RAND=FALSE,
+                                   DERIV=DERIV, gstructgrouppars=b$gstructgrouppars, nfact=nfact,
+                                   CUSTOM.IND=CUSTOM.IND, RAND=FALSE, cycles=cycles, lr.random=lr.random,
+                                   RANDSTART=RANDSTART, random=random, J=J, LRPARS=LRPARS, L=L,
+                                   constrain=constrain, estpars=estpars, redun_constr=redun_constr,
+                                   estHess=FALSE)$grad))
+                G <- matrix(G, ncol=length(grad))
+                if(t %% 50L == 1L)
+                    batches[[length(batches) + 1L]] <- list(n=0, H=0, G=0)
+                b <- length(batches)
+                batches[[b]] <- list(n=batches[[b]]$n + 1, H=batches[[b]]$H + as.matrix(ave.h) - crossprod(G),
+                                     G=batches[[b]]$G + G)
+                if(t >= 500L && t %% 250L == 0L && MHRM_SE_error(batches) < .05){
+                    Mstep.time <- Mstep.time + proc.time()[3L] - start
+                    break
+                }
             } else if(list$SE.type == 'FMHRM'){
                 phi <- phi + 1/NCYCLES * grad
                 Phi <- Phi + 1/NCYCLES * (ave.h - outer(grad,grad))
@@ -352,7 +373,7 @@ MHRM.group <- function(pars, constrain, Ls, Data, PrepList, list, random = list(
     lrPars <- with(tmp, lrPars)
     fail_invert_info <- TRUE
     if(list$SE){
-        info <- Phi + outer(phi,phi)
+        info <- if(list$SE.type == 'MHRM') MHRM_information(batches) else Phi + outer(phi,phi)
         acov <- try(solve(info), TRUE)
         if(is(acov, 'try-error')){
             if(list$warn)

@@ -648,7 +648,8 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
     # Gaussian latent groups (not bifactor, latent regression or QMC): the E-step uses the
     # plain normal density, so the complete-data latent Hessian plus its missing information
     # is the observed information (as for mixtures)
-    plain_gaussian <- dentype == 'Gaussian' && !full && !QMC && list$SE.type == 'Oakes'
+    plain_gaussian <- dentype == 'Gaussian' && !full && !QMC &&
+        list$SE.type %in% c('Oakes', 'Louis', 'sandwich.Louis')
     histogram <- if(dentype %in% c('EH', 'EHW') && list$SE &&
                     list$SE.type %in% c('Oakes', 'sandwich', 'Louis', 'sandwich.Louis', 'crossprod',
                                         'Richardson', 'forward', 'central'))
@@ -660,6 +661,7 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                        nfact=nfact, lrPars=lrPars) else NULL
     if(list$SE.type %in% c('SEM', 'Oakes', 'complete', 'sandwich', 'Louis', 'sandwich.Louis') && list$SE){
         h <- matrix(0, nfullpars, nfullpars)
+        lr_gaussian <- length(lrPars) && dentype == 'Gaussian'
         ind1 <- 1L
         usefixed <- pars[[1L]][[1]]@nfixedeffects > 0
         for(group in seq_len(ngroups)){
@@ -682,6 +684,9 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
                     pick <- seq_len(ncol(tmp$hess))
                     deriv$hess[pick, pick] <- tmp$hess
                 }
+            } else if(lr_gaussian){ # added below, together with the regression coefficients
+                np <- length(pars[[group]][[i+1L]]@par)
+                deriv <- list(grad=numeric(np), hess=matrix(0, np, np))
             } else {
                 deriv <- Deriv(x=pars[[group]][[i+1L]], CUSTOM.IND=CUSTOM.IND,
                                Theta=gTheta[[group]], EM = TRUE,
@@ -698,7 +703,19 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
             ind2 <- ind1 + length(deriv$grad) - 1L
             h[ind1:ind2, ind1:ind2] <- pars[[group]][[i]]@hessian <- deriv$hess
             ind1 <- ind2 + 1L
-            if(length(lrPars)){
+            if(lr_gaussian){
+                gp <- pars[[group]][[J+1L]]
+                tmp <- lr_moments(pars=pars[[group]], lrPars=lrPars, Theta=gTheta[[group]],
+                                  prior=Prior[[group]], itemloc=itemloc,
+                                  fulldata=Data$fulldata[[group]], CUSTOM.IND=CUSTOM.IND,
+                                  sw=Data$sw[[group]], mus=lrPars@mus)
+                deriv <- lr_complete_hess(gp, lrPars, tmp)
+                h[gp@parnum, gp@parnum] <- deriv$group
+                h[gp@parnum, lrPars@parnum] <- deriv$cross
+                h[lrPars@parnum, gp@parnum] <- t(deriv$cross)
+                h[lrPars@parnum, lrPars@parnum] <- deriv$beta
+                est[lrPars@parnum] <- lrPars@est
+            } else if(length(lrPars)){
                 gp <- ExtractGroupPars(pars[[group]][[J+1L]])
                 tmp <- Mstep.LR(Theta=gTheta[[group]], CUSTOM.IND=CUSTOM.IND, pars=pars[[group]],
                                 itemloc=itemloc, fulldata=Data$fulldata[[1L]], prior=Prior[[group]],
@@ -796,7 +813,8 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
             pars <- reloadPars(longpars=longpars, pars=pars,
                                ngroups=ngroups, J=J)
             is.latent <- grepl('MEAN_', names(shortpars)) | grepl('COV_', names(shortpars))
-            if(dentype != 'mixture' && !plain_gaussian) missing_info[is.latent, is.latent] <- 0
+            if(dentype != 'mixture' && !plain_gaussian && !lr_gaussian)
+                missing_info[is.latent, is.latent] <- 0
             hess <- complete_info + missing_info
             if(!is.null(histogram)) hess <- -add_histogram_info(-hess, histogram)
         }

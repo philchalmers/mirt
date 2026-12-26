@@ -86,6 +86,8 @@
 #'     \item \code{"EAPsum"} for EAP estimates based only on the total (sum) score (Thissen et al.,
 #'       1995), so that everyone with the same total score receives the same estimate.
 #'       \code{"EAPsum_2.0"} is the equivalent for bifactor models
+#'       In latent regression models these scores do not depend on a person's covariates, and are
+#'       based on the trait distribution of the whole sample
 #'     \item \code{"EAP_general"} for EAP estimates of the general factor(s) only, for models that were
 #'       fitted using \code{\link{bfactor}} (Gibbons, et al., 2007). This is generally
 #'       more accurate than \code{'EAP'} for these models because fewer dimensions

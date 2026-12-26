@@ -13,7 +13,8 @@
 #'
 #' @return a single reliability estimate, generally between 0 and 1. When using the default normal
 #'   density the mean and variance of the latent trait are taken from \code{mod}, unless \code{mean}
-#'   or \code{sd} are supplied through \code{...}
+#'   or \code{sd} are supplied through \code{...}. For latent regression models the density is that of
+#'   the whole sample, which includes the differences between people explained by the covariates
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
 #' @references
@@ -85,7 +86,14 @@ marginal_rxx <- function(mod, density = dnorm, ...){
     cfs <- coef(mod, simplify=TRUE)
     var_theta <- as.vector(cfs$cov)
     dots <- list(...)
-    if(identical(density, dnorm)){
+    if(has_lr_population(mod) && identical(density, dnorm) && !length(dots)){
+        # total variance of the latent trait: residual variance plus variance of the predictions
+        pop <- lr_population(mod)
+        sigma <- sqrt(var_theta)
+        var_theta <- var_theta + sum(pop$w * (pop$mus - sum(pop$w * pop$mus))^2)
+        density <- function(theta)
+            rowSums(sapply(seq_along(pop$w), function(i) pop$w[i] * dnorm(theta, pop$mus[i], sigma)))
+    } else if(identical(density, dnorm)){
         if(is.null(dots$mean)) dots$mean <- as.vector(cfs$means)
         if(is.null(dots$sd)) dots$sd <- sqrt(var_theta)
     }
