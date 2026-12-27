@@ -60,8 +60,11 @@ mixedmirt(
   reserved keyword `items` to estimate an intercept for each item (e.g.,
   `~ 0 + items + X`). If any polytomous items are modeled then `items`
   cannot be used, since all intercept parameters are already estimated,
-  and the first column in the fixed design matrix (commonly the
-  intercept or a reference group) is omitted
+  and the intercept of the fixed design matrix is omitted (or a
+  reference group, for formulas without an intercept such as
+  `~ 0 + group`). Count and binomial itemtypes (e.g., `'poisson'` and
+  `'btm'`) have a single intercept, and are therefore specified in the
+  same way as dichotomous items
 
 - random:
 

@@ -90,6 +90,11 @@ The model is refitted with the settings used to estimate `mod` (e.g.,
 `quadpts`, `dentype`, and `survey.weights`), which can be replaced using
 `...`.
 
+For models with prior distributions on the parameters the intervals are
+based on the profiled log-posterior instead of the log-likelihood. They
+then contain the values for which the log-posterior is within
+`qchisq(1-alpha, 1)/2` of its maximum.
+
 The output contains the confidence intervals, and indicates whether each
 limit could be found. Models with equality constraints and
 multiple-group models are supported. Parameters that are constrained to

@@ -132,8 +132,10 @@ to declare how the IRT model is to be estimated. See <code><a href="mirt.model.h
 predictors from <code>covdata</code> and <code>itemdesign</code>. Include the reserved keyword
 <code>items</code> to estimate an intercept for each item (e.g., <code>~ 0 + items + X</code>). If any
 polytomous items are modeled then <code>items</code> cannot be used,
-since all intercept parameters are already estimated, and the first column in the fixed design
-matrix (commonly the intercept or a reference group) is omitted</p></dd>
+since all intercept parameters are already estimated, and the intercept of the fixed design
+matrix is omitted (or a reference group, for formulas without an intercept such as
+<code>~ 0 + group</code>). Count and binomial itemtypes (e.g., <code>'poisson'</code> and <code>'btm'</code>) have a
+single intercept, and are therefore specified in the same way as dichotomous items</p></dd>
 
 
 <dt id="arg-random">random<a class="anchor" aria-label="anchor" href="#arg-random"></a></dt>

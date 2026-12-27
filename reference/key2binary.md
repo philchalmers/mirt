@@ -22,7 +22,8 @@ key2binary(fulldata, key, score_missing = FALSE)
   value/row corresponds to each column in `fulldata`. If more than one
   response should be scored as correct, supply a matrix with the
   additional responses in extra columns. Use `NA` to indicate no scoring
-  key (or, for a matrix input, no additional correct responses)
+  key, in which case all responses to the item are scored as 0 (or, for
+  a matrix input, no additional correct responses)
 
 - score_missing:
 
