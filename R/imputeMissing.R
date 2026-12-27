@@ -54,9 +54,15 @@ imputeMissing <- function(x, Theta, warn = TRUE, ...){
     if(warn && sum(is.na(data))/length(data) > .1)
         warning('Imputing too much data can lead to very conservative results. Use with caution.',
                 call.=FALSE)
-    if(is(x, 'MultipleGroupClass') || is(x, 'DiscreteClass')){
+    mixture <- is(x, 'MixtureClass')
+    if(is(x, 'MultipleGroupClass') || is(x, 'DiscreteClass') || mixture){
         pars <- extract.mirt(x, 'pars')
-        group <- as.character(extract.mirt(x, 'group'))
+        group <- if(mixture){
+            # draw a latent class for each person from the posterior class probabilities
+            probs <- fscores(x, method='classify', full.scores=TRUE, leave_missing=TRUE)
+            extract.mirt(x, 'groupNames')[
+                apply(probs, 1L, function(p) sample(seq_along(p), 1L, prob=p))]
+        } else as.character(extract.mirt(x, 'group'))
         if(length(completely_missing) && length(group) < nrow(data)){
             # empty response patterns do not belong to a group, and are not imputed
             tmp <- rep(NA_character_, nrow(data))

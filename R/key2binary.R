@@ -8,7 +8,8 @@
 #' @param key a vector or matrix giving the correct response to each item. Each
 #'   value/row corresponds to each column in \code{fulldata}. If more than one response should be
 #'   scored as correct, supply a matrix with the additional responses in extra columns. Use \code{NA}
-#'   to indicate no scoring key (or, for a matrix input, no additional correct responses)
+#'   to indicate no scoring key, in which case all responses to the item are scored as 0 (or, for a
+#'   matrix input, no additional correct responses)
 #' @param score_missing logical; should missing responses be scored as incorrect (i.e., 0)?
 #'   If \code{FALSE}, all missing responses will be kept as missing
 #' @return a numeric matrix with the scored (0/1) responses

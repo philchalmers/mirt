@@ -20,12 +20,13 @@
 #' @param dat integer-based dataset to be tested, containing dichotomous or polytomous responses
 #' @param group a (factor) vector indicating group membership
 #'   with the same length as the number of rows in \code{dat}
-#' @param match_set an integer vector indicating which items are used to match the groups. These
+#' @param match_set an integer vector (or a character vector of item names) indicating which items are used to match the groups. These
 #'   should be free of DIF, and are analogous to 'anchor' items in the likelihood method to locate
 #'   DIF. If missing, all items other than the items found in the \code{suspect_set} will be used
 #' @param focal_name name of the focal group; e.g., \code{'focal'}. If not specified then one will be
-#'   selected automatically using \code{unique(group)[2]}
-#' @param suspect_set an integer vector indicating which items to inspect with SIBTEST. Including only
+#'   selected automatically using \code{unique(group)[2]}. For \code{pairwise} comparisons the second
+#'   group in the name of each comparison is used, unless \code{focal_name} is one of the two groups
+#' @param suspect_set an integer vector (or a character vector of item names) indicating which items to inspect with SIBTEST. Including only
 #'   one value will perform a DIF test, while including more than one will perform a simultaneous
 #'   bundle test (DBF); including all non-matched items will perform DTF.
 #'   If missing, a simultaneous test using all the items not listed in match_set
@@ -283,7 +284,7 @@ SIBTEST <- function(dat, group, suspect_set, match_set, focal_name = unique(grou
                 whcC <- which(C[j,] != 0)
                 wks <- sum(ksmat[whcC, whcC] * Nsmat[whcC, whcC] /
                                sum(Nsmat[whcC, whcC], na.rm = TRUE), na.rm=TRUE)
-                ret[,j] <- scores > signif(wks, 1L)
+                ret[,j] <- scores > wks
                 ## leave crossing location in for easier math
             }
         } else {
@@ -293,7 +294,7 @@ SIBTEST <- function(dat, group, suspect_set, match_set, focal_name = unique(grou
             mod <- lm(diff ~ k, weights = weight)
             cfs <- coef(mod)
             ks <- -cfs[1L]/cfs[2L]
-            ret <- scores > signif(ks, 1L)
+            ret <- scores > ks
             if(remove_cross){
                 pick <- which(ret)
                 if(length(pick)){
@@ -306,6 +307,17 @@ SIBTEST <- function(dat, group, suspect_set, match_set, focal_name = unique(grou
         ret
     }
 
+    # item names
+    if(!missing(suspect_set) && is.character(suspect_set)){
+        stopifnot(all(suspect_set %in% colnames(dat)))
+        suspect_set <- match(suspect_set, colnames(dat))
+    }
+    if(!missing(match_set) && is.character(match_set)){
+        stopifnot(all(match_set %in% colnames(dat)))
+        match_set <- match(match_set, colnames(dat))
+    }
+    supplied_focal <- !missing(focal_name)
+
     if(pairwise){
         gnms <- if(is.factor(group)) levels(group) else unique(group)
         ngroups <- length(gnms)
@@ -316,8 +328,11 @@ SIBTEST <- function(dat, group, suspect_set, match_set, focal_name = unique(grou
             for(j in 1L:ngroups){
                 if(i < j){
                     pick <- group == gnms[i] | group == gnms[j]
+                    # the second group in the comparison, unless focal_name is one of the two
+                    focal <- if(supplied_focal && focal_name %in% gnms[c(i,j)]) focal_name else gnms[j]
                     compare[[ind]] <- SIBTEST(dat[pick,], group=group[pick],
                                               suspect_set=suspect_set, match_set=match_set,
+                                              focal_name=focal,
                                               guess_correction=guess_correction, Jmin=Jmin,
                                               na.rm=na.rm, randomize=randomize, pairwise = FALSE,
                                               DIF=DIF, p.adjust.method=p.adjust.method,
@@ -434,7 +449,7 @@ SIBTEST <- function(dat, group, suspect_set, match_set, focal_name = unique(grou
         Ybar_ref <- ifelse(is.nan(Ybar_ref), 0, Ybar_ref)
         Ybar_focal <- ifelse(is.nan(Ybar_focal), 0, Ybar_focal)
         II <- II & sigma_ref != 0 & sigma_focal != 0
-        II[scores < mean(guess_correction*ncol(dat))] <- FALSE
+        II[scores < sum(guess_correction[match_set])] <- FALSE
         if(pk_focal){
             tmp <- table(rowSums(focal_dat[ ,match_set, drop=FALSE]))
             tmp <- tmp / sum(tmp)
@@ -648,7 +663,7 @@ SIBTEST <- function(dat, group, suspect_set, match_set, focal_name = unique(grou
             pick <- ifelse(C[cont,] != 0, TRUE, FALSE)
             pick_sigmas <- apply(sigmas, 1, function(x) all(x[pick] > 0))
             II[[cont]] <- II[[cont]] & pick_sigmas
-            II[[cont]][scores < mean(guess_correction*ncol(dat))] <- FALSE
+            II[[cont]][scores < sum(guess_correction[match_set])] <- FALSE
         }
         if(any(sapply(II, sum) < 3))
             stop('Too few sum scores used. Consider reducing Jmin argument
@@ -752,12 +767,12 @@ SIBTEST <- function(dat, group, suspect_set, match_set, focal_name = unique(grou
             ret$p[2] <- p_cross2
         }
         if(details){
-            ret <- data.frame(pkstar=unname(as.numeric(pkstar)),
-                              sigma_focal=sigma_focal, sigma_ref=sigma_ref,
-                              Y_focal=Ybar_focal, Y_ref=Ybar_ref,
-                              Ystar_focal=ystar_focal_vec,
-                              Ystar_ref=ystar_ref_vec,
-                              row.names = names(pkstar))
+            Ybars <- do.call(cbind, lapply(cond_stats_list, function(x) x$Ybar))
+            colnames(sigmas) <- paste0('sigma_', groupnms)
+            colnames(Ybars) <- paste0('Y_', groupnms)
+            colnames(Ystar) <- paste0('Ystar_', groupnms)
+            ret <- data.frame(pkstar=unname(as.numeric(pkstar)), sigmas, Ybars, Ystar,
+                              row.names = names(pkstar), check.names=FALSE)
         }
         return(ret)
     }

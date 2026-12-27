@@ -40,8 +40,10 @@ to declare how the IRT model is to be estimated. See \code{\link{mirt.model}} an
 predictors from \code{covdata} and \code{itemdesign}. Include the reserved keyword
 \code{items} to estimate an intercept for each item (e.g., \code{~ 0 + items + X}). If any
 polytomous items are modeled then \code{items} cannot be used,
-since all intercept parameters are already estimated, and the first column in the fixed design
-matrix (commonly the intercept or a reference group) is omitted}
+since all intercept parameters are already estimated, and the intercept of the fixed design
+matrix is omitted (or a reference group, for formulas without an intercept such as
+\code{~ 0 + group}). Count and binomial itemtypes (e.g., \code{'poisson'} and \code{'btm'}) have a
+single intercept, and are therefore specified in the same way as dichotomous items}
 
 \item{random}{a right sided formula or list of formulas containing crossed random effects
 of the form \code{v1 + ... v_n | G}, where \code{G} is the grouping variable and \code{v_n} are

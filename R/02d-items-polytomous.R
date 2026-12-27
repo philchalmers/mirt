@@ -3467,7 +3467,13 @@ count_kernel_negbin <- function(eta, alpha, m, derivs){
     N <- length(eta)
     pois <- alpha < 1e-12
     lP <- if(pois) outer(eta, k) - lam - matrix(lgamma(k + 1), N, m, byrow=TRUE)
-        else matrix(dnbinom(rep(k, each=N), size=1/alpha, mu=lam, log=TRUE), N, m)
+        else {
+            # same as dnbinom(log=TRUE), though much faster since only the sum over j < k of
+            # log(1 + j alpha) depends on the category
+            lD <- log1p(alpha * lam)
+            outer(eta - lD, k) - lD / alpha +
+                matrix(cumsum(c(0, log1p(k[-m] * alpha))) - lgamma(k + 1), N, m, byrow=TRUE)
+        }
     tail <- if(pois) ppois(m - 1L, lam, lower.tail=FALSE)
         else pnbinom(m - 1L, size=1/alpha, mu=lam, lower.tail=FALSE)
     ret <- list(lP=lP, tail=tail)

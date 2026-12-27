@@ -8,6 +8,10 @@
 #' The model is refitted with the settings used to estimate \code{mod} (e.g., \code{quadpts},
 #' \code{dentype}, and \code{survey.weights}), which can be replaced using \code{...}.
 #'
+#' For models with prior distributions on the parameters the intervals are based on the profiled
+#' log-posterior instead of the log-likelihood. They then contain the values for which the
+#' log-posterior is within \code{qchisq(1-alpha, 1)/2} of its maximum.
+#'
 #' The output contains the confidence intervals, and indicates whether each limit could be found.
 #' Models with equality constraints and multiple-group models are supported. Parameters that are
 #' constrained to be equal (e.g., across groups) are listed once. Not available for projective IRT
@@ -239,11 +243,8 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
     if(.hasSlot(mod@Model$lrPars, 'beta'))
         stop('Latent regression models not yet supported', call.=FALSE)
     stopifnot(lower | upper)
-    dat <- mod@Data$data
+    dat <- extract.mirt(mod, 'data')
     model <- mod@Model$model
-    parprior <- mod@Model$parprior
-    if(length(parprior))
-        stop('Confidence intervals cannot be computed for models that include priors', call.=FALSE)
     sv <- mod2values(mod)
     itemtype <- extract.mirt(mod, 'itemtype')
     # reuse the original estimation settings (dentype, quadpts, weights, ...), letting
@@ -274,7 +275,11 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
     } else {
         parnums <- sv$parnum[sv$est]
     }
+    # EM_refit() returns the log-posterior when there are priors, so use the same criterion for mod
+    # (refitted because the density of the HYPER parameters is not included in the logPrior of mod)
     LL <- mod@Fit$logLik
+    if(mod@Fit$logPrior != 0 || !is.null(EMargs$list$hyper))
+        LL <- EM_refit(EMargs, sv=sv, constrain=constraints)$LL
     get.LL <- LL - qchisq(1-alpha, 1)/2
     if(length(constraints)){
         for(i in seq_len(length(constraints))){

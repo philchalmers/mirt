@@ -55,8 +55,10 @@
 #'   predictors from \code{covdata} and \code{itemdesign}. Include the reserved keyword
 #'   \code{items} to estimate an intercept for each item (e.g., \code{~ 0 + items + X}). If any
 #'   polytomous items are modeled then \code{items} cannot be used,
-#'   since all intercept parameters are already estimated, and the first column in the fixed design
-#'   matrix (commonly the intercept or a reference group) is omitted
+#'   since all intercept parameters are already estimated, and the intercept of the fixed design
+#'   matrix is omitted (or a reference group, for formulas without an intercept such as
+#'   \code{~ 0 + group}). Count and binomial itemtypes (e.g., \code{'poisson'} and \code{'btm'}) have a
+#'   single intercept, and are therefore specified in the same way as dichotomous items
 #' @param random a right sided formula or list of formulas containing crossed random effects
 #'   of the form \code{v1 + ... v_n | G}, where \code{G} is the grouping variable and \code{v_n} are
 #'   random numeric predictors within each group. For example, \code{~ 1 | G} includes a random
@@ -400,6 +402,8 @@ mixedmirt <- function(data, covdata = NULL, model = 1, fixed = ~ 1, random = NUL
     opars <- pars
     if(!is.null(dots$method))
         stop('method cannot be changed in mixedmirt() function', call.=FALSE)
+    if(!is.null(dots$survey.weights))
+        stop('survey.weights are not supported by mixedmirt()', call.=FALSE)
     svinput <- pars
     iconstrain <- constrain
     covdataold <- covdata
@@ -465,13 +469,17 @@ mixedmirt <- function(data, covdata = NULL, model = 1, fixed = ~ 1, random = NUL
     mf <- model.frame(fixed, longdata)
     mm <- model.matrix(fixed, mf)
     K <- sapply(as.data.frame(data), function(x) length(na.omit(unique(x))))
-    # count items have a single intercept, like dichotomous items
-    K[rep_len(itemtype, ncol(data)) %in% count_itemtypes()] <- 2L
+    # count and binomial items have a single intercept, like dichotomous items
+    K[rep_len(itemtype, ncol(data)) %in% raw_count_itemtypes()] <- 2L
     if(any(K > 2)){
         if(any(colnames(mm) %in% paste0('items', 1:ncol(data))))
             stop('fixed formulas do no support the \'items\' internal variable for
                  polytomous items. Please remove', call.=FALSE)
-        mm <- mm[ , -1L, drop = FALSE]
+        # omit the intercept or, in formulas without one, the reference category of a factor, as the
+        # item intercepts are already estimated. Numeric predictors must not be omitted
+        ones <- if(ncol(mm)) qr.coef(QR <- qr(mm), rep(1, nrow(mm)))
+        if(ncol(mm) && max(abs(qr.fitted(QR, rep(1, nrow(mm))) - 1)) < 1e-8)
+            mm <- mm[ , -which(!is.na(ones) & abs(ones) > 1e-8)[1L], drop = FALSE]
     }
     if(return.design) return(list(X=mm, Z=NaN))
     itemindex <- colnames(mm) %in% paste0('items', 1L:ncol(data))

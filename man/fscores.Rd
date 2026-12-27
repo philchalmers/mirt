@@ -94,7 +94,10 @@ is returned instead}
 \item{response.pattern}{an optional vector, or matrix/data.frame, of new responses to be scored
 using the fitted model. Not supported for
 \code{MultipleGroupClass} objects; extract the desired group first with
-\code{\link{extract.group}} and pass that object instead}
+\code{\link{extract.group}} and pass that object instead. If all of the column names (or the
+names of the vector) are item names then the columns are matched by name, and omitted
+items are treated as missing; otherwise, the columns must be in the same order as the items.
+Responses that are not categories of the fitted model are treated as missing, with a warning}
 
 \item{append_response.pattern}{logical; should the inputs from \code{response.pattern} also be
 appended to the factor score output?}

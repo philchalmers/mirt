@@ -71,7 +71,14 @@ areainfo <- function(x, theta_lim, which.items = 1:extract.mirt(x, 'nitems'), gr
     nitems <- ifelse(is.null(which.items), extract.mirt(x, 'nitems'), length(which.items))
     ii <- integrate(f, lower = theta_lim[1L], upper = theta_lim[2L],
                     x=x, which.items=which.items, ...)
-    iT <- integrate(f, lower = -Inf, upper = Inf, x=x, which.items=which.items, ...)
+    limits <- c(-Inf, Inf)
+    if(any(extract.mirt(x, 'itemtype')[which.items] %in% count_itemtypes())){
+        # the information of count items decreases exponentially in the tails, and cannot be
+        # computed accurately for extreme values
+        as <- sapply(which.items, function(i) ExtractLambdas(extract.item(x, i)))
+        limits <- c(min(theta_lim, -60 / max(abs(as))), max(theta_lim, 60 / max(abs(as))))
+    }
+    iT <- integrate(f, lower = limits[1L], upper = limits[2L], x=x, which.items=which.items, ...)
     ret <- data.frame(LowerBound=min(theta_lim), UpperBound=max(theta_lim),
                       Info=ii$value, TotalInfo=iT$value, Proportion=ii$value/iT$value,
                       nitems=nitems)

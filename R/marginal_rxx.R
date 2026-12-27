@@ -86,20 +86,25 @@ marginal_rxx <- function(mod, density = dnorm, ...){
     cfs <- coef(mod, simplify=TRUE)
     var_theta <- as.vector(cfs$cov)
     dots <- list(...)
+    limits <- c(-Inf, Inf)
     if(has_lr_population(mod) && identical(density, dnorm) && !length(dots)){
         # total variance of the latent trait: residual variance plus variance of the predictions
         pop <- lr_population(mod)
         sigma <- sqrt(var_theta)
         var_theta <- var_theta + sum(pop$w * (pop$mus - sum(pop$w * pop$mus))^2)
+        limits <- range(pop$mus) + c(-10, 10) * sigma
         density <- function(theta)
             rowSums(sapply(seq_along(pop$w), function(i) pop$w[i] * dnorm(theta, pop$mus[i], sigma)))
     } else if(identical(density, dnorm)){
         if(is.null(dots$mean)) dots$mean <- as.vector(cfs$means)
         if(is.null(dots$sd)) dots$sd <- sqrt(var_theta)
+        # the density is negligible outside of this range, where the information of count items
+        # cannot be computed accurately
+        limits <- dots$mean + c(-10, 10) * dots$sd
     }
     fn <- function(theta){
         TI <- testinfo(mod, matrix(theta))
         TI / (TI + 1/var_theta) * do.call(density, c(list(theta), dots))
     }
-    integrate(fn, lower = -Inf, upper=Inf)$value
+    integrate(fn, lower = limits[1L], upper = limits[2L])$value
 }

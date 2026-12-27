@@ -104,9 +104,9 @@ expand.table <- function(tabdata, freq = colnames(tabdata)[ncol(tabdata)],
     stopifnot(length(freq) == nrow(tabdata))
     fulldata <- vector('list', nrow(tabdata))
     for (i in seq_len(nrow(tabdata)))
-        fulldata[[i]] <- tabdata[rep(i, freq[i]), ]
+        fulldata[[i]] <- tabdata[rep(i, freq[i]), , drop=FALSE]
     fulldata <- do.call(rbind, fulldata)
-    if(sample) fulldata <- fulldata[sample(seq_len(nrow(fulldata))), ]
+    if(sample) fulldata <- fulldata[sample(seq_len(nrow(fulldata))), , drop=FALSE]
     rownames(fulldata) <- seq_len(nrow(fulldata))
     fulldata
 }

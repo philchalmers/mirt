@@ -4,7 +4,9 @@
 #' This function summarizes them as a single value per item, indicating how difficult the item is
 #' overall, using the four methods described by Ali, Chang, and Anderson (2015).
 #'
-#' @param mod a single factor model estimated by \code{\link{mirt}}
+#' @param mod a single factor model estimated by \code{\link{mirt}} or
+#'   \code{\link{multipleGroup}}. With several groups a matrix is returned, with one column per
+#'   group
 #' @param type how the overall difficulty is computed.
 #'   Can be \code{'IRF'} (default) for the latent trait value at which half of the
 #'   maximum item score is expected,
@@ -51,6 +53,7 @@ gen.difficulty <- function(mod, type = "IRF", interval = c(-30, 30), ...){
         cfs <- coef(mod, IRTpars = TRUE)
         cfs <- cfs[2:length(cfs) - 1L]
         ret <- sapply(cfs, function(x){
+            x <- x[1L, , drop=FALSE] # estimates only, not their confidence intervals
             bs <- x[colnames(x) %in% c('b', paste0('b', 2L:length(x) - 1))]
             mb <- ifelse(length(bs) > 0,
                          if(type == 'mean') mean(bs)
@@ -70,6 +73,14 @@ gen.difficulty <- function(mod, type = "IRF", interval = c(-30, 30), ...){
     }
 
     stopifnot(extract.mirt(mod, 'nfact') == 1L)
+    if(is(mod, 'MultipleGroupClass') || is(mod, 'MixtureClass')){
+        groupNames <- extract.mirt(mod, 'groupNames')
+        ret <- sapply(seq_along(groupNames), function(g)
+            gen.difficulty(extract.group(mod, g), type=type, interval=interval, ...))
+        ret <- matrix(ret, ncol=length(groupNames),
+                      dimnames=list(extract.mirt(mod, 'itemnames'), groupNames))
+        return(ret)
+    }
     if(type %in% c("mean", "median", "trimmed")){
         ret <- LImean(mod, type=type)
     } else if(type == "IRF"){
@@ -77,7 +88,8 @@ gen.difficulty <- function(mod, type = "IRF", interval = c(-30, 30), ...){
         items <- sapply(1:extract.mirt(mod, 'nitems'),
                         function(x){
                            out <- extract.item(mod, x)
-                           attr(out, 'm') <- m[x]
+                           # midpoint of the response scale for continuous items
+                           attr(out, 'm') <- if(is(out, 'crm')) mean(out@bounds) else m[x]
                            out
                         })
         ret <- sapply(items, LIIRF_1, ...)

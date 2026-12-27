@@ -82,7 +82,7 @@ extract.group <- function(x, group){
     sv$value <- vals$value
     sv$est <- vals$est
     constrain <- extract.mirt(x, 'constrain')
-    constrain <- lapply(constrain, function(x) x - vals$parnum[1L] - 1L)
+    constrain <- lapply(constrain, function(x) x - vals$parnum[1L] + 1L)
     if(length(constrain)){
         parnum <- sv$parnum
         for(i in length(constrain):1L)

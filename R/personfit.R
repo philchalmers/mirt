@@ -214,7 +214,7 @@ personfit <- function(x, method = 'EAP', Theta = NULL, stats.only = TRUE, return
     if(!is.null(attr(x, 'inoutfitreturn'))) return(list(resid=resid, W=W, C=C))
     iJ <- rowSums(!missing_loc)
     outfit <- rowSums(resid^2/W, na.rm = TRUE) / iJ
-    q.outfit <- sqrt(abs(rowSums((C / W^2) / J^2, na.rm=TRUE) - 1 / iJ))
+    q.outfit <- sqrt(abs(rowSums(C / W^2, na.rm=TRUE) / iJ^2 - 1 / iJ))
     q.outfit[q.outfit > 1.4142] <- 1.4142
     z.outfit <- (outfit^(1/3) - 1) * (3/q.outfit) + (q.outfit/3)
     infit <- rowSums(resid^2, na.rm = TRUE) / rowSums(W, na.rm=TRUE)

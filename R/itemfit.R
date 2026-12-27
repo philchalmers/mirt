@@ -544,14 +544,21 @@ itemfit <- function(x, fit_stats = 'S_X2',
                 for(i in seq_len(length(tmpTheta)))
                     tmpTheta[[i]] <- Theta[[i]][x@Data$groupNames[g] == x@Data$group, , drop=FALSE]
             } else tmpTheta <- Theta[x@Data$groupNames[g] == x@Data$group, , drop=FALSE]
-            tmp_obj <- MGC2SC(x, g)
+            # bootstrap statistics refit the model, which requires the complete model for this group
+            tmp_obj <- if(!discrete && any(c('PV_Q1*', 'X2*', 'X2*_df') %in% fit_stats))
+                extract.group(x, g) else MGC2SC(x, g)
             attr(tmp_obj, 'fit_message') <- FALSE
-            ret[[g]] <- itemfit(tmp_obj, fit_stats=fit_stats, group.size=group.size, group.bins=group.bins,
+            ret[[g]] <- itemfit(tmp_obj, fit_stats=fit_stats, which.items=which.items, group.size=group.size, group.bins=group.bins,
                                 group.fun=group.fun, mincell=mincell, mincell.X2=mincell.X2,
                                 empirical.plot=empirical.plot,
                                 S_X2.plot=S_X2.plot, return.tables=return.tables,
                                 S_X2.plot_raw.score = S_X2.plot_raw.score,
                                 Theta=tmpTheta, empirical.CI=empirical.CI, method=method,
+                                pv_draws=pv_draws, boot=boot, boot_dfapprox=boot_dfapprox,
+                                ETrange=ETrange, ETpoints=ETpoints,
+                                empirical.poly.collapse=empirical.poly.collapse,
+                                par.strip.text=par.strip.text, par.settings=par.settings,
+                                auto.key=auto.key,
                                 impute=impute, discrete=discrete, p.adjust=p.adjust, ...)
         }
         names(ret) <- x@Data$groupNames
@@ -729,21 +736,15 @@ itemfit <- function(x, fit_stats = 'S_X2',
                     empirical.plot_points[j, ] <- c(mtheta, N, tmp)
                 }
                 P <- ProbTrace(x=pars[[i]], Theta=mtheta)
-                if(return.tables && any(N * P < mincell.X2)){
-                    while(TRUE){
-                        wch <- which(N * P < mincell.X2)
-                        if(!length(wch) || length(r) == 1L) break
-                        for(p in wch){
-                            if(p == 1L){
-                                r[2L] <- r[1L] + r[2L]
-                                P[2L] <- P[1L] + P[2L]
-                            } else {
-                                r[p-1L] <- r[p] + r[p-1L]
-                                P[p-1L] <- P[p] + P[p-1L]
-                            }
-                        }
-                        r <- r[-wch]
-                        P <- P[-wch]
+                if(any(N * P < mincell.X2)){
+                    # combine one category with its neighbour at a time, starting with the smallest
+                    while(length(r) > 1L && any(N * P < mincell.X2)){
+                        p <- which.min(P)
+                        to <- if(p == 1L) 2L else p - 1L
+                        r[to] <- r[to] + r[p]
+                        P[to] <- P[to] + P[p]
+                        r <- r[-p]
+                        P <- P[-p]
                     }
                     if(length(r) == 1L) next
                 }

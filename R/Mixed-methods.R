@@ -119,10 +119,32 @@ setMethod(
     }
 )
 
+# traditional parameters of an item. The fixed effects are listed first in the item and stay in the
+# slope-intercept metric
+mixed2traditional <- function(x, vcov, nfact){
+    nfe <- x@nfixedeffects
+    if(is(x, 'gpcmIRT')) return(x)
+    fixed <- seq_len(nfe)
+    item <- x
+    if(nfe){
+        item@nfixedeffects <- 0L
+        for(s in c('par', 'est', 'parnum', 'parnames', 'SEpar'))
+            if(length(slot(item, s))) slot(item, s) <- slot(item, s)[-fixed]
+    }
+    ret <- mirt2traditional(item, vcov=vcov, nfact=nfact)
+    if(nfe){
+        ret@nfixedeffects <- nfe
+        for(s in c('par', 'est', 'parnames', 'SEpar'))
+            if(length(slot(ret, s))) slot(ret, s) <- c(slot(x, s)[fixed], slot(ret, s))
+    }
+    ret
+}
+
 setMethod(
     f = "coef",
     signature = 'MixedClass',
-    definition = function(object, CI = .95, printSE = FALSE, rawug = FALSE, ...)
+    definition = function(object, CI = .95, printSE = FALSE, rawug = FALSE, IRTpars = FALSE,
+                          simplify = FALSE, ...)
     {
         if(printSE) rawug <- TRUE
         if(CI >= 1 || CI <= 0)
@@ -131,6 +153,17 @@ setMethod(
         SEnames <- paste0('CI_', c((1 - CI)/2*100, ((1 - CI)/2 + CI)*100))
         K <- object@Data$K
         J <- length(K)
+        converted <- logical(J + 1L)
+        if(IRTpars){
+            vcov <- vcov(object)
+            for(i in seq_len(J)){
+                item <- object@ParObjects$pars[[i]]
+                nms <- item@parnames
+                object@ParObjects$pars[[i]] <- mixed2traditional(item, vcov=vcov,
+                                                                 nfact=object@Model$nfact)
+                converted[i] <- !identical(nms, object@ParObjects$pars[[i]]@parnames)
+            }
+        }
         allPars <- list()
         if(length(object@ParObjects$pars[[1]]@SEpar) > 0){
             if(printSE){
@@ -159,7 +192,7 @@ setMethod(
             }
         }
         if(!rawug){
-            allPars <- lapply(allPars, function(x){
+            allPars[!converted] <- lapply(allPars[!converted], function(x){
                 x[ , colnames(x) %in% c('g', 'u')] <- antilogit(x[ , colnames(x) %in% c('g', 'u')])
                 x})
         }
@@ -249,10 +282,27 @@ setMethod(
                         matrix(object@ParObjects$lr.random[[i]]@par, nrow=1L)
                     rownames(allPars[[length(allPars)]]) <- 'par'
                     colnames(allPars[[length(allPars)]]) <- object@ParObjects$lr.random[[i]]@parnames
+                    listnames <- c(listnames, colnames(object@ParObjects$lr.random[[i]]@gdesign)[1L])
                 }
             }
         }
         names(allPars) <- listnames
+        if(simplify){
+            allPars <- lapply(allPars, function(x) x[1L, , drop=FALSE])
+            first <- lapply(allPars[seq_len(J)], function(x) setNames(x[1L, ], colnames(x)))
+            nms <- unique(unlist(lapply(first, names)))
+            items <- t(vapply(first, function(x) x[nms], numeric(length(nms))))
+            if(length(nms) == 1L) items <- t(items)
+            dimnames(items) <- list(listnames[seq_len(J)], nms)
+            nfact <- object@Model$nfact
+            fnames <- object@Model$factorNames[seq_len(nfact)]
+            covs <- matrix(NA, nfact, nfact, dimnames=list(fnames, fnames))
+            covs[lower.tri(covs, TRUE)] <- allPars$GroupPars[-seq_len(nfact)]
+            allPars <- c(list(items=items,
+                              means=setNames(allPars$GroupPars[seq_len(nfact)], fnames),
+                              cov=makeSymMat(covs)),
+                         allPars[-seq_len(J + 1L)])
+        }
         class(allPars) <- c('mirt_list', 'list')
         return(allPars)
     }

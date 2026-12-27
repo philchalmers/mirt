@@ -7,7 +7,9 @@
 gen.difficulty(mod, type = "IRF", interval = c(-30, 30), ...)
 }
 \arguments{
-\item{mod}{a single factor model estimated by \code{\link{mirt}}}
+\item{mod}{a single factor model estimated by \code{\link{mirt}} or
+\code{\link{multipleGroup}}. With several groups a matrix is returned, with one column per
+group}
 
 \item{type}{how the overall difficulty is computed.
 Can be \code{'IRF'} (default) for the latent trait value at which half of the

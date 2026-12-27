@@ -73,7 +73,7 @@ expected.test <- function(x, Theta, group = NULL, mins = TRUE,
     }
     pars <- x@ParObjects$pars
     K <- extract.mirt(x, 'K')
-    if(is.null(which.items) || length(x@Internals$CUSTOM.IND)){
+    if(is.null(which.items)){
         pick <- 1L:(length(K)+1L)
         which.items <- 1L:length(K)
     } else pick <- c(which.items, length(pars))
@@ -81,7 +81,9 @@ expected.test <- function(x, Theta, group = NULL, mins = TRUE,
     pars <- pars[pick]
     itemloc <- c(1L, 1L + cumsum(K[which.items]))
     MINS <- x@Data$mins[which.items]
-    trace <- computeItemtrace(pars, Theta, itemloc=itemloc, CUSTOM.IND=x@Internals$CUSTOM.IND)
+    # positions of the R-level items after selecting which.items
+    CUSTOM.IND <- which(which.items %in% x@Internals$CUSTOM.IND)
+    trace <- computeItemtrace(pars, Theta, itemloc=itemloc, CUSTOM.IND=CUSTOM.IND)
     cont <- which(vapply(pars[seq_along(which.items)], function(p) is(p, 'crm'), logical(1L)))
     if(length(cont)){
         # continuous items contribute their expected responses on the raw response scale
@@ -102,8 +104,9 @@ expected.test <- function(x, Theta, group = NULL, mins = TRUE,
         ret <- sapply(1L:length(MINS), function(item, trace, itemloc){
             index <- score <- itemloc[item]:(itemloc[item+1L]-1L)
             score <- score - min(score)
-            score %*% t(trace[ ,index])
+            as.vector(score %*% t(trace[ ,index, drop=FALSE]))
         }, trace=trace, itemloc=itemloc)
+        if(!is.matrix(ret)) ret <- matrix(ret, nrow=nrow(Theta))
         if(mins) ret <- t(t(ret) + MINS)
     } else {
         score <- do.call(c, lapply(K[which.items], function(x) 0L:(x-1L)))

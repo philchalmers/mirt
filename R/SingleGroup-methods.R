@@ -637,22 +637,20 @@ setMethod(
     definition = function(object, object2, ...,
                           bounded = FALSE, mix = 0.5, frame = 1, verbose = FALSE){
         if(frame > 1){
-            nms1 <- deparse(substitute(object, env = parent.frame(frame+1)))
-            nms2 <- deparse(substitute(object2, env = parent.frame(frame)))
+            nms1 <- anova_names(substitute(object, env = parent.frame(frame+1)))
+            nms2 <- anova_names(substitute(object2, env = parent.frame(frame)))
         } else {
-            nms1 <- deparse(substitute(object, env = parent.frame()))
-            nms2 <- deparse(substitute(object2, env = environment()))
+            nms1 <- anova_names(substitute(object, env = parent.frame()))
+            nms2 <- anova_names(substitute(object2, env = environment()))
         }
         dots <- list(...)
         stop_if_pirt('Likelihood-based comparisons are',
                      c(object, if(!missing(object2)) object2, dots))
         if(length(dots)){
             nms3 <- if(frame > 1)
-                deparse(substitute(list(...), env = parent.frame(frame)))
-            else deparse(substitute(list(...), env = environment()))
-            nms3 <- gsub("list\\(", "", nms3)
-            nms3 <- gsub(")", "", nms3)
-            nms3 <- strsplit(nms3, ", ")[[1]]
+                substitute(list(...), env = parent.frame(frame))
+            else substitute(list(...), env = environment())
+            nms3 <- vapply(as.list(nms3)[-1L], anova_names, character(1L))
             dots <- c(object, object2, dots)
             ret <- vector('list', length(dots)-1L)
             for(i in 1L:length(ret)){
@@ -664,7 +662,7 @@ setMethod(
             X2_scale <- unlist(lapply(ret, attr, which='X2_scale'))
             p_df <- unlist(lapply(ret, attr, which='p_df'))
             ret <- do.call(rbind, ret)
-            rownames(ret) <- c(nms1, nms2, nms3)
+            rownames(ret) <- make.unique(c(nms1, nms2, nms3))
             attr(ret, 'X2_scale') <- X2_scale
             attr(ret, 'p_df') <- p_df
             return(ret)
@@ -717,7 +715,7 @@ setMethod(
             ret$p[ret$X2 < 0] <- NaN
             ret$p[ret$df <= 0] <- NaN
         }
-        rownames(ret) <- c(nms1, nms2)
+        rownames(ret) <- make.unique(c(nms1, nms2))
         ret <- as.mirt_df(ret)
         if(any(names(ret) == 'X2') && !is.null(LR)){
             attr(ret, 'X2_scale') <- LR[['scale']]
@@ -1142,6 +1140,10 @@ setMethod(
             nfact <- extract.mirt(object, 'nfact')
             stopifnot(nfact == 1L)
             nitems <- extract.mirt(object, 'nitems')
+            # itemtypes without a single slope (e.g., gsequential) are reported as NA
+            has_slope <- sapply(coef(object)[1:nitems], function(x) 'a1' %in% colnames(x))
+            if(!any(has_slope))
+                stop('type = \'JSI\' requires itemtypes with a single slope (a1)', call.=FALSE)
             technical$omp <- FALSE
             technical <- refit_technical(object, technical)
             as_drop <- myLapply(seq_len(nitems), function(item, mod, technical, ...){
@@ -1154,10 +1156,13 @@ setMethod(
                 sv <- refit_values(mod, do.call(mirt::mirt, c(args, list(pars='values'))))
                 tmpmod <- do.call(mirt::mirt, c(args, list(pars=sv, SE=TRUE, verbose=FALSE)))
                 # SEs are missing when the information matrix could not be inverted
-                sapply(coef(tmpmod, printSE=TRUE)[1:ncol(tmpdat)], function(x)
-                    c(x[1L, 'a1'], if(nrow(x) > 1L) x[2L, 'a1'] else NA))
+                sapply(coef(tmpmod, printSE=TRUE)[1:ncol(tmpdat)], function(x){
+                    if(!('a1' %in% colnames(x))) return(c(NA, NA))
+                    c(x[1L, 'a1'], if(nrow(x) > 1L) x[2L, 'a1'] else NA)
+                })
             }, mod=object, technical=technical, ...)
-            as <- sapply(coef(object)[1:nitems], function(x) x[1L, 'a1'])
+            as <- sapply(coef(object)[1:nitems], function(x)
+                if('a1' %in% colnames(x)) x[1L, 'a1'] else NA)
             retmat <- matrix(NA, nitems, nitems)
             colnames(retmat) <- rownames(retmat) <- extract.mirt(object, 'itemnames')
             for(i in seq_len(nitems)){
@@ -1995,6 +2000,13 @@ traditional_transform <- function(x, nfact){
                                    as.vector(outer(paste0('b', seq_len(ncat - 1L)),
                                                    if(nfact == 1L) '' else paste0('_', sfx), paste0))))
            })
+}
+
+# row names for anova(); models can be given as calls, which are shortened
+anova_names <- function(expr, width = 60L){
+    ret <- paste(trimws(deparse(expr)), collapse=' ')
+    if(nchar(ret) > width) ret <- paste0(substr(ret, 1L, width - 3L), '...')
+    ret
 }
 
 mirt2traditional <- function(x, vcov, nfact){

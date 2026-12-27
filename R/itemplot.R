@@ -120,7 +120,7 @@ itemplot <- function(object, item, type = 'trace', degrees = 45, CE = FALSE, CEa
                      auto.key = list(space = 'right', points=FALSE, lines=TRUE), ...){
     if(!missing(object) && is(object, 'MixedClass'))
         stop('itemplot() not supported for mixedmirt() models', call.=FALSE)
-    if(!missing(object) && !is.list(object)){
+    if(!missing(object) && !is.list(object) && !is(object, 'DiscreteClass')){
         tmp <- if(is(object, 'MultipleGroupClass') || is(object, 'MixtureClass'))
             object@ParObjects$pars[[1L]]@ParObjects$pars else object@ParObjects$pars
         gp <- tmp[[extract.mirt(object, 'nitems')+1L]]
@@ -138,8 +138,13 @@ itemplot <- function(object, item, type = 'trace', degrees = 45, CE = FALSE, CEa
     if(missing(object)) missingMsg('object')
     if(missing(item)) missingMsg('item')
     if(is(object, 'MixtureClass')) class(object) <- "MultipleGroupClass"
-    if(is(object, 'DiscreteClass'))
-        stop('Discrete latent structures not yet supported', call.=FALSE)
+    if(is(object, 'DiscreteClass')){
+        if(type != 'trace')
+            stop('Only type = \'trace\' is supported for discrete latent structures', call.=FALSE)
+        if(!is.numeric(item)) item <- match(item, extract.mirt(object, 'itemnames'))
+        return(plot(object, which.items=item, par.strip.text=par.strip.text,
+                    par.settings=par.settings, auto.key=auto.key, ...))
+    }
     if(is.list(object)) inames <- colnames(object[[1]]@Data$data)
     else inames <- colnames(object@Data$data)
     ind <- 1:length(inames)

@@ -211,7 +211,7 @@ test_that('crm with mixedmirt', {
     mod <- mixedmirt(dat, covdata, 1, fixed = ~ X, random = ~ 1|group, itemtype = 'crm',
                      verbose = FALSE, SE = FALSE)
     cf <- coef(mod, simplify = TRUE)
-    expect_equal(unname(cf$I1[1, 'X']), .4, tolerance = .15)
+    expect_equal(unname(cf$items['I1', 'X']), .4, tolerance = .15)
     expect_equal(unname(cf$group[1, 1]), var(u), tolerance = .5)
     expect_true(is.finite(logLik(mod)) && mod@Fit$SElogLik < .5)
     re <- randef(mod, ndraws = 100)

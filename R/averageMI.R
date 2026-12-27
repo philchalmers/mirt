@@ -83,7 +83,7 @@ averageMI <- function(par, SEpar, as.data.frame = TRUE){
         ret <- as.data.frame(ret)
         if(n == 1)
             colnames(ret) <- c('par', 'SEpar', 't', 'df', 'p')
-        else colnames(ret) <- paste(c('par', 'SEpar', 't', 'df', 'p'), 1:n, sep='_')
+        else colnames(ret) <- paste(rep(c('par', 'SEpar', 't', 'df', 'p'), each=n), 1L:n, sep='_')
         ret <- as.mirt_df(ret)
     }
     return(ret)

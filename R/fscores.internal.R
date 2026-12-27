@@ -113,7 +113,17 @@ setMethod(
             if(is.data.frame(response.pattern))
                 response.pattern <- as.matrix(response.pattern)
             if(!is.matrix(response.pattern))
-                response.pattern <- matrix(response.pattern, 1L)
+                response.pattern <- matrix(response.pattern, 1L,
+                                           dimnames=list(NULL, names(response.pattern)))
+            response.pattern <- check_response.pattern(response.pattern, object)
+            if(is.null(covdata) && .hasSlot(object@Model$lrPars, 'beta')){
+                if(method %in% c('EAP', 'MAP'))
+                    stop('covdata must be supplied with response.pattern for latent regression models',
+                         call.=FALSE)
+                # the covariates are not used by the ML and WLE estimators
+                if(method %in% c('ML', 'WLE'))
+                    object@Model$lrPars <- object@ParObjects$lrPars <- list()
+            }
             completely_missing <- which(rowSums(is.na(response.pattern)) == ncol(response.pattern))
             if(any(completely_missing))
                 response.pattern <- response.pattern[-completely_missing, , drop=FALSE]
@@ -259,8 +269,9 @@ setMethod(
         }
         if(!is.null(gmean)) gp$gmeans <- gmean
         if(!is.null(gcov)) gp$gcov <- gcov
-        if(method == 'EAPsum' || method == 'EAPsum_2.0')
-            return(EAPsum(object, full.scores=full.scores, full.scores.SE=full.scores.SE,
+        if(method == 'EAPsum' || method == 'EAPsum_2.0'){
+            if(returnER) full.scores <- full.scores.SE <- TRUE
+            ret <- EAPsum(object, full.scores=full.scores, full.scores.SE=full.scores.SE,
                           quadpts=quadpts, gp=gp, verbose=verbose,
                           EAPsum.scores=EAPsum.scores,
                           item_weights=item_weights, return.acov=return.acov,
@@ -269,7 +280,10 @@ setMethod(
                           min_expected=min_expected, pis=pis, mixture=mixture, mix_rot=mix_rot,
                           use_dentype_estimate=use_dentype_estimate,
                           leave_missing=leave_missing, nfact=nfact,
-                          version2 = method == 'EAPsum_2.0', lr_prior=is.null(gmean), ...))
+                          version2 = method == 'EAPsum_2.0', lr_prior=is.null(gmean), ...)
+            if(returnER) ret <- empirical_rxx(ret, T_as_X=isTRUE(list(...)$T_as_X))
+            return(ret)
+        }
 		theta <- as.matrix(if(discrete || mixture) seq(theta_lim[1L], theta_lim[2L], length.out=quadpts)
 		                   else quad_nodes(theta_lim, quadpts, pars[[J+1L]]))
 		LR <- .hasSlot(object@Model$lrPars, 'beta')
@@ -781,13 +795,14 @@ WLE.mirt <- function(Theta, pars, patdata, itemloc, gp, prodlist, CUSTOM.IND, ID
         Theta <- prodterms(Theta,prodlist)
     itemtrace <- computeItemtrace(pars=pars, Theta=Theta, itemloc=itemloc,
                                   CUSTOM.IND=CUSTOM.IND)
-    itemtrace <- itemtrace^item_weights
-    L <- sum(log(itemtrace)[as.logical(patdata)])
+    L <- sum(log(itemtrace^item_weights)[as.logical(patdata)])
+    # the information of each item is weighted in the same way as its log-likelihood
+    w <- item_weights[itemloc[-length(itemloc)]]
     if(ncol(Theta) == 1L){
         infos <- numeric(length(data))
         for(i in seq_len(length(infos))){
             if(!is.na(data[i]))
-                infos[i] <- ItemInfo2(x=pars[[i]], Theta=Theta, total.info=TRUE, DERIV=DERIV[[i]],
+                infos[i] <- w[i] * ItemInfo2(x=pars[[i]], Theta=Theta, total.info=TRUE, DERIV=DERIV[[i]],
                                       P=itemtrace[,itemloc[i]:(itemloc[i+1L]-1L),drop=FALSE])
         }
         infos <- sum(infos)
@@ -795,7 +810,7 @@ WLE.mirt <- function(Theta, pars, patdata, itemloc, gp, prodlist, CUSTOM.IND, ID
         infos <- matrix(0, ncol(Theta), ncol(Theta))
         for(i in seq_len(length(data))){
             if(!is.na(data[i]))
-                infos <- infos + ItemInfo2(x=pars[[i]], Theta=Theta, total.info=TRUE,
+                infos <- infos + w[i] * ItemInfo2(x=pars[[i]], Theta=Theta, total.info=TRUE,
                                            MD=TRUE, DERIV=DERIV[[i]],
                                            P=itemtrace[,itemloc[i]:(itemloc[i+1L]-1L),drop=FALSE])
         }
@@ -1225,14 +1240,14 @@ WLE_all <- function(scores, pars, tabdata, itemloc, CUSTOM.IND, hessian, item_we
         Theta <- matrix(theta)
         itemtrace <- computeItemtrace(pars=pars, Theta=Theta, itemloc=itemloc,
                                       CUSTOM.IND=CUSTOM.IND)
-        itemtrace <- t(t(itemtrace)^item_weights)
-        log_itemtrace <- log(itemtrace)
+        log_itemtrace <- log(t(t(itemtrace)^item_weights))
         log_itemtrace[tabdata[idx, , drop=FALSE] == 0] <- 0
         infos <- numeric(length(theta))
         for(i in seq_len(ncol(data))){
             pick <- observed[idx, i]
             if(!any(pick)) next
-            infos[pick] <- infos[pick] +
+            # weighted in the same way as the log-likelihood
+            infos[pick] <- infos[pick] + item_weights[itemloc[i]] *
                 ItemInfo2(x=pars[[i]], Theta=Theta[pick, , drop=FALSE], DERIV=DERIV[[i]],
                           P=itemtrace[pick, itemloc[i]:(itemloc[i+1L]-1L), drop=FALSE])
         }
@@ -1242,6 +1257,34 @@ WLE_all <- function(scores, pars, tabdata, itemloc, CUSTOM.IND, hessian, item_we
     vcov <- if(hessian) -1 / opt$hess else rep(NA_real_, nrow(scores))
     if(return.acov) return(matrix(vcov))
     cbind(opt$theta, suppressWarnings(sqrt(vcov)), opt$code)
+}
+
+# match the columns of response.pattern to the items by name, and set responses that are not one of
+# the item's categories to NA
+check_response.pattern <- function(response.pattern, object){
+    itemnames <- colnames(object@Data$data)
+    nms <- colnames(response.pattern)
+    if(!is.null(nms) && !anyDuplicated(nms) && all(nms %in% itemnames) && !identical(nms, itemnames)){
+        ret <- matrix(NA, nrow(response.pattern), length(itemnames),
+                      dimnames=list(rownames(response.pattern), itemnames))
+        ret[ ,nms] <- response.pattern
+        response.pattern <- ret
+    }
+    if(ncol(response.pattern) != length(itemnames))
+        stop('response.pattern must have one column for each item, or columns named after the items',
+             call.=FALSE)
+    mins <- extract.mirt(object, 'mins')
+    K <- object@Data$K
+    score <- t(t(response.pattern) - mins)
+    invalid <- t(t(score) > K - 1) | score < 0 | score != round(score)
+    invalid <- !is.na(invalid) & invalid
+    if(any(invalid)){
+        warning('response.pattern contains responses that are not categories of the fitted model, ',
+                'which are treated as missing. See the following item(s): ',
+                paste0(itemnames[colSums(invalid) > 0], collapse=', '), call.=FALSE)
+        response.pattern[invalid] <- NA
+    }
+    response.pattern
 }
 
 # log(sum(exp(x))) without underflow

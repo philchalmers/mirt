@@ -7,7 +7,8 @@
 #'
 #' @param levels a named vector giving the integer value for each response label
 #'   (e.g., \code{c('Disagree' = 1, 'Neutral' = 2, 'Agree' = 3)}). If omitted, the order of the
-#'   levels in each factor variable is used
+#'   levels in each factor variable is used. Required for character variables, as the order of their
+#'   categories is not known
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
 #' @references
@@ -85,6 +86,11 @@ likert2int <- function(x, levels = NULL){
     x <- as.data.frame(x)
     ret <- lapply(1:ncol(x), function(ind, x, levels){
         if(is.null(levels)){
+            if(is.numeric(x[[ind]])) return(x[[ind]])
+            if(!is.factor(x[[ind]]))
+                stop(sprintf(paste0('The order of the categories in column %s is not known. Please supply ',
+                                    'the levels input, or use factors with ordered levels'),
+                             colnames(x)[ind]), call.=FALSE)
             lvl_nms <- levels(x[[ind]])
             lvl <- 1:length(lvl_nms)
             names(lvl) <- lvl_nms

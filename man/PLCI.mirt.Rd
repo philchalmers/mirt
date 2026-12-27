@@ -58,6 +58,10 @@ often more accurate, particularly in smaller samples. However, they take longer 
 The model is refitted with the settings used to estimate \code{mod} (e.g., \code{quadpts},
 \code{dentype}, and \code{survey.weights}), which can be replaced using \code{...}.
 
+For models with prior distributions on the parameters the intervals are based on the profiled
+log-posterior instead of the log-likelihood. They then contain the values for which the
+log-posterior is within \code{qchisq(1-alpha, 1)/2} of its maximum.
+
 The output contains the confidence intervals, and indicates whether each limit could be found.
 Models with equality constraints and multiple-group models are supported. Parameters that are
 constrained to be equal (e.g., across groups) are listed once. Not available for projective IRT

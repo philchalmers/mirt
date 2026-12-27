@@ -11,7 +11,8 @@ likert2int(x, levels = NULL)
 
 \item{levels}{a named vector giving the integer value for each response label
 (e.g., \code{c('Disagree' = 1, 'Neutral' = 2, 'Agree' = 3)}). If omitted, the order of the
-levels in each factor variable is used}
+levels in each factor variable is used. Required for character variables, as the order of their
+categories is not known}
 }
 \description{
 Converts responses stored as text or factors (e.g., "Agree", "Disagree") to the integer

@@ -70,11 +70,13 @@ boot.LR <- function(mod, mod2, R = 1000, verbose=interactive()){
             m1 <- refit(dat, mod2)
             if(!extract.mirt(m1, 'converged')) next
             lr0 <- anova(m0, m1)$X2[2L]
-            if(lr0 <= 0) next
+            # clearly negative values indicate a local maximum in the larger model, while those near
+            # 0 are expected when the null hypothesis is on the boundary of the parameter space
+            if(lr0 < -.1) next
             break
         }
-        lr0
+        max(lr0, 0)
     }, progress=verbose, mod=mod, mod2=mod2)
-    p <- (1 + sum(LR < results, na.rm = TRUE)) / (1 + R)
+    p <- (1 + sum(LR <= results, na.rm = TRUE)) / (1 + R)
     p
 }

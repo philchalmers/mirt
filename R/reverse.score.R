@@ -89,7 +89,7 @@ reverse.score <- function(data, which, range = NULL, append = ".RS"){
         stopifnot(length(names(range)) > 0)
         stopifnot("range contains names that do not match data" =
                       all(names(range) %in% colnames(subdat)))
-        for(i in length(range)){
+        for(i in seq_along(range)){
             pick <- which(names(range)[i] == colnames(subdat))
             min[pick] <- min(range[[i]])
             max[pick] <- max(range[[i]])

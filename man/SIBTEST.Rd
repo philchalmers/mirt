@@ -33,18 +33,19 @@ SIBTEST(
 \item{group}{a (factor) vector indicating group membership
 with the same length as the number of rows in \code{dat}}
 
-\item{suspect_set}{an integer vector indicating which items to inspect with SIBTEST. Including only
+\item{suspect_set}{an integer vector (or a character vector of item names) indicating which items to inspect with SIBTEST. Including only
 one value will perform a DIF test, while including more than one will perform a simultaneous
 bundle test (DBF); including all non-matched items will perform DTF.
 If missing, a simultaneous test using all the items not listed in match_set
 will be used (i.e., DTF)}
 
-\item{match_set}{an integer vector indicating which items are used to match the groups. These
+\item{match_set}{an integer vector (or a character vector of item names) indicating which items are used to match the groups. These
 should be free of DIF, and are analogous to 'anchor' items in the likelihood method to locate
 DIF. If missing, all items other than the items found in the \code{suspect_set} will be used}
 
 \item{focal_name}{name of the focal group; e.g., \code{'focal'}. If not specified then one will be
-selected automatically using \code{unique(group)[2]}}
+selected automatically using \code{unique(group)[2]}. For \code{pairwise} comparisons the second
+group in the name of each comparison is used, unless \code{focal_name} is one of the two groups}
 
 \item{guess_correction}{a vector of numbers from 0 to 1 indicating how much to correct the items
 for guessing. Its length should be the same as \code{ncol(dat)}}

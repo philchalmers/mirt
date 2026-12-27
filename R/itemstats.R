@@ -99,7 +99,7 @@ itemstats <- function(data, group = NULL,
         groups <- levels(group)
         out <- lapply(groups, function(g){
             itemstats(data=data[group == g, , drop=FALSE], group=NULL,
-                      use_ts=use_ts, itemfreq=itemfreq,
+                      ts_fun=ts_fun, use_ts=use_ts, itemfreq=itemfreq,
                       ts.tables=ts.tables)
         })
         names(out) <- groups
@@ -108,12 +108,12 @@ itemstats <- function(data, group = NULL,
     odata <- data
     all_NA <- apply(is.na(data), 2, all)
     removed <- colnames(data)[all_NA]
-    data <- data[ ,!all_NA]
+    data <- data[ ,!all_NA, drop=FALSE]
     TS <- ts_fun(data, na.rm = TRUE)
     TS_miss <- ts_fun(data, na.rm=FALSE)
     rs <- suppressWarnings(try(cor(data, use = "pairwise.complete.obs"),
                                silent = TRUE))
-    if(is(rs, 'try-err')) rs <- NaN
+    if(is(rs, 'try-error')) rs <- NaN
     if(use_ts){
         itemcor_drop <- apply(data, 2, function(x, drop){
             tsx <- if(drop) TS-x else TS
@@ -166,7 +166,8 @@ itemstats <- function(data, group = NULL,
                 itemstats=as.mirt_df(df))
     if(itemfreq == "proportions" || itemfreq == 'counts'){
         useNA <- ifelse(any(is.na(data)), 'always', 'ifany')
-        props <- apply(data, 2, function(x){
+        props <- lapply(seq_len(ncol(data)), function(i){
+            x <- data[ ,i]
             out <- table(x, useNA=useNA)
             if(itemfreq == 'proportions')
                 out <- prop.table(out)
@@ -174,29 +175,25 @@ itemstats <- function(data, group = NULL,
                 out[length(out)] <- NA
             out
         })
-        if(is.list(props)){
-            vals <- sort(unique(as.numeric(data)), na.last=TRUE)
-            proportions <- matrix(NA, ncol(data), length(vals))
-            colnames(proportions) <- vals
-            rownames(proportions) <- colnames(data)
-            for(i in 1:ncol(data)){
-                pick <- names(props[[i]])
-                proportions[i,colnames(proportions) %in% pick] <- props[[i]]
-            }
-            ret[[itemfreq]] <- as.mirt_df(as.data.frame(proportions))
-        } else {
-            ret[[itemfreq]] <- as.mirt_df(as.data.frame(t(props)))
+        vals <- sort(unique(as.numeric(data)), na.last=TRUE)
+        proportions <- matrix(NA, ncol(data), length(vals))
+        colnames(proportions) <- vals
+        rownames(proportions) <- colnames(data)
+        for(i in 1:ncol(data)){
+            pick <- names(props[[i]])
+            proportions[i,colnames(proportions) %in% pick] <- props[[i]]
         }
+        ret[[itemfreq]] <- as.mirt_df(as.data.frame(proportions))
     }
     if(ts.tables){
         ret$total.score_frequency <- as.data.frame(t(as.matrix(table(TS_miss))))
         rownames(ret$total.score_frequency) <- "Freq"
-        ret$total.score_means <- t(apply(data, 2, function(x){
-            tapply(TS_miss, x, mean, na.rm=TRUE)
-        }))
-        ret$total.score_sds <- t(apply(data, 2, function(x){
-            tapply(TS_miss, x, sd, na.rm=TRUE)
-        }))
+        # one column per category used by any of the items
+        vals <- sort(unique(as.vector(data)))
+        by_category <- function(fun) t(apply(data, 2, function(x)
+            tapply(TS_miss, factor(x, levels=vals), fun, na.rm=TRUE)))
+        ret$total.score_means <- by_category(mean)
+        ret$total.score_sds <- by_category(sd)
     }
     if(length(removed)){
         tmp <- data.frame(matrix(NA, nrow=ncol(odata), ncol=ncol(ret$itemstats)))
@@ -207,11 +204,11 @@ itemstats <- function(data, group = NULL,
         ret$itemstats <- tmp
 
         if(itemfreq != 'none'){
-            tmp <- data.frame(matrix(NA, nrow=ncol(odata), ncol=ncol(ret$proportions)))
+            tmp <- data.frame(matrix(NA, nrow=ncol(odata), ncol=ncol(ret[[itemfreq]])))
             rownames(tmp) <- colnames(odata)
-            colnames(tmp) <- colnames(ret$proportions)
-            tmp[rownames(ret$proportions), ] <- ret$proportions
-            ret$proportions <- tmp
+            colnames(tmp) <- colnames(ret[[itemfreq]])
+            tmp[rownames(ret[[itemfreq]]), ] <- ret[[itemfreq]]
+            ret[[itemfreq]] <- tmp
         }
     }
 

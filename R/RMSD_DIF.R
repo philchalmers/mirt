@@ -167,6 +167,9 @@
 #'
 RMSD_DIF <- function(pooled_mod, flag = 0, probfun = TRUE, dentype = 'norm'){
     crm_unsupported(pooled_mod, 'RMSD_DIF')
+    if(is(pooled_mod, 'MixtureClass'))
+        stop('RMSD_DIF() requires observed groups, and is not available for mixture models',
+             call.=FALSE)
     dat <- extract.mirt(pooled_mod, 'data')
     group <- extract.mirt(pooled_mod, "group")
     which.groups <- extract.mirt(pooled_mod, 'groupNames')
