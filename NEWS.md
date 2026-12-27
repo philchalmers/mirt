@@ -60,6 +60,13 @@
   response categories, and the number of attempts can be
   declared with `technical = list(customK = ...)` when the largest count is not observed
   
+- `itemtype = 'crm'` for the continuous response model of Samejima (1973), using the
+  parameterization of Wang and Zeng (1998), for bounded continuous responses such as visual
+  analogue scales. The response bounds are set per item with
+  `item_args = list(item = list(bounds = c(0, 100)))`, and `squeeze = TRUE` allows responses on
+  the bounds. Currently limited to unidimensional models estimated with `method = 'EM'` or
+  `'MHRM'`, though these items can be combined with other itemtypes
+
 ### Potential breaking changes
 
 - Internal `name` column (e.g., returned from `mod2values()`) renamed `parname` as this was 
