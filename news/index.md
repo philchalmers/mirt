@@ -31,28 +31,46 @@
   Also now draws log-normal latent traits for `'ULL'` items (including
   `simdata(model = )` for fitted `'ULL'` models)
 
-- New `method = 'AQEM'` in
+- `method = 'AQEM'` added to
   [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.md) and
-  [`multipleGroup()`](https://philchalmers.github.io/mirt/reference/multipleGroup.md):
-  the EM algorithm with adaptive Gauss-Hermite quadrature (Schilling and
-  Bock, 2005). Grids are adapted to the posterior mean and covariance
-  (Naylor and Smith, 1982; Rabe-Hesketh, Skrondal, and Pickles, 2005) or
-  to the posterior mode and curvature (Liu and Pierce, 1994; Pinheiro
-  and Bates, 1995), see `technical = list(AQ_type)`. Relatedly,
+  [`multipleGroup()`](https://philchalmers.github.io/mirt/reference/multipleGroup.md)
+  to evaluate the EM algorithm with adaptive Gauss-Hermite quadrature
+  (Schilling and Bock, 2005). Grids are adapted to the posterior mean
+  and covariance (Naylor and Smith, 1982; Rabe-Hesketh, Skrondal, and
+  Pickles, 2005) or to the posterior mode and curvature (Liu and Pierce,
+  1994; Pinheiro and Bates, 1995), see `technical = list(AQ_type)`.
+  Relatedly,
   [`fscores()`](https://philchalmers.github.io/mirt/reference/fscores.md)
   gains `AQ = TRUE` to compute EAP estimates, standard errors, and
   posterior covariances with adaptive quadrature, which stays accurate
   with few nodes in multidimensional models
 
-- New count data itemtypes with a log-linear mean,
-  `log(mu) = a'theta + d`: `'poisson'` (two-parameter Poisson counts
-  model), `'rpcm'` (Rasch Poisson counts model; Rasch, 1960), `'negbin'`
-  (negative binomial counts model with dispersion `alpha >= 0`; Hung,
-  2012), and `'cmp'` (mean-parameterized Conway-Maxwell-Poisson counts
-  model for over- and underdispersion; Forthmann, Guhne, and Doebler,
-  2020; Beisemann, 2022)
+- Previous `'sequential'` and `'Tutz'` itemtypes now cover the
+  continuation ratio (CR) model family. A new `item_args` input (a named
+  list of per-item option lists) sets the step `link` (`'logit'`, the
+  default, `'probit'`, or `'cloglog'`) and `direction` (`'forward'`, the
+  default, or `'backward'` continuation ratios). Relatedly,
+  `itemtype = 'gsequential'` added for the generalized continuation
+  ratio model with step-specific slopes (labelled `a1_1`, `a1_2`, …)
 
-- New `itemtype = 'ibm'` for Spray’s (1990) inverse binomial model: the
+#### New `itemtypes`
+
+- `itemtype = 'mcm'` for the multiple-choice model of Thissen and
+  Steinberg (1984), which augments the nominal response model with a
+  latent “don’t know” category whose members guess among the options.
+  The keyed option (or the modal option when no `key` is supplied)
+  anchors the slope metric, and `coef(mod, IRTpars = TRUE)` returns the
+  original Thissen-Steinberg parameterization with delta-method standard
+  errors
+
+- Count data itemtypes with a log-linear mean, `log(mu) = a'theta + d`:
+  `'poisson'` (two-parameter Poisson counts model), `'rpcm'` (Rasch
+  Poisson counts model; Rasch, 1960), `'negbin'` (negative binomial
+  counts model with dispersion `alpha >= 0`; Hung, 2012), and `'cmp'`
+  (mean-parameterized Conway-Maxwell-Poisson counts model for over- and
+  underdispersion; Forthmann, Guhne, and Doebler, 2020; Beisemann, 2022)
+
+- `itemtype = 'ibm'` for Spray’s (1990) inverse binomial model: the
   number of failures before a fixed number of successes, with logit
   success probability `a'theta + d`. The number of required successes is
   set per item with `item_args = list(item = list(size = r))`, and
@@ -69,21 +87,14 @@
   `technical = list(customK = ...)` when the largest count is not
   observed
 
-- Previous `'sequential'` and `'Tutz'` itemtypes now cover the
-  continuation ratio (CR) model family. A new `item_args` input (a named
-  list of per-item option lists) sets the step `link` (`'logit'`, the
-  default, `'probit'`, or `'cloglog'`) and `direction` (`'forward'`, the
-  default, or `'backward'` continuation ratios). Relatedly,
-  `itemtype = 'gsequential'` added for the generalized continuation
-  ratio model with step-specific slopes (labelled `a1_1`, `a1_2`, …)
-
-- New `itemtype = 'mcm'` for the multiple-choice model of Thissen and
-  Steinberg (1984), which augments the nominal response model with a
-  latent “don’t know” category whose members guess among the options.
-  The keyed option (or the modal option when no `key` is supplied)
-  anchors the slope metric, and `coef(mod, IRTpars = TRUE)` returns the
-  original Thissen-Steinberg parameterization with delta-method standard
-  errors
+- `itemtype = 'crm'` for the continuous response model of Samejima
+  (1973), using the parameterization of Wang and Zeng (1998), for
+  bounded continuous responses such as visual analogue scales. The
+  response bounds are set per item with
+  `item_args = list(item = list(bounds = c(0, 100)))`, and
+  `squeeze = TRUE` allows responses on the bounds. Currently limited to
+  unidimensional models estimated with `method = 'EM'` or `'MHRM'`,
+  though these items can be combined with other itemtypes
 
 #### Potential breaking changes
 
