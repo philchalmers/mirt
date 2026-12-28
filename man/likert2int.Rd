@@ -31,12 +31,7 @@ dat2 <- matrix(sample(c('D', 'SD', 'A', 'N', 'SA'), 1000*5, replace=TRUE),
                nrow=1000, ncol=5)
 dat <- cbind(dat1, dat2)
 
-# separately
-intdat1 <- likert2int(dat1)
-head(dat1)
-head(intdat1)
-
-# more useful with explicit levels
+# separately, with explicit levels
 lvl1 <- c('Strongly Disagree'=1, 'Disagree'=2, 'Neutral'=3, 'Agree'=4,
           'Strongly Agree'=5)
 intdat1 <- likert2int(dat1, levels = lvl1)

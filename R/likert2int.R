@@ -32,12 +32,7 @@
 #'                nrow=1000, ncol=5)
 #' dat <- cbind(dat1, dat2)
 #'
-#' # separately
-#' intdat1 <- likert2int(dat1)
-#' head(dat1)
-#' head(intdat1)
-#'
-#' # more useful with explicit levels
+#' # separately, with explicit levels
 #' lvl1 <- c('Strongly Disagree'=1, 'Disagree'=2, 'Neutral'=3, 'Agree'=4,
 #'           'Strongly Agree'=5)
 #' intdat1 <- likert2int(dat1, levels = lvl1)
@@ -87,11 +82,11 @@ likert2int <- function(x, levels = NULL){
     ret <- lapply(1:ncol(x), function(ind, x, levels){
         if(is.null(levels)){
             if(is.numeric(x[[ind]])) return(x[[ind]])
-            if(!is.factor(x[[ind]]))
+            lvl_nms <- levels(x[[ind]])
+            if(is.null(lvl_nms))
                 stop(sprintf(paste0('The order of the categories in column %s is not known. Please supply ',
                                     'the levels input, or use factors with ordered levels'),
                              colnames(x)[ind]), call.=FALSE)
-            lvl_nms <- levels(x[[ind]])
             lvl <- 1:length(lvl_nms)
             names(lvl) <- lvl_nms
         } else lvl <- levels
