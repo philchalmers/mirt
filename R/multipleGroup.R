@@ -79,9 +79,11 @@
 #'   by default. The runs will be performed in parallel if a \code{\link{mirtCluster}} was defined
 #'
 #' @param return_max logical; when \code{nruns > 1}, return only the model with the highest
-#'   log-likelihood? If FALSE, returns a list of all the estimated objects
+#'   log-likelihood (or log-posterior when priors are used)? If FALSE, returns a list of all
+#'   the estimated objects
 #' @param GenRandomPars see \code{\link{mirt}} for details
 #' @param verbose see \code{\link{mirt}} for details
+#' @param technical see \code{\link{mirt}} for details
 #' @param ... additional arguments to be passed to the estimation engine. See \code{\link{mirt}}
 #'   for details and examples
 #'
@@ -581,11 +583,11 @@ multipleGroup <- function(data, model = 1, group, itemtype = NULL,
                           invariance = '', method = 'EM',
                           dentype = 'Gaussian', itemdesign=NULL, item.formula = NULL,
                           nruns = 1, return_max = TRUE, GenRandomPars = FALSE,
-                          verbose = interactive(), ...)
+                          verbose = interactive(), technical = list(), ...)
 {
     Call <- match.call()
     dots <- list(...)
-    check_dots(names(dots), 'multipleGroup', dots$technical)
+    check_dots(names(dots), 'multipleGroup', technical)
     ignore_invariance_warn <-
         ifelse(is.null(dots$ignore_invariance_warn), FALSE, dots$ignore_invariance_warn)
     if(nruns > 1) GenRandomPars <- TRUE
@@ -617,29 +619,11 @@ multipleGroup <- function(data, model = 1, group, itemtype = NULL,
                  anchoring items).', call.=FALSE)
     }
     if(grepl('mixture', dentype)) group <- rep('full', nrow(data))
-    mods <- myLapply(1:nruns, function(x, ...) return(ESTIMATION(...)),
-                     progress=verbose && nruns > 1L,
-                     verbose=verbose,
-                     data=data, model=model, group=group, invariance=invariance, method=method,
-                     itemtype=itemtype, dentype=dentype, mixed.design=mixed.design,
-                     GenRandomPars=GenRandomPars, ...)
-    is_model <- is(mods[[1]], 'MultipleGroupClass') ||
-        is(mods[[1]], 'MixtureClass')
-    if(is_model){
-        for(i in 1:length(mods)) mods[[i]]@Call <- Call
-    }
-    if(!return_max){
-        return(mods)
-    } else {
-        if(is_model){
-            LL <- sapply(mods, function(x) x@Fit$logLik)
-            if(verbose && nruns > 1L){
-                cat('Model log-likelihoods:\n')
-                print(round(LL, 4))
-            }
-            mods <- mods[[which(max(LL) == LL)[1L]]]
-        }
-    }
-    if(!is_model) mods <- mods[[1L]]
-    mods
+    estimate_nruns(function(technical)
+        ESTIMATION(data=data, model=model, group=group, invariance=invariance, method=method,
+                   itemtype=itemtype, dentype=dentype, mixed.design=mixed.design,
+                   GenRandomPars=GenRandomPars, technical=technical,
+                   verbose=verbose && nruns == 1, ...),
+        nruns=nruns, return_max=return_max, Call=Call, technical=technical, pars=dots$pars,
+        verbose=verbose)
 }

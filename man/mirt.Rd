@@ -31,6 +31,8 @@ mirt(
   key = NULL,
   large = FALSE,
   GenRandomPars = FALSE,
+  nruns = 1,
+  return_max = TRUE,
   accelerate = "Ramsay",
   verbose = interactive(),
   solnp_args = list(),
@@ -347,8 +349,8 @@ associated \code{'d'} intercepts to 0, where applicable}
       unidimensional models estimated with the EM algorithm
     \item \code{'mixture-#'} estimates a mixture of \code{#} latent classes, each with its own
       Gaussian latent density and item parameters (e.g., \code{'mixture-2'}). This is equivalent
-      to \code{multipleGroup(data, model, dentype = 'mixture-#')}, which also provides the
-      \code{nruns} argument for multiple random starts; see \code{\link{multipleGroup}}
+      to \code{multipleGroup(data, model, dentype = 'mixture-#')}. Using several random starts
+      with the \code{nruns} argument is recommended
    }
 
    Note that when \code{itemtype = 'ULL'} then a log-normal(0,1) density is used to support the unipolar scaling,
@@ -456,7 +458,18 @@ will ignore this vector, so use \code{NA} in item locations that are not applica
 }}
 
 \item{GenRandomPars}{logical; use random starting values instead of the default ones? Refitting a
-model with different starting values helps to check whether the same solution is found}
+model with different starting values helps to check whether the same solution is found
+(see \code{nruns})}
+
+\item{nruns}{number of times the model should be fit to the data using different random starting
+values. This is useful for models that can converge to solutions that are not the best
+available, such as mixture, unfolding, nominal, and complex multidimensional models. If greater
+than 1, \code{GenRandomPars} is set to \code{TRUE}. The runs will be performed in parallel
+if a \code{\link{mirtCluster}} was defined}
+
+\item{return_max}{logical; when \code{nruns > 1}, return only the model with the highest
+log-likelihood (or log-posterior when priors are used)? If FALSE, returns a list of all the
+estimated objects}
 
 \item{accelerate}{method used to speed up the EM algorithm. Default
 is \code{'Ramsay'}, but may also be \code{'squarem'} for the SQUAREM procedure (specifically,

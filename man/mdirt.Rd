@@ -83,7 +83,8 @@ For discrete models this is limited to only 'lca' or items defined using a
 See \code{\link{mirt}} for more details}
 
 \item{return_max}{logical; when \code{nruns > 1}, return only the model with the highest
-log-likelihood? If FALSE, returns a list of all the estimated objects}
+log-likelihood (or log-posterior when priors are used)? If FALSE, returns a list of all
+the estimated objects}
 
 \item{group}{a factor variable indicating group membership used for multiple group analyses}
 

@@ -551,8 +551,8 @@
 #'       unidimensional models estimated with the EM algorithm
 #'     \item \code{'mixture-#'} estimates a mixture of \code{#} latent classes, each with its own
 #'       Gaussian latent density and item parameters (e.g., \code{'mixture-2'}). This is equivalent
-#'       to \code{multipleGroup(data, model, dentype = 'mixture-#')}, which also provides the
-#'       \code{nruns} argument for multiple random starts; see \code{\link{multipleGroup}}
+#'       to \code{multipleGroup(data, model, dentype = 'mixture-#')}. Using several random starts
+#'       with the \code{nruns} argument is recommended
 #'    }
 #'
 #'    Note that when \code{itemtype = 'ULL'} then a log-normal(0,1) density is used to support the unipolar scaling,
@@ -594,6 +594,15 @@
 #'   than 30
 #' @param GenRandomPars logical; use random starting values instead of the default ones? Refitting a
 #'   model with different starting values helps to check whether the same solution is found
+#'   (see \code{nruns})
+#' @param nruns number of times the model should be fit to the data using different random starting
+#'   values. This is useful for models that can converge to solutions that are not the best
+#'   available, such as mixture, unfolding, nominal, and complex multidimensional models. If greater
+#'   than 1, \code{GenRandomPars} is set to \code{TRUE}. The runs will be performed in parallel
+#'   if a \code{\link{mirtCluster}} was defined
+#' @param return_max logical; when \code{nruns > 1}, return only the model with the highest
+#'   log-likelihood (or log-posterior when priors are used)? If FALSE, returns a list of all the
+#'   estimated objects
 #' @param covdata a data.frame of person-level covariates used to predict the latent traits (latent
 #'   regression)
 #' @param formula an R formula (or list of formulas) indicating how the covariates in \code{covdata}
@@ -1812,6 +1821,7 @@ mirt <- function(data, model = 1, itemtype = NULL, item_args = list(), SE = FALS
                  survey.strata = NULL, survey.clusters = NULL,
                  quadpts = NULL, TOL = NULL, key = NULL,
                  large = FALSE, GenRandomPars = FALSE,
+                 nruns = 1, return_max = TRUE,
                  accelerate = 'Ramsay', verbose = interactive(),
                  solnp_args = list(), nloptr_args = list(), spline_args = list(),
                  control = list(), technical = list(), ...)
@@ -1834,21 +1844,22 @@ mirt <- function(data, model = 1, itemtype = NULL, item_args = list(), SE = FALS
     # mixture models estimate the class memberships, so use the same single
     # 'full' group that multipleGroup() uses for them
     group <- rep(if(grepl('mixture', dentype[1L])) 'full' else 'all', nrow(data))
-    mod <- ESTIMATION(data=data, model=model, group=group,
-                      itemtype=itemtype, item_args=item_args,
-                      pars=pars, method=method, constrain=constrain, SE=SE, TOL=TOL,
-                      quadpts=quadpts, mixed.design=mixed.design,
-                      technical=technical, verbose=verbose, survey.weights=survey.weights,
-                      survey.weights.type=survey.weights.type,
-                      survey.strata=survey.strata, survey.clusters=survey.clusters,
-                      calcNull=calcNull, SE.type=SE.type, large=large, key=key,
-                      accelerate=accelerate, draws=draws,
-                      GenRandomPars=GenRandomPars, optimizer=optimizer,
-                      solnp_args=solnp_args, nloptr_args=nloptr_args,
-                      latent.regression=latent.regression,
-                      control=control, spline_args=spline_args,
-                      dentype=dentype, ...)
-    if(is(mod, 'SingleGroupClass') || is(mod, 'MixtureClass'))
-        mod@Call <- Call
-    return(mod)
+    if(nruns > 1) GenRandomPars <- TRUE
+    estimate_nruns(function(technical)
+        ESTIMATION(data=data, model=model, group=group,
+                   itemtype=itemtype, item_args=item_args,
+                   pars=pars, method=method, constrain=constrain, SE=SE, TOL=TOL,
+                   quadpts=quadpts, mixed.design=mixed.design,
+                   technical=technical, verbose=verbose && nruns == 1, survey.weights=survey.weights,
+                   survey.weights.type=survey.weights.type,
+                   survey.strata=survey.strata, survey.clusters=survey.clusters,
+                   calcNull=calcNull, SE.type=SE.type, large=large, key=key,
+                   accelerate=accelerate, draws=draws,
+                   GenRandomPars=GenRandomPars, optimizer=optimizer,
+                   solnp_args=solnp_args, nloptr_args=nloptr_args,
+                   latent.regression=latent.regression,
+                   control=control, spline_args=spline_args,
+                   dentype=dentype, ...),
+        nruns=nruns, return_max=return_max, Call=Call, technical=technical, pars=pars,
+        verbose=verbose)
 }

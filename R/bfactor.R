@@ -63,6 +63,14 @@
 #'   dimensions (e.g., a bifactor model only has 2 dimensions)
 #' @param invariance see \code{\link{multipleGroup}} for details. Note that the specific factor
 #'   variances and means are kept fixed
+#' @param nruns number of times the model should be fit to the data using different random starting
+#'   values. See \code{\link{mirt}} for details
+#' @param return_max logical; when \code{nruns > 1}, return only the model with the highest
+#'   log-likelihood (or log-posterior when priors are used)? If FALSE, returns a list of all the
+#'   estimated objects
+#' @param GenRandomPars see \code{\link{mirt}} for details
+#' @param verbose see \code{\link{mirt}} for details
+#' @param technical see \code{\link{mirt}} for details
 #' @param ... additional arguments to be passed to the estimation engine. See \code{\link{mirt}}
 #'   for more details and examples
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
@@ -374,11 +382,13 @@
 #' }
 #'
 bfactor <- function(data, model, model2 = paste0('G = 1-', ncol(data)),
-                    group = NULL, quadpts = NULL, invariance = '', ...)
+                    group = NULL, quadpts = NULL, invariance = '',
+                    nruns = 1, return_max = TRUE, GenRandomPars = FALSE,
+                    verbose = TRUE, technical = list(), ...)
 {
     Call <- match.call()
     dots <- list(...)
-    check_dots(names(dots), 'bfactor', dots$technical)
+    check_dots(names(dots), 'bfactor', technical)
     if(!is.null(dots$dentype))
         stop('bfactor does not currently support changing the dentype input', call.=FALSE)
     if(!is.null(dots$method))
@@ -421,10 +431,12 @@ bfactor <- function(data, model, model2 = paste0('G = 1-', ncol(data)),
     attr(model, 'nspec') <- nspec
     attr(model, 'specific') <- specific
     if(is.null(group)) group <- rep('all', nrow(data))
-    mod <- ESTIMATION(data=data, model=model, group=group,
-                      method='EM', quadpts=quadpts,
-                      BFACTOR = TRUE, invariance=invariance, ...)
-    if(is(mod, 'SingleGroupClass') || is(mod, 'MultipleGroupClass'))
-        mod@Call <- Call
-    return(mod)
+    if(nruns > 1) GenRandomPars <- TRUE
+    estimate_nruns(function(technical)
+        ESTIMATION(data=data, model=model, group=group,
+                   method='EM', quadpts=quadpts,
+                   BFACTOR = TRUE, invariance=invariance, GenRandomPars=GenRandomPars,
+                   technical=technical, verbose=verbose && nruns == 1, ...),
+        nruns=nruns, return_max=return_max, Call=Call, technical=technical, pars=dots$pars,
+        verbose=verbose)
 }

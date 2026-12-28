@@ -68,7 +68,8 @@
 #'   \code{GenRandomPars} is set to \code{TRUE} by default. The runs will be performed in parallel if a
 #'   \code{\link{mirtCluster}} was defined
 #' @param return_max logical; when \code{nruns > 1}, return only the model with the highest
-#'   log-likelihood? If FALSE, returns a list of all the estimated objects
+#'   log-likelihood (or log-posterior when priors are used)? If FALSE, returns a list of all
+#'   the estimated objects
 #' @param covdata a data.frame of person-level covariates used to predict the latent classes or
 #'   attributes
 #' @param formula an R formula (or list of formulas) indicating how the covariates in
@@ -339,26 +340,11 @@ mdirt <- function(data, model, customTheta = NULL, structure = NULL, item.Q = NU
     if((is(model, 'mirt.model') || is.character(model)) && is.null(technical$customTheta))
         stop('customTheta input required when using a mirt.model type input')
     technical$omp <- FALSE
-    mods <- myLapply(1:nruns, function(x, ...) return(ESTIMATION(...)), progress=verbose && nruns > 1L,
-                     method=method, latent.regression=latent.regression, structure=structure,
-                     data=data, model=model, group=group, itemtype=itemtype, optimizer=optimizer,
-                     technical=technical, calcNull=FALSE, GenRandomPars=GenRandomPars, item.Q=item.Q,
-                     dentype = 'discrete', verbose=ifelse(nruns > 1L, FALSE, verbose), pars=pars, ...)
-    if(is(mods[[1L]], 'DiscreteClass')){
-        for(i in 1:length(mods)) mods[[i]]@Call <- Call
-    }
-    if(!return_max){
-        return(mods)
-    } else {
-        if(is(mods[[1L]], 'DiscreteClass')){
-            LL <- sapply(mods, function(x) x@Fit$logLik)
-            if(verbose && nruns > 1L){
-                cat('Model log-likelihoods:\n')
-                print(round(LL, 4))
-            }
-            mods <- mods[[which(max(LL) == LL)[1L]]]
-        }
-    }
-    if(!is.null(pars) && !is.data.frame(pars) && pars == 'values') mods <- mods[[1L]]
-    return(mods)
+    estimate_nruns(function(technical)
+        ESTIMATION(method=method, latent.regression=latent.regression, structure=structure,
+                   data=data, model=model, group=group, itemtype=itemtype, optimizer=optimizer,
+                   technical=technical, calcNull=FALSE, GenRandomPars=GenRandomPars, item.Q=item.Q,
+                   dentype='discrete', verbose=verbose && nruns == 1, pars=pars, ...),
+        nruns=nruns, return_max=return_max, Call=Call, technical=technical, pars=pars,
+        verbose=verbose)
 }

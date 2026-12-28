@@ -18,6 +18,7 @@ multipleGroup(
   return_max = TRUE,
   GenRandomPars = FALSE,
   verbose = interactive(),
+  technical = list(),
   ...
 )
 }
@@ -87,11 +88,14 @@ for mixture models. If greater than 1, \code{GenRandomPars} is set to \code{TRUE
 by default. The runs will be performed in parallel if a \code{\link{mirtCluster}} was defined}
 
 \item{return_max}{logical; when \code{nruns > 1}, return only the model with the highest
-log-likelihood? If FALSE, returns a list of all the estimated objects}
+log-likelihood (or log-posterior when priors are used)? If FALSE, returns a list of all
+the estimated objects}
 
 \item{GenRandomPars}{see \code{\link{mirt}} for details}
 
 \item{verbose}{see \code{\link{mirt}} for details}
+
+\item{technical}{see \code{\link{mirt}} for details}
 
 \item{...}{additional arguments to be passed to the estimation engine. See \code{\link{mirt}}
 for details and examples}

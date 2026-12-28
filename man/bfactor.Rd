@@ -11,6 +11,11 @@ bfactor(
   group = NULL,
   quadpts = NULL,
   invariance = "",
+  nruns = 1,
+  return_max = TRUE,
+  GenRandomPars = FALSE,
+  verbose = TRUE,
+  technical = list(),
   ...
 )
 }
@@ -46,6 +51,19 @@ dimensions (e.g., a bifactor model only has 2 dimensions)}
 
 \item{invariance}{see \code{\link{multipleGroup}} for details. Note that the specific factor
 variances and means are kept fixed}
+
+\item{nruns}{number of times the model should be fit to the data using different random starting
+values. See \code{\link{mirt}} for details}
+
+\item{return_max}{logical; when \code{nruns > 1}, return only the model with the highest
+log-likelihood (or log-posterior when priors are used)? If FALSE, returns a list of all the
+estimated objects}
+
+\item{GenRandomPars}{see \code{\link{mirt}} for details}
+
+\item{verbose}{see \code{\link{mirt}} for details}
+
+\item{technical}{see \code{\link{mirt}} for details}
 
 \item{...}{additional arguments to be passed to the estimation engine. See \code{\link{mirt}}
 for more details and examples}
