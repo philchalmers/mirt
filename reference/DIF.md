@@ -99,7 +99,10 @@ DIF(
   `'all'`, which tests all of the groups jointly. For example, if the
   group names were 'g1', 'g2' and 'g3', and DIF was only to be
   investigated between group 'g1' and 'g3' then pass
-  `groups2test = c('g1', 'g3')`
+  `groups2test = c('g1', 'g3')`. The parameters of the tested item are
+  then freely estimated in the remaining groups (for the dropping
+  schemes, in both of the models that are compared), so that DIF in
+  these groups does not affect the test
 
 - seq_stat:
 

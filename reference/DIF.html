@@ -165,7 +165,9 @@ when using sequential schemes)</p></dd>
 <dd><p>a character vector indicating which groups to compare. Default is
 <code>'all'</code>, which tests all of the groups jointly.
 For example, if the group names were 'g1', 'g2' and 'g3', and DIF was only to be investigated
-between group 'g1' and 'g3' then pass <code>groups2test = c('g1', 'g3')</code></p></dd>
+between group 'g1' and 'g3' then pass <code>groups2test = c('g1', 'g3')</code>. The parameters of the
+tested item are then freely estimated in the remaining groups (for the dropping schemes, in both
+of the models that are compared), so that DIF in these groups does not affect the test</p></dd>
 
 
 <dt id="arg-seq-stat">seq_stat<a class="anchor" aria-label="anchor" href="#arg-seq-stat"></a></dt>

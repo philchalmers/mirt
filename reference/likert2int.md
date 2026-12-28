@@ -52,28 +52,7 @@ dat2 <- matrix(sample(c('D', 'SD', 'A', 'N', 'SA'), 1000*5, replace=TRUE),
                nrow=1000, ncol=5)
 dat <- cbind(dat1, dat2)
 
-# separately
-intdat1 <- likert2int(dat1)
-#> Error: The order of the categories in column V1 is not known. Please supply the levels input, or use factors with ordered levels
-head(dat1)
-#>      [,1]                [,2]             [,3]       [,4]            
-#> [1,] "Disagree"          "Disagree"       NA         "Strongly Agree"
-#> [2,] "Strongly Agree"    NA               "Neutral"  "Agree"         
-#> [3,] "Agree"             "Disagree"       NA         "Agree"         
-#> [4,] "Strongly Disagree" "Agree"          "Agree"    "Strongly Agree"
-#> [5,] "Neutral"           "Strongly Agree" "Disagree" "Agree"         
-#> [6,] "Strongly Agree"    "Agree"          "Agree"    "Strongly Agree"
-#>      [,5]               
-#> [1,] "Strongly Agree"   
-#> [2,] "Disagree"         
-#> [3,] "Strongly Agree"   
-#> [4,] "Agree"            
-#> [5,] "Agree"            
-#> [6,] "Strongly Disagree"
-head(intdat1)
-#> Error: object 'intdat1' not found
-
-# more useful with explicit levels
+# separately, with explicit levels
 lvl1 <- c('Strongly Disagree'=1, 'Disagree'=2, 'Neutral'=3, 'Agree'=4,
           'Strongly Agree'=5)
 intdat1 <- likert2int(dat1, levels = lvl1)
@@ -202,7 +181,6 @@ str(dat) # note ordering
 #>   ..- attr(*, "levels")= chr [1:5] "SD" "D" "N" "A" ...
 
 intdat <- likert2int(dat)
-#> Error: The order of the categories in column Item_1 is not known. Please supply the levels input, or use factors with ordered levels
 head(dat)
 #>              Item_1         Item_2   Item_3         Item_4            Item_5
 #> 1          Disagree       Disagree     <NA> Strongly Agree    Strongly Agree
@@ -219,13 +197,13 @@ head(dat)
 #> 5      A     SA      A      D       D
 #> 6      D      N      A     SD       A
 head(intdat)
-#>   V1 V2 V3 V4 V5 V6 V7 V8 V9 V10
-#> 1  2  2 NA  5  5  1  4  3  3   4
-#> 2  5 NA  3  4  2  4  5  3  4   5
-#> 3  4  2 NA  4  5  2  4  5  3   1
-#> 4  1  4  4  5  4  2  4  3  5   4
-#> 5  3  5  2  4  4  4  5  4  2   2
-#> 6  5  4  4  5  1  2  3  4  1   4
+#>   Item_1 Item_2 Item_3 Item_4 Item_5 Item_6 Item_7 Item_8 Item_9 Item_10
+#> 1      2      2     NA      5      5      1      4      3      3       4
+#> 2      5     NA      3      4      2      4      5      3      4       5
+#> 3      4      2     NA      4      5      2      4      5      3       1
+#> 4      1      4      4      5      4      2      4      3      5       4
+#> 5      3      5      2      4      4      4      5      4      2       2
+#> 6      5      4      4      5      1      2      3      4      1       4
 
 # }
 ```
