@@ -36,6 +36,8 @@ mirt(
   key = NULL,
   large = FALSE,
   GenRandomPars = FALSE,
+  nruns = 1,
+  return_max = TRUE,
   accelerate = "Ramsay",
   verbose = interactive(),
   solnp_args = list(),
@@ -517,9 +519,8 @@ mirt(
   - `'mixture-#'` estimates a mixture of `#` latent classes, each with
     its own Gaussian latent density and item parameters (e.g.,
     `'mixture-2'`). This is equivalent to
-    `multipleGroup(data, model, dentype = 'mixture-#')`, which also
-    provides the `nruns` argument for multiple random starts; see
-    [`multipleGroup`](https://philchalmers.github.io/mirt/reference/multipleGroup.md)
+    `multipleGroup(data, model, dentype = 'mixture-#')`. Using several
+    random starts with the `nruns` argument is recommended
 
   Note that when `itemtype = 'ULL'` then a log-normal(0,1) density is
   used to support the unipolar scaling, where the quadrature nodes are
@@ -678,7 +679,24 @@ mirt(
 
   logical; use random starting values instead of the default ones?
   Refitting a model with different starting values helps to check
-  whether the same solution is found
+  whether the same solution is found (see `nruns`)
+
+- nruns:
+
+  number of times the model should be fit to the data using different
+  random starting values. This is useful for models that can converge to
+  solutions that are not the best available, such as mixture, unfolding,
+  nominal, and complex multidimensional models. If greater than 1,
+  `GenRandomPars` is set to `TRUE`. The runs will be performed in
+  parallel if a
+  [`mirtCluster`](https://philchalmers.github.io/mirt/reference/mirtCluster.md)
+  was defined
+
+- return_max:
+
+  logical; when `nruns > 1`, return only the model with the highest
+  log-likelihood (or log-posterior when priors are used)? If FALSE,
+  returns a list of all the estimated objects
 
 - accelerate:
 
@@ -2565,13 +2583,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.236  0.044  0.056  0.116  0.000  0.000 
+#>  0.148  0.023  0.038  0.070  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.164  0.027  0.059  0.061  0.000  0.001 
+#>  0.098  0.019  0.034  0.032  0.001  0.000 
 
 # }
 

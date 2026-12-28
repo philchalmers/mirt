@@ -44,7 +44,8 @@ coef(
 
 - rotate:
 
-  see `summary` method for details. The default rotation is `'none'`
+  see `summary` method for details, including how the standard errors of
+  the rotated slopes are obtained. The default rotation is `'none'`
 
 - Target:
 

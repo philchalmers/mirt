@@ -112,6 +112,8 @@ model can then be used to evaluate the items and test, and to score people.</p>
 <span>  key <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  large <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  GenRandomPars <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  nruns <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  return_max <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  accelerate <span class="op">=</span> <span class="st">"Ramsay"</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/interactive.html" class="external-link">interactive</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  solnp_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
@@ -452,8 +454,8 @@ associated <code>'d'</code> intercepts to 0, where applicable</p></dd>
       unidimensional models estimated with the EM algorithm</p></li>
 <li><p><code>'mixture-#'</code> estimates a mixture of <code>#</code> latent classes, each with its own
       Gaussian latent density and item parameters (e.g., <code>'mixture-2'</code>). This is equivalent
-      to <code>multipleGroup(data, model, dentype = 'mixture-#')</code>, which also provides the
-      <code>nruns</code> argument for multiple random starts; see <code><a href="multipleGroup.html">multipleGroup</a></code></p></li>
+      to <code>multipleGroup(data, model, dentype = 'mixture-#')</code>. Using several random starts
+      with the <code>nruns</code> argument is recommended</p></li>
 </ul><p>Note that when <code>itemtype = 'ULL'</code> then a log-normal(0,1) density is used to support the unipolar scaling,
    where the quadrature nodes are equally spaced for the log of the trait (hence, <code>theta_lim</code> is on the log scale)</p></dd>
 
@@ -582,7 +584,22 @@ will ignore this vector, so use <code>NA</code> in item locations that are not a
 
 <dt id="arg-genrandompars">GenRandomPars<a class="anchor" aria-label="anchor" href="#arg-genrandompars"></a></dt>
 <dd><p>logical; use random starting values instead of the default ones? Refitting a
-model with different starting values helps to check whether the same solution is found</p></dd>
+model with different starting values helps to check whether the same solution is found
+(see <code>nruns</code>)</p></dd>
+
+
+<dt id="arg-nruns">nruns<a class="anchor" aria-label="anchor" href="#arg-nruns"></a></dt>
+<dd><p>number of times the model should be fit to the data using different random starting
+values. This is useful for models that can converge to solutions that are not the best
+available, such as mixture, unfolding, nominal, and complex multidimensional models. If greater
+than 1, <code>GenRandomPars</code> is set to <code>TRUE</code>. The runs will be performed in parallel
+if a <code><a href="mirtCluster.html">mirtCluster</a></code> was defined</p></dd>
+
+
+<dt id="arg-return-max">return_max<a class="anchor" aria-label="anchor" href="#arg-return-max"></a></dt>
+<dd><p>logical; when <code>nruns &gt; 1</code>, return only the model with the highest
+log-likelihood (or log-posterior when priors are used)? If FALSE, returns a list of all the
+estimated objects</p></dd>
 
 
 <dt id="arg-accelerate">accelerate<a class="anchor" aria-label="anchor" href="#arg-accelerate"></a></dt>
@@ -2247,13 +2264,13 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod1</span>, <span class="st">'time'</span><span class="op">)</span> <span class="co">#time elapsed for each estimation component</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.236  0.044  0.056  0.116  0.000  0.000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.148  0.023  0.038  0.070  0.000  0.000 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># optionally use Newton-Raphson for (generally) faster convergence in the M-step's</span></span></span>
 <span class="r-in"><span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, optimizer <span class="op">=</span> <span class="st">'NR'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod1</span>, <span class="st">'time'</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.164  0.027  0.059  0.061  0.000  0.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.098  0.019  0.034  0.032  0.001  0.000 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>

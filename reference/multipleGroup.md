@@ -25,6 +25,7 @@ multipleGroup(
   return_max = TRUE,
   GenRandomPars = FALSE,
   verbose = interactive(),
+  technical = list(),
   ...
 )
 ```
@@ -139,7 +140,8 @@ multipleGroup(
 - return_max:
 
   logical; when `nruns > 1`, return only the model with the highest
-  log-likelihood? If FALSE, returns a list of all the estimated objects
+  log-likelihood (or log-posterior when priors are used)? If FALSE,
+  returns a list of all the estimated objects
 
 - GenRandomPars:
 
@@ -147,6 +149,11 @@ multipleGroup(
   for details
 
 - verbose:
+
+  see [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md)
+  for details
+
+- technical:
 
   see [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md)
   for details
@@ -319,7 +326,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group,
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.229  0.041  0.066  0.098  0.000  0.000 
+#>  0.155  0.044  0.044  0.051  0.000  0.000 
 
 summary(mod_scalar2)
 #> 

@@ -99,6 +99,7 @@ function in the same way in each group (differential item functioning, DIF; see
 <span>  return_max <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  GenRandomPars <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/interactive.html" class="external-link">interactive</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  technical <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -194,7 +195,8 @@ by default. The runs will be performed in parallel if a <code><a href="mirtClust
 
 <dt id="arg-return-max">return_max<a class="anchor" aria-label="anchor" href="#arg-return-max"></a></dt>
 <dd><p>logical; when <code>nruns &gt; 1</code>, return only the model with the highest
-log-likelihood? If FALSE, returns a list of all the estimated objects</p></dd>
+log-likelihood (or log-posterior when priors are used)? If FALSE, returns a list of all
+the estimated objects</p></dd>
 
 
 <dt id="arg-genrandompars">GenRandomPars<a class="anchor" aria-label="anchor" href="#arg-genrandompars"></a></dt>
@@ -202,6 +204,10 @@ log-likelihood? If FALSE, returns a list of all the estimated objects</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
+<dd><p>see <code><a href="mirt.html">mirt</a></code> for details</p></dd>
+
+
+<dt id="arg-technical">technical<a class="anchor" aria-label="anchor" href="#arg-technical"></a></dt>
 <dd><p>see <code><a href="mirt.html">mirt</a></code> for details</p></dd>
 
 
@@ -357,7 +363,7 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-in"><span>                             invariance<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'slopes'</span>, <span class="st">'intercepts'</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod_fullconstrain</span>, <span class="st">'time'</span><span class="op">)</span> <span class="co">#time of estimation components</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.229  0.041  0.066  0.098  0.000  0.000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.155  0.044  0.044  0.051  0.000  0.000 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod_scalar2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

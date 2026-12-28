@@ -129,7 +129,8 @@ mdirt(
 - return_max:
 
   logical; when `nruns > 1`, return only the model with the highest
-  log-likelihood? If FALSE, returns a list of all the estimated objects
+  log-likelihood (or log-posterior when priors are used)? If FALSE,
+  returns a list of all the estimated objects
 
 - group:
 

@@ -95,6 +95,11 @@ In a bifactor model there is one general factor, while in a two-tier model there
 <span>  group <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  quadpts <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  invariance <span class="op">=</span> <span class="st">""</span>,</span>
+<span>  nruns <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  return_max <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  GenRandomPars <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  technical <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -143,6 +148,29 @@ dimensions (e.g., a bifactor model only has 2 dimensions)</p></dd>
 <dt id="arg-invariance">invariance<a class="anchor" aria-label="anchor" href="#arg-invariance"></a></dt>
 <dd><p>see <code><a href="multipleGroup.html">multipleGroup</a></code> for details. Note that the specific factor
 variances and means are kept fixed</p></dd>
+
+
+<dt id="arg-nruns">nruns<a class="anchor" aria-label="anchor" href="#arg-nruns"></a></dt>
+<dd><p>number of times the model should be fit to the data using different random starting
+values. See <code><a href="mirt.html">mirt</a></code> for details</p></dd>
+
+
+<dt id="arg-return-max">return_max<a class="anchor" aria-label="anchor" href="#arg-return-max"></a></dt>
+<dd><p>logical; when <code>nruns &gt; 1</code>, return only the model with the highest
+log-likelihood (or log-posterior when priors are used)? If FALSE, returns a list of all the
+estimated objects</p></dd>
+
+
+<dt id="arg-genrandompars">GenRandomPars<a class="anchor" aria-label="anchor" href="#arg-genrandompars"></a></dt>
+<dd><p>see <code><a href="mirt.html">mirt</a></code> for details</p></dd>
+
+
+<dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
+<dd><p>see <code><a href="mirt.html">mirt</a></code> for details</p></dd>
+
+
+<dt id="arg-technical">technical<a class="anchor" aria-label="anchor" href="#arg-technical"></a></dt>
+<dd><p>see <code><a href="mirt.html">mirt</a></code> for details</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

@@ -17,6 +17,11 @@ bfactor(
   group = NULL,
   quadpts = NULL,
   invariance = "",
+  nruns = 1,
+  return_max = TRUE,
+  GenRandomPars = FALSE,
+  verbose = TRUE,
+  technical = list(),
   ...
 )
 ```
@@ -73,6 +78,34 @@ bfactor(
   [`multipleGroup`](https://philchalmers.github.io/mirt/reference/multipleGroup.md)
   for details. Note that the specific factor variances and means are
   kept fixed
+
+- nruns:
+
+  number of times the model should be fit to the data using different
+  random starting values. See
+  [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) for
+  details
+
+- return_max:
+
+  logical; when `nruns > 1`, return only the model with the highest
+  log-likelihood (or log-posterior when priors are used)? If FALSE,
+  returns a list of all the estimated objects
+
+- GenRandomPars:
+
+  see [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md)
+  for details
+
+- verbose:
+
+  see [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md)
+  for details
+
+- technical:
+
+  see [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md)
+  for details
 
 - ...:
 
