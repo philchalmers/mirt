@@ -142,10 +142,16 @@ setMethod(
 #' \code{output <- summary(mod, verbose = FALSE)} to store the results without printing them (e.g.,
 #' for simulations).
 #'
+#' If the model was fitted with \code{SE = TRUE} then standard errors for the loadings are included,
+#' also after a rotation. Oblique rotations include standard errors for the factor correlations as well.
+#' These use the delta method, and account for the rotation itself being estimated from the data
+#' (Jennrich, 1973). They are not available when the rotation did not converge or is not unique.
+#'
 #' @param object an object of class \code{SingleGroupClass},
 #'   \code{MultipleGroupClass}, or \code{MixedClass}
 #' @param SE logical; include the standard errors for the
-#'   standardized loadings? Requires that the model was fitted with \code{SE = TRUE}
+#'   standardized loadings (and, for oblique rotations, the factor correlations)?
+#'   Requires that the model was fitted with \code{SE = TRUE}
 #' @param rotate a string indicating which rotation to use for exploratory models, primarily
 #'   from the \code{GPArotation} package (see documentation therein). Oblique rotations, such as
 #'   \code{'oblimin'}, allow the factors to correlate, while orthogonal rotations, such as
@@ -178,6 +184,9 @@ setMethod(
 #' Chalmers, R. P. (2012). mirt: A Multidimensional Item Response Theory
 #' Package for the R Environment. \emph{Journal of Statistical Software, 48}(6), 1-29.
 #' \doi{10.18637/jss.v048.i06}
+#'
+#' Jennrich, R. I. (1973). Standard errors for obliquely rotated factor loadings.
+#' \emph{Psychometrika, 38}, 593-604. \doi{10.1007/BF02291497}
 #' @seealso \code{\link{coef-method}}
 #' @examples
 #'
@@ -185,6 +194,12 @@ setMethod(
 #' x <- mirt(Science, 2)
 #' summary(x)
 #' summary(x, rotate = 'varimax')
+#'
+#' #standard errors for the rotated loadings
+#' x <- mirt(Science, 2, SE = TRUE)
+#' so <- summary(x, rotate = 'oblimin')
+#' so$SE.F
+#' so$SE.fcor
 #'
 #' }
 setMethod(
@@ -241,30 +256,40 @@ setMethod(
             }
             ret <- list(rotF=org.F, SE.F=SE.F, h2=h2, fcor=Phi)
         } else {
-            rotF <- Rotate(F, rotate, Target = Target, ...)
-            SS <- apply(rotF$loadings^2,2,sum)
-            L <- rotF$loadings
+            so <- rotated_solution(object, rotate=rotate, Target=Target, SE=SE, ...)
+            SS <- apply(so$rotF^2,2,sum)
+            L <- so$rotF
             L[abs(L) < suppress] <- NA
             loads <- as.mirt_matrix(cbind(L,h2))
-            Phi <- diag(ncol(F))
-            if(!rotF$orthogonal)
-                Phi <- rotF$Phi
-            colnames(Phi) <- rownames(Phi) <- colnames(F)
+            Phi <- so$fcor
             if(verbose){
                 cat("\nRotation: ", rotate, "\n")
                 cat("\nRotated factor loadings: \n\n")
                 print(loads, 3, na.print = " ")
+                if(!is.null(so$SE.F)){
+                    cat('\n')
+                    print(so$SE.F, 2, na.print = " ")
+                } else if(SE && valid_vcov(acov)){
+                    cat("\nStandard errors not available: the rotation did not converge,",
+                        "or is not unique\n")
+                }
                 cat("\nRotated SS loadings: ",round(SS,3), "\n")
                 cat("\nFactor correlations: \n\n")
                 Phiprint <- Phi
                 Phiprint[abs(Phi) < suppress.cor] <- NA
                 Phiprint[upper.tri(Phiprint, diag = FALSE)] <- NA
                 print(round(Phiprint, 3), na.print = " ")
+                if(!is.null(so$SE.fcor)){
+                    SEprint <- so$SE.fcor
+                    SEprint[upper.tri(SEprint)] <- NA
+                    cat("\nStandard errors of the factor correlations: \n\n")
+                    print(round(SEprint, 3), na.print = " ")
+                }
             }
             if(any(h2 > 1))
                 warning("Model has Heywood cases. Interpret with caution.",
                         call.=FALSE)
-            ret <- list(rotF=rotF$loadings,h2=h2,fcor=Phi)
+            ret <- list(rotF=so$rotF, SE.F=so$SE.F, h2=h2, fcor=Phi, SE.fcor=so$SE.fcor)
         }
         invisible(ret)
     }
@@ -293,7 +318,8 @@ setMethod(
 #'   in this form (e.g., \code{'ggum'}, \code{'monopoly'}, \code{'spline'}), are returned unchanged.
 #'   Confidence intervals (or standard errors) are included if the model was
 #'   fitted with \code{SE = TRUE}, and are computed using the delta method where applicable
-#' @param rotate see \code{summary} method for details. The default rotation is \code{'none'}
+#' @param rotate see \code{summary} method for details, including how the standard errors of the rotated
+#'   slopes are obtained. The default rotation is \code{'none'}
 #' @param Target a matrix indicating a target rotation pattern
 #' @param printSE logical; print the standard errors instead of the confidence intervals?
 #' @param as.data.frame logical; convert list output to a data.frame instead?
@@ -359,13 +385,19 @@ setMethod(
             a[i, ] <- ExtractLambdas(object@ParObjects$pars[[i]])
         if (object@Options$exploratory && rotate != 'none'){
             if(verbose) cat("\nRotation: ", rotate, "\n\n")
-            so <- summary(object, rotate=rotate, Target=Target, verbose=FALSE, ...)
+            hasSE <- length(object@ParObjects$pars[[1L]]@SEpar) > 0L && !simplify
+            so <- rotated_solution(object, rotate=rotate, Target=Target, SE=hasSE, ...)
             a <- rotateLambdas(so, object@ParObjects$pars)
             for(i in 1:J){
                 object@ParObjects$pars[[i]]@par[1:nfact] <- a[i, ]
-                object@ParObjects$pars[[i]]@SEpar <- numeric(0L)
+                if(is.null(so$SE.a)) object@ParObjects$pars[[i]]@SEpar <- numeric(0L)
+                else object@ParObjects$pars[[i]]@SEpar[1:nfact] <- so$SE.a[i, ]
             }
-            object@ParObjects$pars[[J + 1]]@par[-c(1:nfact)] <- so$fcor[lower.tri(so$fcor, TRUE)]
+            covs <- nfact + seq_len(nfact*(nfact + 1)/2)
+            object@ParObjects$pars[[J + 1]]@par[covs] <- so$fcor[lower.tri(so$fcor, TRUE)]
+            if(!is.null(so$SE.a))
+                object@ParObjects$pars[[J + 1]]@SEpar[covs] <-
+                    if(is.null(so$SE.fcor)) NA else so$SE.fcor[lower.tri(so$fcor, TRUE)]
         }
         converted <- logical(J + 1L)
         if(IRTpars){

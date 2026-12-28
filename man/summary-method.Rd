@@ -25,7 +25,8 @@
 \code{MultipleGroupClass}, or \code{MixedClass}}
 
 \item{SE}{logical; include the standard errors for the
-standardized loadings? Requires that the model was fitted with \code{SE = TRUE}}
+standardized loadings (and, for oblique rotations, the factor correlations)?
+Requires that the model was fitted with \code{SE = TRUE}}
 
 \item{rotate}{a string indicating which rotation to use for exploratory models, primarily
   from the \code{GPArotation} package (see documentation therein). Oblique rotations, such as
@@ -65,6 +66,11 @@ printed instead.
 The values printed to the console are rounded, while those in the returned list are not. Use
 \code{output <- summary(mod, verbose = FALSE)} to store the results without printing them (e.g.,
 for simulations).
+
+If the model was fitted with \code{SE = TRUE} then standard errors for the loadings are included,
+also after a rotation. Oblique rotations include standard errors for the factor correlations as well.
+These use the delta method, and account for the rotation itself being estimated from the data
+(Jennrich, 1973). They are not available when the rotation did not converge or is not unique.
 }
 \examples{
 
@@ -73,12 +79,21 @@ x <- mirt(Science, 2)
 summary(x)
 summary(x, rotate = 'varimax')
 
+#standard errors for the rotated loadings
+x <- mirt(Science, 2, SE = TRUE)
+so <- summary(x, rotate = 'oblimin')
+so$SE.F
+so$SE.fcor
+
 }
 }
 \references{
 Chalmers, R. P. (2012). mirt: A Multidimensional Item Response Theory
 Package for the R Environment. \emph{Journal of Statistical Software, 48}(6), 1-29.
 \doi{10.18637/jss.v048.i06}
+
+Jennrich, R. I. (1973). Standard errors for obliquely rotated factor loadings.
+\emph{Psychometrika, 38}, 593-604. \doi{10.1007/BF02291497}
 }
 \seealso{
 \code{\link{coef-method}}

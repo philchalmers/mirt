@@ -302,6 +302,7 @@ Rotate <- function(F, rotate, Target = NULL, par.strip.text = NULL, par.settings
 	if(is.null(rotF$Phi)) rotF$Phi <- diag(ncol(rotF$loadings))
 	rotF$Phi <- as.mirt_matrix(diag(s) %*% rotF$Phi %*% diag(s))
 	rotF$loadings <- as.mirt_matrix(rotF$loadings)
+	rotF$signs <- s
 	rotF
 }
 

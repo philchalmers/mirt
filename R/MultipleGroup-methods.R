@@ -47,8 +47,10 @@ setMethod(
         ret <- list()
         for(g in 1:ngroups){
             if(verbose) cat('\n----------\nGROUP:', as.character(object@Data$groupNames[g]), '\n')
-            ret[[g]] <- summary(object@ParObjects$pars[[g]], verbose=verbose,
-                                rotate = rotate, ...)
+            tmp <- object@ParObjects$pars[[g]]
+            # needed for the standard errors of the rotated loadings
+            if(tmp@Options$exploratory && rotate != 'none') tmp@vcov <- object@vcov
+            ret[[g]] <- summary(tmp, verbose=verbose, rotate = rotate, ...)
         }
         invisible(ret)
     }

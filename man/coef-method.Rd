@@ -33,7 +33,8 @@
 
 \item{printSE}{logical; print the standard errors instead of the confidence intervals?}
 
-\item{rotate}{see \code{summary} method for details. The default rotation is \code{'none'}}
+\item{rotate}{see \code{summary} method for details, including how the standard errors of the rotated
+slopes are obtained. The default rotation is \code{'none'}}
 
 \item{Target}{a matrix indicating a target rotation pattern}
 
