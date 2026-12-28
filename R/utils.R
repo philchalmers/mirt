@@ -249,6 +249,12 @@ Rotate <- function(F, rotate, Target = NULL, par.strip.text = NULL, par.settings
 {
     if(ncol(F) == 1L) rotF <- list()
     if(rotate == 'none') rotF <- list(loadings=F, Phi=diag(ncol(F)), orthogonal=TRUE)
+    if(rotate %in% c('infomaxT', 'infomaxQ', 'mccammon') && any(F == 0) && is.null(list(...)$Tmat)){
+        # these criteria contain log(F^2), which is not defined for the loadings fixed at 0 in
+        # exploratory models, so do not start from the unrotated solution
+        Tmat <- suppressWarnings(GPArotation::quartimax(F))$Th
+        return(Rotate(F, rotate, Target=Target, Tmat=Tmat, ...))
+    }
 	if(rotate == 'promax'){
         mypromax <- function (x, m = 4) {
                 #borrowed and modified from stats::promax on Febuary 13, 2013

@@ -387,6 +387,7 @@ setMethod(
             if(verbose) cat("\nRotation: ", rotate, "\n\n")
             hasSE <- length(object@ParObjects$pars[[1L]]@SEpar) > 0L && !simplify
             so <- rotated_solution(object, rotate=rotate, Target=Target, SE=hasSE, ...)
+            a0 <- a
             a <- rotateLambdas(so, object@ParObjects$pars)
             for(i in 1:J){
                 object@ParObjects$pars[[i]]@par[1:nfact] <- a[i, ]
@@ -395,9 +396,13 @@ setMethod(
             }
             covs <- nfact + seq_len(nfact*(nfact + 1)/2)
             object@ParObjects$pars[[J + 1]]@par[covs] <- so$fcor[lower.tri(so$fcor, TRUE)]
-            if(!is.null(so$SE.a))
+            object@ParObjects$pars[[J + 1]]@par[1:nfact] <-
+                rotate_means(a, a0, object@ParObjects$pars[[J + 1]]@par[1:nfact])
+            if(!is.null(so$SE.a)){
                 object@ParObjects$pars[[J + 1]]@SEpar[covs] <-
                     if(is.null(so$SE.fcor)) NA else so$SE.fcor[lower.tri(so$fcor, TRUE)]
+                object@ParObjects$pars[[J + 1]]@SEpar[1:nfact] <- so$SE.means
+            }
         }
         converted <- logical(J + 1L)
         if(IRTpars){

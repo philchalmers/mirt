@@ -259,18 +259,21 @@ setMethod(
             # class membership probabilities do not depend on the factor rotation
             if(object@Options$exploratory && method != 'classify')
                 mix_rot <- mixture_rotations(object, rotate=rotate, Target=Target)
-        } else if(object@Options$exploratory){
+        } else if(object@Options$exploratory && rotate != 'none'){
             so <- summary(object, SE = FALSE, rotate=rotate, Target=Target, verbose = FALSE)
+            a0 <- t(sapply(pars[seq_len(J)], ExtractLambdas))
             a <- rotateLambdas(so, pars)
             for(i in seq_len(J))
                 pars[[i]]@par[seq_len(nfact)] <- a[i, ]
-            gp$gmeans <- rep(0, nfact)
+            gp$gmeans <- rotate_means(a, a0, gp$gmeans)
             gp$gcov <- so$fcor
+            object <- rotate_lrPars(object, a, a0)
         }
         if(!is.null(gmean)) gp$gmeans <- gmean
         if(!is.null(gcov)) gp$gcov <- gcov
         if(method == 'EAPsum' || method == 'EAPsum_2.0'){
             if(returnER) full.scores <- full.scores.SE <- TRUE
+            if(!mixture) object@ParObjects$pars <- pars # includes the rotated slopes
             ret <- EAPsum(object, full.scores=full.scores, full.scores.SE=full.scores.SE,
                           quadpts=quadpts, gp=gp, verbose=verbose,
                           EAPsum.scores=EAPsum.scores,

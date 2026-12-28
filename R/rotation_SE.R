@@ -16,7 +16,31 @@ rotated_solution <- function(object, rotate, Target = NULL, SE = TRUE, suppress 
     ret
 }
 
-# Delta method standard errors for the rotated loadings, factor correlations and slopes.
+# Latent means for the rotated slopes (a), given the unrotated slopes (a0)
+rotate_means <- function(a, a0, means)
+    if(all(means == 0)) means else as.vector(MPinv(a) %*% a0 %*% means)
+
+# Same for the means predicted by a latent regression model
+rotate_lrPars <- function(object, a, a0){
+    tM <- t(MPinv(a) %*% a0)
+    rotate_beta <- function(lrPars){
+        if(!.hasSlot(lrPars, 'beta')) return(lrPars)
+        beta <- lrPars@beta
+        beta[] <- beta %*% tM
+        slot(lrPars, 'beta', check=FALSE) <- beta # the class can be missing in object@Model
+        pop <- attr(lrPars, 'population')
+        if(!is.null(pop)){
+            pop$mus <- pop$mus %*% tM
+            attr(lrPars, 'population') <- pop
+        }
+        lrPars
+    }
+    object@Model$lrPars <- rotate_beta(object@Model$lrPars)
+    object@ParObjects$lrPars <- rotate_beta(object@ParObjects$lrPars)
+    object
+}
+
+# Delta method standard errors for the rotated loadings, factor correlations, slopes and means.
 #
 # The rotation matrix T depends on the unrotated loadings F, though only implicitly: it is the value
 # at which the rotation criterion is stationary, r(T, F) = 0. Differentiating this condition gives
@@ -31,11 +55,12 @@ SE.Rotate <- function(pars, acov, F, rotF, rotate, Target = NULL, ...){
     nfact <- ncol(F)
     delta <- 1e-5
 
-    # derivatives of the unrotated loadings and slopes, stacked in one vector
+    # derivatives of the unrotated loadings, slopes and means, stacked in one vector
     dFB <- dUnrotated(pars, acov, nfact)
-    FB <- c(F, unrotated_slopes(pars, F))
+    FB <- c(F, unrotated_slopes(pars, F), unrotated_means(pars[[J + 1L]]))
     getF <- function(FB) matrix(FB[seq_len(J*nfact)], J)
-    getB <- function(FB) matrix(FB[-seq_len(J*nfact)], J)
+    getB <- function(FB) matrix(FB[J*nfact + seq_len(J*nfact)], J)
+    getmeans <- function(FB) FB[-seq_len(2*J*nfact)]
 
     # promax transforms the varimax solution, so there the stationary condition is for varimax
     promax <- rotate == 'promax'
@@ -75,7 +100,7 @@ SE.Rotate <- function(pars, acov, F, rotF, rotate, Target = NULL, ...){
         }
         (crossprod(A %*% t(solve(Tmat)), Gq) %*% solve(crossprod(Tmat)))[free]
     }
-    # rotated loadings, slopes, and factor correlations (signs match those in Rotate())
+    # rotated loadings, slopes, factor correlations, and means (signs match those in Rotate())
     output <- function(x, FB){
         Tmat <- getT(x)
         Phi <- diag(nfact)
@@ -92,7 +117,8 @@ SE.Rotate <- function(pars, acov, F, rotF, rotate, Target = NULL, ...){
             Phi <- crossprod(Tmat)
         }
         s <- rotF$signs
-        c(getF(FB) %*% M %*% diag(s), getB(FB) %*% M %*% diag(s), diag(s) %*% Phi %*% diag(s))
+        c(getF(FB) %*% M %*% diag(s), getB(FB) %*% M %*% diag(s), diag(s) %*% Phi %*% diag(s),
+          s * solve(M, getmeans(FB)))
     }
     central <- function(fn, x, dx, FB, dFB)
         (fn(x + delta*dx, FB + delta*dFB) - fn(x - delta*dx, FB - delta*dFB)) / (2*delta)
@@ -108,7 +134,7 @@ SE.Rotate <- function(pars, acov, F, rotF, rotate, Target = NULL, ...){
     dr_F <- matrix(vapply(seq_len(np), \(p) central(residual, x0, x0, FB, dFB[ ,p]), numeric(q)), q)
     dx <- -solve(dr_x, dr_F)
     jac <- vapply(seq_len(np), \(p) central(output, x0, dx[ ,p], FB, dFB[ ,p]),
-                  numeric(2*J*nfact + nfact^2))
+                  numeric(2*J*nfact + nfact^2 + nfact))
     vars <- rowSums((jac %*% acov) * jac)
     vars[vars < 0] <- NA
     SEs <- sqrt(vars)
@@ -117,12 +143,14 @@ SE.Rotate <- function(pars, acov, F, rotF, rotate, Target = NULL, ...){
     SE.a <- matrix(SEs[J*nfact + seq_len(J*nfact)], J)
     SE.fcor <- NULL
     if(!rotF$orthogonal){
-        SE.fcor <- matrix(SEs[-seq_len(2*J*nfact)], nfact,
+        SE.fcor <- matrix(SEs[2*J*nfact + seq_len(nfact^2)], nfact,
                           dimnames=list(colnames(F), colnames(F)))
         diag(SE.fcor) <- NA
         SE.fcor <- as.mirt_matrix(SE.fcor)
     }
-    list(SE.F=SE.F, SE.fcor=SE.fcor, SE.a=SE.a)
+    SE.means <- SEs[-seq_len(2*J*nfact + nfact^2)]
+    if(all(getmeans(FB) == 0) && !any(pars[[J + 1L]]@est[seq_len(nfact)])) SE.means[] <- NA
+    list(SE.F=SE.F, SE.fcor=SE.fcor, SE.a=SE.a, SE.means=SE.means)
 }
 
 # row weights used by the normalize argument in GPArotation
@@ -140,21 +168,29 @@ normalize_rows <- function(A, normalize){
 unrotated_slopes <- function(pars, F)
     F / sqrt(1 - rowSums(F^2)) / Lambdas_scale(pars, nfact=ncol(F)) * 1.702
 
-# Jacobian of the unrotated loadings and slopes with respect to the columns of acov
+# means for latent traits with a variance of 1
+unrotated_means <- function(gpars){
+    gp <- ExtractGroupPars(gpars)
+    gp$gmeans / sqrt(diag(gp$gcov))
+}
+
+# Jacobian of the unrotated loadings, slopes and means with respect to the columns of acov
 dUnrotated <- function(pars, acov, nfact){
     J <- length(pars) - 1L
-    ret <- matrix(0, 2L*J*nfact, ncol(acov))
+    ret <- matrix(0, 2L*J*nfact + nfact, ncol(acov))
     nums <- lapply(strsplit(colnames(acov), "\\."), function(x)
         suppressWarnings(as.integer(x[-1L])))
     column <- function(num) which(vapply(nums, function(x) num %in% x, TRUE))[1L]
     rowvals <- function(ipars){
         F <- unclass(Lambdas(ipars, 'dummy'))
-        c(F, unrotated_slopes(ipars, F))
+        c(F, unrotated_slopes(ipars, F), unrotated_means(ipars[[2L]]))
     }
     for(i in seq_len(J)){
         ipars <- pars[c(i, J + 1L)]
-        rows <- i + J*(seq_len(2L*nfact) - 1L)
+        rows <- c(i + J*(seq_len(2L*nfact) - 1L), 2L*J*nfact + seq_len(nfact))
         for(k in 1:2){
+            # the means only depend on the group parameters, so are added for the first item only
+            if(k == 2L && i > 1L) rows <- rows[seq_len(2L*nfact)]
             for(j in which(ipars[[k]]@est)){
                 col <- column(ipars[[k]]@parnum[j])
                 if(is.na(col)) next
@@ -163,7 +199,7 @@ dUnrotated <- function(pars, acov, nfact){
                 up[[k]]@par[j] <- up[[k]]@par[j] + delta
                 down[[k]]@par[j] <- down[[k]]@par[j] - delta
                 # constrained parameters share a column, so their contributions are added
-                ret[rows, col] <- ret[rows, col] + (rowvals(up) - rowvals(down)) / (2*delta)
+                ret[rows, col] <- ret[rows, col] + ((rowvals(up) - rowvals(down)) / (2*delta))[seq_along(rows)]
             }
         }
     }
