@@ -437,32 +437,28 @@ DRF <- function(mod, draws = NULL, focal_items = 1L:extract.mirt(mod, 'nitems'),
         fn(NA, omod=MGmod, rs=rs, whc_grp=whc_grp, ...)
     }
 
-    add_std.DRF <- function(ret, mod, focal_items, bundle, den.type){
+    add_std.DRF <- function(ret, mod, focal_items, bundle, den.type, whc_grp){
         #TODO this doesn't have to use Gaussian density (and for canonical version, maybe shouldn't)
         if(!bundle){
             if(extract.mirt(mod, 'nfact') == 1){
-                moms <- marginal_moments(mod, which.items=focal_items, bundle=FALSE)
-                Ns <- table(extract.mirt(mod, 'group'))
-                if(den.type == 'marginal'){
-                    VAR <- sapply(moms, \(x) x$VAR)
-                    VARp <- colSums(as.numeric((Ns-1)) * t(VAR)) / (sum(Ns)-2)
-                } else {
-                    VARp <- ifelse(den.type == 'reference', VAR[,1], VAR[,2])
-                }
+                moms <- marginal_moments(mod, which.items=focal_items, bundle=FALSE)[whc_grp]
+                Ns <- table(extract.mirt(mod, 'group'))[whc_grp]
+                VAR <- matrix(sapply(moms, \(x) x$VAR), ncol=2L)
+                VARp <- if(den.type == 'marginal') colSums(as.numeric((Ns-1)) * t(VAR)) / (sum(Ns)-2)
+                    else if(den.type == 'reference') VAR[ ,1L]
+                    else VAR[ ,2L]
                 std <- ret[,c('sDIF', 'uDIF', 'dDIF')] / sqrt(VARp)
                 names(std) <- paste0(names(std), '*')
                 ret <- cbind(ret, std)
             }
         } else {
             if(extract.mirt(mod, 'nfact') == 1){
-                moms <- marginal_moments(mod, which.items=focal_items)
-                Ns <- table(extract.mirt(mod, 'group'))
-                if(den.type == 'marginal'){
-                    VAR <- sapply(moms, \(x) x$VAR)
-                    VARp <- sum((Ns-1) * VAR) / (sum(Ns)-2)
-                } else {
-                    VARp <- ifelse(den.type == 'reference', VAR[1], VAR[2])
-                }
+                moms <- marginal_moments(mod, which.items=focal_items)[whc_grp]
+                Ns <- table(extract.mirt(mod, 'group'))[whc_grp]
+                VAR <- sapply(moms, \(x) x$VAR)
+                VARp <- if(den.type == 'marginal') sum((Ns-1) * VAR) / (sum(Ns)-2)
+                    else if(den.type == 'reference') VAR[1L]
+                    else VAR[2L]
                 std <- ret[,c('sDRF', 'uDRF', 'dDRF')] / sqrt(VARp)
                 names(std) <- paste0(names(std), '*')
                 ret <- cbind(ret, std)
@@ -540,7 +536,8 @@ DRF <- function(mod, draws = NULL, focal_items = 1L:extract.mirt(mod, 'nitems'),
     is_logit <- m2v$parname %in% c('g', 'u')
     longpars <- do.call(c, lapply(1L:length(groupNames), function(ind)
         do.call(c, lapply(mod@ParObjects$pars[[ind]]@ParObjects$pars, function(x) x@par))))
-    whc_grp <- which(groupNames %in% groups2test)
+    stopifnot(all(groups2test %in% groupNames))
+    whc_grp <- match(groups2test, groupNames)
     if(!is.null(param_set)){
         draws <- nrow(param_set)
         param_set[,is_logit] <- logit(param_set[,is_logit])
@@ -579,7 +576,9 @@ DRF <- function(mod, draws = NULL, focal_items = 1L:extract.mirt(mod, 'nitems'),
     settings <- refit_dots(refit_settings(mod), drop=c('method', 'quadpts', 'BFACTOR'))
     large <- do.call(mirt::multipleGroup,
                      c(list(data=extract.mirt(mod, 'data'), model=1, group=extract.mirt(mod, 'group'),
-                            large='return'), settings))
+                            large='return', technical=c(list(customK=extract.mirt(mod, 'K')),
+                                                       as.list(settings$technical))),
+                       settings[names(settings) != 'technical']))
     technical <- list(theta_lim=theta_lim, omp=FALSE)
     technical$customPriorFun <- refit_prior(mod)
     details <- c(list(data = extract.mirt(mod, 'data'),
@@ -669,7 +668,7 @@ DRF <- function(mod, draws = NULL, focal_items = 1L:extract.mirt(mod, 'nitems'),
             if(DIF.cats){
                 kk <- extract.mirt(mod, 'K')[focal_items]
                 ii <- rep(extract.mirt(mod, 'itemnames')[focal_items], times=kk)
-                cnms <- as.integer(sapply(kk, function(k) 1:k))
+                cnms <- unlist(lapply(kk, seq_len))
                 ret <- data.frame(groups=groups_tested, item=ii, cat=cnms,
                                   matrix(oCM, length(oCM)/5L), row.names=NULL)
                 ret <- ret[,-c(7L:8L)]
@@ -682,7 +681,7 @@ DRF <- function(mod, draws = NULL, focal_items = 1L:extract.mirt(mod, 'nitems'),
                 ret <- ret[,-c(6L:7L)]
                 colnames(ret) <- c('groups', 'item', 'sDIF', 'uDIF', 'dDIF')
                 ret <- add_std.DRF(ret, mod=mod, focal_items=focal_items,
-                                   den.type=den.type, bundle=FALSE)
+                                   den.type=den.type, bundle=FALSE, whc_grp=whc_grp)
                 ret <- as.mirt_df(ret)
             }
         } else {
@@ -691,7 +690,7 @@ DRF <- function(mod, draws = NULL, focal_items = 1L:extract.mirt(mod, 'nitems'),
                               sDRF=oCM[1L], uDRF=oCM[2L], dDRF=oCM[3L],
                               row.names=NULL)
             ret <- add_std.DRF(ret, mod=mod, focal_items=focal_items,
-                               den.type=den.type, bundle=TRUE)
+                               den.type=den.type, bundle=TRUE, whc_grp=whc_grp)
             ret <- as.mirt_df(ret)
         }
     }
@@ -846,7 +845,7 @@ draw_parameters <- function(mod, draws, method = c('parametric', 'boostrap'),
     est <- m2v$est
     constrain <- mod@Model$constrain
     ngroups <- extract.mirt(mod, 'ngroups')
-    pars <- if(ngroups > 1L){
+    pars <- if(ngroups > 1L || is(mod, 'DiscreteClass')){
         lapply(1:ngroups, function(i) mod@ParObjects$pars[[i]]@ParObjects$pars)
     } else {
         list(mod@ParObjects$pars)

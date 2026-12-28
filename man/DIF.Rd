@@ -61,7 +61,9 @@ when using sequential schemes)}
 \item{groups2test}{a character vector indicating which groups to compare. Default is
 \code{'all'}, which tests all of the groups jointly.
 For example, if the group names were 'g1', 'g2' and 'g3', and DIF was only to be investigated
-between group 'g1' and 'g3' then pass \code{groups2test = c('g1', 'g3')}}
+between group 'g1' and 'g3' then pass \code{groups2test = c('g1', 'g3')}. The parameters of the
+tested item are then freely estimated in the remaining groups (for the dropping schemes, in both
+of the models that are compared), so that DIF in these groups does not affect the test}
 
 \item{seq_stat}{the statistic used to decide whether an item shows DIF in the sequential schemes.
 Potential values are

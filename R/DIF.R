@@ -33,7 +33,9 @@
 #' @param groups2test a character vector indicating which groups to compare. Default is
 #'   \code{'all'}, which tests all of the groups jointly.
 #'   For example, if the group names were 'g1', 'g2' and 'g3', and DIF was only to be investigated
-#'   between group 'g1' and 'g3' then pass \code{groups2test = c('g1', 'g3')}
+#'   between group 'g1' and 'g3' then pass \code{groups2test = c('g1', 'g3')}. The parameters of the
+#'   tested item are then freely estimated in the remaining groups (for the dropping schemes, in both
+#'   of the models that are compared), so that DIF in these groups does not affect the test
 #' @param return_models logical; return estimated model objects for further analysis?
 #'   Default is FALSE
 #' @param return_seq_model logical; for the sequential schemes, return
@@ -332,14 +334,27 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
             }
             return(res)
         }
+        # equality constraints for the comparison model, if it differs from the fitted model
+        reference <- NULL
         if(drop){
             sv <- values
             for(j in seq_len(length(parnum))){
                 for(i in length(constrain):1L){
-                    if(all(parnum[[j]] %in% sort(constrain[[i]])))
+                    if(all(parnum[[j]] %in% sort(constrain[[i]]))){
+                        if(length(whcgroup) < extract.mirt(model, 'ngroups')){
+                            # only compare the groups in groups2test: free the item in the other
+                            # groups in both models
+                            others <- setdiff(values$parnum[values$parname %in% which.par &
+                                                                values$item == itemnames[item]],
+                                              unlist(parnum))
+                            if(any(constrain[[i]] %in% others))
+                                reference <- c(reference, list(setdiff(constrain[[i]], others)))
+                        }
                         constrain[[i]] <- NULL
+                    }
                 }
             }
+            if(length(reference)) reference <- c(constrain, reference)
         } else {
             sv <- DIF_add_values(model, parnum)
             for(i in seq_len(length(parnum)))
@@ -366,6 +381,11 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
                   refit_args, known_dots(list(...)))
         newmodel <- do.call(if(ISBIFACTOR) 'bfactor' else 'multipleGroup', args,
                             envir=environment())
+        if(length(reference)){
+            constrain <- reference
+            model <- do.call(if(ISBIFACTOR) 'bfactor' else 'multipleGroup', args,
+                             envir=environment())
+        }
         aov <- if(drop) anova(model, newmodel) else anova(newmodel, model)
         attr(aov, 'parnum') <- parnum
         attr(aov, 'converged') <- extract.mirt(newmodel, 'converged')
@@ -478,6 +498,7 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
     if(!length(invariance)) invariance <- ''
     large <- multipleGroup(extract.mirt(MGmodel, 'data'), 1,
                            group=extract.mirt(MGmodel, 'group'), large='return',
+                           technical=list(customK=extract.mirt(MGmodel, 'K')),
                            survey.weights=extract.mirt(MGmodel, 'survey.weights'))
     # estimation settings of MGmodel to reuse in the refitted models; arguments
     # supplied to DIF() through ... take precedence

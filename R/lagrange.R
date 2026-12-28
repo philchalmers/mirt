@@ -159,7 +159,8 @@ lagrange <- function(mod, parnum, SE.type = 'Oakes', type = 'Richardson', ...){
     settings <- settings[!(names(settings) %in% c('BFACTOR', names(list(...))))]
     base_args <- c(list(data=dat, model=1), settings)
     if(MG) base_args$group <- group
-    large <- refit(MG, base_args, large='return')
+    large <- refit(MG, base_args[names(base_args) != 'technical'], large='return',
+                   technical=c(list(customK=extract.mirt(mod, 'K')), as.list(base_args$technical)))
     model <- extract.mirt(mod, "model")
     # equality constraints are supplied through the 'const' column of the parameter table, so
     # drop them from the syntax as otherwise they would be re-imposed on the freed parameters
@@ -170,6 +171,15 @@ lagrange <- function(mod, parnum, SE.type = 'Oakes', type = 'Richardson', ...){
                                       settings[names(settings) != 'covdata' &
                                                    names(settings) != 'formula']))
     sv0 <- mod2values(mod)
+    # the score of a lower/upper asymptote is not defined at the bounds of 0 and 1
+    tested <- unlist(parnum)
+    bad <- tested[(sv0$parname[tested] == 'g' & sv0$value[tested] <= 0) |
+                      (sv0$parname[tested] == 'u' & sv0$value[tested] >= 1)]
+    if(length(bad))
+        stop('Asymptote parameters located at their bound (g = 0 or u = 1) cannot be tested: ',
+             paste0(sv0$item[bad], ' (', sv0$parname[bad], ')', collapse=', '),
+             '. Use anova() to compare models with and without these parameters instead',
+             call.=FALSE)
     # equality sets that the tested parameters are released from. Fixed parameters are omitted
     # as their sets do not contribute an estimated parameter
     released <- lapply(parnum, function(pn){

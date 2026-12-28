@@ -585,6 +585,13 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
     nLambdas <- PrepList[[1L]]$pars[[1L]]@nfact
     if(is.null(constrain)) constrain <- list()
     nspec <- ifelse(!is.null(attr(model, 'nspec')), attr(model, 'nspec'), 1L)
+    unknown <- setdiff(invariance, c('', 'free_mean', 'free_means', 'free_all_means',
+                                     'free_var', 'free_vars', 'free_variance', 'free_variances',
+                                     'free_all_vars', 'slopes', 'intercepts', 'covariances',
+                                     colnames(Data$data)))
+    if(length(unknown) && opts$warn)
+        warning('The following invariance inputs were not recognized and have no effect: ',
+                paste0(unknown, collapse=', '), call.=FALSE)
     #default MG uses configural model (independent groups but each identified)
     if(any(c('free_means', 'free_all_means') %in% invariance)){
         #Free factor means (means 0 for ref)

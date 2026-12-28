@@ -216,7 +216,7 @@ DTF <- function(mod, draws = NULL, CI = .95, npts = 1000, theta_lim=c(-6,6), The
         }
         if(plot == 'sDTF') Theta_nodes <- Theta
     } else Theta <- Theta_nodes
-    max_score <- sum(mod@Data$mins + mod@Data$K - 1L)
+    max_score <- sum(mod@Data$K - 1L) # range of the total score
     list_scores <- myLapply(1L, fn, omod=mod, impute=FALSE, Theta_nodes=Theta_nodes,
                             imputenums=NULL, max_score=max_score, Theta=Theta, plot=plot,
                             integration=integration, theta_lim=theta_lim, type=type)
