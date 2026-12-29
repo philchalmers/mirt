@@ -45,7 +45,9 @@ coef(
 - rotate:
 
   see `summary` method for details, including how the standard errors of
-  the rotated slopes are obtained. The default rotation is `'none'`
+  the rotated slopes are obtained. The latent means and latent
+  regression coefficients are rotated as well. The default rotation is
+  `'none'`
 
 - Target:
 
