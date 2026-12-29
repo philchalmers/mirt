@@ -319,7 +319,8 @@ setMethod(
 #'   Confidence intervals (or standard errors) are included if the model was
 #'   fitted with \code{SE = TRUE}, and are computed using the delta method where applicable
 #' @param rotate see \code{summary} method for details, including how the standard errors of the rotated
-#'   slopes are obtained. The default rotation is \code{'none'}
+#'   slopes are obtained. The latent means and latent regression coefficients are rotated as well.
+#'   The default rotation is \code{'none'}
 #' @param Target a matrix indicating a target rotation pattern
 #' @param printSE logical; print the standard errors instead of the confidence intervals?
 #' @param as.data.frame logical; convert list output to a data.frame instead?
@@ -385,7 +386,8 @@ setMethod(
             a[i, ] <- ExtractLambdas(object@ParObjects$pars[[i]])
         if (object@Options$exploratory && rotate != 'none'){
             if(verbose) cat("\nRotation: ", rotate, "\n\n")
-            hasSE <- length(object@ParObjects$pars[[1L]]@SEpar) > 0L && !simplify
+            has_betas <- .hasSlot(object@Model$lrPars, 'beta')
+            hasSE <- length(object@ParObjects$pars[[1L]]@SEpar) > 0L && (!simplify || has_betas)
             so <- rotated_solution(object, rotate=rotate, Target=Target, SE=hasSE, ...)
             a0 <- a
             a <- rotateLambdas(so, object@ParObjects$pars)
@@ -402,6 +404,11 @@ setMethod(
                 object@ParObjects$pars[[J + 1]]@SEpar[covs] <-
                     if(is.null(so$SE.fcor)) NA else so$SE.fcor[lower.tri(so$fcor, TRUE)]
                 object@ParObjects$pars[[J + 1]]@SEpar[1:nfact] <- so$SE.means
+            }
+            if(has_betas){
+                object <- rotate_lrPars(object, a, a0)
+                slot(object@Model$lrPars, 'SEpar', check=FALSE) <-
+                    if(is.null(so$SE.betas)) NaN else as.vector(so$SE.betas)
             }
         }
         converted <- logical(J + 1L)
