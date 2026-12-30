@@ -28,6 +28,9 @@ The elements which can be extracted include:
 \describe{
   \item{logLik}{observed log-likelihood}
   \item{logPrior}{log term contributed by prior parameter distributions}
+  \item{logPost}{log-posterior of the estimates (the sum of \code{logLik} and \code{logPrior})}
+  \item{SElogLik}{Monte Carlo standard error of \code{logLik}. This is 0 when the log-likelihood was
+    not approximated by simulation}
   \item{G2}{goodness of fit statistic}
   \item{df}{degrees of freedom}
   \item{p}{p-value for G2 statistic}
@@ -42,10 +45,19 @@ The elements which can be extracted include:
   \item{tabdata}{a tabular version of the raw response data input. Frequencies are stored
     in \code{freq}}
   \item{freq}{frequencies associated with \code{tabdata}}
+  \item{N}{number of rows of the response data used in the estimation (see \code{rowID})}
   \item{K}{an integer vector indicating the number of response categories for each item}
   \item{mins}{an integer vector indicating the lowest category of each item in the input \code{data}}
   \item{model}{input model syntax}
+  \item{Call}{the function call used to fit the model}
   \item{method}{estimation method used}
+  \item{optimizer}{name of the optimizer used in the M-step}
+  \item{accelerate}{type of acceleration used with the EM algorithm}
+  \item{TOL}{convergence tolerance used}
+  \item{NCYCLES}{maximum number of iterations allowed (see \code{iterations} for the number used)}
+  \item{SE.type}{method used to compute the parameter covariance matrix, or \code{NULL} when
+    standard errors were not requested}
+  \item{technical}{list of the \code{technical} settings used}
   \item{itemtype}{a vector of item types for each respective item (e.g., 'graded', '2PL', etc)}
   \item{itemnames}{a vector of item names from the input data}
   \item{factorNames}{a vector of factor names from the model definition}
@@ -55,7 +67,7 @@ The elements which can be extracted include:
   \item{covdata}{the input data used as covariates}
   \item{tabdatalong}{similar to \code{tabdata}, however the responses have been transformed into
     dummy coded variables}
-  \item{fulldatalong}{analogous to \code{tabdatafull}, but for the raw input data instead of the
+  \item{fulldatalong}{analogous to \code{tabdatalong}, but for the raw input data instead of the
     tabulated frequencies}
   \item{EMhistory}{if saved, extract the EM iteration history}
   \item{F}{unrotated factor loadings matrix}
@@ -75,10 +87,22 @@ The elements which can be extracted include:
   \item{vcov}{covariance matrix of the parameter estimates (associated with \code{parvec})}
   \item{condnum}{the condition number of the Hessian (if computed), where very large values can
     indicate an unstable solution. Otherwise NA}
+  \item{means}{latent trait means. For models with latent regression effects these do not include
+    the regression effects (see \code{lr.betas}). As with \code{cov}, models with several groups
+    return a list with one element per group, exploratory models return the unrotated solution, and
+    \code{NULL} is returned when the latent density has no such parameters (e.g., latent class
+    models and densities from \code{\link{createGroup}})}
+  \item{cov}{latent trait covariance matrix (see \code{means})}
+  \item{lr.betas}{matrix of latent regression coefficients, or \code{NULL} if there are none}
   \item{constrain}{a list of item parameter constraints to indicate which item parameters were equal
     during estimation}
   \item{Prior}{prior density distribution for the latent traits}
   \item{thetaPosterior}{posterior distribution for latent traits when using EM algorithm}
+  \item{Theta}{matrix of quadrature nodes, where each row matches the respective element
+    of \code{Prior}. \code{NULL} for methods without fixed nodes (e.g., \code{'MHRM'} and
+    \code{'MCEM'}). For \code{method = 'AQEM'} the nodes differ between response patterns}
+  \item{quadpts}{number of quadrature nodes per dimension (\code{NaN} if not applicable)}
+  \item{theta_lim}{range of the quadrature nodes}
   \item{key}{if supplied, the data scoring key}
   \item{nfact}{number of latent traits/factors}
   \item{nitems}{number of items}
@@ -92,6 +116,45 @@ The elements which can be extracted include:
   \item{SEMconv}{logical; did the supplemented EM information matrix converge? Will be \code{NA}
     if not applicable}
   \item{time}{estimation time, broken into different sections}
+  \item{DIF_coefficients}{model coefficients stored by \code{\link{DIF}}, if available}
+}
+
+The following elements are mainly useful when writing functions or packages that build on
+\code{mirt}. They reflect how the models are stored, and so are more likely to change
+between versions. Elements that do not apply to a model are generally \code{NULL} or empty.
+
+\describe{
+  \item{pars}{list of the S4 item objects, followed by the object of the latent trait distribution.
+    With several groups this is a list of single-group models, one per group
+    (see also \code{\link{extract.item}} and \code{\link{extract.group}})}
+  \item{itemloc}{integer vector locating the first column of each item in \code{tabdatalong} and
+    \code{fulldatalong}, followed by the total number of columns plus 1}
+  \item{Etable}{list with the results of the final E-step for each group. The element \code{r1}
+    has the expected number of responses at each quadrature node (rows) in each category of the
+    items (columns, in the order of \code{tabdatalong})}
+  \item{dentype}{type of density used for the latent traits}
+  \item{exploratory}{logical; is the model exploratory?}
+  \item{pis}{estimated class proportions of mixture models}
+  \item{prodlist}{list of the factors that form each product term (e.g., \code{(F1*F2)})}
+  \item{bfactor}{list with the quantities used by the dimension reduction algorithm of
+    \code{\link{bfactor}}}
+  \item{nconstrain}{list of the negative equality constraints}
+  \item{parprior}{list of the prior distributions of the parameters}
+  \item{item_args}{the \code{item_args} input}
+  \item{customItems, customGroup}{user-defined item types and latent density}
+  \item{CUSTOM.IND}{integer vector indicating the items whose response functions are evaluated in R}
+  \item{completely_missing}{row numbers of the input data that were removed because all
+    responses were missing}
+  \item{itemdesign}{the \code{itemdesign} input}
+  \item{formulas}{list of the formulas for the fixed, random, and item effects}
+  \item{nfixedeffects, fixed.design}{number of fixed effects, and their design matrix, for the
+    item selected with \code{item}}
+  \item{random, lr.random}{lists of the S4 random effect objects for the items and for the latent
+    traits, respectively (see \code{\link{mixedmirt}})}
+  \item{lrPars, lrformulas}{S4 object of the latent regression model, and its formulas}
+  \item{MHcand}{tuning variance of the Metropolis-Hastings candidate distribution for the latent
+    traits (see \code{MHcand} in the \code{technical} argument of \code{\link{mirt}})}
+  \item{MHaccept}{average Metropolis-Hastings acceptance ratio(s)}
 }
 }
 \examples{
@@ -102,6 +165,9 @@ mod <- mirt(Science, 1)
 extract.mirt(mod, 'logLik')
 extract.mirt(mod, 'K')  # unique categories for each item
 
+# quadrature nodes and their weights
+head(data.frame(extract.mirt(mod, 'Theta'), prior=extract.mirt(mod, 'Prior')[[1]]))
+
 # multiple group model
 grp <- rep(c('G1', 'G2'), each = nrow(Science)/2)
 mod2 <- multipleGroup(Science, 1, grp)
@@ -109,6 +175,7 @@ mod2 <- multipleGroup(Science, 1, grp)
 grp1 <- extract.group(mod2, 1) #extract single group model
 extract.mirt(mod2, 'parvec')
 extract.mirt(grp1, 'parvec')
+extract.mirt(mod2, 'means')  # one element per group
 
 }
 }
