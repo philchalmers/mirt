@@ -175,16 +175,6 @@ est_survey <- function(data, group, survey, latent.regression, opts){
     list(data=data, group=group, survey=survey, latent.regression=latent.regression, opts=opts)
 }
 
-est_null_itemtype <- function(itemtype){
-    if(is.null(itemtype)) return(NULL)
-    itemtype[itemtype == 'grsm'] <- 'graded'
-    itemtype[itemtype == 'rsm'] <- 'gpcm'
-    itemtype[itemtype == '3PL' | itemtype == '3PLu' | itemtype == '4PL'] <- '2PL'
-    itemtype[itemtype == '3PLNRM' | itemtype == '3PLuNRM' | itemtype == '4PLNRM'] <- '2PLNRM'
-    itemtype[itemtype %in% c('spline', 'monospline')] <- '2PL'
-    itemtype
-}
-
 est_data_matrix <- function(data){
     data <- as.matrix(data)
     if(!all(apply(data, 2L, class) %in% c('integer', 'numeric')))

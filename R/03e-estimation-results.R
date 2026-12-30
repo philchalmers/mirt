@@ -157,7 +157,6 @@ est_object <- function(run, setup, cmods, Fit, SE, nestpars, Data, opts, survey,
     }
     Data$covdata <- if(length(lrPars)) lrPars@df else attr(mixed.design, 'covdata')
     Data$itemdesign <- attr(mixed.design, 'itemdesign')
-    ParObjects <- list(pars=cmods, lrPars=lrPars, random=ESTIMATE$random, lr.random=ESTIMATE$lr.random)
     ParObjects <- list(pars=cmods, lrPars=lrPars, random=ESTIMATE$random,
                        lr.random=ESTIMATE$lr.random)
     information <- est_vcov(ESTIMATE, opts)

@@ -4,6 +4,14 @@
 
 setClass("graded", contains = 'AllItemsClass')
 
+define_itemtype('graded', itemclass=2L, compiled=c('trace', 'deriv'), ordinal=TRUE,
+                fixed_effects=TRUE,
+    start=function(item){
+        par <- c(item$slopes, item$intercepts)
+        names(par) <- c(slope_names(item$nfact), paste0('d', seq_len(item$K - 1L)))
+        list(par=par, est=c(item$est_slopes, rep(TRUE, item$K - 1L)))
+    })
+
 setMethod(
     f = "print",
     signature = signature(x = 'graded'),
@@ -321,6 +329,34 @@ setMethod(
 
 setClass("gpcm", contains = 'AllItemsClass',
          representation = representation(mat='logical'))
+
+gpcm_start <- function(item, slopes = item$slopes, est_slopes = item$est_slopes){
+    K <- item$K
+    nfact <- item$nfact
+    has_mat <- length(item$gpcm_mat) > 0L
+    ak <- if(has_mat) as.vector(item$gpcm_mat) else 0:(K - 1L)
+    names(ak) <- if(has_mat)
+        outer(paste0('ak', 0L:(K - 1L)), paste0('_', seq_len(nfact)), FUN=paste0)
+        else paste0('ak', 0L:(K - 1L))
+    par <- c(slopes, ak, 0, item$intercepts)
+    names(par) <- c(slope_names(nfact), names(ak), paste0('d', 0L:(K - 1L)))
+    list(par=par, est=c(est_slopes, rep(FALSE, length(ak)), FALSE, rep(TRUE, K - 1L)),
+         slots=list(mat=has_mat))
+}
+
+define_itemtype('gpcm', itemclass=3L, compiled=c('trace', 'deriv'), intercepts='adjacent',
+                ordinal=TRUE, fixed_effects=TRUE, start=function(item) gpcm_start(item))
+
+# partial credit model when there are more than two categories
+define_itemtype('Rasch', class=c('dich', 'gpcm'), itemclass=c(1L, 3L),
+                compiled=c('trace', 'deriv'), intercepts='adjacent', free_variance=TRUE,
+                ordinal=TRUE, fixed_effects=TRUE,
+    start=function(item){
+        if(item$K == 2L) return(rasch_dich_start(item))
+        ret <- gpcm_start(item, slopes=rasch_slopes(item), est_slopes=rep(FALSE, item$nfact))
+        ret$par[item$nfact + 1L] <- 0
+        ret
+    })
 
 setMethod(
     f = "print",
@@ -667,6 +703,16 @@ setMethod(
 setClass("nominal", contains = 'AllItemsClass',
          representation = representation(mat='logical'))
 
+define_itemtype('nominal', itemclass=4L, compiled=c('trace', 'deriv'), intercepts='adjacent',
+                fixed_effects=TRUE,
+    start=function(item){
+        K <- item$K
+        par <- c(item$slopes, 0, rep(.5, K - 2L), K - 1, rep(0, K))
+        names(par) <- c(slope_names(item$nfact), paste0('ak', 0L:(K - 1L)), paste0('d', 0L:(K - 1L)))
+        list(par=par, est=c(item$est_slopes, FALSE, rep(TRUE, K - 2L), FALSE, FALSE, rep(TRUE, K - 1L)),
+             slots=list(mat=FALSE))
+    })
+
 setMethod(
     f = "print",
     signature = signature(x = 'nominal'),
@@ -842,6 +888,21 @@ setMethod(
 
 setClass("mcm", contains = 'AllItemsClass',
          representation = representation())
+
+define_itemtype('mcm', key='optional',
+    start=function(item){
+        # DK category (h = 0) is the baseline; the keyed option's ak is fixed to K
+        # to set the scale of the slopes
+        K <- item$K
+        test <- item$test
+        par <- mcm_startvalues(fulldata=test$fulldata, itemloc=test$itemloc, i=item$i, K=test$K,
+                               key=test$key, itemtype=test$itemtype, lambdas=item$slopes)
+        names(par) <- c(slope_names(item$nfact), paste0('ak', 0L:K), paste0('d', 0L:K),
+                        paste0('t', 1L:K))
+        est <- c(item$est_slopes, FALSE, rep(TRUE, K), FALSE, rep(TRUE, K), FALSE, rep(TRUE, K - 1L))
+        est[item$nfact + 1L + item$key] <- FALSE
+        list(par=par, est=est)
+    })
 
 setMethod(
     f = "print",
@@ -1131,6 +1192,16 @@ setClass("PCgraded", contains = 'AllItemsClass',
                                          fixed.ind='integer',
                                          factor.ind='integer'))
 
+define_itemtype('PCgraded', ordinal=TRUE, finish=partcomp_finish,
+    start=function(item){
+        K <- item$K
+        nfact <- item$nfact
+        par <- c(item$slopes, rep(item$intercepts, 2))
+        nms <- c('d1', if(K > 2L) paste0('log.d', 2L:(K - 1L)))
+        names(par) <- c(slope_names(nfact), outer(nms, paste0('_', seq_len(nfact)), FUN=paste0))
+        list(par=par, est=c(item$est_slopes, rep(TRUE, (K - 1L) * 2L)))
+    })
+
 setMethod(
     f = "print",
     signature = signature(x = 'PCgraded'),
@@ -1334,6 +1405,32 @@ setMethod(
 
 setClass("nestlogit", contains = 'AllItemsClass',
          representation = representation(correctcat='integer'))
+
+nestlogit_start <- function(item, free_g = FALSE, free_u = FALSE){
+    K <- item$K
+    pars <- dich_start(item, free_g=free_g, free_u=free_u)
+    par <- c(pars$par, 0, rep(.5, K - 2L), rep(0, K - 1L))
+    names(par) <- c(names(pars$par), paste0('ak', 0L:(K - 2L)), paste0('d', 0L:(K - 2L)))
+    list(par=par, est=c(pars$est, FALSE, rep(TRUE, K - 2L), FALSE, rep(TRUE, K - 2L)),
+         slots=list(correctcat=item$key))
+}
+
+define_itemtype('2PLNRM', class='nestlogit', itemclass=8L, compiled='trace', min_ncat=3L,
+                key='required', intercepts='keyed', fixed_effects=TRUE,
+                start=function(item) nestlogit_start(item))
+
+define_itemtype('3PLNRM', class='nestlogit', itemclass=8L, compiled='trace', min_ncat=3L,
+                key='required', intercepts='keyed', fixed_effects=TRUE, start_guess=TRUE,
+                null_itemtype='2PLNRM', start=function(item) nestlogit_start(item, free_g=TRUE))
+
+define_itemtype('3PLuNRM', class='nestlogit', itemclass=8L, compiled='trace', min_ncat=3L,
+                key='required', intercepts='keyed', fixed_effects=TRUE, start_upper=TRUE,
+                null_itemtype='2PLNRM', start=function(item) nestlogit_start(item, free_u=TRUE))
+
+define_itemtype('4PLNRM', class='nestlogit', itemclass=8L, compiled='trace', min_ncat=3L,
+                key='required', intercepts='keyed', fixed_effects=TRUE, start_guess=TRUE,
+                start_upper=TRUE, null_itemtype='2PLNRM',
+                start=function(item) nestlogit_start(item, free_g=TRUE, free_u=TRUE))
 
 setMethod(
     f = "print",
@@ -1558,6 +1655,16 @@ setClass("lca", contains = 'AllItemsClass',
          representation = representation(score='numeric',
                                          item.Q='matrix'))
 
+define_itemtype('lca', itemclass=10L, compiled=c('trace', 'deriv'),
+    start=function(item){
+        ncls <- length(item$est_slopes)
+        par <- rep(seq(-1 - log(ncls), 1 + log(ncls), length.out=ncls), item$K - 1L)
+        names(par) <- slope_names(length(par))
+        est <- if(item$K == 2L) item$est_slopes else rep(TRUE, length(par))
+        par[!est] <- 0
+        list(par=par, est=est, slots=list(item.Q=item$item.Q))
+    })
+
 setMethod(
     f = "print",
     signature = signature(x = 'lca'),
@@ -1676,6 +1783,50 @@ setClass("spline", contains = 'AllItemsClass',
                                          Theta_prime='matrix',
                                          item.Q='matrix',
                                          sargs='list'))
+
+# spline settings of an item (spline_args input), and the number of basis functions
+spline_settings <- function(args, stype = NULL){
+    value <- function(x, default) if(is.null(x)) default else x
+    ret <- list(stype=if(is.null(stype)) value(args$fun, 'bs') else stype,
+                intercept=value(args$intercept, TRUE), df=args$df, knots=args$knots,
+                degree=value(args$degree, 3))
+    x <- c(-2, 2)
+    basis <- switch(ret$stype,
+        bs=splines::bs(x, df=ret$df, knots=ret$knots, degree=ret$degree, intercept=ret$intercept),
+        ns=splines::ns(x, df=ret$df, knots=ret$knots, intercept=ret$intercept),
+        iSpline=cbind(1, splines2::iSpline(x, df=ret$df, knots=ret$knots, degree=ret$degree,
+                                           intercept=FALSE)),
+        stop('splines function not supported', call.=FALSE))
+    list(sargs=ret, nbasis=ncol(basis))
+}
+
+# item of class spline or btmspline. The basis (Theta_prime) is computed when the quadrature
+# grid is known, by loadSplineParsItem()
+spline_item <- function(item, class, itemclass, settings, par, item.Q){
+    stype <- settings$sargs$stype
+    np <- length(par)
+    est <- rep(TRUE, np)
+    names(est) <- paste0('s', seq_len(np))
+    do.call(new, c(list(class, par=par, est=est, parnames=names(est), stype=stype,
+                        item.Q=item.Q, Theta_prime=matrix(0), sargs=settings$sargs,
+                        lbound=if(stype == 'iSpline') c(-Inf, rep(0.0001, np - 1L)) else rep(-Inf, np),
+                        ubound=rep(Inf, np)), item_slots(itemclass, np, item)))
+}
+
+spline_dich_item <- function(item, stype = NULL){
+    settings <- spline_settings(item$spline_args, stype=stype)
+    item.Q <- matrix(1, item$K, settings$nbasis)
+    item.Q[1L, ] <- 0
+    spline_item(item, class='spline', itemclass=11L, settings=settings,
+                par=rep(1, settings$nbasis), item.Q=item.Q)
+}
+
+define_itemtype('spline', itemclass=11L, ncat=2L, ordinal=TRUE, spline=TRUE,
+                null_itemtype='2PL', create=function(item) spline_dich_item(item))
+
+define_itemtype('monospline', class='spline', itemclass=11L, ncat=2L, ordinal=TRUE, spline=TRUE,
+                null_itemtype='2PL',
+                create=function(item) spline_dich_item(item, stype='iSpline'))
 
 setMethod(
     f = "print",
@@ -1810,6 +1961,35 @@ setMethod(
 
 setClass("ggum", contains = 'AllItemsClass',
          representation = representation())
+
+# starting values for all of the items, from a detrended correspondence analysis
+ggum_start_values <- function(test){
+    K <- test$K
+    nfact <- test$nfact
+    dca <- try(vegan::decorana(test$fulldata), TRUE)
+    if(is(dca, 'try-error') || nfact > 4)
+        return(lapply(K, function(k) c(rep(1, nfact), numeric(nfact), seq(3, -3, length.out=k-1))))
+    dca.mat <- as.matrix(as.data.frame(vegan::scores(dca, display='species'))[, 1:nfact])
+    lapply(seq_along(K), function(i){
+        delta <- dca.mat[i, ]
+        dist <- sqrt(sum(delta^2))
+        tau <- 1.002 + .449*dist - .093*K[i] +
+            (.921 + .058*dist - .129*K[i]) * (K[i] - seq_len(K[i] - 1L))
+        unname(c(rep(1, nfact), delta, tau))
+    })
+}
+
+define_itemtype('ggum', itemclass=11L, compiled=c('trace', 'deriv'), ordinal=TRUE,
+                setup=ggum_start_values,
+    start=function(item){
+        nfact <- item$nfact
+        par <- item$setup[[item$i]]
+        par[!item$est_slopes] <- 0
+        names(par) <- c(slope_names(nfact), paste0('b', seq_len(nfact)),
+                        paste0('t', seq_len(item$K - 1L)))
+        list(par=par, est=c(item$est_slopes, item$est_slopes, rep(TRUE, item$K - 1L)),
+             lbound=c(rep(1e-4, nfact), rep(-Inf, length(par) - nfact)))
+    })
 
 setMethod(
     f = "print",
@@ -2036,6 +2216,16 @@ setMethod(
 setClass("grsmIRT", contains = 'AllItemsClass',
          representation = representation())
 
+# 'grsm' is replaced by 'grsmIRT' in ESTIMATION()
+define_itemtype(c('grsm', 'grsmIRT'), class='grsmIRT', unidimensional=TRUE, ordinal=TRUE,
+                null_itemtype=NA,
+    start=function(item){
+        K <- item$K
+        par <- c(1, seq(1, -1, length.out=K - 1L), 0)
+        names(par) <- c('a1', paste0('b', seq_len(K - 1L)), 'c')
+        list(par=par, est=rep(TRUE, K + 1L))
+    })
+
 setMethod(
   f = "print",
   signature = signature(x = 'grsmIRT'),
@@ -2212,33 +2402,28 @@ setMethod(
     }
 )
 
-# defines how the item should be initiallized with the S4 function new()
-#   before the parameter estimates are updated
-#   (set starting values, lower/upper bounds, logicals indicating estimation, etc)
-setMethod("initialize",
-          'grsmIRT',
-          function(.Object, nfact, ncat){
-            if(nfact != 1L)
-                stop('grsmIRT only possible for unidimensional models', call.=FALSE)
-            stopifnot(ncat >= 2L)
-            .Object@par <- c(rep(1, nfact),  seq(1, -1, length.out=ncat-1), 0)
-            #.Object@par <- c(rep(1, nfact),  seq(-3, 3, length.out=ncat-1), 0)
-            # -3 ~ 3 seems to be too far away
-            names(.Object@par) = c(paste("a", seq_len(nfact), sep=""),
-                                   paste("b", seq_len(ncat-1L), sep=""), "c")
-            .Object@est <- c(rep(TRUE, nfact), rep(TRUE,ncat-1L), TRUE)
-            .Object@parnames <- names(.Object@par)
-            .Object@lbound <- rep(-Inf, nfact+ncat)
-            .Object@ubound <- rep(Inf, nfact+ncat)
-            .Object
-          }
-)
-
-
 # ----------------------------------------------------------------
 
 setClass("gpcmIRT", contains = 'AllItemsClass',
          representation = representation())
+
+gpcmIRT_start <- function(par, est, K){
+    names(par) <- c('a1', paste0('b', seq_len(K - 1L)), 'c')
+    list(par=par, est=est)
+}
+
+define_itemtype('gpcmIRT', itemclass=6L, compiled=c('trace', 'deriv'), unidimensional=TRUE,
+                ordinal=TRUE,
+                start=function(item)
+                    gpcmIRT_start(c(item$slopes, -item$intercepts, 0),
+                                  est=c(item$est_slopes, rep(TRUE, item$K - 1L), FALSE), K=item$K))
+
+define_itemtype('rsm', class='gpcmIRT', itemclass=6L, compiled=c('trace', 'deriv'),
+                unidimensional=TRUE, ordinal=TRUE, free_variance=TRUE,
+                null_itemtype='gpcm',
+                start=function(item)
+                    gpcmIRT_start(c(1, seq(-2, 2, length.out=item$K - 1L), 0),
+                                  est=c(FALSE, rep(TRUE, item$K - 1L), TRUE), K=item$K))
 
 setMethod(
     f = "print",
@@ -2371,6 +2556,18 @@ setMethod(
 
 setClass("monopoly", contains = 'AllItemsClass',
          representation = representation(k='integer'))
+
+define_itemtype('monopoly', itemclass=12L, compiled=c('trace', 'deriv'), unidimensional=TRUE,
+                ordinal=TRUE,
+    start=function(item){
+        K <- item$K
+        k <- item$monopoly.k
+        par <- c(suppressWarnings(log(item$slopes)), item$intercepts, rep(0, k * 2))
+        if(!is.finite(par[1L])) par[1L] <- -4
+        names(par) <- c('omega', paste0('xi', seq_len(K - 1L)),
+                        paste0(c('alpha', 'tau'), 1L:(k * 2)))
+        list(par=par, est=c(item$est_slopes, rep(TRUE, K - 1L + k * 2)), slots=list(k=as.integer(k)))
+    })
 
 setMethod(
     f = "print",
@@ -2519,6 +2716,46 @@ setClass("sequential", contains = 'AllItemsClass',
          prototype = prototype(link='logit', direction='forward'))
 
 setClass("gsequential", contains = 'sequential')
+
+# by_step: different slopes for each step?
+sequential_start <- function(item, by_step = FALSE){
+    nb <- item$K - 1L
+    nfact <- item$nfact
+    steps <- if(by_step) nb else 1L
+    link <- item$args$link
+    direction <- item$args$direction
+    d <- item$intercepts
+    if(link != 'logit' || direction != 'forward'){
+        cols <- item$test$itemloc[item$i] + 0L:nb
+        d <- seq_start_intercepts(colSums(item$test$fulldata[, cols, drop=FALSE]),
+                                  link=link, direction=direction, a=item$slopes)
+    }
+    par <- c(rep(item$slopes, steps), d)
+    names(par) <- c(if(by_step) outer(slope_names(nfact), seq_len(nb), FUN=paste, sep='_')
+                        else slope_names(nfact),
+                    paste0('d', seq_len(nb)))
+    list(par=par, est=c(rep(item$est_slopes, steps), rep(TRUE, nb)),
+         slots=list(link=link, direction=direction))
+}
+
+define_itemtype('sequential', ordinal=TRUE, fixed_effects='itemdesign',
+                item_args=function(args, itemname) sequential_args(args, itemname),
+                start=function(item) sequential_start(item))
+
+define_itemtype('Tutz', class='sequential', ordinal=TRUE, free_variance=TRUE,
+                fixed_effects='itemdesign',
+                item_args=function(args, itemname) sequential_args(args, itemname),
+    start=function(item){
+        ret <- sequential_start(item)
+        ret$par[1L] <- 1
+        ret$est[1L] <- FALSE
+        ret
+    })
+
+# different slopes for each step
+define_itemtype('gsequential', ordinal=TRUE, fixed_effects='itemdesign',
+                item_args=function(args, itemname) sequential_args(args, itemname),
+                start=function(item) sequential_start(item, by_step=TRUE))
 
 sequential_links <- function() c('logit', 'probit', 'cloglog')
 
@@ -2807,6 +3044,13 @@ setMethod(
 setClass("ull", contains = 'AllItemsClass',
          representation = representation())
 
+define_itemtype('ULL', class='ull', unidimensional=TRUE, ordinal=TRUE,
+    start=function(item){
+        par <- c(item$slopes, item$intercepts)
+        names(par) <- c('eta1', paste0('log_lambda', seq_len(item$K - 1L)))
+        list(par=par, est=c(item$est_slopes, rep(TRUE, item$K - 1L)))
+    })
+
 setMethod(
     f = "print",
     signature = signature(x = 'ull'),
@@ -2955,6 +3199,23 @@ setClass("Luo2001", contains = 'AllItemsClass',
          representation = representation(fn.fold='character',
                                          fn='function',
                                          dfn='function'))
+
+# The generalized versions, with estimated slopes, start with g (e.g., 'galm')
+for(itemtype in Luo2001Set())
+    define_itemtype(itemtype, class='Luo2001', itemclass=13L, null_itemtype=NA,
+        fixed_effects='mixedmirt',
+        start=function(item){
+            K <- item$K
+            nfact <- item$nfact
+            fold <- sub('^g', '', item$itemtype)
+            par <- c(rep(1, nfact), 1/2, seq(-1, 1, length.out=K - 1L))
+            par[!item$est_slopes] <- 0
+            names(par) <- c(slope_names(nfact), 'd', paste0('log_rho', seq_len(K - 1L)))
+            list(par=par, est=c(item$est_slopes & fold != item$itemtype, rep(TRUE, K)),
+                 lbound=c(rep(1e-4, nfact), rep(-Inf, K)),
+                 slots=list(fn=pick.Lui2001.fn(fold), dfn=pick.Lui2001.dfn(fold)))
+        })
+rm(itemtype)
 
 setMethod(
     f = "print",
@@ -3254,6 +3515,9 @@ setMethod(
 
 setClass("btmspline", contains = 'spline')
 
+define_itemtype('btmspline', raw_counts=TRUE, spline=TRUE, unidimensional=TRUE,
+                categories=btm_categories, create=function(item) btmspline_item(item))
+
 setMethod(
     f = "ExtractZetas",
     signature = signature(x = 'btmspline'),
@@ -3334,51 +3598,15 @@ btm_start_intercept <- function(fulldata, itemloc, i){
 }
 
 # construct a 'btmspline' item (basis set-up follows the 'spline' itemtype)
-btmspline_item <- function(spline_args, itemname, K, nfact, nfixedeffects, fixed.design, d){
-    stype <- 'bs'
-    intercept <- TRUE
-    df <- knots <- NULL
-    degree <- 3
-    if(any(names(spline_args) == itemname)){
-        sargs <- spline_args[[which(names(spline_args) == itemname)]]
-        if(!is.null(sargs$fun)) stype <- sargs$fun
-        if(!is.null(sargs$intercept)) intercept <- sargs$intercept
-        if(!is.null(sargs$df)) df <- sargs$df
-        if(!is.null(sargs$knots)) knots <- sargs$knots
-        if(!is.null(sargs$degree)) degree <- sargs$degree
-    }
-    sargs <- list(stype=stype, intercept=intercept, df=df, knots=knots, degree=degree)
-    B <- if(stype == 'bs'){
-        splines::bs(c(-2,2), df=df, knots=knots, degree=degree, intercept=intercept)
-    } else if(stype == 'ns'){
-        splines::ns(c(-2,2), df=df, knots=knots, intercept=intercept)
-    } else if(stype == 'iSpline'){
-        cbind(1, splines2::iSpline(c(-2,2), df=df, knots=knots, degree=degree, intercept=FALSE))
-    } else stop('splines function not supported', call.=FALSE)
-    m <- ncol(B)
+btmspline_item <- function(item){
+    settings <- spline_settings(item$spline_args)
+    m <- settings$nbasis
     # increasing logit around the observed proportion of successes
-    p <- if(stype == 'iSpline') c(d - .5, rep(1 / (m - 1L), m - 1L))
-    else if(intercept) d + seq(-1, 1, length.out=m) else seq(-1, 1, length.out=m)
-    est <- rep(TRUE, m)
-    names(est) <- paste0('s', 1L:m)
-    new('btmspline', par=p,
-        parnames=names(est),
-        est=est,
-        nfact=nfact,
-        ncat=K,
-        stype=stype,
-        item.Q=matrix(1, 1L, m),
-        Theta_prime=matrix(0),
-        sargs=sargs,
-        nfixedeffects=nfixedeffects,
-        any.prior=FALSE,
-        itemclass=9L,
-        prior.type=rep(0L, m),
-        fixed.design=fixed.design,
-        lbound=if(stype == 'iSpline') c(-Inf, rep(0.0001, m-1L)) else rep(-Inf, m),
-        ubound=rep(Inf, m),
-        prior_1=rep(NaN, m),
-        prior_2=rep(NaN, m))
+    d <- btm_start_intercept(item$test$fulldata, item$test$itemloc, item$i)
+    p <- if(settings$sargs$stype == 'iSpline') c(d - .5, rep(1 / (m - 1L), m - 1L))
+    else if(settings$sargs$intercept) d + seq(-1, 1, length.out=m) else seq(-1, 1, length.out=m)
+    spline_item(item, class='btmspline', itemclass=9L, settings=settings, par=p,
+                item.Q=matrix(1, 1L, m))
 }
 
 # ----------------------------------------------------------------
@@ -3406,15 +3634,34 @@ btmspline_item <- function(spline_args, itemname, K, nfact, nfixedeffects, fixed
 #   dLL/d(a,d) = sum_q X_q sum_k r_qk gE_qk,   dLL/dtau = sum_qk r_qk gT_qk
 # and similarly for the Hessian blocks.
 
-count_itemtypes <- function() c('poisson', 'rpcm', 'negbin', 'cmp')
-
-# itemtypes that keep their raw counts as categories (no remapping, minimum of 0)
-raw_count_itemtypes <- function() c('btm', 'btmspline', 'ibm', count_itemtypes())
-
 setClass("countIRT", contains = c('AllItemsClass', 'VIRTUAL'))
 setClass("poisson", contains = 'countIRT')
 setClass("negbin", contains = 'countIRT')
 setClass("cmp", contains = 'countIRT')
+
+# possible responses: the counts 0, ..., m - 1 (m - 1 = largest count) plus a final category for
+# the (unobserved) tail probability P(y >= m)
+count_categories <- function(x, ncat, args, itemname){
+    if(any(x < 0 | x != round(x), na.rm=TRUE))
+        stop('count itemtypes require non-negative integer counts', call.=FALSE)
+    0L:as.integer(max(x + 1L, ncat - 1L, na.rm=TRUE))
+}
+
+count_start <- function(item)
+    count_start_values(item$itemtype, item$test$fulldata, item$test$itemloc, item$i, item$slopes,
+                       item$est_slopes)
+
+define_itemtype('poisson', raw_counts=TRUE, count=TRUE, fixed_effects=TRUE,
+                categories=count_categories, start=count_start)
+
+define_itemtype('rpcm', class='poisson', raw_counts=TRUE, count=TRUE, fixed_effects=TRUE,
+                free_variance=TRUE, categories=count_categories, start=count_start)
+
+define_itemtype('negbin', raw_counts=TRUE, count=TRUE, fixed_effects=TRUE,
+                categories=count_categories, start=count_start)
+
+define_itemtype('cmp', raw_counts=TRUE, count=TRUE, fixed_effects=TRUE,
+                categories=count_categories, start=count_start)
 
 # number of dispersion parameters following the intercept
 count_ndisp <- function(x) if(is(x, 'poisson')) 0L else 1L
@@ -3782,8 +4029,8 @@ count_start_values <- function(itemtype, fulldata, itemloc, i, lambdas, estLambd
         fp <- c(fp, TRUE)
         nms <- c(nms, 'log_nu')
     }
-    names(val) <- names(fp) <- nms
-    list(val=val, fp=fp)
+    names(val) <- nms
+    list(par=val, est=fp, lbound=if(itemtype == 'negbin') c(rep(-Inf, length(val) - 1L), 0))
 }
 
 # moment estimate of the latent variance for 'rpcm' models, where Var(y) = E(y) + E(y)^2 (exp(s2) - 1)
@@ -3809,21 +4056,6 @@ count_fixed_starts <- function(sv, mm, nitems, mmnames){
     for(i in seq_along(mmnames))
         sv$value[sv$parname == mmnames[i]] <- beta[i]
     sv
-}
-
-count_item <- function(itemtype, startvalues, freepars, nfact, K, nfixedeffects, fixed.design){
-    cls <- if(itemtype == 'rpcm') 'poisson' else itemtype
-    np <- length(startvalues)
-    lbound <- rep(-Inf, np)
-    ubound <- rep(Inf, np)
-    if(cls == 'negbin') lbound[np] <- 0
-    new(cls, par=startvalues, est=freepars,
-        parnames=names(freepars), nfact=nfact, ncat=K,
-        nfixedeffects=nfixedeffects, any.prior=FALSE, itemclass=9L,
-        prior.type=rep(0L, np),
-        fixed.design=fixed.design,
-        lbound=lbound, ubound=ubound,
-        prior_1=rep(NaN, np), prior_2=rep(NaN, np))
 }
 
 # draw counts directly from the model (no truncation); used by simdata()

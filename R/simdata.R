@@ -667,18 +667,10 @@ simdata_draw <- function(obj, Theta, P = NULL){
 simdata_itemclass <- function(itemtype, customItems){
     custom <- itemtype %in% names(customItems)
     ret <- itemtype
-    ret[ret %in% c('1PL', '2PL', '3PL', '3PLu', '4PL')] <- 'dich'
-    ret[ret == '5PL'] <- 'fivePL'
-    ret[ret == 'CLL'] <- 'cll'
-    ret[ret == 'ULL'] <- 'ull'
-    ret[ret == 'grsm'] <- 'grsmIRT'
-    ret[ret == 'rsm'] <- 'gpcmIRT'
-    ret[ret == 'Tutz'] <- 'sequential'
-    ret[ret %in% c('PC1PL', 'PC2PL', 'PC3PL')] <- 'partcomp'
-    ret[ret %in% c('2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM')] <- 'nestlogit'
-    ret[ret == 'monospline'] <- 'spline'
-    ret[ret %in% Luo2001Set()] <- 'Luo2001'
-    ret[ret == 'rpcm'] <- 'poisson'
+    for(i in which(!custom & itemtype != 'Rasch')){
+        definition <- itemtype_definition(itemtype[i])
+        if(!is.null(definition)) ret[i] <- definition$class
+    }
     ret[custom] <- 'custom'
     valid <- c('Rasch', 'dich', 'fivePL', 'cll', 'ull', 'graded', 'rating', 'grsmIRT',
                'gpcm', 'gpcmIRT', 'sequential', 'gsequential', 'nominal', 'mcm', 'nestlogit', 'partcomp',
@@ -914,10 +906,6 @@ simdata_item <- function(cls, itemtype, a, d, guess, upper, nominal, t, rho, gpc
         if(!(fold %in% c('alm', 'hcm', 'paralla', 'sslm'))) fold <- 'hcm'
         obj <- new('Luo2001', par=par, nfact=nfact, ncat=K, fn.fold=fold,
                    fn=pick.Lui2001.fn(fold), dfn=pick.Lui2001.dfn(fold))
-    } else if(cls == 'grsmIRT'){
-        obj <- new('grsmIRT', nfact=nfact, ncat=K)
-        obj@par[] <- par
-        obj@ncat <- K
     } else if(cls == 'nestlogit'){
         obj <- new('nestlogit', par=par, nfact=nfact, ncat=K, correctcat=1L)
     } else {

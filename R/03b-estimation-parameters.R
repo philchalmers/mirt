@@ -56,7 +56,7 @@ est_group_pars <- function(pars, PrepList, Data, opts, invariance, nfact, suppli
     dummymat <- matrix(FALSE, pars[[1L]][[nitems + 1L]]@nfact, pars[[1L]][[nitems + 1L]]@nfact)
     if(any(c('free_means', 'free_all_means') %in% invariance) && !supplied){ #Free means (data-based starts, unless supplied)
         if(all(sapply(PrepList[[1]]$pars, function(x) class(x)) %in%
-               c(ordinal_itemtypes(), 'GroupPars'))){
+               c(ordinal_classes(), 'GroupPars'))){
             TS <- rowMeans(Data$data, na.rm=TRUE)
             gmus <- tapply(TS, Data$group, mean, na.rm=TRUE)
             gsd <- sd(TS[Data$group == Data$groupNames[1L]], na.rm=TRUE)

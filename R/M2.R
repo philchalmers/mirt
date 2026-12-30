@@ -300,7 +300,7 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
             }
             P1 <- colSums(PIs * Prior)
             e <- c(P1, E2[lower.tri(E2)])
-            if(all(sapply(obj@ParObjects$pars, class) %in% c(ordinal_itemtypes(), 'GroupPars'))){
+            if(all(sapply(obj@ParObjects$pars, class) %in% c(ordinal_classes(), 'GroupPars'))){
                 E2[is.na(E2)] <- 0
                 E2 <- E2 + t(E2)
                 diag(E2) <- E11

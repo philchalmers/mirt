@@ -409,7 +409,7 @@ AQEM_check <- function(opts, lrPars, itemtype, prodlist){
     if(length(prodlist))
         stop('method = \'AQEM\' does not support latent product terms; use method = \'EM\' or \'QMCEM\'',
              call.=FALSE)
-    if(any(itemtype %in% c('spline', 'monospline', 'btmspline')))
+    if(any(itemtype_is(itemtype, 'spline')))
         stop('spline-based itemtypes are not supported with method = \'AQEM\'', call.=FALSE)
     if(!(opts$AQ_type %in% c('mode', 'mean')))
         stop('technical$AQ_type must be \'mode\' or \'mean\'', call.=FALSE)

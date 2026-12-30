@@ -17,7 +17,6 @@
 # where w_iq are the posterior weights and o_i indicates an observed response, so every place
 # that copies an item's expected counts into x@dat hands the M-step what it needs.
 
-continuous_itemtypes <- function() c('crm')
 
 # the (a, b, alpha) parameters of a crm item, which follow any fixed effect coefficients
 crm_abalpha <- function(x){
@@ -28,6 +27,15 @@ crm_abalpha <- function(x){
 setClass("crm", contains = 'AllItemsClass',
          representation = representation(z='numeric', logjac='numeric', bounds='numeric',
                                          squeeze_n='numeric'))
+
+define_itemtype('crm', continuous=TRUE, unidimensional=TRUE, fixed_effects='mixedmirt',
+                categories=function(x, ncat, args, itemname) 0L:2L,
+                item_args=function(args, itemname) crm_args(args, itemname),
+    start=function(item){
+        # placeholder; data-based values are set by crm_load_data()
+        list(par=c(a1=1, b=0, alpha=1), est=rep(TRUE, 3L), lbound=c(1e-8, -Inf, 1e-8),
+             slots=list(bounds=item$args$bounds))
+    })
 
 crm_args <- function(args, itemname){
     if(is.null(args)) args <- list()

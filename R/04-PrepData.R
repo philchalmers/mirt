@@ -30,7 +30,7 @@ PrepData <- function(data, model, itemtype, guess, upper, gpcm_mats, opts,
     if(length(monopoly.k) == 1L) monopoly.k <- rep(monopoly.k, J)
     if(length(monopoly.k) > J || length(monopoly.k) < J)
         stop("The number of monopoly.k values is incorrect.", call.=FALSE)
-    if(is.null(key) && any(itemtype %in% c('2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM')))
+    if(is.null(key) && any(itemtype_is(itemtype, 'key', 'required')))
         stop('When using nested logit items a scoring key must be provided with key = c(...)',
              call.=FALSE)
     if(is.null(key))  key <- rep(NA, J)
@@ -47,27 +47,22 @@ PrepData <- function(data, model, itemtype, guess, upper, gpcm_mats, opts,
     }
     K <- rep(0L,J)
     for(i in 1L:J) K[i] <- length(uniques[[i]])
-    # continuous items: three expected-data columns (see 02e-items-continuous.R), of which the first
-    # indicates an observed response
-    for(i in which(rep_len(if(is.null(itemtype)) '' else itemtype, J) %in% continuous_itemtypes())){
-        uniques[[i]] <- 0L:2L
-        K[i] <- 3L
-    }
     bigK <- K > 30L & !(rep_len(if(is.null(itemtype)) '' else itemtype, J) %in%
                             raw_count_itemtypes())
     if(any(bigK) && opts$warn)
         warning(paste0('The following items have a large number of categories which may cause estimation issues: ',
                        paste0(as.character(which(bigK)), collapse = " ")), call. = FALSE)
-    if(any(itemtype %in% c('2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM') & K < 3))
-        stop('Nested-logit models must have 3 or more categories', call.=FALSE)
     if(!is.null(technical$customK)){
         K <- technical$customK
         for(i in 1L:J)
             uniques[[i]] <- 0L:(K[i]-1L)
     }
-    if(any(K < 2L))
+    # the columns of continuous items only indicate which responses were observed
+    onecat <- K < 2L & !(rep_len(if(is.null(itemtype)) '' else itemtype, J) %in%
+                             continuous_itemtypes())
+    if(any(onecat))
         stop('The following items have only one response category and cannot be estimated: ',
-             paste(itemnames[K < 2L], ''), call.=FALSE)
+             paste(itemnames[onecat], ''), call.=FALSE)
     if(is.null(itemtype)) {
         itemtype <- rep('', J)
         for(i in 1L:J){
@@ -77,45 +72,19 @@ PrepData <- function(data, model, itemtype, guess, upper, gpcm_mats, opts,
     }
     if(length(itemtype) == 1L) itemtype <- rep(itemtype, J)
     if(length(itemtype) != J) stop('itemtype specification is not the correct length', call.=FALSE)
-    # mcm items without a key are anchored at their most frequently selected option
-    for(i in which(itemtype == 'mcm' & nokey))
+    # items (mcm) without a key are anchored at their most frequently selected option
+    for(i in which(itemtype_is(itemtype, 'key', 'optional') & nokey))
         key[i] <- which.max(tabulate(match(data[,i], uniques[[i]]), nbins=K[i]))
-    # binomial trials items: categories are the success counts 0, ..., n (n = largest count)
-    for(i in which(itemtype %in% c('btm', 'btmspline'))){
-        if(any(data[,i] < 0, na.rm=TRUE))
-            stop('btm and btmspline items require non-negative counts of successes', call.=FALSE)
-        if(is.null(technical$customK)){
-            uniques[[i]] <- 0L:max(data[,i], na.rm=TRUE)
-            K[i] <- length(uniques[[i]])
-        }
+    # itemtypes whose categories are not the observed responses
+    for(i in seq_len(J)){
+        FUN <- itemtype_definition(itemtype[i])$categories
+        if(is.null(FUN)) next
+        uniques[[i]] <- FUN(data[,i], ncat=technical$customK[i],
+                            args=opts$item_args[[itemnames[i]]], itemname=itemnames[i])
+        K[i] <- length(uniques[[i]])
     }
-    # inverse binomial items: categories are the failure counts 0, ..., m - 1 plus a final
-    # category for the tail P(x >= m), where m = min(largest count + 1, cap) unless customK
-    # is used (counts above the cap were censored at the cap in ESTIMATION())
-    for(i in which(itemtype == 'ibm')){
-        if(any(data[,i] < 0, na.rm=TRUE))
-            stop('ibm items require non-negative counts of failures', call.=FALSE)
-        if(is.null(technical$customK)){
-            cap <- ibm_cap(opts$item_args[[itemnames[i]]], itemnames[i])
-            uniques[[i]] <- 0L:min(max(data[,i], na.rm=TRUE) + 1L, cap)
-            K[i] <- length(uniques[[i]])
-        } else if(K[i] - 1L < max(data[,i], na.rm=TRUE)){
-            stop(sprintf('customK for ibm item %i must be larger than its largest count', i),
-                 call.=FALSE)
-        }
-    }
-    # count items: categories are the counts 0, ..., m - 1 (m - 1 = largest count) plus a
-    # final category for the (unobserved) tail probability P(y >= m)
-    for(i in which(itemtype %in% count_itemtypes())){
-        if(any(data[,i] < 0 | data[,i] != round(data[,i]), na.rm=TRUE))
-            stop('count itemtypes require non-negative integer counts', call.=FALSE)
-        Ki <- max(data[,i], na.rm=TRUE) + 2L
-        if(!is.null(technical$customK)) Ki <- max(Ki, technical$customK[i])
-        uniques[[i]] <- 0L:(Ki - 1L)
-        K[i] <- Ki
-    }
-    guess[guess == 0 & itemtype %in% c('3PL', '4PL', 'PC3PL', '3PLNRM', '4PLNRM')] <- .15
-    upper[upper == 1 & itemtype %in% c('4PL', '3PLu', '3PLuNRM', '4PLNRM')] <- .85
+    guess[guess == 0 & itemtype_is(itemtype, 'start_guess')] <- .15
+    upper[upper == 1 & itemtype_is(itemtype, 'start_upper')] <- .85
     if(length(gpcm_mats)){
         if(length(gpcm_mats) != ncol(data))
             stop('gpcm_mats list does not correspond to columns in data', call.=FALSE)
@@ -134,9 +103,6 @@ PrepData <- function(data, model, itemtype, guess, upper, gpcm_mats, opts,
     factorNames <- setdiff(org.model$x[,1L],keywords)
     nfactNames <- length(factorNames)
     nfact <- sum(!grepl('\\(',factorNames))
-    if(nfact > 1L && any(itemtype %in% c('rsm', 'gpcmIRT', 'grsmIRT')))
-        stop(c('Rating scale models based on classical IRT parametrization ',
-             'are not generalizable to multidimensional models'), call. = FALSE)
     index <- 1L:J
     Names <- NULL
     for(i in 1L:J)
@@ -173,26 +139,6 @@ PrepData <- function(data, model, itemtype, guess, upper, gpcm_mats, opts,
     #within group constraints
     constrain <- list()
     if(internal_constraints){
-        if(any(itemtype == 'grsm')){
-            unique.grsmgroups <- unique(na.omit(grsm.block))
-            for(group in unique.grsmgroups){
-                Kk <- unique(K[grsm.block == unique.grsmgroups[group] & !is.na(grsm.block)])
-                if(length(Kk) > 1L) stop(c('Graded rating scale models require items to have the ',
-                                           'same number of categories'), call.=FALSE)
-                for(k in 1L:(Kk-1L)){
-                    grsmConstraint <- c()
-                    for(i in 1L:J){
-                        if(grsm.block[i] == unique.grsmgroups[group] && itemtype[i] == 'grsm'){
-                            if(length(grsmConstraint) == 0L){
-                                pars[[i]]@est[length(pars[[i]]@est)] <- FALSE
-                                grsmConstraint <- c(grsmConstraint, pars[[i]]@parnum[length(pars[[i]]@parnum)-k])
-                            } else grsmConstraint <- c(grsmConstraint, pars[[i]]@parnum[length(pars[[i]]@parnum)-k])
-                        }
-                    }
-                    constrain[[length(constrain) + 1L]] <- grsmConstraint
-                }
-            }
-        }
         if(any(itemtype == 'grsmIRT')){
             unique.grsmgroups <- unique(na.omit(grsm.block))
             for(group in unique.grsmgroups){

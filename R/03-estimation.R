@@ -62,7 +62,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
     survey <- tmp$survey
     latent.regression <- tmp$latent.regression
     opts <- tmp$opts
-    if(!is.null(customItems) || any(itemtype %in% Experimental_itemtypes()))
+    if(!is.null(customItems) || anyNA(null_itemtypes(itemtype)))
         opts$calcNull <- FALSE
     opts$times <- list(start.time=start.time)
     # makeopts() may set an internal seed for stochastic estimation; restore the
@@ -71,9 +71,9 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
         on.exit(restore_rng_state(old_seed), add=TRUE)
     if(opts$NULL.MODEL){
         constrain <- NULL
-        itemtype <- est_null_itemtype(itemtype)
+        if(!is.null(itemtype)) itemtype <- null_itemtypes(itemtype)
     }
-    if(any(itemtype %in% c('spline', 'monospline', 'btmspline')) && !(opts$method %in% c('EM', 'QMCEM', 'MCEM')))
+    if(any(itemtype_is(itemtype, 'spline')) && !(opts$method %in% c('EM', 'QMCEM', 'MCEM')))
         stop('spline, monospline, and btmspline itemtypes only supported for EM algorithm', call.=FALSE)
     #####
     ### uncomment when building html examples

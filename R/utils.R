@@ -1103,7 +1103,20 @@ UpdateParameters <- function(PrepList, model, groupNames){
         for(g in seq_len(length(PrepList)))
             PrepList[[g]]$pars <- pars[[g]]
     }
+    # bounds of 0 and 1 are at the limits of the logit scale, where these could never be updated
+    for(g in seq_len(length(PrepList)))
+        PrepList[[g]]$pars[] <- lapply(PrepList[[g]]$pars, start_free_bounds)
     return(PrepList)
+}
+
+# starting values for the g and u parameters that are estimated (e.g., in the 5PL)
+start_free_bounds <- function(x){
+    nms <- names(x@est)
+    g <- which(x@est & nms == 'g' & x@par <= -999)
+    u <- which(x@est & nms == 'u' & x@par >= 999)
+    if(length(g)) x@par[g] <- qlogis(.15)
+    if(length(u)) x@par[u] <- qlogis(.85)
+    x
 }
 
 buildModelSyntax <- function(model, J, groupNames, itemtype){

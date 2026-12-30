@@ -48,9 +48,9 @@ model.elements <- function(model, factorNames, itemtype, nfactNames, nfact, J, K
         div <- ifelse(cs[i] > .25, cs[i], .25) / 1.702
         if(K[i] == 2L){
             zetas[[i]] <- (-1)*qnorm(mean(fulldata[,itemloc[i]]))/div
-        } else if(itemtype[i] %in% c('2PLNRM', '3PLNRM', '3PLuNRM', '4PLNRM')){
+        } else if(itemtype_is(itemtype[i], 'intercepts', 'keyed')){
             zetas[[i]] <- qnorm(mean(fulldata[,itemloc[i] + key[i]-1L]))/div
-        } else if(itemtype[i] %in% c('gpcm', 'nominal', 'Rasch')){
+        } else if(itemtype_is(itemtype[i], 'intercepts', 'adjacent')){
             temp <- qnorm(table(data[,i])[1L:(K[i])]/N)
             temp <- (temp - temp[1L])/div
             zetas[[i]] <- temp[-1L]
@@ -149,7 +149,7 @@ model.elements <- function(model, factorNames, itemtype, nfactNames, nfact, J, K
     ret[[length(ret) + 1L]] <- LoadGroupPars(gmeans=gmeans, gcov=gcov, estgmeans=estgmeans,
                                              estgcov=estgcov, parnumber=attr(ret, 'parnumber'),
                                              parprior=parprior,
-                                             Rasch=all(itemtype %in% c('Rasch', 'rsm', 'Tutz', 'PC1PL', 'rpcm')),
+                                             Rasch=all(itemtype_is(itemtype, 'free_variance')),
                                              customGroup=customGroup, dcIRT_nphi=dcIRT_nphi, dentype=dentype)
     attr(ret, 'prodlist') <- prodlist
     attr(ret, 'exploratory') <- exploratory

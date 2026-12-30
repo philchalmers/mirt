@@ -500,7 +500,9 @@
 #'   predict the item intercepts. To include only some of the items use fewer rows,
 #'   where the \code{rownames} must then be defined and matched with \code{colnames} in the \code{data}
 #'   input. Used in combination with \code{item.formula}. Providing this input will fix the
-#'   associated \code{'d'} intercepts to 0, where applicable
+#'   associated \code{'d'} intercepts to 0, where applicable. Models that cannot currently be used
+#'   with this input (e.g., \code{'5PL'}, \code{'gpcmIRT'}, \code{'ggum'}, and the splines) give an
+#'   error
 #' @param item.formula an R formula indicating how the variables in \code{itemdesign} predict the item
 #'   intercepts (e.g.,
 #'   the LLTM; Fischer, 1983). Note that only the right-hand side of the formula is required
