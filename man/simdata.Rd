@@ -145,7 +145,9 @@ for non-applicable categories}
 
 \item{Theta}{a user specified matrix of latent trait values,
 where \code{nrow(Theta) == N} and \code{ncol(Theta) == ncol(a)}. When this is supplied the
-\code{N} input is not required}
+\code{N} input is not required. For a \code{model} with product terms, such as
+\code{(F1*F2)}, only the values of the latent traits are needed, because the products are
+computed from them}
 
 \item{gpcm_mats}{a list of matrices specifying the scoring scheme for generalized partial
 credit models (see \code{\link{mirt}} for details)}

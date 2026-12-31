@@ -112,7 +112,9 @@
 #'   of zeros. Used when \code{Theta} is not supplied
 #' @param Theta a user specified matrix of latent trait values,
 #'   where \code{nrow(Theta) == N} and \code{ncol(Theta) == ncol(a)}. When this is supplied the
-#'   \code{N} input is not required
+#'   \code{N} input is not required. For a \code{model} with product terms, such as
+#'   \code{(F1*F2)}, only the values of the latent traits are needed, because the products are
+#'   computed from them
 #' @param returnList logical; return a list containing the data, the item objects containing the
 #'   population parameters, and the latent trait matrix \code{Theta}? Default is FALSE
 #' @param model a fitted single-group model, typically returned by functions such as \code{\link{mirt}} or
@@ -579,6 +581,19 @@ simdata <- function(a, d, N, itemtype, sigma = NULL, mu = NULL, guess = 0,
 #------------------------------------------------------------------------
 # internal helpers for simdata()
 
+# add the columns for product terms, such as (F1*F2), to the latent trait values. A Theta input that
+# already contains these columns is used as is
+simdata_prodterms <- function(Theta, model){
+    prodlist <- extract.mirt(model, 'prodlist')
+    if(!length(prodlist)) return(Theta)
+    nfact <- extract.mirt(model, 'nfact')
+    if(ncol(Theta) == nfact) return(prodterms(Theta, prodlist))
+    if(ncol(Theta) != nfact + length(prodlist))
+        stop(sprintf('Theta must have %i column(s), one for each latent trait in the model', nfact),
+             call.=FALSE)
+    Theta
+}
+
 simdata_prob.list <- function(prob.list, mins){
     if(!all(sapply(prob.list, function(x) is.matrix(x) || is.data.frame(x))))
         stop('Elements of prob.list must be either a matrix or data.frame', call.=FALSE)
@@ -621,6 +636,7 @@ simdata_model <- function(model, N, Theta, mu, sigma, equal.K, which.items){
         if(!is.matrix(Theta)) Theta <- matrix(Theta)
         N <- nrow(Theta)
     }
+    Theta <- simdata_prodterms(Theta, model)
     data <- matrix(0, N, nitems)
     colnames(data) <- extract.mirt(model, 'itemnames')
     K <- extract.mirt(model, 'K')
