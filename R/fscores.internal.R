@@ -873,7 +873,7 @@ EAPsum <- function(x, full.scores = FALSE, full.scores.SE = FALSE,
                    use_dentype_estimate = FALSE, pis, leave_missing,
                    item_weights = rep(1, extract.mirt(x, 'nitems')),
                    EAPsum.scores, return.acov, nfact, version2 = FALSE, mix_rot = NULL,
-                   lr_prior = TRUE, ...){
+                   lr_prior = TRUE, smax = NULL, ...){
     calcL1 <- function(itemtrace, K, itemloc){
         .Call('calcL1_cpp', itemtrace, as.integer(K), as.integer(itemloc))
     }
@@ -992,6 +992,10 @@ EAPsum <- function(x, full.scores = FALSE, full.scores.SE = FALSE,
                                       CUSTOM.IND=CUSTOM.IND, pis=pis)
         item_weights_long <- rep(item_weights, K)
         itemtrace <- t(itemtrace)^item_weights_long
+        # tests with count items only require the total scores up to the largest one observed
+        if(S_X2 && !is.null(smax))
+            return(expected_count_tables(itemtrace, prior=as.vector(prior), itemloc=itemloc,
+                                         which.items=which.items, smax=smax))
         tmp <- calcL1(itemtrace=itemtrace, K=K, itemloc=itemloc)
         L1 <- tmp$L1
         Sum.Scores <- tmp$Sum.Scores

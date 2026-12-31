@@ -48,6 +48,13 @@
 #' remove the rows with missing data (\code{na.rm = TRUE}) or impute the missing values
 #' (see \code{\link{imputeMissing}}).
 #'
+#' Items that contain counts (e.g., \code{itemtype = 'poisson'} or \code{'btm'}) often have responses
+#' that are rare or were never observed. These are combined with the neighbouring counts, so not every
+#' count has to be observed. For S-X2, neighbouring total scores are first combined until at least two
+#' groups of counts satisfy \code{mincell}, and the degrees of freedom are computed from the cells
+#' that remain. For X2* and X2*_df, counts are combined at each node until \code{mincell.X2} is
+#' satisfied.
+#'
 #' @param which.items an integer vector indicating which items to test for fit.
 #'   Default tests all possible items
 #' @param p.adjust method to use for adjusting all p-values for each respective item fit
@@ -56,7 +63,7 @@
 #'   then neighbouring scores, are combined until this is satisfied
 #' @param mincell.X2 the minimum expected cell size to be used in the X2 computations. Categories are
 #'   combined until this is satisfied; if this is not possible the group is
-#'   omitted from the computations
+#'   omitted from the computations. Also used by the X2* statistics for items that contain counts
 #' @param return.tables logical; return the tables of observed and expected values when investigating
 #'   \code{'X2'}, \code{'S_X2'}, and \code{'X2*'}?
 #' @param group.size approximate size of each group to be used in calculating the \eqn{\chi^2}
@@ -76,7 +83,8 @@
 #'   drawn for each class, where the responses are weighted by the probability that each person
 #'   belongs to the class
 #' @param S_X2.plot same as \code{empirical.plot}, however the observed proportions
-#'   are computed for each total score, as in the S-X2 statistic
+#'   are computed for each total score, as in the S-X2 statistic. For items that contain counts the
+#'   average count is plotted instead
 #' @param S_X2.plot_raw.score logical; use the total scores on the x-axis of the S-X2 plot instead of
 #'   the latent trait? Default is \code{FALSE}
 #' @param empirical.CI a numeric value indicating the width of the confidence intervals in the
@@ -319,6 +327,8 @@ itemfit <- function(x, fit_stats = 'S_X2',
         do.call(mirt::mirt, c(list(data=dat, model=extract.mirt(mod, 'model'), pars=sv, verbose=FALSE,
                                    technical=refit_technical(mod, technical)), settings))
     }
+    boot_technical <- function(mod, dat, ...)
+        c(list(warn=FALSE, ...), if(has_raw_counts(mod)) list(customK=boot_customK(mod, dat)))
     boot_PV <- function(mod, org, is_NA, which.items = 1:extract.mirt(mod, 'nitems'),
                         itemtype, boot = 1000, draws = 30, verbose = FALSE, p.adjust, ...){
         pb_fun <- function(ind, mod, N, sv, which.items, draws, itemtype, model, ...){
@@ -330,8 +340,8 @@ itemfit <- function(x, fit_stats = 'S_X2',
                     stop('20 consecutive parametric bootstraps failed for PV_Q1*', call.=FALSE)
                 dat <- refit_simdata(mod, N=N)
                 dat[is_NA] <- NA
-                if(!all(apply(dat, 2, function(x) length(na.omit(unique(x)))) == K)) next
-                mod2 <- refit_boot(dat, mod=mod, sv=sv, technical=list(warn=FALSE))
+                if(!all_categories_observed(dat, K, extract.mirt(mod, 'itemtype'))) next
+                mod2 <- refit_boot(dat, mod=mod, sv=sv, technical=boot_technical(mod, dat))
                 if(!extract.mirt(mod2, 'converged')) next
                 tmp <- PV_itemfit(mod2, which.items=which.items, draws=draws, ...)
                 ret <- tmp$p.PV_Q1
@@ -384,7 +394,10 @@ itemfit <- function(x, fit_stats = 'S_X2',
                 O <- Etable[ ,pick]
                 item <- extract.item(mod, which.items[i])
                 E <- probtrace(item, Theta) * rowSums(O)
-                X2[which.items[i]] <- sum((O - E)^2 / E, na.rm = TRUE)
+                X2[which.items[i]] <- if(itemtype[which.items[i]] %in% raw_count_itemtypes()){
+                    tab <- pool_table(O, E, mincell=mincell.X2)
+                    sum((tab$O - tab$E)^2 / tab$E, na.rm = TRUE)
+                } else sum((O - E)^2 / E, na.rm = TRUE)
                 if(return.tables)
                     ret[[i]] <- list(O=O, E=E, Theta=Theta)
             }
@@ -404,8 +417,9 @@ itemfit <- function(x, fit_stats = 'S_X2',
                     stop('20 consecutive parametric bootstraps failed for X2*', call.=FALSE)
                 dat <- refit_simdata(mod, N=N)
                 dat[is_NA] <- NA
-                if(!all(apply(dat, 2, function(x) length(na.omit(unique(x)))) == K)) next
-                mod2 <- refit_boot(dat, mod=mod, sv=sv, technical=list(warn=FALSE, omp=FALSE), ...)
+                if(!all_categories_observed(dat, K, extract.mirt(mod, 'itemtype'))) next
+                mod2 <- refit_boot(dat, mod=mod, sv=sv, technical=boot_technical(mod, dat, omp=FALSE),
+                                   ...)
                 if(!extract.mirt(mod2, 'converged')) next
                 ret <- X2star(mod2, which.items=which.items, ETrange=ETrange,
                               ETpoints=ETpoints, itemtype=itemtype, ...)
@@ -864,15 +878,25 @@ itemfit <- function(x, fit_stats = 'S_X2',
         dat <- x@Data$data
         adj <- x@Data$mins
         K <- x@Data$K
-        Kobs <- apply(x@Data$data, 2, \(x) length(na.omit(unique(x))))
-        if(!all(K == Kobs))
+        counts <- has_raw_counts(x)
+        if(!all_categories_observed(dat, K, extract.mirt(x, 'itemtype')))
             stop(c("S_X2 cannot be computed for subgroups where the observed\n",
                   "response options are less than the full range of possible response options"),
                  call.=FALSE)
         dat <- t(t(dat) - adj)
         S_X2 <- df.S_X2 <- rep(NA, J)
-        O <- makeObstables(dat, x@Data$K, which.items=which.items,
-                           w=if(weighted) case_w else NULL)
+        xE <- x
+        smax <- NULL
+        if(counts){
+            smax <- max(rowSums(dat))
+            xE <- extend_count_items(x, smax=smax)
+            # total scores of 0 and the largest possible score provide no information
+            smax <- min(smax, sum(xE@Data$K - 1L) - 1L)
+        }
+        O <- if(counts) observed_count_tables(dat, xE@Data$K, which.items=which.items, w=case_w,
+                                              smax=smax)
+            else makeObstables(dat, x@Data$K, which.items=which.items,
+                               w=if(weighted) case_w else NULL)
         Nk <- rowSums(O[[which(sapply(O, is.matrix))[1L]]])
         dots <- list(...)
         QMC <- ifelse(is.null(dots$QMC), FALSE, dots$QMC)
@@ -895,12 +919,14 @@ itemfit <- function(x, fit_stats = 'S_X2',
             if(is.null(dots$theta_lim) && !is.null(x@Internals$theta_lim))
                 theta_lim <- x@Internals$theta_lim
         } else den_fun <- mirt_dmvnorm
-        E <- EAPsum(x, S_X2 = TRUE, gp = gp, CUSTOM.IND=x@Internals$CUSTOM.IND, den_fun=den_fun,
+        E <- EAPsum(xE, S_X2 = TRUE, gp = gp, CUSTOM.IND=x@Internals$CUSTOM.IND, den_fun=den_fun,
                     quadpts=quadpts, theta_lim=theta_lim, discrete=discrete, QMC=QMC, mixture=mixture,
-                    pis=pis, which.items=which.items, use_dentype_estimate=use_dentype_estimate)
+                    pis=pis, which.items=which.items, use_dentype_estimate=use_dentype_estimate,
+                    smax=smax)
         for(i in which.items)
             E[[i]] <- E[[i]] * Nk
         if(!is.null(S_X2.plot)){
+            count_plot <- extract.mirt(x, 'itemtype')[S_X2.plot] %in% raw_count_itemtypes()
             Osub <- O[[S_X2.plot]]
             Osub <- Osub / rowSums(Osub)
             Esub <- E[[S_X2.plot]]
@@ -910,19 +936,25 @@ itemfit <- function(x, fit_stats = 'S_X2',
                 stopifnot(extract.mirt(x, 'nfact') == 1L)
                 fs <- fscores(x, method = 'EAPsum', full.scores=FALSE, verbose=FALSE)
                 scores <- fs[,'F1']
-                scores <- scores[-c(1, length(scores))]
+                scores <- if(counts) scores[seq_len(nrow(Osub)) + 1L] else scores[-c(1, length(scores))]
             } else scores <- 1L:nrow(Osub) + sum(extract.mirt(x, 'mins'))
+            if(count_plot){
+                # average count rather than one panel for each of the possible counts
+                Osub <- Osub %*% (seq_len(ncol(Osub)) - 1L)
+                Esub <- Esub %*% (seq_len(ncol(Esub)) - 1L)
+            }
             df <- data.frame(Scores=scores,
                              y=c(as.numeric(Osub), as.numeric(Esub)),
                              type = rep(c('observed', 'expected'), each = prod(dim(Osub))),
                              category=rep(paste0('cat', 1L:ncol(Osub)), each=nrow(Osub)))
-            return(xyplot(y~Scores|category, df, type='b', group=df$type,
+            return(xyplot(if(count_plot) y~Scores else y~Scores|category, df, type='b', group=df$type,
                    xlab = ifelse(S_X2.plot_raw.score, expression(Sum-Score), expression(theta)),
-                   ylab=expression(P(theta)), auto.key=auto.key, par.strip.text=par.strip.text,
+                   ylab=if(count_plot) 'Average count' else expression(P(theta)),
+                   auto.key=auto.key, par.strip.text=par.strip.text,
                    main = paste0("Observed vs Expected Values for Item ", S_X2.plot),
                    par.settings=par.settings, ...))
         }
-        coll <- collapseCells(O, E, mincell=mincell)
+        coll <- if(counts) collapseCounts(O, E, mincell=mincell) else collapseCells(O, E, mincell=mincell)
         if(return.tables)
             return(list(O.org=O[which.items], E.org=E[which.items],
                         O=coll$O[which.items], E=coll$E[which.items]))

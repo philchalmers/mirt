@@ -68,7 +68,14 @@ itemfit(
 
 Note that 'S_X2' and 'Zh' cannot be computed when there are missing response data. Either
 remove the rows with missing data (\code{na.rm = TRUE}) or impute the missing values
-(see \code{\link{imputeMissing}}).}
+(see \code{\link{imputeMissing}}).
+
+Items that contain counts (e.g., \code{itemtype = 'poisson'} or \code{'btm'}) often have responses
+that are rare or were never observed. These are combined with the neighbouring counts, so not every
+count has to be observed. For S-X2, neighbouring total scores are first combined until at least two
+groups of counts satisfy \code{mincell}, and the degrees of freedom are computed from the cells
+that remain. For X2* and X2*_df, counts are combined at each node until \code{mincell.X2} is
+satisfied.}
 
 \item{which.items}{an integer vector indicating which items to test for fit.
 Default tests all possible items}
@@ -98,7 +105,7 @@ then neighbouring scores, are combined until this is satisfied}
 
 \item{mincell.X2}{the minimum expected cell size to be used in the X2 computations. Categories are
 combined until this is satisfied; if this is not possible the group is
-omitted from the computations}
+omitted from the computations. Also used by the X2* statistics for items that contain counts}
 
 \item{return.tables}{logical; return the tables of observed and expected values when investigating
 \code{'X2'}, \code{'S_X2'}, and \code{'X2*'}?}
@@ -111,7 +118,8 @@ omitted from the computations}
 to approximate the scaling factor for X2* as well as the scaled degrees of freedom estimates}
 
 \item{S_X2.plot}{same as \code{empirical.plot}, however the observed proportions
-are computed for each total score, as in the S-X2 statistic}
+are computed for each total score, as in the S-X2 statistic. For items that contain counts the
+average count is plotted instead}
 
 \item{S_X2.plot_raw.score}{logical; use the total scores on the x-axis of the S-X2 plot instead of
 the latent trait? Default is \code{FALSE}}

@@ -1968,10 +1968,11 @@ computeItemtrace <- function(pars, Theta, itemloc, offterm = matrix(0L, 1L, leng
             if(length(CUSTOM.IND)){
                 for(i in CUSTOM.IND){
                     Thetas <- Theta
-                    if(pars[[i]]@nfixedeffects > 0 && nrow(pars[[i]]@fixed.design) == 1)
-                        Thetas <- cbind(pars[[i]]@fixed.design[rep(1,nrow(Theta)),], Theta)
+                    item <- pars[[g]]@ParObjects$pars[[i]]
+                    if(item@nfixedeffects > 0 && nrow(item@fixed.design) == 1)
+                        Thetas <- cbind(item@fixed.design[rep(1,nrow(Theta)),], Theta)
                     tmp_itemtrace[[g]][,itemloc[i]:(itemloc[i+1L] - 1L)] <-
-                        ProbTrace(pars[[g]]@ParObjects$pars[[i]], Theta=Thetas)
+                        ProbTrace(item, Theta=Thetas)
                 }
             }
         }
