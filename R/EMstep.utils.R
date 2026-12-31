@@ -258,14 +258,19 @@ Mstep <- function(pars, est, longpars, ngroups, J, gTheta, itemloc, PrepList, L,
     longpars
 }
 
-# Diagonal preconditioner for the BFGS M-step: parscale = 1/sqrt(|diag(H)|)
+# Diagonal preconditioner for the BFGS M-step: parscale = 1/sqrt(|diag(H)|). The curvature is
+# close to 0 for a logit(g) or logit(u) near its boundary, and for slopes of rarely used
+# categories. Without a limit one step can move these to where their information is numerically
+# 0, so scales are at most 10 times the median, or 2 times for the lower and upper asymptotes
 Mstep.parscale <- function(pars, est, gTheta, J, L, constrain){
     h <- numeric(length(est))
+    limit <- rep(10, length(est))
     usefixed <- pars[[1L]][[1L]]@nfixedeffects > 0
     for(g in seq_along(pars)){
         for(i in seq_len(J + 1L)){
             x <- pars[[g]][[i]]
             if(!any(x@est)) next
+            if(i <= J) limit[x@parnum[x@parnames %in% c('g', 'u')]] <- 2
             Theta <- gTheta[[g]]
             if(usefixed && i <= J)
                 Theta <- cbind(x@fixed.design[rep(1, nrow(Theta)), , drop=FALSE], Theta)
@@ -282,7 +287,7 @@ Mstep.parscale <- function(pars, est, gTheta, J, L, constrain){
     ps <- numeric(length(h))
     ps[ok] <- 1 / sqrt(h[ok])
     ps[!ok] <- median(ps[ok])
-    ps
+    pmin(ps, limit[est] * median(ps))
 }
 
 Mstep.LL <- function(p, est, longpars, pars, ngroups, J, gTheta, PrepList, L, CUSTOM.IND,

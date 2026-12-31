@@ -9,7 +9,7 @@ test_that('IRTpars', {
     cfs <- coef(mod0, simplify = TRUE)
     expect_equal(unname(cfs$items[,'d']), c(1.86576886, 0.08423080, 1.78038721, 0.48187482, 1.86877364 ), tolerance = 1e-4)
     cfs <- coef(mod0, IRTpars = TRUE)
-    expect_equal(unname(cfs[[1L]][,'b']), -1.852919, tolerance = 1e-4)
+    expect_equal(unname(cfs[[1L]][,'b']), -1.852732, tolerance = 1e-4)
     cfs <- coef(mod0, IRTpars = TRUE, simplify = TRUE)
     expect_equal(unname(cfs$items[,'b']), c(-1.85281632, -0.04326548, -1.06899566, -0.65507996, -2.43500419), tolerance = 1e-4)
 
