@@ -189,7 +189,7 @@ setMethod(
         nfact <- item$nfact
         slopes <- item$slopes
         if(item$fixed_slopes) slopes[item$est_slopes] <- 1
-        par <- c(slopes, rep(1, nfact), item$guess, 999)
+        par <- c(slopes, as.numeric(slopes != 0), item$guess, 999)
         names(par) <- c(slope_names(nfact), paste0('d', seq_len(nfact)), 'g', 'u')
         set_pars(x, par=par, est=c(item$est_slopes & !item$fixed_slopes, item$est_slopes,
                                    item$free_g, FALSE))
@@ -212,7 +212,6 @@ set_components <- function(x, item){
     nfixedeffects <- item$nfixedeffects
     pick <- seq_len(nfact) + nfixedeffects
     cpow <- as.integer(x@par[pick] != 0)
-    x@par[pick + nfact] <- cpow * x@par[pick + nfact]
     fixed.ind <- integer(0)
     if(nfixedeffects > 0){ # one longer for last index - 1
         named <- vapply(paste0(item$test$factorNames, '.'), \(x)

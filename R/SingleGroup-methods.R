@@ -412,9 +412,10 @@ setMethod(
         }
         converted <- logical(J + 1L)
         if(IRTpars){
-            if(object@Model$nfact > 1L){
+            nslopes <- object@Model$nfact + length(object@Model$prodlist)
+            if(nslopes > 1L){
                 apars <- lapply(object@ParObjects$pars[-(extract.mirt(object, 'nitems') + 1L)],
-                                function(x) x@par[1L:object@Model$nfact])
+                                function(x) x@par[1L:nslopes])
                 is_ss <- sapply(apars, function(x) sum(x != 0) == 1L) |
                     sapply(object@ParObjects$pars[seq_len(J)], is, 'partcomp') |
                     sapply(object@ParObjects$pars[seq_len(J)], is, 'PCgraded')
@@ -430,7 +431,7 @@ setMethod(
                     if(class(object@ParObjects$pars[[i]]) %in% c('gpcmIRT')) next
                     nms <- object@ParObjects$pars[[i]]@parnames
                     object@ParObjects$pars[[i]] <- mirt2traditional(object@ParObjects$pars[[i]],
-                                                                    vcov=vcov, nfact=object@Model$nfact)
+                                                                    vcov=vcov, nfact=nslopes)
                     converted[i] <- !identical(nms, object@ParObjects$pars[[i]]@parnames)
                 }
             }

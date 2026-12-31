@@ -1220,10 +1220,11 @@ setMethod(
     definition = function(x, item){
         K <- item$K
         nfact <- item$nfact
-        par <- c(item$slopes, rep(item$intercepts, 2))
+        # intercepts for each factor, where only those of the factors that are used are estimated
+        par <- c(item$slopes, outer(item$intercepts, as.numeric(item$slopes != 0)))
         nms <- c('d1', if(K > 2L) paste0('log.d', 2L:(K - 1L)))
         names(par) <- c(slope_names(nfact), outer(nms, paste0('_', seq_len(nfact)), FUN=paste0))
-        set_pars(x, par=par, est=c(item$est_slopes, rep(TRUE, (K - 1L) * 2L)))
+        set_pars(x, par=par, est=c(item$est_slopes, rep(item$est_slopes, each=K - 1L)))
     }
 )
 
