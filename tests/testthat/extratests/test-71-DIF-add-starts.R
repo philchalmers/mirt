@@ -39,21 +39,21 @@ test_that('default starting values are used if the estimates are not suitable', 
     values <- mod2values(mod)
     parnum <- function(x) list(values$parnum[values$item == colnames(poly)[1] &
                                                  values$parname == x])
-    sv <- DIF_add_values(mod, parnum('d1'))
+    sv <- mirt:::DIF_add_values(mod, parnum('d1'))
     pick <- sv$parnum %in% parnum('d1')[[1]]
     expect_equal(sv$value[pick], rep(mean(values$value[pick]), 2))
     expect_equal(sv$value[!pick], values$value[!pick])
     # unordered graded intercepts
     pn <- parnum('d1')[[1]]
     mod@ParObjects$pars[[1]]@ParObjects$pars[[1]]@par[2] <- -10
-    expect_null(DIF_add_values(mod, list(pn)))
+    expect_null(mirt:::DIF_add_values(mod, list(pn)))
     # model did not converge
     mod <- suppressWarnings(multipleGroup(poly, 1, group, verbose = FALSE,
                                           technical = list(NCYCLES = 2)))
-    expect_null(DIF_add_values(mod, parnum('d1')))
+    expect_null(mirt:::DIF_add_values(mod, parnum('d1')))
     # fixed parameters
     mod <- multipleGroup(dich, 1, group, verbose = FALSE)
     values <- mod2values(mod)
-    expect_null(DIF_add_values(mod, list(values$parnum[values$item == colnames(dich)[1] &
-                                                           values$parname == 'g'])))
+    expect_null(mirt:::DIF_add_values(mod, list(values$parnum[values$item == colnames(dich)[1] &
+                                                                 values$parname == 'g'])))
 })
