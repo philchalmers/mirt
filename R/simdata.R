@@ -118,11 +118,18 @@
 #' @param returnList logical; return a list containing the data, the item objects containing the
 #'   population parameters, and the latent trait matrix \code{Theta}? Default is FALSE
 #' @param model a fitted single-group model, typically returned by functions such as \code{\link{mirt}} or
-#'   \code{\link{bfactor}}. The data are then simulated using the parameters from this model, and
+#'   \code{\link{bfactor}}, or a mixture model from \code{\link{multipleGroup}} (e.g.,
+#'   \code{dentype = 'mixture-2'}). The data are then simulated using the parameters from this model, and
 #'   the other inputs are not needed (except for
 #'   \code{Theta}, \code{N}, \code{mu}, and \code{sigma}, which may still be supplied).
 #'   This is useful for creating parametric bootstrap data, i.e., data that would be
-#'   plausible if the fitted model were correct
+#'   plausible if the fitted model were correct.
+#'
+#'   For mixture models each person is first assigned to a latent class at random, using the
+#'   estimated class proportions, and then the latent traits and responses are drawn from the
+#'   parameters for this class. If \code{Theta} is supplied then the class probabilities also
+#'   depend on how likely these values are in each class, while \code{mu} and \code{sigma}
+#'   replace the estimates in every class
 #' @param equal.K logical; when a \code{model} input is supplied, should the generated data contain the same
 #'   number of categories as the original data indicated by \code{extract.mirt(model, 'K')}? Default is TRUE,
 #'   which will redraw data until this condition is satisfied (not applied to \code{'btm'},
@@ -613,8 +620,11 @@ simdata_prob.list <- function(prob.list, mins){
 }
 
 simdata_model <- function(model, N, Theta, mu, sigma, equal.K, which.items){
+    if(is(model, 'MixtureClass'))
+        return(simdata_mixture(model, N=N, Theta=Theta, mu=mu, sigma=sigma, equal.K=equal.K,
+                               which.items=which.items))
     if(!is(model, 'SingleGroupClass'))
-        stop('model input must be a single group object (e.g., from mirt() or bfactor())',
+        stop('model input must be a single group or mixture object (e.g., from mirt() or bfactor())',
              call.=FALSE)
     nitems <- extract.mirt(model, 'nitems')
     if(is.null(which.items)) which.items <- 1L:nitems
@@ -640,34 +650,94 @@ simdata_model <- function(model, N, Theta, mu, sigma, equal.K, which.items){
     data <- matrix(0, N, nitems)
     colnames(data) <- extract.mirt(model, 'itemnames')
     K <- extract.mirt(model, 'K')
+    for(i in which.items)
+        data[,i] <- simdata_model_item(list(extract.item(model, i)), Theta=Theta, K=K[i],
+                                       item=i, equal.K=equal.K)
+    ret <- t(t(data) + model@Data$mins)
+    ret[,which.items, drop=FALSE]
+}
+
+# Mixture models: draw the latent classes, then the latent traits and responses given the class
+simdata_mixture <- function(model, N, Theta, mu, sigma, equal.K, which.items){
+    pis <- extract.mirt(model, 'pis')
+    classes <- seq_along(pis)
+    nitems <- extract.mirt(model, 'nitems')
+    if(is.null(which.items)) which.items <- 1L:nitems
+    cfs <- coef(model, simplify=TRUE)
+    mus <- lapply(cfs, function(x) if(is.null(mu)) x$means else mu)
+    sigmas <- lapply(cfs, function(x) if(is.null(sigma)) x$cov else sigma)
+    prodlist <- extract.mirt(model, 'prodlist')
+    if(is.null(Theta)){
+        if(is.null(N)) N <- nrow(extract.mirt(model, 'data'))
+        class <- sample.int(length(pis), N, replace=TRUE, prob=pis)
+        Theta <- matrix(0, N, extract.mirt(model, 'nfact'))
+        for(g in unique(class))
+            Theta[class == g, ] <- mirt_rmvnorm(sum(class == g), mus[[g]], sigmas[[g]], check=TRUE)
+    } else {
+        if(!is.matrix(Theta)) Theta <- matrix(Theta)
+        nfact <- extract.mirt(model, 'nfact')
+        if(!(ncol(Theta) %in% c(nfact, nfact + length(prodlist))))
+            stop(sprintf('Theta must have %i column(s), one for each latent trait in the model',
+                         nfact), call.=FALSE)
+        N <- nrow(Theta)
+        # class probabilities given the latent traits
+        logden <- sapply(classes, function(g)
+            log(pis[g]) + mirt_dmvnorm(Theta[, seq_len(nfact), drop=FALSE], mus[[g]], sigmas[[g]],
+                                       log=TRUE))
+        logden <- matrix(logden, N)
+        # largest of log(p) + Gumbel noise is a draw from the categories with probabilities p
+        class <- max.col(logden - log(-log(matrix(runif(length(logden)), N))),
+                         ties.method='first')
+    }
+    if(length(prodlist) && ncol(Theta) == extract.mirt(model, 'nfact'))
+        Theta <- prodterms(Theta, prodlist)
+    data <- matrix(0, N, nitems)
+    colnames(data) <- extract.mirt(model, 'itemnames')
+    K <- extract.mirt(model, 'K')
     for(i in which.items){
-        obj <- extract.item(model, i)
-        if(is(obj, 'countIRT')){
-            data[,i] <- count_draw(obj, Theta)
-            next
-        }
-        if(is(obj, 'crm')){
-            data[,i] <- crm_draw(obj, Theta)
-            next
-        }
-        P <- ProbTrace(obj, Theta)
-        data[,i] <- simdata_draw(obj, Theta, P)
-        if(equal.K && !is(obj, 'btm') && !is(obj, 'btmspline')){
-            tries <- 0L
-            while(length(unique(data[,i])) != K[i]){
-                tries <- tries + 1L
-                if(tries > 1000L){
-                    warning(sprintf(paste0('Could not generate all %i categories for item %i',
-                                           ' after 1000 redraws; returning last draw'), K[i], i),
-                            call.=FALSE)
-                    break
-                }
-                data[,i] <- simdata_draw(obj, Theta, P)
-            }
-        }
+        objs <- lapply(classes, function(g) extract.item(model, i, group=g))
+        data[,i] <- simdata_model_item(objs, Theta=Theta, K=K[i], item=i, equal.K=equal.K,
+                                       class=class)
     }
     ret <- t(t(data) + model@Data$mins)
     ret[,which.items, drop=FALSE]
+}
+
+# draw the responses to one item of a fitted model. objs contains the item for each latent class,
+# and class the class membership of each person
+simdata_model_item <- function(objs, Theta, K, item, equal.K, class = rep(1L, nrow(Theta))){
+    direct <- is(objs[[1L]], 'countIRT') || is(objs[[1L]], 'crm')
+    groups <- lapply(sort(unique(class)), function(g){
+        pick <- which(class == g)
+        theta <- Theta[pick, , drop=FALSE]
+        # items with an itemdesign store the fixed effects before the slopes
+        if(objs[[g]]@nfixedeffects > 0L)
+            theta <- cbind(objs[[g]]@fixed.design[rep(1L, length(pick)), , drop=FALSE], theta)
+        list(pick=pick, Theta=theta, obj=objs[[g]],
+             P=if(!direct) ProbTrace(objs[[g]], theta))
+    })
+    draw <- function(){
+        ret <- numeric(nrow(Theta))
+        for(x in groups)
+            ret[x$pick] <- if(is(x$obj, 'countIRT')) count_draw(x$obj, x$Theta)
+                else if(is(x$obj, 'crm')) crm_draw(x$obj, x$Theta)
+                else simdata_draw(x$obj, x$Theta, x$P)
+        ret
+    }
+    ret <- draw()
+    if(direct || !equal.K || is(objs[[1L]], 'btm') || is(objs[[1L]], 'btmspline')) return(ret)
+    tries <- 0L
+    while(length(unique(ret)) != K){
+        tries <- tries + 1L
+        if(tries > 1000L){
+            warning(sprintf(paste0('Could not generate all %i categories for item %i',
+                                   ' after 1000 redraws; returning last draw'), K, item),
+                    call.=FALSE)
+            break
+        }
+        ret <- draw()
+    }
+    ret
 }
 
 # draw responses for one item; inverse binomial counts are unbounded, so they are drawn

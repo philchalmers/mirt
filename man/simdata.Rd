@@ -156,11 +156,18 @@ credit models (see \code{\link{mirt}} for details)}
 population parameters, and the latent trait matrix \code{Theta}? Default is FALSE}
 
 \item{model}{a fitted single-group model, typically returned by functions such as \code{\link{mirt}} or
-\code{\link{bfactor}}. The data are then simulated using the parameters from this model, and
-the other inputs are not needed (except for
-\code{Theta}, \code{N}, \code{mu}, and \code{sigma}, which may still be supplied).
-This is useful for creating parametric bootstrap data, i.e., data that would be
-plausible if the fitted model were correct}
+  \code{\link{bfactor}}, or a mixture model from \code{\link{multipleGroup}} (e.g.,
+  \code{dentype = 'mixture-2'}). The data are then simulated using the parameters from this model, and
+  the other inputs are not needed (except for
+  \code{Theta}, \code{N}, \code{mu}, and \code{sigma}, which may still be supplied).
+  This is useful for creating parametric bootstrap data, i.e., data that would be
+  plausible if the fitted model were correct.
+
+  For mixture models each person is first assigned to a latent class at random, using the
+  estimated class proportions, and then the latent traits and responses are drawn from the
+  parameters for this class. If \code{Theta} is supplied then the class probabilities also
+  depend on how likely these values are in each class, while \code{mu} and \code{sigma}
+  replace the estimates in every class}
 
 \item{equal.K}{logical; when a \code{model} input is supplied, should the generated data contain the same
 number of categories as the original data indicated by \code{extract.mirt(model, 'K')}? Default is TRUE,
