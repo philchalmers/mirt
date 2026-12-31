@@ -44,7 +44,8 @@
 #' @aliases mixedmirt
 #' @param data a \code{matrix} or \code{data.frame} that consists of
 #'   numerically ordered data, organized in the form of integers,
-#'    with missing data coded as \code{NA}
+#'    with missing data coded as \code{NA}. Logical and factor responses are
+#'   also accepted (see \code{\link{mirt}})
 #' @param covdata a \code{data.frame} with one row per person (i.e., \code{nrow(data)} rows) containing
 #'   the person-level predictors, for both the fixed and random effects. People with missing values in
 #'   this object are removed from the analysis

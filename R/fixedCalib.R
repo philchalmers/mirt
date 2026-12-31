@@ -172,6 +172,7 @@ fixedCalib <- function(data, model = 1, old_mod, PAU = 'MWU', NEMC = "MEM",
     old_itemnames <- extract.mirt(old_mod, 'itemnames')
     stopifnot(all(old_itemnames %in% colnames(data)))
 
+    data <- model_responses(data, old_mod)
     olddata <- extract.mirt(old_mod, 'data')
     tmp <- t(data.frame(rep(NA, ncol(data) - ncol(olddata))))
     rownames(tmp) <- NULL

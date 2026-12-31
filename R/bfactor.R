@@ -39,7 +39,8 @@
 #' @aliases bfactor
 #' @param data a \code{matrix} or \code{data.frame} that consists of
 #'   numerically ordered data, organized in the form of integers,
-#'   with missing data coded as \code{NA}
+#'   with missing data coded as \code{NA}. Logical and factor responses are
+#'   also accepted (see \code{\link{mirt}})
 #' @param model a numeric vector specifying which specific factor each item belongs to.
 #'   For example, in a 4 item test with two specific factors, if the first
 #'   specific factor affects the first two items and the second specific factor
@@ -57,7 +58,7 @@
 #' @param model2 the structure of the general factor(s), given as a string using the
 #'   \code{\link{mirt.model}} syntax or an object returned by this function. By default
 #'   a single general factor affecting all items is used (i.e., the bifactor model)
-#' @param group a factor variable indicating group membership used for multiple group analyses
+#' @param group a factor, character, or numeric variable indicating group membership used for multiple group analyses
 #' @param quadpts number of quadrature nodes per dimension. The defaults are the same as in
 #'   \code{\link{mirt}}, but based on the reduced number of
 #'   dimensions (e.g., a bifactor model only has 2 dimensions)

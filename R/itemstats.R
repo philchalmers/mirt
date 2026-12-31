@@ -93,7 +93,7 @@ itemstats <- function(data, group = NULL,
                       use_ts=TRUE,
                       itemfreq="none",
                       ts.tables=FALSE){
-    data <- as.matrix(data)
+    data <- as.matrix(numeric_responses(data))
     if(!is.null(group) && !is.factor(group)) group <- factor(group)
     if(!is.null(group) && !is.null(group)){
         groups <- levels(group)

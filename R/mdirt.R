@@ -37,7 +37,8 @@
 #'
 #' @param data a \code{matrix} or \code{data.frame} that consists of
 #'   numerically ordered data, organized in the form of integers,
-#'    with missing data coded as \code{NA}
+#'    with missing data coded as \code{NA}. Logical and factor responses are
+#'   also accepted (see \code{\link{mirt}})
 #' @param model number of classes to fit, or alternatively a more specific
 #'   \code{\link{mirt.model}} definition indicating which attributes affect which items (also known
 #'   as the Q-matrix). For the latter, the factors/attributes must be defined in the same order as the
@@ -45,7 +46,7 @@
 #' @param method estimation method. Can be 'EM' or 'BL' (see \code{\link{mirt}} for more details)
 #' @param optimizer optimizer used for the M-step, set to \code{'nlminb'} by default.
 #'   See \code{\link{mirt}} for more details
-#' @param group a factor variable indicating group membership used for multiple group analyses
+#' @param group a factor, character, or numeric variable indicating group membership used for multiple group analyses
 #' @param itemtype a vector indicating the itemtype associated with each item.
 #'   For discrete models this is limited to only 'lca' or items defined using a
 #'   \code{\link{createItem}} definition

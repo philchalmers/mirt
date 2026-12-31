@@ -28,8 +28,15 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
         stop('items must have unique names in data input', call.=FALSE)
     if(missing(model)) missingMsg('model')
     if(missing(group)) missingMsg('group')
-    if(!(is.factor(group) || is.character(group)) || length(group) != nrow(data))
+    if(!(is.factor(group) || (is.atomic(group) && is.null(dim(group)))) ||
+       length(group) != nrow(data))
         stop('group input provided is not valid', call.=FALSE)
+    lvls <- NULL
+    if(has_text_factors(data)){
+        if(!isFALSE(dots$technical$message) && !is.data.frame(pars)) message_level_order(data)
+        lvls <- text_levels(data)
+    }
+    data <- numeric_responses(data)
     if(is.character(large) && large == 'return')
         return(est_large_return(data, group, survey.weights=survey.weights,
                                 technical=dots$technical))
@@ -83,6 +90,8 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
 
     # data
     data <- est_data_matrix(data)
+    labels <- if(!is.null(lvls))
+        response_labels(lvls, data, remapped=is.null(opts$technical$customK))
     split_args <- split_item_args(item_args, itemnames=colnames(data),
                                   old=list(guess=guess, upper=upper, gpcm_mats=gpcm_mats,
                                            grsm.block=grsm.block, rsm.block=rsm.block,
@@ -94,6 +103,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
                     latent.regression=latent.regression, mixed.design=mixed.design, opts=opts,
                     large=large)
     Data <- tmp$Data
+    Data$labels <- labels
     group <- tmp$group
     key <- tmp$key
     survey <- tmp$survey

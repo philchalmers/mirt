@@ -95,6 +95,7 @@ extract.group <- function(x, group){
                                       technical=technical, TOL=NaN, constrain=constrain),
                                  settings))
     mod@Call <- match.call()
+    mod@Data$labels <- x@Data$labels
     if(no_quad) mod@Options$quadpts <- NaN
     if(!is.null(customPriorFun)) # only required to evaluate the estimated histogram
         mod@Options$customPriorFun <- mod@Options$technical$customPriorFun <- NULL

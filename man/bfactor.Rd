@@ -22,7 +22,8 @@ bfactor(
 \arguments{
 \item{data}{a \code{matrix} or \code{data.frame} that consists of
 numerically ordered data, organized in the form of integers,
-with missing data coded as \code{NA}}
+with missing data coded as \code{NA}. Logical and factor responses are
+also accepted (see \code{\link{mirt}})}
 
 \item{model}{a numeric vector specifying which specific factor each item belongs to.
   For example, in a 4 item test with two specific factors, if the first
@@ -43,7 +44,7 @@ with missing data coded as \code{NA}}
 \code{\link{mirt.model}} syntax or an object returned by this function. By default
 a single general factor affecting all items is used (i.e., the bifactor model)}
 
-\item{group}{a factor variable indicating group membership used for multiple group analyses}
+\item{group}{a factor, character, or numeric variable indicating group membership used for multiple group analyses}
 
 \item{quadpts}{number of quadrature nodes per dimension. The defaults are the same as in
 \code{\link{mirt}}, but based on the reduced number of

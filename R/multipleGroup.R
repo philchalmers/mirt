@@ -24,11 +24,13 @@
 #' @aliases multipleGroup
 #' @param data a \code{matrix} or \code{data.frame} that consists of
 #'   numerically ordered data, organized in the form of integers,
-#'    with missing data coded as \code{NA}
+#'    with missing data coded as \code{NA}. Logical and factor responses are
+#'   also accepted (see \code{\link{mirt}})
 #' @param model string to be passed to, or a model object returned from, \code{\link{mirt.model}}
 #'   declaring how the model is to be estimated in all groups (useful to apply constraints here)
-#' @param group a \code{character} or \code{factor} vector indicating group membership. If a \code{character}
-#'   vector is supplied this will be automatically transformed into a \code{\link{factor}} variable.
+#' @param group a \code{factor}, \code{character}, or \code{numeric} vector indicating group membership.
+#'   Vectors that are not factors are automatically transformed into a \code{\link{factor}} variable, so
+#'   numeric groups are ordered by size and named by their value (e.g., \code{'0'} and \code{'1'}).
 #'   The first level of the (factorized) grouping variable will be treated as the "reference" group
 #' @param itemtype same as in \code{\link{mirt}}, however may also be a matrix with one row per
 #'   group and one column per item to use different types of items in each group.

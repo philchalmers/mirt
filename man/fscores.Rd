@@ -97,7 +97,8 @@ using the fitted model. Not supported for
 \code{\link{extract.group}} and pass that object instead. If all of the column names (or the
 names of the vector) are item names then the columns are matched by name, and omitted
 items are treated as missing; otherwise, the columns must be in the same order as the items.
-Responses that are not categories of the fitted model are treated as missing, with a warning}
+Responses that are not categories of the fitted model are treated as missing, with a warning.
+If the model was estimated from factors then factors with the same labels can be used here}
 
 \item{append_response.pattern}{logical; should the inputs from \code{response.pattern} also be
 appended to the factor score output?}

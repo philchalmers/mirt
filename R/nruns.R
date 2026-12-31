@@ -19,6 +19,7 @@ estimate_nruns <- function(fun, nruns, return_max, Call, technical = list(), par
         mods <- myLapply(seq_len(nruns), function(run, technical, seed){
             # a fixed seed would otherwise give the same starting values in every run
             if(!is.null(seed)) technical$set.seed <- seed + run - 1L
+            if(run > 1L) technical$message <- FALSE # same as in the first run
             try(fun(technical), silent=TRUE)
         }, technical=technical, seed=seed, progress=verbose)
         dim(mods) <- NULL

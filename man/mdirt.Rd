@@ -28,7 +28,8 @@ mdirt(
 \arguments{
 \item{data}{a \code{matrix} or \code{data.frame} that consists of
 numerically ordered data, organized in the form of integers,
- with missing data coded as \code{NA}}
+ with missing data coded as \code{NA}. Logical and factor responses are
+also accepted (see \code{\link{mirt}})}
 
 \item{model}{number of classes to fit, or alternatively a more specific
 \code{\link{mirt.model}} definition indicating which attributes affect which items (also known
@@ -86,7 +87,7 @@ See \code{\link{mirt}} for more details}
 log-likelihood (or log-posterior when priors are used)? If FALSE, returns a list of all
 the estimated objects}
 
-\item{group}{a factor variable indicating group membership used for multiple group analyses}
+\item{group}{a factor, character, or numeric variable indicating group membership used for multiple group analyses}
 
 \item{GenRandomPars}{logical; use random starting values}
 

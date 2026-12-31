@@ -45,9 +45,12 @@ mirt(
 }
 \arguments{
 \item{data}{a \code{matrix} or \code{data.frame} of item responses, with one row per person
-and one column per item. Responses must be numeric (typically integers),
-with missing data coded as \code{NA}. To convert text or factor responses to integers
-see \code{\link{likert2int}} and \code{\link{data.matrix}}, and to score multiple-choice
+and one column per item. Responses must be numeric (typically integers), logical, or
+factors, with missing data coded as \code{NA}. Logical responses are scored as 0
+(\code{FALSE}) and 1 (\code{TRUE}). The categories of a factor are ordered by its levels, so
+check that \code{\link{levels}} gives the intended order (by default the levels are
+alphabetical); if the labels are numbers then these numbers are used instead. To convert text
+responses to integers see \code{\link{likert2int}}, and to score multiple-choice
 tests see \code{\link{key2binary}}}
 
 \item{model}{the structure of the model. Can be 1 (default) for a unidimensional

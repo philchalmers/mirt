@@ -178,7 +178,8 @@ est_survey <- function(data, group, survey, latent.regression, opts){
 est_data_matrix <- function(data){
     data <- as.matrix(data)
     if(!all(apply(data, 2L, class) %in% c('integer', 'numeric')))
-        stop('Input data must be integer or numeric values only', call.=FALSE)
+        stop('Input data must contain numeric, logical, or factor responses only. ',
+             'See likert2int() to convert text responses', call.=FALSE)
     if(is.null(colnames(data)))
         colnames(data) <- paste0('Item.', 1L:ncol(data))
     data
