@@ -6757,25 +6757,25 @@ summary(mod)
 #> Item.pre_18        0.048             
 #> Item.pre_19        0.049             
 #> Item.pre_20        0.038             
-#> Item.post_1                     0.056
+#> Item.post_1                     0.057
 #> Item.post_2                     0.040
-#> Item.post_3                     0.042
-#> Item.post_4                     0.035
+#> Item.post_3                     0.043
+#> Item.post_4                     0.034
 #> Item.post_5                     0.041
 #> Item.post_6                     0.037
-#> Item.post_7                     0.038
-#> Item.post_8                     0.037
+#> Item.post_7                     0.039
+#> Item.post_8                     0.038
 #> Item.post_9                     0.036
 #> Item.post_10                    0.035
 #> Item.post_11                    0.033
 #> Item.post_12                    0.037
-#> Item.post_13                    0.039
+#> Item.post_13                    0.040
 #> Item.post_14                    0.036
 #> Item.post_15                    0.039
-#> Item.post_16                    0.045
+#> Item.post_16                    0.046
 #> Item.post_17                    0.034
-#> Item.post_18                    0.048
-#> Item.post_19                    0.049
+#> Item.post_18                    0.049
+#> Item.post_19                    0.050
 #> Item.post_20                    0.038
 #> 
 #> SS loadings:  6.842 6.758 
