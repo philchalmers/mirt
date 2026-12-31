@@ -531,6 +531,13 @@
 #'   \item \strong{Watch for} the sign of \eqn{c}: larger values mean easier to endorse. Compare with
 #'         \code{itemtype = 'Rasch'} to check the shared steps, and use \code{rsm.block} for separate
 #'         sets of items.
+#'   \item \strong{With \code{itemdesign}} (also for \code{'gpcmIRT'}) the properties of the items predict
+#'         their location, as in the linear rating scale model (Fischer and Parzer, 1991). The model is
+#'         \deqn{\displaystyle P(x = k | \theta) \propto \exp[\sum_{j=1}^{k} a(\theta - (b_j - \bar{b})) + k\,\mathbf{x}'\beta]}{P(x = k | theta) proportional to exp[sum_(j=1..k) a(theta - (b_j - mean(b))) + k x'beta]}
+#'         so only the distances between the \eqn{b_j} matter, and \eqn{b_1} is fixed to 0. The step
+#'         difficulties of an item are \eqn{b_j - \bar{b} - \mathbf{x}'\beta / a}{b_j - mean(b) - x'beta / a}.
+#'         Items that are not in the design have their own \eqn{c} in place of
+#'         \eqn{\mathbf{x}'\beta}{x'beta}.
 #' }
 #' }
 #'
@@ -926,6 +933,9 @@
 #' Falk, C. F., & Cai, L. (2016). Maximum marginal likelihood estimation of a monotonic polynomial
 #' generalized partial credit model with applications to multiple group analysis. \emph{Psychometrika, 81},
 #' 434-460.
+#'
+#' Fischer, G. H., & Parzer, P. (1991). An extension of the rating scale model with an application to the
+#' measurement of change. \emph{Psychometrika, 56}, 637-651.
 #'
 #' Forthmann, B., Guhne, D., & Doebler, P. (2020). Revisiting dispersion in count data item response theory
 #' models: The Conway-Maxwell-Poisson counts model. \emph{British Journal of Mathematical and Statistical

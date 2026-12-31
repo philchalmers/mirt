@@ -33,6 +33,7 @@ itemtype_definitions <- new.env()
 #   'itemdesign' if only with the itemdesign input of mirt(), or 'mixedmirt' if only in mixedmirt().
 #   ProbTrace() and the derivatives then receive cbind(fixed.design, Theta), while x@nfact and the
 #   first elements of x@par include the fixed effects
+# itemdesign_poly: does the itemdesign input also support more than two categories?
 # intercepts: how the data-based item$intercepts are computed. One of 'cumulative', 'adjacent'
 #   (categories are compared to the first category), or 'keyed' (the keyed category)
 # key: 'required' or 'optional' if the item uses the scoring key
@@ -51,6 +52,7 @@ itemtype_definitions <- new.env()
 define_itemtype <- function(name, class = name, setup = NULL, item_args = NULL, categories = NULL,
                             itemclass = 9L, compiled = character(), ncat = NULL, min_ncat = 2L,
                             unidimensional = FALSE, fixed_effects = FALSE,
+                            itemdesign_poly = FALSE,
                             intercepts = 'cumulative', key = NULL,
                             free_g = FALSE, free_u = FALSE, fixed_slopes = FALSE,
                             null_itemtype = NULL, free_variance = FALSE, ordinal = FALSE,

@@ -78,9 +78,15 @@ iteminfo <- function(x, Theta, degrees = NULL, total.info = TRUE, multidim_matri
         stop('information functions are not defined for latent class (mdirt) items', call.=FALSE)
     if(is(Theta, 'vector')) Theta <- as.matrix(Theta)
     if(!is.matrix(Theta)) Theta <- as.matrix(Theta)
+    nfact <- x@nfact
+    if(isTRUE(x@nfixedeffects > 0) && nrow(x@fixed.design) == 1L){
+        # information about the latent traits only, and not the itemdesign predictors
+        if(ncol(Theta) == nfact) Theta <- Theta[ , -seq_len(x@nfixedeffects), drop=FALSE]
+        nfact <- nfact - x@nfixedeffects
+    }
     if(ncol(Theta) == 1L) degrees <- 0
     use_degrees <- ncol(Theta) > 1L
-    if(ncol(Theta) != x@nfact)
+    if(ncol(Theta) != nfact)
         stop('Theta does not have the correct number of dimensions', call.=FALSE)
     if(is(x, 'crm')){
         # z | theta ~ N(alpha (theta - b), (alpha / a)^2): constant Fisher information a^2

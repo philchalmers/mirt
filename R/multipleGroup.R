@@ -594,7 +594,7 @@ multipleGroup <- function(data, model = 1, group, itemtype = NULL,
         ifelse(is.null(dots$ignore_invariance_warn), FALSE, dots$ignore_invariance_warn)
     if(nruns > 1) GenRandomPars <- TRUE
     mixed.design <- make.mixed.design(item.formula=item.formula,
-                                      itemdesign=itemdesign, data=data)
+                                      itemdesign=itemdesign, data=data, itemtype=itemtype)
     if(is.character(model)) model <- mirt.model(model)
     if(!is.null(dots$formula))
         stop('latent regression models not supported for multiple group yet', call.=FALSE) #TODO

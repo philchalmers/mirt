@@ -100,7 +100,7 @@ itemdesign <- data.frame(x=c(0, 1, 0, 1, 1))
 test_that('itemdesign and fixed effects', {
     fit <- function(itemtype, ...)
         mirt(dat, 1, itemtype=itemtype, itemdesign=itemdesign, item.formula=~ x, verbose=FALSE, ...)
-    for(itemtype in c('5PL', 'CLL', 'ULL', 'gpcmIRT', 'rsm', 'grsmIRT', 'PCgraded', 'ggum',
+    for(itemtype in c('5PL', 'CLL', 'ULL', 'grsmIRT', 'PCgraded', 'ggum',
                       'spline', 'monospline', 'btmspline', 'monopoly', 'mcm', 'lca', 'ideal', 'alm', 'ghcm'))
         expect_error(fit(itemtype), 'does not currently support the itemdesign input',
                      info=itemtype)

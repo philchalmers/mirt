@@ -166,11 +166,14 @@ PrepData <- function(data, model, itemtype, guess, upper, gpcm_mats, opts,
                 if(length(Kk) > 1L) stop('Rating scale models require that items to have the
                                         same number of categories', call.=FALSE)
                 for(k in 1L:(Kk-1L)){
+                    # with the itemdesign input the first b of every item is fixed
+                    if(k == Kk-1L && pars[[1L]]@nfixedeffects > 0L) break
                     rsmConstraint <- c()
                     for(i in 1L:J){
                         if(rsm.block[i] == unique.rsmgroups[group] && itemtype[i] == 'rsm'){
                             if(length(rsmConstraint) == 0L){
-                                pars[[i]]@est[length(pars[[i]]@est)] <- FALSE
+                                if(pars[[i]]@nfixedeffects == 0L)
+                                    pars[[i]]@est[length(pars[[i]]@est)] <- FALSE
                                 rsmConstraint <- c(rsmConstraint, pars[[i]]@parnum[length(pars[[i]]@parnum)-k])
                             } else rsmConstraint <- c(rsmConstraint, pars[[i]]@parnum[length(pars[[i]]@parnum)-k])
                         }

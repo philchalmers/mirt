@@ -11,6 +11,8 @@ void P_graded(vector<double> &, const vector<double> &,
     const NumericMatrix &, const NumericVector &, const int &,
     const int &, const int &, const int &, const int &);
 
+void center_b(vector<double> &);
+
 void P_gpcmIRT(vector<double> &, const vector<double> &,
     const NumericMatrix &, const NumericVector &, const int &,
     const int &, const int &);

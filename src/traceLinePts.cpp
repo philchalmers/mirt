@@ -122,22 +122,36 @@ void P_graded(vector<double> &P, const vector<double> &par,
     }
 }
 
+void center_b(vector<double> &b)
+{
+    double m = 0.0;
+    for(size_t i = 0; i < b.size(); ++i) m += b[i];
+    m /= b.size();
+    for(size_t i = 0; i < b.size(); ++i) b[i] -= m;
+}
+
 void P_gpcmIRT(vector<double> &P, const vector<double> &par,
     const NumericMatrix &Theta, const NumericVector &ot, const int &N,
     const int &nfact, const int &nint)
 {
+    // the fixed effects are listed first. When available they (and c) describe the location of
+    // the item, and only the deviations of the b values from their mean are used
     const int parsize = par.size();
-    const int ncat = parsize - 1;
-    const double a = par[0];
+    const int nfixed = nfact - 1;
+    const int ncat = parsize - nfact;
+    const double a = par[nfixed];
     vector<double> b(ncat-1);
-    for(int i = 1; i < (parsize-1); ++i)
-        b[i-1] = par[i];
-    const double c = par[parsize-1];
+    for(int i = 0; i < ncat-1; ++i)
+        b[i] = par[nfact + i];
+    if(nfixed) center_b(b);
     WorkMatrix Pk(N, ncat);
     for (int i = 0; i < N; ++i){
+        double c = par[parsize-1];
+        for (int j = 0; j < nfixed; ++j)
+            c += par[j] * Theta(i,j);
         vector<double> z(ncat, 1.0);
         for (int j = 1; j < ncat; ++j)
-            z[j] = a * (Theta(i,0) - b[j-1]) + c + z[j-1];
+            z[j] = a * (Theta(i,nfixed) - b[j-1]) + c + z[j-1];
         double maxz = *std::max_element(z.begin(), z.end());
         vector<double> num(ncat, 0.0);
         double den = 0.0;
@@ -648,7 +662,7 @@ RcppExport SEXP gpcmIRTTraceLinePts(SEXP Rpar, SEXP RTheta, SEXP Ritemexp, SEXP 
     const int N = Theta.nrow();
     int ncat = par.size() - nfact;
     vector<double> P(N * ncat);
-    P_gpcmIRT(P, par, Theta, ot, N, 1, ncat-1);
+    P_gpcmIRT(P, par, Theta, ot, N, nfact, ncat-1);
     NumericMatrix ret = vec2mat(P, N, ncat);
     return(ret);
 

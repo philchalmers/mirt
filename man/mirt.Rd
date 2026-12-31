@@ -214,11 +214,17 @@ then specific regression effects can be estimated for each factor. Supplying a s
 will use the same predictors for all latent traits}
 
 \item{itemdesign}{a \code{data.frame} with one row per item and columns
-containing properties of the items (e.g., the content area or item format) that are used to
-predict the item intercepts. To include only some of the items use fewer rows,
-where the \code{rownames} must then be defined and matched with \code{colnames} in the \code{data}
-input. Used in combination with \code{item.formula}. Providing this input will fix the
-associated \code{'d'} intercepts to 0, where applicable}
+  containing properties of the items (e.g., the content area or item format) that are used to
+  predict the item intercepts. To include only some of the items use fewer rows,
+  where the \code{rownames} must then be defined and matched with \code{colnames} in the \code{data}
+  input. Used in combination with \code{item.formula}. Providing this input will fix the
+  associated \code{'d'} intercepts to 0, where applicable. Models that cannot currently be used
+  with this input (e.g., \code{'5PL'}, \code{'ggum'}, and the splines) give an error.
+
+  Items with more than two categories require \code{itemtype = 'gpcmIRT'} or \code{'rsm'}. The
+  predictors then explain the overall location of each item (larger values are easier to
+  endorse), while the distances between the \code{b} values are still estimated. See
+  \code{\link{itemtypes}} for how to read the \code{b} values in these models}
 
 \item{item.formula}{an R formula indicating how the variables in \code{itemdesign} predict the item
   intercepts (e.g.,
@@ -1636,6 +1642,15 @@ lltm.4 <- mirt(dat, itemtype = 'Rasch',
    item.formula = ~ 0 + difficulty, itemdesign=itemdesign.sub)
 coef(lltm.4, simplify=TRUE) # first four items are the standard Rasch
 anova(lltm, lltm.4) # similar fit, hence more constrained model preferred
+
+# rating scale items: do the item properties explain how easy the items are to endorse?
+itemdesign.sci <- data.frame(content = c('daily life', 'daily life', 'society', 'society'),
+                             row.names = colnames(Science))
+rsm <- mirt(Science, itemtype = 'rsm')
+lrsm <- mirt(Science, itemtype = 'rsm',
+   item.formula = ~ content, itemdesign=itemdesign.sci)
+coef(lrsm, simplify=TRUE)
+anova(lrsm, rsm)
 
 # LLTM with mixedmirt() (more flexible in general, but slower)
 LLTM <- mixedmirt(dat, model=1, fixed = ~ 0 + difficulty,

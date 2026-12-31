@@ -23,7 +23,7 @@ MHRM.group <- function(pars, constrain, Ls, Data, PrepList, list, random = list(
     KDRAWS <- list$KDRAWS
     TOL <- list$TOL
     CUSTOM.IND <- list$CUSTOM.IND
-    USE.FIXED <- nrow(pars[[1L]][[1L]]@fixed.design) > 1L
+    USE.FIXED <- nrow(pars[[1L]][[1L]]@fixed.design) > 1L || pars[[1L]][[1L]]@nfixedeffects > 0L
     gain <- list$gain
     itemloc <- list$itemloc
     ngroups <- length(pars)

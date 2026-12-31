@@ -52,7 +52,7 @@ LoadPars <- function(itemtype, itemloc, lambdas, zetas, guess, upper, fulldata, 
         mixed.design$fixed[is.na(mixed.design$fixed)] <- 0
         valid.ints <- ifelse(any(K > 2 & !itemtype_is(itemtype, 'count')), '', 'd')
         if(mixed.design$from != 'mixedmirt') # for partcomp
-            valid.ints <- c(valid.ints, paste0('d', 1:nfact))
+            valid.ints <- c('d', paste0('d', 1:nfact))
         if(mixed.design$from == 'mixedmirt'){
             N <- nrow(mixed.design$fixed) / J
             for(i in seq_len(J))

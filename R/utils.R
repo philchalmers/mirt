@@ -1480,9 +1480,26 @@ LL.Priors <- function(x, LL){
     return(LL)
 }
 
+# add the design of the item (itemdesign input) to the latent trait values, when not yet included
+add_item_design <- function(x, Theta){
+    if(!isTRUE(x@nfixedeffects > 0) || nrow(x@fixed.design) != 1L || ncol(Theta) == x@nfact)
+        return(Theta)
+    cbind(x@fixed.design[rep(1L, nrow(Theta)), , drop=FALSE], Theta)
+}
+
+# derivatives with respect to the columns in Theta, so without those for the item design
+DerivTheta_latent <- function(x, Theta, DERIV = DerivTheta){
+    full <- add_item_design(x, Theta)
+    dx <- DERIV(x, full)
+    drop <- ncol(full) - ncol(Theta)
+    if(drop > 0L)
+        dx <- lapply(dx, function(d) lapply(d, function(m) m[ , -seq_len(drop), drop=FALSE]))
+    dx
+}
+
 ItemInfo <- function(x, Theta, cosangle, total.info = TRUE){
-    P <- ProbTrace(x, Theta)
-    dx <- DerivTheta(x, Theta)
+    P <- ProbTrace(x, add_item_design(x, Theta))
+    dx <- DerivTheta_latent(x, Theta)
     info <- matrix(0, nrow(Theta), ncol(P))
     cosanglefull <- matrix(cosangle, nrow(P), length(cosangle), byrow = TRUE)
     for(i in seq_len(x@ncat))
@@ -1494,8 +1511,8 @@ ItemInfo <- function(x, Theta, cosangle, total.info = TRUE){
 }
 
 ItemInfo2 <- function(x, Theta, total.info = TRUE, MD = FALSE, DERIV = NULL, P = NULL){
-    if(is.null(P)) P <- ProbTrace(x, Theta)
-    dx <- if(is.null(DERIV)) DerivTheta(x, Theta) else DERIV(x, Theta)
+    if(is.null(P)) P <- ProbTrace(x, add_item_design(x, Theta))
+    dx <- if(is.null(DERIV)) DerivTheta_latent(x, Theta) else DerivTheta_latent(x, Theta, DERIV)
     if(MD){
         info <- matrix(0, length(Theta), length(Theta))
         for(i in seq_len(x@ncat))
@@ -1979,18 +1996,25 @@ loadESTIMATEinfo <- function(info, ESTIMATE, constrain, warn){
     return(ESTIMATE)
 }
 
-make.mixed.design <- function(item.formula, itemdesign, data){
+make.mixed.design <- function(item.formula, itemdesign, data, itemtype = NULL){
     mixed.design <- NULL
     if(!is.null(itemdesign)){
-        stopifnot('itemdesign only supported for dichotmous item tests' =
-                      all(apply(data, 2, \(x) length(na.omit(unique(x)))) == 2))
+        ncats <- apply(data, 2, \(x) length(na.omit(unique(x))))
+        poly <- if(is.null(itemtype)) FALSE else
+            rep_len(itemtype_is(itemtype, 'itemdesign_poly'), ncol(data))
+        if(!all(ncats == 2 | (poly & ncats > 2)))
+            stop('itemdesign only supported for dichotomous items, and for polytomous items with ',
+                 'the itemtypes ', paste0('\'', itemtypes_with('itemdesign_poly'), '\'',
+                                          collapse=' and '), call.=FALSE)
         if(nrow(itemdesign) < ncol(data)){
             has_idesign <- colnames(data) %in% rownames(itemdesign)
             if(!any(has_idesign))
                 stop('No rownames in itemdesign match colnames(data)', call.=FALSE)
             dummy <- as.data.frame(matrix(NA, sum(!has_idesign), ncol(itemdesign)))
             colnames(dummy) <- colnames(itemdesign)
-            itemdesign <- rbind(dummy, itemdesign)
+            rownames(dummy) <- colnames(data)[!has_idesign]
+            # same order as the items
+            itemdesign <- rbind(dummy, itemdesign)[colnames(data), , drop=FALSE]
         } else {
             has_idesign <- rep(TRUE, nrow(itemdesign))
             rownames(itemdesign) <- colnames(data)

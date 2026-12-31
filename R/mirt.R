@@ -504,8 +504,12 @@
 #'   where the \code{rownames} must then be defined and matched with \code{colnames} in the \code{data}
 #'   input. Used in combination with \code{item.formula}. Providing this input will fix the
 #'   associated \code{'d'} intercepts to 0, where applicable. Models that cannot currently be used
-#'   with this input (e.g., \code{'5PL'}, \code{'gpcmIRT'}, \code{'ggum'}, and the splines) give an
-#'   error
+#'   with this input (e.g., \code{'5PL'}, \code{'ggum'}, and the splines) give an error.
+#'
+#'   Items with more than two categories require \code{itemtype = 'gpcmIRT'} or \code{'rsm'}. The
+#'   predictors then explain the overall location of each item (larger values are easier to
+#'   endorse), while the distances between the \code{b} values are still estimated. See
+#'   \code{\link{itemtypes}} for how to read the \code{b} values in these models
 #' @param item.formula an R formula indicating how the variables in \code{itemdesign} predict the item
 #'   intercepts (e.g.,
 #'   the LLTM; Fischer, 1983). Note that only the right-hand side of the formula is required
@@ -1753,6 +1757,15 @@
 #' coef(lltm.4, simplify=TRUE) # first four items are the standard Rasch
 #' anova(lltm, lltm.4) # similar fit, hence more constrained model preferred
 #'
+#' # rating scale items: do the item properties explain how easy the items are to endorse?
+#' itemdesign.sci <- data.frame(content = c('daily life', 'daily life', 'society', 'society'),
+#'                              row.names = colnames(Science))
+#' rsm <- mirt(Science, itemtype = 'rsm')
+#' lrsm <- mirt(Science, itemtype = 'rsm',
+#'    item.formula = ~ content, itemdesign=itemdesign.sci)
+#' coef(lrsm, simplify=TRUE)
+#' anova(lrsm, rsm)
+#'
 #' # LLTM with mixedmirt() (more flexible in general, but slower)
 #' LLTM <- mixedmirt(dat, model=1, fixed = ~ 0 + difficulty,
 #'                   itemdesign=itemdesign, SE=FALSE)
@@ -1845,7 +1858,7 @@ mirt <- function(data, model = 1, itemtype = NULL, item_args = list(), SE = FALS
         survey.clusters <- latent.regression$survey.clusters
     }
     mixed.design <- make.mixed.design(item.formula=item.formula,
-                                      itemdesign=itemdesign, data=data)
+                                      itemdesign=itemdesign, data=data, itemtype=itemtype)
     # mixture models estimate the class memberships, so use the same single
     # 'full' group that multipleGroup() uses for them
     group <- rep(if(grepl('mixture', dentype[1L])) 'full' else 'all', nrow(data))

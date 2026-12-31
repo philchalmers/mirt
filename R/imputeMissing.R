@@ -82,6 +82,7 @@ imputeMissing <- function(x, Theta, warn = TRUE, ...){
     }
     pars <- extract.mirt(x, 'pars')
     nfact <- pars[[1L]]@nfact
+    if(isTRUE(pars[[1L]]@nfixedeffects > 0)) nfact <- nfact - pars[[1L]]@nfixedeffects
     if(!is(Theta, 'matrix') || nrow(Theta) != nrow(data) || ncol(Theta) != nfact)
         stop('Theta must be a matrix of size N x nfact', call.=FALSE)
     if(!is.list(Theta)){
@@ -109,7 +110,7 @@ imputeMissing <- function(x, Theta, warn = TRUE, ...){
                 data[NAind, i] <- crm_draw(pars[[i]], Theta[NAind, , drop=FALSE])
             next
         }
-        P <- ProbTrace(x=pars[[i]], Theta=Theta)
+        P <- ProbTrace(x=pars[[i]], Theta=add_item_design(pars[[i]], Theta))
         for(j in seq_len(length(NAind))){
             data[NAind[j], i] <- sample(1L:K[i]-1L+mins[i], 1L,
                                         prob = P[NAind[j], , drop = FALSE])

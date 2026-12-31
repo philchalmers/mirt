@@ -2464,11 +2464,11 @@ setClass("gpcmIRT", contains = 'AllItemsClass',
          representation = representation())
 
 define_itemtype('gpcmIRT', itemclass=6L, compiled=c('trace', 'deriv'), unidimensional=TRUE,
-                ordinal=TRUE)
+                ordinal=TRUE, fixed_effects='itemdesign', itemdesign_poly=TRUE)
 
 define_itemtype('rsm', class='gpcmIRT', itemclass=6L, compiled=c('trace', 'deriv'),
                 unidimensional=TRUE, ordinal=TRUE, free_variance=TRUE, fixed_slopes=TRUE,
-                null_itemtype='gpcm')
+                null_itemtype='gpcm', fixed_effects='itemdesign', itemdesign_poly=TRUE)
 
 setMethod(
     f = "InitItem",
@@ -2484,6 +2484,26 @@ setMethod(
         }
         names(par) <- c('a1', paste0('b', seq_len(nb)), 'c')
         set_pars(x, par=par, est=est)
+    }
+)
+
+# With the itemdesign input every item uses the deviations of the b values from their mean (see
+# P_gpcmIRT() in traceLinePts.cpp), so that the predictors (or c, for items that are not in the
+# design) explain the location of the item. The first b is fixed to 0 for identification
+setMethod(
+    f = "AddFixedEffects",
+    signature = signature(x = 'gpcmIRT'),
+    definition = function(x, item){
+        if(item$nfixedeffects > 0L){
+            nb <- x@ncat - 1L
+            b <- x@par[1L + seq_len(nb)]
+            predicted <- any(item$est_fixed)
+            x@par[1L + seq_len(nb)] <- b - b[1L]
+            x@est[2L] <- FALSE
+            x@par[nb + 2L] <- if(predicted) 0 else -x@par[1L] * mean(b)
+            x@est[nb + 2L] <- !predicted
+        }
+        callNextMethod()
     }
 )
 
@@ -2519,7 +2539,7 @@ setMethod(
     f = "ExtractZetas",
     signature = signature(x = 'gpcmIRT'),
     definition = function(x){
-        x@par[-c(1, length(x@par))]
+        x@par[-c(seq_len(x@nfact), length(x@par))]
     }
 )
 
@@ -2528,7 +2548,7 @@ setMethod(
     f = "GenRandomPars",
     signature = signature(x = 'gpcmIRT'),
     definition = function(x){
-        par <- c(rlnorm(1,0,1),
+        par <- c(rnorm(x@nfixedeffects), rlnorm(1,0,1),
                  sort(rnorm(x@ncat-1, 0, 1), decreasing=FALSE), 0)
         x@par[x@est] <- par[x@est]
         x
@@ -2540,8 +2560,8 @@ setMethod(
     f = "set_null_model",
     signature = signature(x = 'gpcmIRT'),
     definition = function(x){
-        x@par[1L] <- 0
-        x@est[1L] <- FALSE
+        x@par[seq_len(x@nfact)] <- 0
+        x@est[seq_len(x@nfact)] <- FALSE
         x
     }
 )
@@ -2575,16 +2595,19 @@ setMethod(
     f = "DerivTheta",
     signature = signature(x = 'gpcmIRT', Theta = 'matrix'),
     definition = function(x, Theta){
-        zp <- x@par[1L] * (0:(x@ncat - 1L))
         P <- probtrace(x, Theta)
-        m1 <- as.numeric(P %*% zp)
-        m2 <- as.numeric(P %*% (zp^2))
-        varz <- m2 - m1^2
-        grad <- hess <- vector("list", x@ncat)
-        for (i in seq_len(x@ncat)) {
-            g <- zp[i] - m1
-            grad[[i]] <- matrix(P[, i] * g, ncol = 1L)
-            hess[[i]] <- matrix(P[, i] * (g^2 - varz), ncol = 1L)
+        nfact <- ncol(Theta)
+        grad <- hess <- rep(list(matrix(0, nrow(Theta), nfact)), x@ncat)
+        for (j in seq_len(nfact)) {
+            zp <- x@par[j] * (0:(x@ncat - 1L))
+            m1 <- as.numeric(P %*% zp)
+            m2 <- as.numeric(P %*% (zp^2))
+            varz <- m2 - m1^2
+            for (i in seq_len(x@ncat)) {
+                g <- zp[i] - m1
+                grad[[i]][, j] <- P[, i] * g
+                hess[[i]][, j] <- P[, i] * (g^2 - varz)
+            }
         }
         list(grad = grad, hess = hess)
     }
@@ -2598,16 +2621,21 @@ setMethod(
         # z_k = sum_{l<=k} [a(theta - b_l) + c], k = 0, ..., ncat-1
         ncat <- x@ncat
         npar <- length(x@par)
-        a <- x@par[1L]
-        b <- x@par[2L:ncat]
-        th <- Theta[,1L]
+        nfact <- ncol(Theta)
+        nfixed <- nfact - 1L
+        a <- x@par[nfact]
+        b <- x@par[nfact + seq_len(ncat - 1L)]
+        if(nfixed) b <- b - mean(b)
+        th <- Theta[,nfact]
         N <- length(th)
         ks <- 0L:(ncat - 1L)
         bsum <- c(0, cumsum(b))
         Z1 <- array(0, c(N, ncat, npar))
-        Z1[,,1L] <- outer(th, ks) - matrix(bsum, N, ncat, byrow=TRUE)
+        for(l in seq_len(nfixed)) Z1[,,l] <- outer(Theta[,l], ks)
+        Z1[,,nfact] <- outer(th, ks) - matrix(bsum, N, ncat, byrow=TRUE)
         for(l in seq_along(b))
-            Z1[,,l+1L] <- matrix(-a * (ks >= l), N, ncat, byrow=TRUE)
+            Z1[,,l+nfact] <- matrix(-a * ((ks >= l) - if(nfixed) ks / length(b) else 0),
+                                    N, ncat, byrow=TRUE)
         Z1[,,npar] <- matrix(ks, N, ncat, byrow=TRUE)
         P <- ProbTrace(x, Theta)
         dP_from_dp1(dbt_derivs(P, Z1)$dp1)

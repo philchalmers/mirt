@@ -1212,52 +1212,56 @@ void d_gpcmIRT(vector<double> &grad, NumericMatrix &hess, const vector<double> &
     const int &N, const int &nfact, const int &nzeta, const int &estHess)
 {
     vector<double> Pprob(N * (nzeta + 1));
-    P_gpcmIRT(Pprob, par, Theta, ot, N, 1, nzeta);
+    P_gpcmIRT(Pprob, par, Theta, ot, N, nfact, nzeta);
     const NumericMatrix P = vec2mat(Pprob, N, nzeta + 1);
     const int parsize = par.size();
-    const int ncat = parsize - 1;
+    const int nfixed = nfact - 1; // fixed effects are listed first, see P_gpcmIRT()
+    const int ncat = parsize - nfact;
 
-    const double a = par[0];
+    const double a = par[nfixed];
     vector<double> b(ncat-1), bsum(ncat, 0.0);
-    for(int i = 1; i < (parsize-1); ++i){
-        b[i-1] = par[i];
-        bsum[i] = b[i-1] + bsum[i-1];
-    }
+    for(int i = 0; i < ncat-1; ++i) b[i] = par[nfact + i];
+    if(nfixed) center_b(b);
+    for(int i = 1; i < ncat; ++i) bsum[i] = b[i-1] + bsum[i-1];
 
     for (int i = 0; i < N; ++i){
         vector<double> r1_P(ncat);
-        double psia = 0.0, psic = 0.0;
+        double psia = 0.0, psic = 0.0, gc = 0.0;
         for (int j = 0; j < ncat; ++j){
             r1_P[j] = dat(i,j) / P(i,j);
-            psia += (j * Theta(i, 0) - bsum[j]) * P(i,j);
+            psia += (j * Theta(i, nfixed) - bsum[j]) * P(i,j);
             psic += j * P(i,j);
         }
 
-        grad[0] += dat(i,0) * (-psia);
-        grad[parsize-1] += dat(i,0) * (-psic);
+        grad[nfixed] += dat(i,0) * (-psia);
+        gc += dat(i,0) * (-psic);
         for (int j = 1; j < ncat; ++j){
-            grad[0] += r1_P[j] * ( (j * Theta(i, 0) - bsum[j]) * P(i,j) - P(i,j) * psia );
-            grad[parsize-1] += r1_P[j] * ( j * P(i,j) - P(i,j) * psic );
+            grad[nfixed] += r1_P[j] * ( (j * Theta(i, nfixed) - bsum[j]) * P(i,j) - P(i,j) * psia );
+            gc += r1_P[j] * ( j * P(i,j) - P(i,j) * psic );
         }
+        grad[parsize-1] += gc;
+        for (int j = 0; j < nfixed; ++j)
+            grad[j] += gc * Theta(i, j);
         for (int j = 0; j < ncat - 1; ++j){
             double psib = 0.0;
             for (int k = j+1; k < ncat; ++k)
                 psib += a*P(i,k);
             for (int k = 0; k < j+1; ++k)
-                grad[j+1] += dat(i,k) * psib;
+                grad[nfact+j] += dat(i,k) * psib;
             for (int k = j+1; k < ncat; ++k)
-                grad[j+1] += r1_P[k] * (-a * P(i,k) + P(i,k) * psib );
+                grad[nfact+j] += r1_P[k] * (-a * P(i,k) + P(i,k) * psib );
         }
     }
     if(estHess){
         // z_j = sum_{l<=j} [a(theta - b_l) + c]; dz_j/da = j*theta - bsum_j,
-        // dz_j/db_l = -a 1(l <= j), dz_j/dc = j, d2z_j/(da db_l) = -1(l <= j)
+        // dz_j/db_l = -a 1(l <= j), dz_j/dc = j,
+        // dz_j/dbeta = j*x, d2z_j/(da db_l) = -1(l <= j)
         vector<double> z1(ncat * parsize), z2(ncat * parsize * parsize, 0.0);
         for(int j = 0; j < ncat; ++j){
             for(int l = 1; l < ncat; ++l){
                 if(l <= j){
-                    z2[(j*parsize + 0)*parsize + l] = -1.0;
-                    z2[(j*parsize + l)*parsize + 0] = -1.0;
+                    z2[(j*parsize + nfixed)*parsize + nfixed + l] = -1.0;
+                    z2[(j*parsize + nfixed + l)*parsize + nfixed] = -1.0;
                 }
             }
         }
@@ -1266,12 +1270,33 @@ void d_gpcmIRT(vector<double> &grad, NumericMatrix &hess, const vector<double> &
             for(int j = 0; j < ncat; ++j){
                 Pi[j] = P(i,j);
                 ri[j] = dat(i,j);
-                z1[j*parsize] = j * Theta(i,0) - bsum[j];
+                for(int l = 0; l < nfixed; ++l)
+                    z1[j*parsize + l] = j * Theta(i,l);
+                z1[j*parsize + nfixed] = j * Theta(i,nfixed) - bsum[j];
                 for(int l = 1; l < ncat; ++l)
-                    z1[j*parsize + l] = (l <= j) ? -a : 0.0;
+                    z1[j*parsize + nfixed + l] = (l <= j) ? -a : 0.0;
                 z1[j*parsize + parsize - 1] = j;
             }
             dbt_accumulate(gtmp, hess, Pi, ri, z1, z2, ncat, parsize, estHess);
+        }
+    }
+    if(nfixed){
+        // chain rule for the b values, which are centered
+        const int nb = ncat - 1;
+        double m = 0.0;
+        for(int j = 0; j < nb; ++j) m += grad[nfact + j] / nb;
+        for(int j = 0; j < nb; ++j) grad[nfact + j] -= m;
+        if(estHess){
+            for(int p = 0; p < parsize; ++p){
+                m = 0.0;
+                for(int j = 0; j < nb; ++j) m += hess(p, nfact + j) / nb;
+                for(int j = 0; j < nb; ++j) hess(p, nfact + j) -= m;
+            }
+            for(int p = 0; p < parsize; ++p){
+                m = 0.0;
+                for(int j = 0; j < nb; ++j) m += hess(nfact + j, p) / nb;
+                for(int j = 0; j < nb; ++j) hess(nfact + j, p) -= m;
+            }
         }
     }
 }
