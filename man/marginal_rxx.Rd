@@ -7,7 +7,7 @@
 marginal_rxx(mod, density = dnorm, ...)
 }
 \arguments{
-\item{mod}{an object of class \code{'SingleGroupClass'}}
+\item{mod}{an object of class \code{'SingleGroupClass'} or \code{'MultipleGroupClass'}}
 
 \item{density}{a density function describing the latent trait distribution. Default assumes a
 normal distribution}
@@ -18,7 +18,9 @@ normal distribution}
 a single reliability estimate, generally between 0 and 1. When using the default normal
   density the mean and variance of the latent trait are taken from \code{mod}, unless \code{mean}
   or \code{sd} are supplied through \code{...}. For latent regression models the density is that of
-  the whole sample, which includes the differences between people explained by the covariates
+  the whole sample, which includes the differences between people explained by the covariates.
+  For multiple-group models a named vector with one estimate for each group, where each group uses
+  its own item parameters, latent mean, and latent variance
 }
 \description{
 Computes a single value that summarizes how reliably a test is expected to measure the people in the
@@ -77,6 +79,14 @@ cor(fs, X)
 (rxx <- marginal_rxx(mod))  # alternatively, could use empirical_rxx()
 cor(fs, X) / sqrt(rxx)  # correction estimate
 cor(X, theta)           # compare to true correlation
+
+#############
+# multiple-group models return one estimate for each group
+
+group <- rep(c('G1', 'G2'), each = 500)
+mod_mg <- multipleGroup(dat, 1, group = group,
+                        invariance = c(colnames(dat), 'free_means', 'free_var'))
+marginal_rxx(mod_mg)
 
 }
 }
