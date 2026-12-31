@@ -110,16 +110,16 @@ plot_mixture <- function(x, y, type = 'score', npts = 200, degrees = 45,
     J <- x@Data$nitems
     theta <- seq(theta_lim[1L],theta_lim[2L],length.out=npts/(nfact^2))
     ThetaFull <- Theta <- thetaComb(theta, nfact)
-    prodlist <- attr(x@ParObjects$pars, 'prodlist')
+    prodlist <- extract.mirt(x, 'prodlist')
     if(all(x@Data$K[which.items] == 2L) && facet_items) auto.key <- FALSE
     if(length(prodlist))
         ThetaFull <- prodterms(Theta,prodlist)
-    if(length(degrees) == 1L) degrees <- rep(degrees, ncol(ThetaFull))
+    if(length(degrees) == 1L) degrees <- rep(degrees, ncol(Theta))
     info <- numeric(nrow(ThetaFull))
     if(type %in% c('info', 'infocontour', 'rxx', 'SE', 'infoSE', 'infotrace', 'SEcontour')){
-        info <- pis[1L] * testinfo(x@ParObjects$pars[[1L]], ThetaFull, degrees = degrees, which.items=which.items)
+        info <- pis[1L] * testinfo(x@ParObjects$pars[[1L]], Theta, degrees = degrees, which.items=which.items)
         for(g in 2L:length(pis))
-            info <- info + pis[g] * testinfo(x@ParObjects$pars[[g]], ThetaFull, degrees = degrees, which.items=which.items)
+            info <- info + pis[g] * testinfo(x@ParObjects$pars[[g]], Theta, degrees = degrees, which.items=which.items)
     }
     mins <- x@Data$mins
     maxs <- extract.mirt(x, 'K') + mins - 1
@@ -416,7 +416,7 @@ plot_mixture <- function(x, y, type = 'score', npts = 200, degrees = 45,
                 main <- 'Item information trace lines'
             I <- matrix(NA, nrow(Theta), J)
             for(i in which.items)
-                I[,i] <- mixsum(function(g) iteminfo(extract.item(x, i, group=g), ThetaFull))
+                I[,i] <- mixsum(function(g) iteminfo_products(extract.item(x, i, group=g), Theta, prodlist))
             I <- t(na.omit(t(I)))
             items <- rep(colnames(x@Data$data)[which.items], each=nrow(Theta))
             plotobj <- data.frame(I = as.numeric(I), Theta=Theta, item=items)

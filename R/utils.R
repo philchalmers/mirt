@@ -125,7 +125,7 @@ prodterms_jacobian <- function(theta0, prodlist)
 {
     products <- t(sapply(prodlist, function(tmp)
         sapply(seq_along(theta0), function(k)
-            sum(sapply(which(tmp == k), function(j) prod(theta0[tmp[-j]]))))))
+            sum(unlist(sapply(which(tmp == k), function(j) prod(theta0[tmp[-j]])))))))
     rbind(diag(length(theta0)), matrix(products, length(prodlist)))
 }
 

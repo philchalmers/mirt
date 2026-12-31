@@ -46,6 +46,8 @@ probtrace <- function(x, Theta){
         Theta <- x@Model$Theta
     if(missing(Theta)) missingMsg('Theta')
     if(is(x, 'AllModelClass')){
+        if(is(Theta, 'vector')) Theta <- as.matrix(Theta)
+        Theta <- simdata_prodterms(Theta, x)
         itemnames <- extract.mirt(x, 'itemnames')
         nitems <- length(itemnames)
         trace_items <- function(pars){

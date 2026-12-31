@@ -83,7 +83,8 @@ imputeMissing <- function(x, Theta, warn = TRUE, ...){
     pars <- extract.mirt(x, 'pars')
     nfact <- pars[[1L]]@nfact
     if(isTRUE(pars[[1L]]@nfixedeffects > 0)) nfact <- nfact - pars[[1L]]@nfixedeffects
-    if(!is(Theta, 'matrix') || nrow(Theta) != nrow(data) || ncol(Theta) != nfact)
+    if(!is(Theta, 'matrix') || nrow(Theta) != nrow(data) ||
+       !(ncol(Theta) %in% c(nfact, extract.mirt(x, 'nfact'))))
         stop('Theta must be a matrix of size N x nfact', call.=FALSE)
     if(!is.list(Theta)){
         if(any(Theta %in% c(Inf, -Inf))){
@@ -95,6 +96,7 @@ imputeMissing <- function(x, Theta, warn = TRUE, ...){
             }
         }
     }
+    Theta <- simdata_prodterms(Theta, x)
     K <- extract.mirt(x, 'K')
     J <- length(K)
     N <- nrow(data)

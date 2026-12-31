@@ -102,17 +102,16 @@ setMethod(
         prodlist <- extract.mirt(x, 'prodlist')
         if(length(prodlist) > 0)
             ThetaFull <- prodterms(Theta,prodlist)
-        if(length(degrees) == 1L) degrees <- rep(degrees, ncol(ThetaFull))
+        if(length(degrees) == 1L) degrees <- rep(degrees, ncol(Theta))
         infolist <- vector('list', ngroups)
         info <- 0
         if(type %in% c('info', 'infocontour', 'SE', 'RE', 'infoSE', 'infotrace')){
             for(g in 1:ngroups)
-                infolist[[g]] <- testinfo(extract.group(x, g), ThetaFull, degrees = degrees,
+                infolist[[g]] <- testinfo(extract.group(x, g), Theta, degrees = degrees,
                                           which.items=which.items)
             if(type == 'RE') infolist <- lapply(infolist, function(x) x / infolist[[1]])
             info <- do.call(c, infolist)
         }
-        Theta <- ThetaFull
         groups <- gl(ngroups, nrow(ThetaFull), labels=x@Data$groupNames)
         mins <- x@Data$mins
         maxs <- extract.mirt(x, 'K') + mins - 1
@@ -191,7 +190,7 @@ setMethod(
                 items <- colnames(x@Data$data)[which.items]
                 plt <- do.call(rbind, lapply(seq_len(ngroups), function(g)
                     do.call(rbind, lapply(which.items, function(i)
-                        data.frame(I=iteminfo(extract.item(x, i, group=g), ThetaFull, degrees=degrees),
+                        data.frame(I=iteminfo_products(extract.item(x, i, group=g), Theta, prodlist, degrees=degrees),
                                    Theta1=Theta[,1L], Theta2=Theta[,2L],
                                    item=colnames(x@Data$data)[i], group=x@Data$groupNames[g])))))
                 plt$item <- factor(plt$item, levels=items)
@@ -325,7 +324,7 @@ setMethod(
                     for(i in 1L:length(nrs))
                         if(!is.null(nrs[i]))
                             names <- c(names, rep(names(P)[i], nrs[i]))
-                    plotobj <- data.frame(Pstack, item=names, Theta=ThetaFull, group=x@Data$groupNames[g])
+                    plotobj <- data.frame(Pstack, item=names, Theta=Theta, group=x@Data$groupNames[g])
                     plt[[g]] <- plotobj
                 }
                 plt <- do.call(rbind, plt)
@@ -355,7 +354,7 @@ setMethod(
                     }
                     Sstack <- do.call(c, S)
                     names <- rep(names(S), each = nrow(ThetaFull))
-                    plotobj <- data.frame(S=Sstack, item=names, Theta=ThetaFull, group=x@Data$groupNames[g])
+                    plotobj <- data.frame(S=Sstack, item=names, Theta=Theta, group=x@Data$groupNames[g])
                     plt[[g]] <- plotobj
                 }
                 plt <- do.call(rbind, plt)
@@ -382,10 +381,10 @@ setMethod(
                 for(g in 1L:ngroups){
                     I <- matrix(NA, nrow(ThetaFull), J)
                     for(i in which.items)
-                        I[,i] <- iteminfo(extract.item(x, i, group=g), ThetaFull)
+                        I[,i] <- iteminfo_products(extract.item(x, i, group=g), Theta, prodlist)
                     I <- t(na.omit(t(I)))
                     items <- rep(colnames(x@Data$data)[which.items], each=nrow(Theta))
-                    plotobj <- data.frame(I = as.numeric(I), Theta=ThetaFull, item=items)
+                    plotobj <- data.frame(I = as.numeric(I), Theta=Theta, item=items)
                     plt[[g]] <- plotobj
                 }
                 plt <- do.call(rbind, plt)

@@ -173,7 +173,7 @@ itemplot.main <- function(x, item, type, degrees, CE, CEalpha, CEdraws, drop.zer
     if(extract.mirt(x, 'nfixedeffects') > 0)
         ThetaFullstar <- cbind(x@ParObjects$pars[[item]]@fixed.design[rep(1, nrow(ThetaFull)), , drop=FALSE],
                                ThetaFull)
-    if(length(degrees) == 1) degrees <- rep(degrees, ncol(ThetaFull))
+    if(length(degrees) == 1) degrees <- rep(degrees, ncol(Theta))
     if(is(x, 'SingleGroupClass') && x@Options$exploratory){
         cfs <- coef(x, ..., verbose=FALSE, rawug=TRUE)
         x@ParObjects$pars[[item]]@par <- as.numeric(cfs[[item]][1L,])
@@ -186,16 +186,16 @@ itemplot.main <- function(x, item, type, degrees, CE, CEalpha, CEdraws, drop.zer
     if(K == 2L) auto.key <- FALSE
     if(type %in% c('info', 'SE', 'infoSE', 'infotrace', 'RE', 'infocontour', 'infocat', 'RETURN')){
         if(nfact == 1){
-            info <- iteminfo(x=x@ParObjects$pars[[item]], Theta=ThetaFullstar, degrees=0)
+            info <- iteminfo_products(x@ParObjects$pars[[item]], Theta, prodlist, degrees=0)
         } else {
-            info <- iteminfo(x=x@ParObjects$pars[[item]], Theta=ThetaFullstar, degrees=degrees)
+            info <- iteminfo_products(x@ParObjects$pars[[item]], Theta, prodlist, degrees=degrees)
         }
     }
     if(type == 'infocat'){
         stopifnot(nfact == 1L && K > 2L)
         type <- 'info'
-        infocat <- iteminfo(x=x@ParObjects$pars[[item]], Theta=ThetaFullstar,
-                            degrees=0, total.info = FALSE)
+        infocat <- iteminfo_products(x@ParObjects$pars[[item]], Theta, prodlist,
+                                     degrees=0, total.info = FALSE)
     } else infocat <- NULL
     CEinfoupper <- CEinfolower <- info
     CEprobupper <- CEproblower <- P
@@ -222,12 +222,12 @@ itemplot.main <- function(x, item, type, degrees, CE, CEalpha, CEdraws, drop.zer
         upper <- sorttmp[ceiling(length(tmp) * (1-CEalpha/2))]
         delta <- delta[tmp < upper & tmp > lower, , drop=FALSE]
         tmpitem@par[tmpitem@est] <- delta[1, ]
-        CEinfoupper <- CEinfolower <- iteminfo(tmpitem, ThetaFullstar, degrees=degrees)
+        CEinfoupper <- CEinfolower <- iteminfo_products(tmpitem, Theta, prodlist, degrees=degrees)
         CEprobupper <- CEproblower <- ProbTrace(tmpitem, ThetaFullstar)
         CEscoreupper <- CEscorelower <- expected.item(tmpitem, ThetaFullstar, min = x@Data$mins[item])
         for(i in 2:nrow(delta)){
             tmpitem@par[tmpitem@est] <- delta[i, ]
-            CEinfo <- iteminfo(tmpitem, ThetaFullstar, degrees=degrees)
+            CEinfo <- iteminfo_products(tmpitem, Theta, prodlist, degrees=degrees)
             CEprob <- ProbTrace(tmpitem, ThetaFullstar)
             CEscore <- expected.item(tmpitem, ThetaFullstar, min = x@Data$mins[item])
             CEinfoupper <- pmax(CEinfoupper, CEinfo)
@@ -332,7 +332,7 @@ itemplot.main <- function(x, item, type, degrees, CE, CEalpha, CEdraws, drop.zer
                                panel = function(x, y,  ...){
                                    panel.xyplot(x, y, type='l', lty=3,...)
                                    panel.xyplot(x, plt$info, type='l', lty=1, ...)
-                               }, info=plt2$info,  group=plt2$time, ylim=c(0, max(plt$info))*1.05,
+                               }, info=plt$info,  group=plt2$time, ylim=c(0, max(plt$info))*1.05,
                               ylab = expression(I(theta)), xlab = expression(theta), ...))
             }
             if(is.null(main))

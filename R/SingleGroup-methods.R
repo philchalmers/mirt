@@ -1461,14 +1461,14 @@ setMethod(
         if(all(x@Data$K[which.items] == 2L) && facet_items) auto.key <- FALSE
         if(length(prodlist))
             ThetaFull <- prodterms(Theta,prodlist)
-        if(length(degrees) > ncol(ThetaFull)) type <- 'infoangle'
-        if(length(degrees) == 1L) degrees <- rep(degrees, ncol(ThetaFull))
+        if(length(degrees) > ncol(Theta)) type <- 'infoangle'
+        if(length(degrees) == 1L) degrees <- rep(degrees, ncol(Theta))
         info <- numeric(nrow(ThetaFull))
         if(type %in% c('info', 'infocontour', 'rxx', 'SE', 'infoSE', 'SEcontour'))
-            info <- testinfo(x, ThetaFull, degrees = degrees, which.items=which.items)
+            info <- testinfo(x, Theta, degrees = degrees, which.items=which.items)
         if(type == 'infoangle'){
             for(i in seq_len(length(degrees)))
-                info <- info + testinfo(x, ThetaFull, degrees = rep(degrees[i], ncol(ThetaFull)),
+                info <- info + testinfo(x, Theta, degrees = rep(degrees[i], ncol(Theta)),
                                         which.items=which.items)
         }
         mins <- x@Data$mins
@@ -1528,7 +1528,7 @@ setMethod(
                                                                             drop=FALSE])
                     else rowSums(score * itemtrace)
                 CIscore[i, ] <- tmpscore
-                CIinfo[i, ] <- testinfo(tmpx, ThetaFull)
+                CIinfo[i, ] <- testinfo(tmpx, Theta)
                 CIrxx[i, ] <- CIinfo[i, ] / (CIinfo[i, ] + 1/gp2$gcov[1L,1L])
             }
         }
@@ -1668,10 +1668,7 @@ setMethod(
                 I <- matrix(NA, nrow(Theta), J)
                 for(i in which.items){
                     ei <- extract.item(x, i)
-                    ThetaFullstar <- ThetaFull
-                    if(ei@nfixedeffects > 0)
-                        ThetaFullstar <- cbind(ei@fixed.design[rep(1, nrow(Theta)), , drop=FALSE], ThetaFull)
-                    I[,i] <- iteminfo(ei, ThetaFullstar, degrees=degrees)
+                    I[,i] <- iteminfo_products(ei, Theta, prodlist, degrees=degrees)
                 }
                 I <- t(na.omit(t(I)))
                 items <- rep(colnames(x@Data$data)[which.items], each=nrow(Theta))
@@ -1921,10 +1918,7 @@ setMethod(
                 I <- matrix(NA, nrow(Theta), J)
                 for(i in which.items){
                     ei <- extract.item(x, i)
-                    ThetaFullstar <- ThetaFull
-                    if(ei@nfixedeffects > 0)
-                        ThetaFullstar <- cbind(ei@fixed.design[rep(1, nrow(Theta)), , drop=FALSE], ThetaFull)
-                    I[,i] <- iteminfo(ei, ThetaFullstar)
+                    I[,i] <- iteminfo_products(ei, Theta, prodlist)
                 }
                 I <- t(na.omit(t(I)))
                 items <- rep(colnames(x@Data$data)[which.items], each=nrow(Theta))

@@ -7,7 +7,8 @@
 #' @aliases testinfo
 #' @param x an object of class 'SingleGroupClass', or an object of class 'MultipleGroupClass' if a suitable
 #'   \code{group} input is supplied
-#' @param Theta a matrix of latent trait values
+#' @param Theta a matrix of latent trait values. For models with product terms, such as \code{(F1*F2)},
+#'   only the latent traits are needed, and the information returned is about these traits
 #' @param degrees a vector of angles in degrees that are between 0 and 90, indicating the direction in
 #'   the latent trait space in which the information is computed.
 #'   Only applicable when the input object is multidimensional
@@ -62,13 +63,16 @@ testinfo <- function(x, Theta, degrees = NULL, group = NULL, individual = FALSE,
         x <- extract.group(x=x, group=group)
     if(missing(Theta)) missingMsg('Theta')
     if(!is.matrix(Theta)) Theta <- as.matrix(Theta)
+    prodlist <- extract.mirt(x, 'prodlist')
+    if(length(prodlist)) # validate, and use only the latent traits
+        Theta <- simdata_prodterms(Theta, x)[ , seq_len(extract.mirt(x, 'nfact')), drop=FALSE]
     J <- length(extract.mirt(x, 'K'))
     if(is.null(which.items)) which.items <- 1L:J
     stopifnot(all(which.items <= J & which.items > 0L))
     info <- matrix(0, nrow(Theta), J)
     for(i in which.items){
         item <- extract.item(x, i, group=group)
-        info[,i] <- iteminfo(item, Theta=Theta, degrees=degrees)
+        info[,i] <- iteminfo_products(item, Theta=Theta, prodlist=prodlist, degrees=degrees)
     }
     if(!individual){
         info <- rowSums(info)

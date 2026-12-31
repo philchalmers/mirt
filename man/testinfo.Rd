@@ -17,7 +17,8 @@ testinfo(
 \item{x}{an object of class 'SingleGroupClass', or an object of class 'MultipleGroupClass' if a suitable
 \code{group} input is supplied}
 
-\item{Theta}{a matrix of latent trait values}
+\item{Theta}{a matrix of latent trait values. For models with product terms, such as \code{(F1*F2)},
+only the latent traits are needed, and the information returned is about these traits}
 
 \item{degrees}{a vector of angles in degrees that are between 0 and 90, indicating the direction in
 the latent trait space in which the information is computed.
