@@ -50,6 +50,7 @@ setMethod(
             if(verbose) cat('\n----------\nGROUP:', as.character(object@Data$groupNames[g]), '\n')
             tmp <- object@ParObjects$pars[[g]]
             tmp@Data$data <- object@Data$data[1L, , drop=FALSE] # for the item names
+            tmp@vcov <- object@vcov # for the standard errors of the loadings
             ret[[g]] <- summary(tmp, verbose=verbose, rotate = rotate, ...)
             ret[[g]]$class_proportion <- object@Model$pis[g]
             if(verbose)

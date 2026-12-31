@@ -182,7 +182,7 @@ extract.mirt <- function(x, what, item = 1, ...){
     if(what %in% c('F', 'Frot')){
         so <- if(what == 'F') summary(x, rotate = 'none', verbose=FALSE, ...)
         else summary(x, verbose=FALSE, ...)
-        F <- if(is(x, 'MultipleGroupClass'))
+        F <- if(is(x, 'MultipleGroupClass') || is(x, 'MixtureClass'))
             lapply(so, \(y) y$rotF) else so$rotF
     }
     ret <- switch(what,
