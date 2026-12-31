@@ -85,9 +85,13 @@ void _Estep(vector<double> &expected, vector<double> &r1vec, vector<double> &r1g
             for(int q = 0; q < nquad; ++q)
                 posterior[q] = prior[q];
             for (int item = 0; item < nitems; ++item)
-                if(data(pat,item))
+                if(data(pat,item)){
+                    double *post = &posterior[0];
+                    const double *P = &itemtrace(0,item);
+                    #pragma omp simd
                     for(int q = 0; q < nquad; ++q)
-                        posterior[q] *= itemtrace(q,item);
+                        post[q] *= P[q];
+                }
             double logscale = 0.0;
             if(!(*std::max_element(posterior.begin(), posterior.end()) >= RESCALE_TRIGGER)){
                 for(int q = 0; q < nquad; ++q)
@@ -105,9 +109,14 @@ void _Estep(vector<double> &expected, vector<double> &r1vec, vector<double> &r1g
                 }
                 for (int item = 0; item < nitems; ++item){
                     if (data(pat,item)){
+                        double *r1item = &r1vec[item*nquad];
+                        double *rg = &r1g[0];
+                        const double *post = &posterior[0];
+                        const double w = wmiss[pat];
+                        #pragma omp simd
                         for(int q = 0; q < nquad; ++q){
-                            r1vec[q + item*nquad] += posterior[q];
-                            r1g[q] += wmiss[pat]*posterior[q];
+                            r1item[q] += post[q];
+                            rg[q] += w * post[q];
                         }
                     }
                 }
@@ -168,9 +177,13 @@ void _Estep2(vector<double> &expected, vector<double> &r1vec, vector<double> &r1
             for(int q = 0; q < nquad; ++q)
                 posterior[q] = prior(pat,q);
             for (int item = 0; item < nitems; ++item)
-                if(data(pat,item))
+                if(data(pat,item)){
+                    double *post = &posterior[0];
+                    const double *P = &itemtrace(0,item);
+                    #pragma omp simd
                     for(int q = 0; q < nquad; ++q)
-                        posterior[q] *= itemtrace(q,item);
+                        post[q] *= P[q];
+                }
             double logscale = 0.0;
             if(!(*std::max_element(posterior.begin(), posterior.end()) >= RESCALE_TRIGGER)){
                 for(int q = 0; q < nquad; ++q)
@@ -187,9 +200,14 @@ void _Estep2(vector<double> &expected, vector<double> &r1vec, vector<double> &r1
                      posterior[q] = r[pat] * posterior[q] / denom;
                  for (int item = 0; item < nitems; ++item){
                      if (data(pat,item)){
+                         double *r1item = &r1vec[item*nquad];
+                         double *rg = &r1g[0];
+                         const double *post = &posterior[0];
+                         const double w = wmiss[pat];
+                         #pragma omp simd
                          for(int q = 0; q < nquad; ++q){
-                             r1vec[q + item*nquad] += posterior[q];
-                             r1g[q] += wmiss[pat] * posterior[q];
+                             r1item[q] += post[q];
+                             rg[q] += w * post[q];
                          }
                      }
                  }

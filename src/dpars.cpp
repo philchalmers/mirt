@@ -373,7 +373,7 @@ static void _dgroupEM(vector<double> &grad, NumericMatrix &hess, S4 &obj,
     const int N = tabdata.nrow();
     const int nitems = tabdata.ncol();
 
-    vector<double> hessvec(npars2*(npars2-1)/2);
+    vector<double> hessvec(npars2*(npars2+1)/2);
     NumericMatrix dEta(nquad, npars2);
     NumericMatrix d2Eta(nquad, npars2*npars2);
     _dEta(dEta, d2Eta, par, Theta, estHess);
@@ -401,7 +401,7 @@ static void _dgroupEM(vector<double> &grad, NumericMatrix &hess, S4 &obj,
             grad[j] += tmp;
         }
         if(estHess){
-            for(int j = 0; j < npars2*(npars2-1)/2; ++j){
+            for(int j = 0; j < npars2*(npars2+1)/2; ++j){
                 double tmp = 0.0;
                 for(int k = 0; k < nquad; ++k)
                     tmp += (L[k] * d2Eta(k, j));
@@ -462,8 +462,8 @@ static void _dgroupEMCD(vector<double> &grad, NumericMatrix &hess, S4 &obj,
             grad[bindex(j)] += tmp;
         }
         if(estHess){
-            vector<double> hessvec(nppars*(nppars-1)/2);
-            for(int j = 0; j < nppars*nppars; ++j){
+            vector<double> hessvec(nppars*(nppars+1)/2);
+            for(int j = 0; j < nppars*(nppars+1)/2; ++j){
                 double tmp = 0.0;
                 for(int k = 0; k < npquad; ++k)
                     tmp += (rrb(k) * d2Eta(k, j));
@@ -1494,21 +1494,63 @@ RcppExport SEXP dparsDich(SEXP Rx, SEXP RTheta, SEXP RestHess, SEXP Rdat, SEXP R
 	END_RCPP
 }
 
+// Gradient of the GGUM. With s the weighted distance between Theta and the item location,
+// M = 2*C + 1, and A the sum of the slopes, category w has the (log) numerator
+//   v_w = A * sum(tau_1, ..., tau_w) + log(exp(w*s) + exp((M-w)*s))
+// so the gradient is sum_w (dat_w - n * P_w) * dv_w, where n = sum_w dat_w
 void d_ggum(vector<double> &grad, NumericMatrix &hess, const vector<double> &par,
     const NumericMatrix &Theta, const NumericMatrix &dat,
     const int &N, const int &nfact, const int &ncat, const int &estHess)
 {
     const int D = nfact;
     const int C = ncat - 1;
-    arma::colvec par2(par);
-    arma::mat Theta2 = Rcpp::as<arma::mat>(Theta);
-    arma::mat Z = Rcpp::as<arma::mat>(dat);
+    const int M = 2*C + 1;
+    vector<double> sumtau(ncat), v(ncat), dv_s(ncat);
+    double A = 0.0;
+    for(int d = 0; d < D; ++d)
+        A += par[d];
+    for(int w = 1; w < ncat; ++w)
+        sumtau[w] = sumtau[w-1] + par[2*D + w - 1];
 
-    NumericVector grad_tmp = grad_ggum (par2, Theta2, D, C, Z);
-    for (int i = 0; i < grad_tmp.length(); ++i)
-        grad[i] = grad_tmp(i);
+    for(int i = 0; i < N; ++i){
+        double s = 0.0;
+        for(int d = 0; d < D; ++d)
+            s += pow(par[d] * (Theta(i,d) - par[D+d]), 2);
+        s = sqrt(s);
+        if(s < 1e-100) s = 1e-100;
+        double n = 0.0, maxv = R_NegInf, den = 0.0;
+        for(int w = 0; w < ncat; ++w){
+            const double e = exp(-(M - 2*w) * s); // exp(w*s) / exp((M-w)*s)
+            v[w] = A * sumtau[w] + (M - w) * s + log1p(e);
+            dv_s[w] = (w * e + (M - w)) / (1.0 + e);
+            if(v[w] > maxv) maxv = v[w];
+            n += dat(i,w);
+        }
+        for(int w = 0; w < ncat; ++w){
+            v[w] = exp(v[w] - maxv);
+            den += v[w];
+        }
+        double grad_s = 0.0, grad_A = 0.0, res_above = 0.0;
+        for(int w = C; w >= 0; --w){
+            const double res = dat(i,w) - n * v[w] / den;
+            grad_s += res * dv_s[w];
+            grad_A += res * sumtau[w];
+            if(w > 0){ // tau_w is part of categories w, ..., C
+                res_above += res;
+                grad[2*D + w - 1] += A * res_above;
+            }
+        }
+        for(int d = 0; d < D; ++d){
+            const double diff = Theta(i,d) - par[D+d];
+            grad[d] += grad_s * par[d] * diff * diff / s + grad_A;
+            grad[D+d] -= grad_s * par[d] * par[d] * diff / s;
+        }
+    }
 
     if(estHess){
+        arma::colvec par2(par);
+        arma::mat Theta2 = Rcpp::as<arma::mat>(Theta);
+        arma::mat Z = Rcpp::as<arma::mat>(dat);
         arma::mat hess_tmp = hess_ggum (par2, Theta2, D, C, Z);
         for(int i = 0; i < hess.nrow(); ++i)
             for(int j = 0; j < hess.ncol(); ++j)
@@ -1865,7 +1907,7 @@ static void _computeDpars(vector<double> &grad, NumericMatrix &hess, const List 
             nfact2 = nfact + itemFD.ncol();
             NumericMatrix NewTheta(Theta.nrow(), nfact2);
             if(itemFD.nrow() == 1){
-                for(int j = 0; j < Theta.nrow()-1; ++j)
+                for(int j = 0; j < Theta.nrow(); ++j)
                     for(int k = 0; k < itemFD.ncol(); ++k)
                         NewTheta(j,k) = itemFD(0,k);
             } else {
@@ -1992,6 +2034,95 @@ RcppExport SEXP computeDPars(SEXP Rpars, SEXP RTheta, SEXP Roffterm,
     END_RCPP
 }
 
+// Cross-products for computeInfo() without a bifactor structure. The score of an item at a
+// quadrature node depends only on the response category, so the scores are computed once per node
+// and category rather than for every response pattern
+static void _computeInfo_scores(NumericMatrix &Igrad, NumericMatrix &IgradP, List pars,
+    const NumericMatrix &Theta, const NumericMatrix &itemtrace, const vector<double> &prior,
+    const IntegerMatrix &tabdata, const NumericVector &rs, const vector<int> &itemloc,
+    const vector<double> &wmiss, const int &npars, const bool &iscross)
+{
+    const int nfact = Theta.ncol();
+    const int nquad = Theta.nrow();
+    const int nitems = itemloc.size() - 1;
+    const int J = itemloc[nitems] - 1;
+    const int npat = tabdata.nrow();
+    const NumericMatrix offterm(1, nitems);
+    NumericMatrix theta(1, nfact), hess(npars, npars);
+    vector<int> first(nitems + 1), last(nitems + 1);
+    int maxcat = 0;
+    for(int i = 0; i <= nitems; ++i){
+        S4 item = pars[i];
+        const IntegerVector parnum = item.slot("parnum");
+        first[i] = parnum[0] - 1;
+        last[i] = first[i] + parnum.length() - 1;
+        if(i < nitems) maxcat = std::max(maxcat, itemloc[i+1] - itemloc[i]);
+    }
+    S4 group = pars[nitems];
+    group.slot("rr") = wrap(1.0);
+    pars[nitems] = group;
+
+    // scores[k](n, p): derivative for parameter p at node n, given a response in category k
+    vector<arma::mat> scores(maxcat);
+    for(int k = 0; k < maxcat; ++k){
+        scores[k].zeros(nquad, npars);
+        for(int i = 0; i < nitems; ++i){
+            S4 item = pars[i];
+            NumericMatrix dat(1, itemloc[i+1] - itemloc[i]);
+            if(k < dat.ncol()) dat(0,k) = 1.0;
+            item.slot("dat") = dat;
+            pars[i] = item;
+        }
+        for(int n = 0; n < nquad; ++n){
+            for(int i = 0; i < nfact; ++i)
+                theta(0,i) = Theta(n,i);
+            vector<double> grad(npars);
+            _computeDpars(grad, hess, pars, theta, offterm, itemtrace, prior,
+                          nitems, npars, 0, 0, 1, true, false);
+            for(int p = 0; p < npars; ++p)
+                scores[k](n,p) = grad[p];
+        }
+    }
+
+    const vector<double> vone(1, 1.0);
+    IntegerMatrix dat(1, J);
+    arma::mat G(nquad, npars), cross(npars, npars), crossP(npars, npars);
+    cross.zeros();
+    crossP.zeros();
+    for(int pat = 0; pat < npat; ++pat){
+        if(rs[pat] == 0.0) continue;
+        int observed = -1;
+        for(int j = 0; j < J; ++j){
+            dat(0,j) = tabdata(pat,j);
+            if(dat(0,j) && observed < 0) observed = j;
+        }
+        if(observed < 0) continue;
+        vector<double> expected(1), r1g(nquad), r1vec(nquad*J), wm(1, wmiss[pat]);
+        _Estep(expected, r1vec, r1g, prior, vone, dat, itemtrace, wm, true);
+        const arma::rowvec post(&r1vec[nquad*observed], nquad);
+
+        G.zeros();
+        for(int i = 0; i < nitems; ++i)
+            for(int k = 0; k < itemloc[i+1] - itemloc[i]; ++k)
+                if(dat(0, itemloc[i] + k - 1))
+                    G.cols(first[i], last[i]) = scores[k].cols(first[i], last[i]);
+        G.cols(first[nitems], last[nitems]) = scores[0].cols(first[nitems], last[nitems]);
+
+        const arma::rowvec grad = post * G;
+        cross += rs[pat] * (grad.t() * grad);
+        if(!iscross){
+            G.each_col() %= arma::sqrt(post.t());
+            crossP += rs[pat] * (G.t() * G);
+        }
+    }
+    for(int i = 0; i < npars; ++i){
+        for(int j = 0; j < npars; ++j){
+            Igrad(i,j) += cross(i,j);
+            IgradP(i,j) += crossP(i,j);
+        }
+    }
+}
+
 RcppExport SEXP computeInfo(SEXP Rpars, SEXP RTheta, SEXP RgPrior, SEXP Rgprior,
     SEXP RgPriorbetween, SEXP Rtabdata, SEXP Rrs, SEXP Rsitems, SEXP Ritemloc,
     SEXP Rgitemtrace, SEXP Rnpars, SEXP Rwmiss, SEXP Risbifactor, SEXP Riscross)
@@ -2026,6 +2157,27 @@ RcppExport SEXP computeInfo(SEXP Rpars, SEXP RTheta, SEXP RgPrior, SEXP Rgprior,
     const int npquad = gPriorbetween.ncol();
     IntegerMatrix dat(1, J);
     NumericMatrix Igrad(npars, npars), IgradP(npars, npars), offterm(1, nitems);
+
+    // the crossproduct for latent classes (-1) needs all nodes at once
+    bool use_scores = !isbifactor;
+    for(int g = 0; g < ngroups; ++g){
+        const List pars = gpars[g];
+        const S4 group = pars[nitems];
+        if(iscross && as<int>(group.slot("itemclass")) == -1) use_scores = false;
+    }
+    if(use_scores){
+        for(int g = 0; g < ngroups; ++g){
+            const NumericVector Prior = gPrior(_,g);
+            const NumericVector rsg = rs(g,_);
+            _computeInfo_scores(Igrad, IgradP, clone(as<List>(gpars[g])), Theta, gitemtrace[g],
+                                as< vector<double> >(Prior), tabdata, rsg, itemloc, wmiss,
+                                npars, iscross);
+        }
+        List ret;
+        ret["Igrad"] = Igrad;
+        ret["IgradP"] = IgradP;
+        return(ret);
+    }
 
     for(int pat = 0; pat < npat; ++pat){
         for(int i = 0; i < J; ++i)

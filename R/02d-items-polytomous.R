@@ -1843,9 +1843,9 @@ spline_settings <- function(args, stype = NULL){
     list(sargs=ret, nbasis=ncol(basis))
 }
 
-define_itemtype('spline', itemclass=11L, ncat=2L, ordinal=TRUE, spline=TRUE, null_itemtype='2PL')
+define_itemtype('spline', itemclass=14L, ncat=2L, ordinal=TRUE, spline=TRUE, null_itemtype='2PL')
 
-define_itemtype('monospline', class='spline', itemclass=11L, ncat=2L, ordinal=TRUE, spline=TRUE,
+define_itemtype('monospline', class='spline', itemclass=14L, ncat=2L, ordinal=TRUE, spline=TRUE,
                 null_itemtype='2PL')
 
 setMethod(
