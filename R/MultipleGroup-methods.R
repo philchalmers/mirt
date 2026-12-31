@@ -48,6 +48,7 @@ setMethod(
         for(g in 1:ngroups){
             if(verbose) cat('\n----------\nGROUP:', as.character(object@Data$groupNames[g]), '\n')
             tmp <- object@ParObjects$pars[[g]]
+            tmp@Data$data <- object@Data$data[1L, , drop=FALSE] # for the item names
             # needed for the standard errors of the rotated loadings
             if(tmp@Options$exploratory && rotate != 'none') tmp@vcov <- object@vcov
             ret[[g]] <- summary(tmp, verbose=verbose, rotate = rotate, ...)

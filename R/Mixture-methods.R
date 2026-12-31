@@ -48,8 +48,9 @@ setMethod(
         ret <- list()
         for(g in 1:ngroups){
             if(verbose) cat('\n----------\nGROUP:', as.character(object@Data$groupNames[g]), '\n')
-            ret[[g]] <- summary(object@ParObjects$pars[[g]], verbose=verbose,
-                                rotate = rotate, ...)
+            tmp <- object@ParObjects$pars[[g]]
+            tmp@Data$data <- object@Data$data[1L, , drop=FALSE] # for the item names
+            ret[[g]] <- summary(tmp, verbose=verbose, rotate = rotate, ...)
             ret[[g]]$class_proportion <- object@Model$pis[g]
             if(verbose)
                 cat("\nClass proportion: ", round(object@Model$pis[g], 3), "\n")

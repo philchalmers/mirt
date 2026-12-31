@@ -214,8 +214,7 @@ setMethod(
         fnms <- extract.mirt(object, 'factorNames')
         F <- Lambdas(pars, Names=nms)
         colnames(F) <- fnms
-        h2 <- matrix(rowSums(F^2))
-        colnames(h2) <- "h2"
+        h2 <- matrix(rowSums(F^2), dimnames=list(nms, 'h2'))
         nfact <- ncol(F)
         acov <- vcov(object)
         SE.F <- NULL
