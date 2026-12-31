@@ -11,6 +11,30 @@
 #' A \code{data.frame} is returned containing the responses with the statistics
 #' in the rightmost columns.
 #'
+#' Zh treats the estimated trait scores as if they were the true scores. As a result it varies less
+#' than a standard normal variable, and flags fewer people than intended when compared to the usual
+#' cutoffs (e.g., -1.645). Use \code{Zh.star = TRUE} to add a version that corrects for this.
+#'
+#' @section Corrected Zh statistic:
+#'
+#' \code{Zh.star} is the \eqn{l_z^*} statistic of Snijders (2001), which was extended to polytomous
+#' items by Sinharay (2016) and to multidimensional models by Hong, Lin, and Cheng (2021). If \eqn{W}
+#' is the log-likelihood of a response pattern minus its expected value, \eqn{S} is the gradient
+#' of the log-likelihood with respect to the traits, \eqn{I} is the expected test information,
+#' and \eqn{b} contains the covariances between \eqn{W} and \eqn{S}, then
+#' \deqn{Zh.star = \frac{W - b'I^{-1}S}{\sqrt{Var(W) - b'I^{-1}b}}}
+#' where every term is evaluated at the estimated trait scores. For ML estimates \eqn{S = 0}, while
+#' for MAP and WLE estimates this is the same as the \eqn{r_0} term in Snijders (2001). Because
+#' \eqn{S} is computed directly, EAP scores and models with items that load on
+#' several traits can be used as well.
+#'
+#' The correction assumes that the item parameters are known and that each trait is measured by
+#' a reasonable number of items. In simulations with 10 to 40 items the lower-tail rejection rates
+#' were between .04 and .06 at a nominal level of .05, compared to between .004 and .03 for Zh.
+#' \code{NA} is returned when the log-likelihood does not vary once the trait has been estimated, such
+#' as when a person answered only one item, or when all of the items in a Rasch model are
+#' equally difficult.
+#'
 #' @aliases personfit
 #' @param x a computed model object of class \code{SingleGroupClass} or \code{MultipleGroupClass}.
 #'   \code{DiscreteClass} and \code{MixtureClass} objects are not currently supported
@@ -23,6 +47,8 @@
 #' @param return.resids logical; return the residuals for each person and item instead? If \code{TRUE}
 #'   will return a named list containing N by J matrices of the standardized and unstandardized
 #'   residuals
+#' @param Zh.star logical; include the Zh statistic that is corrected for the use of estimated trait
+#'   scores (also known as \eqn{l_z^*})? See the section below for details
 #' @param ... additional arguments to be passed to \code{fscores()}
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
@@ -42,8 +68,18 @@
 #' polychotomous item response models and standardized indices.
 #' \emph{British Journal of Mathematical and Statistical Psychology, 38}, 67-86.
 #'
+#' Hong, M., Lin, L., & Cheng, Y. (2021). Asymptotically corrected person fit statistics for
+#' multidimensional constructs with simple structure and mixed item types.
+#' \emph{Psychometrika, 86}, 464-488. \doi{10.1007/s11336-021-09756-3}
+#'
 #' Reise, S. P. (1990). A comparison of item- and person-fit methods of assessing model-data fit
 #' in IRT. \emph{Applied Psychological Measurement, 14}, 127-137.
+#'
+#' Sinharay, S. (2016). Asymptotically correct standardization of person-fit statistics beyond
+#' dichotomous items. \emph{Psychometrika, 81}, 992-1013. \doi{10.1007/s11336-015-9465-x}
+#'
+#' Snijders, T. A. B. (2001). Asymptotic null distribution of person fit statistics with estimated
+#' person parameter. \emph{Psychometrika, 66}, 331-342. \doi{10.1007/BF02294437}
 #'
 #' Wright B. D. & Masters, G. N. (1982). \emph{Rating scale analysis}. MESA Press.
 #'
@@ -68,6 +104,11 @@
 #' x <- mirt(data, 1)
 #' fit <- personfit(x)
 #' head(fit)
+#'
+#' # Zh corrected for the use of estimated trait scores
+#' fit <- personfit(x, Zh.star=TRUE)
+#' head(fit)
+#' colMeans(fit[ ,c('Zh', 'Zh.star')] < -1.645) # should be close to .05
 #'
 #' # raw/standardized residuals
 #' resid_list <- personfit(x, return.resids=TRUE)
@@ -108,7 +149,7 @@
 #'   }
 #'
 personfit <- function(x, method = 'EAP', Theta = NULL, stats.only = TRUE, return.resids = FALSE,
-                      ...){
+                      Zh.star = FALSE, ...){
     crm_unsupported(x, 'personfit')
     if(missing(x)) missingMsg('x')
     if(is(x, 'DiscreteClass') || is(x, 'MixedClass'))
@@ -130,7 +171,7 @@ personfit <- function(x, method = 'EAP', Theta = NULL, stats.only = TRUE, return
             pick <- x@Data$groupNames[g] == x@Data$group
             tmp_obj <- MGC2SC(x, g)
             ret[[g]] <- personfit(tmp_obj, method=method, stats.only=stats.only,
-                                  Theta=Theta[pick, , drop=FALSE], ...)
+                                  Theta=Theta[pick, , drop=FALSE], Zh.star=Zh.star, ...)
         }
         ret2 <- matrix(0, nrow(x@Data$data), ncol(ret[[1L]]))
         for(g in seq_len(x@Data$ngroups)){
@@ -223,6 +264,10 @@ personfit <- function(x, method = 'EAP', Theta = NULL, stats.only = TRUE, return
     z.infit <- (infit^(1/3) - 1) * (3/q.infit) + (q.infit/3)
     ret <- data.frame(x@Data$data, outfit=outfit, z.outfit=z.outfit,
                       infit=infit, z.infit=z.infit, Zh=Zh)
+    if(Zh.star)
+        ret$Zh.star <- personfit_Zh_star(pars[seq_len(J)], Theta=Theta, itemtrace=itemtrace,
+                                         fulldata=fulldata, itemloc=itemloc,
+                                         missing_loc=missing_loc, W=LL - mu, sigma2=sigma2)
     rownames(ret) <- NULL
     if(stats.only)
         ret <- ret[, !(colnames(ret) %in% colnames(x@Data$data)), drop=FALSE]
