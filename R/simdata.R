@@ -129,7 +129,15 @@
 #'   estimated class proportions, and then the latent traits and responses are drawn from the
 #'   parameters for this class. If \code{Theta} is supplied then the class probabilities also
 #'   depend on how likely these values are in each class, while \code{mu} and \code{sigma}
-#'   replace the estimates in every class
+#'   replace the estimates in every class.
+#'
+#'   For single-group models from \code{\link{mdirt}} each person is assigned to one of the latent
+#'   classes (or attribute profiles) at random, using the estimated class probabilities. In models with
+#'   covariates these probabilities differ between people, so by default row \eqn{i} of the simulated data
+#'   uses the covariates of person \eqn{i}; if \code{N} is not the original sample size then people
+#'   are sampled with replacement from the original data. A \code{Theta} input should contain one column
+#'   per class or attribute, as in the \code{customTheta} input, while \code{mu} and \code{sigma}
+#'   do not apply
 #' @param equal.K logical; when a \code{model} input is supplied, should the generated data contain the same
 #'   number of categories as the original data indicated by \code{extract.mirt(model, 'K')}? Default is TRUE,
 #'   which will redraw data until this condition is satisfied (not applied to \code{'btm'},
@@ -623,8 +631,11 @@ simdata_model <- function(model, N, Theta, mu, sigma, equal.K, which.items){
     if(is(model, 'MixtureClass'))
         return(simdata_mixture(model, N=N, Theta=Theta, mu=mu, sigma=sigma, equal.K=equal.K,
                                which.items=which.items))
+    if(is(model, 'DiscreteClass'))
+        return(simdata_discrete(model, N=N, Theta=Theta, mu=mu, sigma=sigma, equal.K=equal.K,
+                                which.items=which.items))
     if(!is(model, 'SingleGroupClass'))
-        stop('model input must be a single group or mixture object (e.g., from mirt() or bfactor())',
+        stop('model input must be a single group, mixture, or mdirt() object (e.g., from mirt() or bfactor())',
              call.=FALSE)
     nitems <- extract.mirt(model, 'nitems')
     if(is.null(which.items)) which.items <- 1L:nitems
@@ -647,6 +658,43 @@ simdata_model <- function(model, N, Theta, mu, sigma, equal.K, which.items){
         N <- nrow(Theta)
     }
     Theta <- simdata_prodterms(Theta, model)
+    data <- matrix(0, N, nitems)
+    colnames(data) <- extract.mirt(model, 'itemnames')
+    K <- extract.mirt(model, 'K')
+    for(i in which.items)
+        data[,i] <- simdata_model_item(list(extract.item(model, i)), Theta=Theta, K=K[i],
+                                       item=i, equal.K=equal.K)
+    ret <- t(t(data) + model@Data$mins)
+    ret[,which.items, drop=FALSE]
+}
+
+# mdirt() models: draw a latent class for each person, then the responses given its row in the grid
+simdata_discrete <- function(model, N, Theta, mu, sigma, equal.K, which.items){
+    if(extract.mirt(model, 'ngroups') > 1L)
+        stop('simdata() does not support multiple-group models from mdirt()', call.=FALSE)
+    if(!is.null(mu) || !is.null(sigma))
+        stop('mu and sigma do not apply to models from mdirt()', call.=FALSE)
+    nitems <- extract.mirt(model, 'nitems')
+    if(is.null(which.items)) which.items <- 1L:nitems
+    grid <- model@Model$Theta
+    if(is.null(Theta)){
+        Norg <- nrow(extract.mirt(model, 'data'))
+        if(is.null(N)) N <- Norg
+        prior <- model@Internals$Prior[[1L]]
+        if(is.matrix(prior) && nrow(prior) == Norg){
+            # models with covariates have one row of class probabilities for each person
+            if(N != Norg) prior <- prior[sample.int(Norg, N, replace=TRUE), , drop=FALSE]
+            cumprob <- t(apply(prior, 1L, cumsum))
+            class <- pmin(rowSums(runif(N) * cumprob[, ncol(cumprob)] > cumprob) + 1L, nrow(grid))
+        } else class <- sample.int(nrow(grid), N, replace=TRUE, prob=as.vector(prior))
+        Theta <- grid[class, , drop=FALSE]
+    } else {
+        if(!is.matrix(Theta)) Theta <- as.matrix(Theta)
+        if(ncol(Theta) != ncol(grid))
+            stop(sprintf('Theta must have %i column(s), one for each latent class or attribute in the model',
+                         ncol(grid)), call.=FALSE)
+        N <- nrow(Theta)
+    }
     data <- matrix(0, N, nitems)
     colnames(data) <- extract.mirt(model, 'itemnames')
     K <- extract.mirt(model, 'K')

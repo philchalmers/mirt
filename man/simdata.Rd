@@ -167,7 +167,15 @@ population parameters, and the latent trait matrix \code{Theta}? Default is FALS
   estimated class proportions, and then the latent traits and responses are drawn from the
   parameters for this class. If \code{Theta} is supplied then the class probabilities also
   depend on how likely these values are in each class, while \code{mu} and \code{sigma}
-  replace the estimates in every class}
+  replace the estimates in every class.
+
+  For single-group models from \code{\link{mdirt}} each person is assigned to one of the latent
+  classes (or attribute profiles) at random, using the estimated class probabilities. In models with
+  covariates these probabilities differ between people, so by default row \eqn{i} of the simulated data
+  uses the covariates of person \eqn{i}; if \code{N} is not the original sample size then people
+  are sampled with replacement from the original data. A \code{Theta} input should contain one column
+  per class or attribute, as in the \code{customTheta} input, while \code{mu} and \code{sigma}
+  do not apply}
 
 \item{equal.K}{logical; when a \code{model} input is supplied, should the generated data contain the same
 number of categories as the original data indicated by \code{extract.mirt(model, 'K')}? Default is TRUE,
