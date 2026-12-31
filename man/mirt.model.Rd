@@ -154,7 +154,9 @@ completes the definition.
   \code{PRIOR [group] = ...} entries. See the section on hierarchical priors below for further
   details.
 
-  Parameters with hierarchical priors cannot also be in \code{CONSTRAIN}}
+  Hierarchical priors can be combined with equality constraints (e.g., \code{CONSTRAIN},
+  \code{CONSTRAINB}, or \code{invariance} in \code{\link{multipleGroup}}). Parameters that are
+  constrained to be equal count as one parameter, and so have one prior}
 
 \item{LBOUND}{A bracketed, comma separated list specifying lower bounds for estimated
   parameters (used in optimizers such as \code{L-BFGS-B} and \code{nlminb}).
@@ -301,6 +303,11 @@ posterior mode is not used for the SDs because it is at 0. When the linked param
 no more than their sampling error suggests, the marginal estimate of an SD is itself 0;
 a warning is then given, and fixing the SD or using an \code{invgamma} hyperprior is
 recommended.
+
+Parameters that are constrained to be equal enter these updates once, as a single \eqn{z_k}, where
+\eqn{V_k} uses the information from all of the items involved. If their priors in
+\code{PRIOR} differ, such as when groups have their own hyperparameters, then the prior of the first
+parameter in the constraint that has one is used.
 }
 
 \examples{

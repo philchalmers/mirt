@@ -1156,17 +1156,54 @@ buildModelSyntax <- function(model, J, groupNames, itemtype){
     model
 }
 
-resetPriorConstrain <- function(pars, constrain, nconstrain){
-    nitems <- length(pars[[1]])
-    if(length(constrain)){
-        for(g in seq_len(length(pars))){
-            for(i in seq_len(nitems)){
-                for(ci in seq_len(length(constrain))){
-                    pick <- pars[[g]][[i]]@parnum %in% constrain[[ci]][-1L]
-                    pars[[g]][[i]]@prior.type[pick] <- 0L
-                    pars[[g]][[i]]@any.prior <- any(pars[[g]][[i]]@prior.type > 0L)
-                }
-            }
+# location (group, item, index within the item) of each parameter number
+parnum_locations <- function(pars){
+    ret <- lapply(seq_along(pars), function(g) lapply(seq_along(pars[[g]]), function(i){
+        pn <- pars[[g]][[i]]@parnum
+        cbind(parnum=pn, group=rep(g, length(pn)), item=rep(i, length(pn)), index=seq_along(pn))
+    }))
+    do.call(rbind, unlist(ret, recursive=FALSE))
+}
+
+# For each equality set with priors: the parameter that represents the set in the estimation
+# (its first member), and the member whose prior is used, which is the first one with a prior
+constrain_priors <- function(pars, constrain){
+    if(!length(constrain) ||
+       !any(vapply(unlist(pars), function(x) any(x@prior.type > 0L), logical(1L))))
+        return(list())
+    loc <- parnum_locations(pars)
+    ret <- lapply(constrain, function(set){
+        rows <- loc[match(set, loc[, 'parnum']), , drop=FALSE]
+        type <- apply(rows, 1L, function(r) if(anyNA(r)) 0L else
+            pars[[r[['group']]]][[r[['item']]]]@prior.type[r[['index']]])
+        if(!any(type > 0L)) return(NULL)
+        list(first=rows[1L, ], source=rows[which(type > 0L)[1L], ],
+             rest=rows[-1L, , drop=FALSE])
+    })
+    ret[!vapply(ret, is.null, logical(1L))]
+}
+
+# parameters constrained to be equal are one parameter, so their prior is only used once
+resetPriorConstrain <- function(pars, constrain){
+    for(set in constrain_priors(pars, constrain)){
+        to <- set$first; from <- set$source
+        if(to[['parnum']] != from[['parnum']]){
+            x <- pars[[from[['group']]]][[from[['item']]]]
+            y <- pars[[to[['group']]]][[to[['item']]]]
+            for(what in c('prior.type', 'prior_1', 'prior_2'))
+                slot(y, what)[to[['index']]] <- slot(x, what)[from[['index']]]
+            y@lbound[to[['index']]] <- max(y@lbound[to[['index']]], x@lbound[from[['index']]])
+            y@ubound[to[['index']]] <- min(y@ubound[to[['index']]], x@ubound[from[['index']]])
+            y@any.prior <- TRUE
+            pars[[to[['group']]]][[to[['item']]]] <- y
+        }
+        for(k in seq_len(nrow(set$rest))){
+            r <- set$rest[k, ]
+            if(anyNA(r)) next
+            x <- pars[[r[['group']]]][[r[['item']]]]
+            x@prior.type[r[['index']]] <- 0L
+            x@any.prior <- any(x@prior.type > 0L)
+            pars[[r[['group']]]][[r[['item']]]] <- x
         }
     }
     pars

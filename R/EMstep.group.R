@@ -5,6 +5,7 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
     lrPars <- list$lrPars
     hyper <- list$hyper
     hyper_change <- 0
+    hyper_block <- hyper_blocks(hyper, pars=pars, constrain=constrain, nconstrain=nconstrain)
     nfact <- list$nfact
     if(list$dentype %in% c('EH', 'EHW') && nfact != 1L)
         stop('empirical histogram only available for unidimensional models', call.=FALSE)
@@ -409,7 +410,8 @@ EM.group <- function(pars, constrain, Ls, Data, PrepList, list, Theta, DERIV, so
             if(!is.null(hyper)){
                 # conditional update of the hyperparameters given the new item parameters
                 pars <- reloadPars(longpars=longpars, pars=pars, ngroups=ngroups, J=J)
-                tmp <- update_hyper(hyper, pars=pars, gTheta=gTheta, DERIV=DERIV)
+                tmp <- update_hyper(hyper, pars=pars, gTheta=gTheta, DERIV=DERIV,
+                                    blocks=hyper_block)
                 hyper_change <- max(abs(tmp$hyper$pars$value - hyper$pars$value))
                 hyper <- tmp$hyper; pars <- tmp$pars
             }

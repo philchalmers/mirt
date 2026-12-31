@@ -154,10 +154,6 @@ test_that('unsupported settings give errors', {
         HYPER = (mu_a, none)"
     expect_error(mirt(dat, model, method = 'MHRM', verbose = FALSE), 'only supported for method')
     expect_error(mirt(dat, model, method = 'BL', verbose = FALSE), 'only supported for method')
-    expect_error(mirt(dat, "F = 1-15
-        PRIOR = (1-15, a1, lnorm, mu_a, .3)
-        HYPER = (mu_a, none)
-        CONSTRAIN = (1, 2, a1)", verbose = FALSE), 'equality constraint')
     sv <- mirt(dat, model, pars = 'values')
     expect_error(mirt(dat, 1, pars = sv, verbose = FALSE), 'does not declare HYPER')
 })

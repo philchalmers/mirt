@@ -5,7 +5,8 @@
 #   pars:  one row per hyperparameter (name, role 'mean' or 'sd', value, est, bounds,
 #          hyperprior type and its two values)
 #   links: one row per item parameter that uses a hyperparameter (group, item, index of
-#          the parameter within the item, slot 1 = prior mean or 2 = prior SD, family)
+#          the parameter within the item, slot 1 = prior mean or 2 = prior SD, family).
+#          Parameters constrained to be equal are one parameter, with one row
 #
 # Within an EM cycle each item sees an ordinary numeric prior. After each M-step the
 # hyperparameters are updated given the item parameters and written into the items'
@@ -15,7 +16,8 @@
 #   SDs:   the marginal (empirical Bayes) EM update
 #              sigma^2 = (sum_k [(z_k - mu_k)^2 + V_k] + 2 beta) / (K + 2 alpha + 2)
 #          where z_k are the item parameters on the prior's scale (log scale for lnorm),
-#          V_k their posterior variances from the item Hessian, and (alpha, beta) the
+#          V_k their posterior variances from the item Hessian (summed over the items that
+#          are connected by equality constraints), and (alpha, beta) the
 #          shape and scale of an inverse-gamma hyperprior on sigma^2 (alpha = -1, beta = 0
 #          when there is none). The joint mode of sigma is at 0, so it is not used.
 
@@ -116,6 +118,15 @@ apply_hyper <- function(hyper, pars){
 apply_hyper_PrepList <- function(hyper, PrepList){
     if(is.null(hyper)) return(PrepList)
     pars <- apply_hyper(hyper, PrepList_pars(PrepList))
+    # The links are taken from the syntax, while a supplied table lists no prior for parameters
+    # that were constrained in a previous model but are free in this one (e.g., in DIF())
+    lk <- hyper$links
+    for(m in seq_len(nrow(lk))){
+        x <- pars[[lk$group[m]]][[lk$item[m]]]
+        x@prior.type[lk$index[m]] <- if(lk$family[m] == 'lnorm') 2L else 1L
+        x@any.prior <- TRUE
+        pars[[lk$group[m]]][[lk$item[m]]] <- x
+    }
     for(g in seq_along(PrepList)) PrepList[[g]]$pars <- pars[[g]]
     PrepList
 }
@@ -157,30 +168,103 @@ hyper_logprior <- function(hyper){
     ret
 }
 
-# posterior variance of the linked item parameters (on the prior's scale), from the
-# item's Hessian with the expected counts of the last E-step
-hyper_member_V <- function(lk, pars, gTheta, DERIV){
-    V <- numeric(nrow(lk))
-    for(m in seq_len(nrow(lk))){
-        x <- pars[[lk$group[m]]][[lk$item[m]]]
-        if(!x@est[lk$index[m]]) next
-        H <- try(DERIV[[lk$group[m]]][[lk$item[m]]](x=x, Theta=gTheta[[lk$group[m]]],
-                                                    estHess=TRUE)$hess, silent=TRUE)
-        if(is(H, 'try-error')) next
-        est <- which(x@est)
-        pos <- which(est == lk$index[m])
-        info <- -H[est, est, drop=FALSE]
-        inv <- try(solve(info), silent=TRUE)
-        v <- if(!is(inv, 'try-error') && is.finite(inv[pos, pos]) && inv[pos, pos] > 0)
-            inv[pos, pos] else if(info[pos, pos] > 0) 1 / info[pos, pos] else 0
-        if(lk$family[m] == 'lnorm') v <- v / max(x@par[lk$index[m]], 1e-10)^2
-        V[m] <- v
+# Items connected by equality constraints share parameters, so the posterior variances of
+# their parameters come from their joint Hessian. Returns one element per set of connected
+# items that contains a parameter linked to an estimated prior SD:
+#   items: matrix with the group and item locations
+#   pos:   location of each item's parameters in the joint Hessian
+#   Tmat:  the joint item parameters as a function of the unique, freely estimated ones
+#   links: rows of hyper$links, and their location in the joint Hessian
+hyper_blocks <- function(hyper, pars, constrain, nconstrain = NULL){
+    if(!hyper_has_est_sd(hyper)) return(NULL)
+    lk <- hyper$links
+    sds <- hyper$pars$name[hyper$pars$role == 'sd' & hyper$pars$est]
+    lk_rows <- which(lk$name %in% sds)
+    J <- length(pars[[1L]]) - 1L
+    loc <- parnum_locations(pars)
+    est <- unlist(lapply(unlist(pars), function(x) x@est))
+    keep <- loc[, 'item'] <= J
+    loc <- loc[keep, , drop=FALSE]; est <- est[keep]
+    node <- (loc[, 'group'] - 1L) * J + loc[, 'item']
+    # each parameter equals sgn times the first member of its set
+    first <- seq_len(nrow(loc)); sgn <- rep(1, nrow(loc))
+    for(set in constrain){
+        pick <- match(set, loc[, 'parnum'])
+        if(!anyNA(pick)) first[pick] <- pick[1L]
     }
-    V
+    for(set in nconstrain){
+        pick <- match(set, loc[, 'parnum'])
+        if(anyNA(pick)) next
+        first[pick[2L]] <- first[pick[1L]]; sgn[pick[2L]] <- -sgn[pick[1L]]
+    }
+    block <- seq_len(length(pars) * J)
+    for(k in which(first != seq_along(first))){
+        b <- block[c(node[k], node[first[k]])]
+        if(b[1L] != b[2L]) block[block == b[1L]] <- b[2L]
+    }
+    lk_node <- (lk$group - 1L) * J + lk$item
+    lk_rows <- lk_rows[lk$item[lk_rows] <= J]
+    lapply(unique(block[lk_node[lk_rows]]), function(b){
+        nodes <- which(block == b)
+        rows <- which(node %in% nodes)
+        free <- unique(first[rows][est[rows]])
+        Tmat <- matrix(0, length(rows), length(free))
+        pick <- which(est[rows])
+        Tmat[cbind(pick, match(first[rows][pick], free))] <- sgn[rows][pick]
+        links <- lk_rows[block[lk_node[lk_rows]] == b]
+        list(items=cbind(group=(nodes - 1L) %/% J + 1L, item=(nodes - 1L) %% J + 1L),
+             pos=lapply(nodes, function(n) which(node[rows] == n)), Tmat=Tmat, links=links,
+             links_pos=vapply(links, function(m)
+                 which(node[rows] == lk_node[m] & loc[rows, 'index'] == lk$index[m]), integer(1L)))
+    })
+}
+
+# posterior variances of the parameters linked to one hyperparameter (on the prior's scale),
+# from the items' Hessians with the expected counts of the last E-step
+hyper_member_V <- function(hyper, name, blocks, pars, gTheta, DERIV){
+    lk <- hyper$links
+    V <- numeric(nrow(lk))
+    for(b in blocks){
+        whc <- which(lk$name[b$links] == name)
+        if(!length(whc)) next
+        n <- nrow(b$Tmat)
+        H <- matrix(0, n, n)
+        ok <- TRUE
+        for(k in seq_len(nrow(b$items))){
+            g <- b$items[k, 'group']; i <- b$items[k, 'item']
+            x <- pars[[g]][[i]]
+            Theta <- gTheta[[g]]
+            if(x@nfixedeffects > 0)
+                Theta <- cbind(x@fixed.design[rep(1L, nrow(Theta)), , drop=FALSE], Theta)
+            h <- try(DERIV[[g]][[i]](x=x, Theta=Theta, estHess=TRUE)$hess, silent=TRUE)
+            if(is(h, 'try-error')){
+                ok <- FALSE
+                break
+            }
+            H[b$pos[[k]], b$pos[[k]]] <- h
+        }
+        if(!ok) next
+        info <- -crossprod(b$Tmat, H %*% b$Tmat)
+        inv <- try(solve(info), silent=TRUE)
+        for(w in whc){
+            m <- b$links[w]
+            tt <- b$Tmat[b$links_pos[w], ]
+            if(all(tt == 0)) next # fixed
+            v <- if(!is(inv, 'try-error')) sum(tt * (inv %*% tt)) else NA
+            if(!is.finite(v) || v <= 0){
+                v <- sum(tt * (info %*% tt))
+                v <- if(v > 0) 1 / v else 0
+            }
+            if(lk$family[m] == 'lnorm')
+                v <- v / max(pars[[lk$group[m]]][[lk$item[m]]]@par[lk$index[m]], 1e-10)^2
+            V[m] <- v
+        }
+    }
+    V[lk$name == name]
 }
 
 # one conditional update of all estimated hyperparameters (means first, then SDs)
-update_hyper <- function(hyper, pars, gTheta, DERIV){
+update_hyper <- function(hyper, pars, gTheta, DERIV, blocks){
     p <- hyper$pars
     for(k in which(p$role == 'mean' & p$est)){
         lk <- hyper$links[hyper$links$name == p$name[k], , drop=FALSE]
@@ -200,7 +284,7 @@ update_hyper <- function(hyper, pars, gTheta, DERIV){
         z <- hyper_member_z(hyper, pars, p$name[k])
         mu <- vapply(seq_len(nrow(lk)), function(m)
             pars[[lk$group[m]]][[lk$item[m]]]@prior_1[lk$index[m]], numeric(1L))
-        V <- hyper_member_V(lk, pars=pars, gTheta=gTheta, DERIV=DERIV)
+        V <- hyper_member_V(hyper, p$name[k], blocks=blocks, pars=pars, gTheta=gTheta, DERIV=DERIV)
         a <- -1; b <- 0
         if(p$prior.type[k] == 'invgamma'){
             a <- p$prior_1[k]; b <- p$prior_2[k]
@@ -242,19 +326,38 @@ hyper_check_method <- function(hyper, method, dentype){
     invisible(TRUE)
 }
 
-# a constrained parameter loses its prior (see resetPriorConstrain()), so it cannot be
-# linked to a hyperparameter
-hyper_check_constrain <- function(hyper, pars, constrain){
-    if(is.null(hyper) || !length(constrain)) return(invisible(TRUE))
-    cpars <- unlist(lapply(constrain, function(x) x[-1L]))
+# Parameters constrained to be equal are one parameter with one prior (see
+# resetPriorConstrain()), so they are linked to the hyperparameters once
+hyper_constrain <- function(hyper, pars, constrain, nconstrain = NULL){
+    if(is.null(hyper)) return(NULL)
     lk <- hyper$links
-    for(m in seq_len(nrow(lk))){
-        pn <- pars[[lk$group[m]]][[lk$item[m]]]@parnum[lk$index[m]]
-        if(pn %in% cpars)
-            stop(sprintf("Parameter '%s' of item %i has a hierarchical prior (hyperparameter '%s') and an equality constraint; drop one of the two",
-                         lk$parname[m], lk$item[m], lk$name[m]), call.=FALSE)
+    lk_parnum <- function(lk) vapply(seq_len(nrow(lk)), function(m)
+        as.integer(pars[[lk$group[m]]][[lk$item[m]]]@parnum[lk$index[m]]), integer(1L))
+    pn <- lk_parnum(lk)
+    drop <- logical(nrow(lk))
+    for(set in constrain_priors(pars, constrain)){
+        source <- pn == set$source[['parnum']]
+        drop[pn %in% c(set$first[['parnum']], set$rest[, 'parnum']) & !source] <- TRUE
+        lk$group[source] <- set$first[['group']]
+        lk$item[source] <- set$first[['item']]
+        lk$index[source] <- set$first[['index']]
+        lk$parname[source] <- pars[[set$first[['group']]]][[set$first[['item']]]]@parnames[set$first[['index']]]
     }
-    invisible(TRUE)
+    lk <- lk[!drop, , drop=FALSE]
+    rownames(lk) <- NULL
+    unused <- setdiff(hyper$pars$name, lk$name)
+    if(length(unused))
+        stop(sprintf(paste0("HYPER = ... hyperparameter '%s' is not used, as all of its parameters are ",
+                            "constrained to be equal to parameters with other priors. Use the same ",
+                            "hyperparameter for parameters that are constrained to be equal"),
+                     unused[1L]), call.=FALSE)
+    pn <- lk_parnum(lk)
+    for(set in nconstrain)
+        if(all(set %in% pn))
+            stop('Parameters in nconstrain cannot both have hierarchical priors (HYPER = ...); use the prior for one of the two',
+                 call.=FALSE)
+    hyper$links <- lk
+    hyper
 }
 
 # rows of a pars = 'values' table for the hyperparameters

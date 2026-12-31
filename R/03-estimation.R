@@ -202,9 +202,9 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
                                  nLambdas=PrepList[[1L]]$pars[[1L]]@nfact, J=nitems, ngroups=Data$ngroups, PrepList=PrepList,
                                  method=opts$method, itemnames=PrepList[[1L]]$itemnames, model=model,
                                  groupNames=Data$groupNames, mixed.design=mixed.design)
-    hyper_check_constrain(hyper, pars=pars, constrain=c(constrain, opts$technical$nconstrain))
-    pars <- resetPriorConstrain(pars=pars, constrain=constrain,
-                                nconstrain=opts$technical$nconstrain)
+    hyper <- hyper_constrain(hyper, pars=pars, constrain=constrain,
+                             nconstrain=opts$technical$nconstrain)
+    pars <- resetPriorConstrain(pars=pars, constrain=constrain)
     if(return_values){
         for(g in seq_len(Data$ngroups))
             PrepList[[g]]$pars <- pars[[g]]

@@ -337,7 +337,7 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
         # equality constraints for the comparison model, if it differs from the fitted model
         reference <- NULL
         if(drop){
-            sv <- values
+            sv <- DIF_drop_values(values, parnum, constrain)
             for(j in seq_len(length(parnum))){
                 for(i in length(constrain):1L){
                     if(all(parnum[[j]] %in% sort(constrain[[i]]))){
@@ -389,7 +389,7 @@ DIF <- function(MGmodel, which.par, scheme = 'add',
         aov <- if(drop) anova(model, newmodel) else anova(newmodel, model)
         attr(aov, 'parnum') <- parnum
         attr(aov, 'converged') <- extract.mirt(newmodel, 'converged')
-        cfs <- coef(newmodel)
+        cfs <- coef(newmodel)[extract.mirt(newmodel, 'groupNames')] # omits HYPER
         cfs <- lapply(cfs, \(grp) # in case SE=TRUE
                       lapply(grp, \(x) x[1, , drop=FALSE]))
         attr(aov, 'coefs') <- do.call(rbind, lapply(cfs, function(x) x[[item]]))
@@ -703,6 +703,22 @@ stop_if_pirt <- function(what, mods, instead = 'wald()'){
     if(any(sapply(mods, is_pirt)))
         stop(what, ' not appropriate for pirt() models. Use ', instead, ' instead', call.=FALSE)
     invisible(NULL)
+}
+
+# starting values when the parameters in each element of parnum are no longer equal across groups.
+# Only one member of an equality set carries the prior of the set, so the released parameters that
+# were given a prior in the model get it back
+DIF_drop_values <- function(values, parnum, constrain){
+    for(pn in unlist(parnum)){
+        set <- constrain[vapply(constrain, function(x) pn %in% x, logical(1L))]
+        if(!length(set)) next
+        from <- match(set[[1L]][1L], values$parnum)
+        to <- match(pn, values$parnum)
+        if(values$prior.type[to] == 'none' && values$prior.type[from] != 'none' &&
+           !is.nan(values$prior_1[to]))
+            values$prior.type[to] <- values$prior.type[from]
+    }
+    values
 }
 
 # starting values when the parameters in each element of parnum become equal across groups:

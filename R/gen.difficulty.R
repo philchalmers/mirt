@@ -51,7 +51,7 @@ gen.difficulty <- function(mod, type = "IRF", interval = c(-30, 30), ...){
 
     LImean <- function(mod, type){
         cfs <- coef(mod, IRTpars = TRUE)
-        cfs <- cfs[2:length(cfs) - 1L]
+        cfs <- cfs[seq_len(extract.mirt(mod, 'nitems'))]
         ret <- sapply(cfs, function(x){
             x <- x[1L, , drop=FALSE] # estimates only, not their confidence intervals
             bs <- x[colnames(x) %in% c('b', paste0('b', 2L:length(x) - 1))]
