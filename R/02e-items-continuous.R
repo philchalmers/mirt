@@ -643,19 +643,6 @@ crm_person_LL <- function(pars, tabdata, theta, idx, itemloc, CUSTOM.IND, item_w
     LL
 }
 
-# test information of each person's observed items at their own theta
-crm_person_info <- function(pars, tabdata, theta, idx, itemloc){
-    J <- length(itemloc) - 1L
-    info <- numeric(length(theta))
-    Theta <- matrix(theta)
-    for(i in seq_len(J)){
-        obs <- rowSums(tabdata[idx, itemloc[i]:(itemloc[i + 1L] - 1L), drop=FALSE]) > 0
-        if(!any(obs)) next
-        info[obs] <- info[obs] + iteminfo(pars[[i]], Theta[obs, , drop=FALSE])
-    }
-    info
-}
-
 # maximize fn(theta, idx) separately for each person with Newton-Raphson steps on numerical
 # derivatives, halving steps that decrease the objective. Returns the estimates, the second
 # derivative at the solution, and a convergence code (1 = converged)
@@ -765,7 +752,7 @@ crm_score_group <- function(pars, tabdata, itemloc, CUSTOM.IND, method, mu, sigm
         se <- eap_se
         code <- rep(1L, N)
     } else {
-        fn <- switch(method,
+        if(method != 'WLE') fn <- switch(method,
                      MAP=function(th, idx){
                          lp <- if(!is.null(custom_den))
                              log(pmax(as.vector(custom_den(matrix(th), mean=mu[1L],
@@ -778,20 +765,25 @@ crm_score_group <- function(pars, tabdata, itemloc, CUSTOM.IND, method, mu, sigm
                      ML=function(th, idx)
                          crm_person_LL(pars, tabdata, th, idx, itemloc, CUSTOM.IND,
                                        item_weights_long, item_weights),
-                     WLE=function(th, idx)
-                         crm_person_LL(pars, tabdata, th, idx, itemloc, CUSTOM.IND,
-                                       item_weights_long, item_weights) +
-                         .5 * log(crm_person_info(pars, tabdata, th, idx, itemloc)),
                      stop(sprintf('method = \'%s\' is not supported for models with crm items',
                                   method), call.=FALSE))
         start <- eap
         start[empty] <- NA
-        opt <- crm_newton(fn, start=start, max_theta=max_theta)
-        est <- opt$theta
-        se <- rep(NA_real_, N)
-        ok <- !is.na(opt$hess) & opt$hess < 0
-        se[ok] <- 1 / sqrt(-opt$hess[ok])
-        code <- opt$code
+        if(method == 'WLE'){
+            opt <- WLE(matrix(start), pars=pars, tabdata=tabdata, itemloc=itemloc,
+                       prodlist=NULL, CUSTOM.IND=CUSTOM.IND, item_weights=item_weights,
+                       max_theta=max_theta)
+            est <- opt[ ,1L]
+            se <- opt[ ,2L]
+            code <- opt[ ,3L]
+        } else {
+            opt <- crm_newton(fn, start=start, max_theta=max_theta)
+            est <- opt$theta
+            se <- rep(NA_real_, N)
+            ok <- !is.na(opt$hess) & opt$hess < 0
+            se[ok] <- 1 / sqrt(-opt$hess[ok])
+            code <- opt$code
+        }
         if(method %in% c('ML', 'WLE')){
             # estimates that run into the max_theta bound diverged (e.g., all discrete
             # responses in the extreme category and no continuous responses)

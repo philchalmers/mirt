@@ -496,23 +496,9 @@ setMethod(
                                CUSTOM.IND=CUSTOM.IND, return.acov=return.acov, hessian=estHess,
                                ...)
     		} else if(method == 'WLE'){
-    		    DERIV <- vector('list', extract.mirt(object, 'nitems'))
-    		    cls <- sapply(object@ParObjects$pars, class)
-    		    for(i in seq_len(length(cls)-1L))
-    		        DERIV[[i]] <- selectMethod(DerivTheta, c(cls[i], 'matrix'))
-                # raw responses in the rows of tabdata, which omits patterns that are not in the group
-                dat <- if(USETABDATA) object@Data$tabdata[keep, , drop=FALSE] else object@Data$data
-                # arguments for nlm() need the person-by-person estimation
-                all_persons <- nfact == 1L && !length(prodlist) &&
-                    !any(names(list(...)) %in% names(formals(nlm)))
-                tmp <- if(all_persons)
-                    WLE_all(scores=scores, pars=pars, item_weights=item_weights_long,
-                            tabdata=tabdata, itemloc=itemloc, DERIV=DERIV, CUSTOM.IND=CUSTOM.IND,
-                            hessian=estHess, data=dat, return.acov=return.acov, ...)
-                else myApply(X=matrix(seq_len(nrow(scores))), MARGIN=1L, FUN=WLE, progress=verbose,
-                               scores=scores, pars=pars, item_weights=item_weights_long,
-                               tabdata=tabdata, itemloc=itemloc, gp=gp, prodlist=prodlist, DERIV=DERIV,
-                               CUSTOM.IND=CUSTOM.IND, hessian=estHess, data=dat, ...)
+                tmp <- WLE(scores=scores, pars=pars, tabdata=tabdata, itemloc=itemloc,
+                           prodlist=prodlist, CUSTOM.IND=CUSTOM.IND, item_weights=item_weights,
+                           hessian=estHess, return.acov=return.acov, ...)
             } else {
                 stop('method not defined', call.=FALSE)
             }
@@ -786,84 +772,6 @@ MAP.mirt <- function(Theta, pars, patdata, itemloc, gp, prodlist, CUSTOM.IND, ID
     }
     L <- ifelse(ML, -L, (-1)*(L + log(prior)))
     L
-}
-
-WLE.mirt <- function(Theta, pars, patdata, itemloc, gp, prodlist, CUSTOM.IND, ID, data, DERIV,
-                     item_weights, max_theta, T_as_X)
-{
-    if(any(abs(Theta) > max_theta)) return(1e10)
-    Theta <- matrix(Theta, nrow=1L)
-    ThetaShort <- Theta
-    if(length(prodlist) > 0L)
-        Theta <- prodterms(Theta,prodlist)
-    itemtrace <- computeItemtrace(pars=pars, Theta=Theta, itemloc=itemloc,
-                                  CUSTOM.IND=CUSTOM.IND)
-    L <- sum(log(itemtrace^item_weights)[as.logical(patdata)])
-    # the information of each item is weighted in the same way as its log-likelihood
-    w <- item_weights[itemloc[-length(itemloc)]]
-    if(ncol(Theta) == 1L){
-        infos <- numeric(length(data))
-        for(i in seq_len(length(infos))){
-            if(!is.na(data[i]))
-                infos[i] <- w[i] * ItemInfo2(x=pars[[i]], Theta=Theta, total.info=TRUE, DERIV=DERIV[[i]],
-                                      P=itemtrace[,itemloc[i]:(itemloc[i+1L]-1L),drop=FALSE])
-        }
-        infos <- sum(infos)
-    } else {
-        infos <- matrix(0, ncol(Theta), ncol(Theta))
-        for(i in seq_len(length(data))){
-            if(!is.na(data[i]))
-                infos <- infos + w[i] * ItemInfo2(x=pars[[i]], Theta=Theta, total.info=TRUE,
-                                           MD=TRUE, DERIV=DERIV[[i]],
-                                           P=itemtrace[,itemloc[i]:(itemloc[i+1L]-1L),drop=FALSE])
-        }
-        # information about the latent traits when there are also product terms (chain rule)
-        if(length(prodlist) > 0L){
-            jac <- prodterms_jacobian(ThetaShort, prodlist)
-            infos <- t(jac) %*% infos %*% jac
-        }
-        infos <- det(infos)
-        if(closeEnough(infos, -1e-20, 1e-20))
-            stop('Information matrix has a determinant of 0', call.=FALSE)
-    }
-    return(-(log(sqrt(infos)) + L))
-}
-
-gradnorm.WLE <- function(Theta, pars, patdata, itemloc, gp, prodlist,
-                         CUSTOM.IND, item_weights){
-    Theta <- matrix(Theta, nrow=1L)
-    if(length(prodlist) > 0L)
-        Theta <- prodterms(Theta,prodlist)
-    nfact <- ncol(Theta)
-    itemtrace <- matrix(0, ncol=length(patdata), nrow=nrow(Theta))
-    dP <- d2P <- vector('list', nfact)
-    for(i in seq_len(nfact))
-        dP[[i]] <- d2P[[i]] <- itemtrace
-    I <- numeric(1)
-    dW <- dL <- numeric(nfact)
-    itemtrace <- computeItemtrace(pars=pars, Theta=Theta, itemloc=itemloc,
-                                  CUSTOM.IND=CUSTOM.IND)
-    itemtrace <- itemtrace^item_weights
-    for (i in seq_len(length(itemloc)-1L)){
-        deriv <- DerivTheta(x=pars[[i]], Theta=Theta)
-        for(k in seq_len(nfact)){
-            dPitem <- d2Pitem <- matrix(0, 1, length(deriv[[1L]]))
-            for(j in seq_len(length(deriv[[1L]]))){
-                dPitem[1, j] <- deriv$grad[[j]][ ,k]
-                d2Pitem[1, j] <- deriv$hess[[j]][ ,k]
-            }
-            dP[[k]][ ,itemloc[i]:(itemloc[i+1L] - 1L)] <- dPitem
-            d2P[[k]][ ,itemloc[i]:(itemloc[i+1L] - 1L)] <- d2Pitem
-            dW[k] <- dW[k] + sum(dPitem * d2Pitem / itemtrace[ ,itemloc[i]:(itemloc[i+1L] - 1L)])
-        }
-        I <- I + iteminfo(x=pars[[i]], Theta=Theta)
-    }
-    dW <- 1/(2*I^2) * dW
-    for(i in seq_len(nfact))
-        dL[i] <- sum(patdata * dP[[i]] / itemtrace)
-    grad <- dL + dW*I
-    MIN <- sum(grad^2)
-    MIN
 }
 
 EAPsum <- function(x, full.scores = FALSE, full.scores.SE = FALSE,
@@ -1218,52 +1126,6 @@ ML <- function(ID, scores, pars, tabdata, itemloc, gp, prodlist, CUSTOM.IND,
         SEest[diverged] <- NA
     }
     return(c(est, SEest, estimate$code))
-}
-
-WLE <- function(ID, scores, pars, tabdata, itemloc, gp, prodlist, CUSTOM.IND,
-                hessian, item_weights, data, DERIV, return.acov=FALSE, max_theta, ...){
-    if(any(is.na(scores[ID, ])))
-        return(c(scores[ID, ], rep(NA, ncol(scores))))
-    estimate <- try(nlm(WLE.mirt, scores[ID, ], pars=pars, patdata=tabdata[ID, ],
-                        itemloc=itemloc, item_weights=item_weights,
-                        gp=gp, prodlist=prodlist, data=data[ID, ], max_theta=max_theta,
-                        hessian=hessian, CUSTOM.IND=CUSTOM.IND, ID=ID, DERIV=DERIV, ...))
-    if(is(estimate, 'try-error'))
-        return(rep(NA, ncol(scores)*2 + 1L))
-    if(hessian){
-        vcov <- try(solve(estimate$hessian))
-        if(return.acov) return(vcov)
-        SEest <- try(sqrt(diag(vcov)))
-    } else SEest <- rep(NA, ncol(scores))
-    return(c(estimate$estimate, SEest, estimate$code))
-}
-
-# WLE() for all persons at once in unidimensional models, where the objective function in
-# WLE.mirt() is evaluated for every person in one call. Returns the same rows as WLE()
-WLE_all <- function(scores, pars, tabdata, itemloc, CUSTOM.IND, hessian, item_weights, data,
-                    DERIV, return.acov=FALSE, max_theta, ...){
-    observed <- !is.na(data)
-    fn <- function(theta, idx){
-        Theta <- matrix(theta)
-        itemtrace <- computeItemtrace(pars=pars, Theta=Theta, itemloc=itemloc,
-                                      CUSTOM.IND=CUSTOM.IND)
-        log_itemtrace <- log(t(t(itemtrace)^item_weights))
-        log_itemtrace[tabdata[idx, , drop=FALSE] == 0] <- 0
-        infos <- numeric(length(theta))
-        for(i in seq_len(ncol(data))){
-            pick <- observed[idx, i]
-            if(!any(pick)) next
-            # weighted in the same way as the log-likelihood
-            infos[pick] <- infos[pick] + item_weights[itemloc[i]] *
-                ItemInfo2(x=pars[[i]], Theta=Theta[pick, , drop=FALSE], DERIV=DERIV[[i]],
-                          P=itemtrace[pick, itemloc[i]:(itemloc[i+1L]-1L), drop=FALSE])
-        }
-        rowSums(log_itemtrace) + suppressWarnings(log(infos)) / 2
-    }
-    opt <- crm_newton(fn, start=scores[ ,1L], max_theta=max_theta)
-    vcov <- if(hessian) -1 / opt$hess else rep(NA_real_, nrow(scores))
-    if(return.acov) return(matrix(vcov))
-    cbind(opt$theta, suppressWarnings(sqrt(vcov)), opt$code)
 }
 
 # match the columns of response.pattern to the items by name, and set responses that are not one of

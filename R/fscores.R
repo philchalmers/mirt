@@ -82,7 +82,7 @@
 #'       (e.g., all lowest or all highest categories, after accounting for negative slopes) return
 #'       \code{-Inf} or \code{Inf} with \code{NA} standard errors
 #'     \item \code{"WLE"} or \code{"WML"} for weighted maximum-likelihood estimation (Warm, 1989),
-#'       which is similar to ML but less biased
+#'       which is similar to ML but less biased. See the section below for details
 #'     \item \code{"EAPsum"} for EAP estimates based only on the total (sum) score (Thissen et al.,
 #'       1995), so that everyone with the same total score receives the same estimate.
 #'       \code{"EAPsum_2.0"} is the equivalent for bifactor models
@@ -175,7 +175,24 @@
 #' @param min_expected smallest expected frequency allowed in the goodness of fit tests for
 #'   \code{method = 'EAPsum'}. Neighbouring total scores are combined until this is satisfied. This
 #'   only affects the goodness of fit tests, not the table of scores
-#' @param ... additional arguments to be passed to \code{nlm}
+#' @param ... additional arguments to be passed to \code{nlm}. For \code{method = 'WLE'} only
+#'   \code{iterlim} is used
+#'
+#' @section Weighted likelihood estimates:
+#'
+#' The WLE scores remove most of the bias in the ML scores, and are finite for people who
+#' selected only the lowest or only the highest categories. For one trait they are the solution of
+#' \deqn{\frac{\partial l}{\partial \theta} + \frac{J(\theta)}{2 I(\theta)} = 0, \quad
+#'   J(\theta) = \sum_i \sum_k \frac{P_{ik}' P_{ik}''}{P_{ik}}}
+#' where \eqn{l} is the log-likelihood, \eqn{I} is the expected test information, and \eqn{P_{ik}} is
+#' the probability of category \eqn{k} of item \eqn{i}. This is the estimator from Warm (1989) for
+#' dichotomous items. For several traits the same type of correction is used (Firth, 1993; Wang,
+#' 2015).
+#'
+#' For many models, such as the 2PL, graded response, partial credit, and nominal response
+#' models, these scores also maximize the likelihood multiplied by the square root of the (determinant
+#' of the) information (Magis & Raiche, 2012; Magis, 2015). This is not the case for others, such
+#' as the 3PL model.
 #'
 #' @author Phil Chalmers \email{rphilip.chalmers@@gmail.com}
 #' @keywords factor.scores
@@ -197,8 +214,16 @@
 #'
 #' Embretson, S. E. & Reise, S. P. (2000). Item Response Theory for Psychologists. Erlbaum.
 #'
+#' Firth, D. (1993). Bias reduction of maximum likelihood estimates. \emph{Biometrika, 80}(1), 27-38.
+#'
 #' Gibbons. R. D., Bock, R. D., Hedeker, D., et al. (2007). Full-Information item bifactor
 #' analysis of graded response data. \emph{Applied Psychological Measurement, 31}(1), 4-19.
+#'
+#' Magis, D. (2015). A note on weighted likelihood and Jeffreys modal estimation of proficiency levels
+#' in polytomous item response models. \emph{Psychometrika, 80}(1), 200-204.
+#'
+#' Magis, D. & Raiche, G. (2012). On the relationships between Jeffreys modal and weighted likelihood
+#' estimation of ability under logistic IRT models. \emph{Psychometrika, 77}(1), 163-169.
 #'
 #' Naylor, J. C. & Smith, A. F. M. (1982). Applications of a method for the efficient
 #' computation of posterior distributions. \emph{Applied Statistics, 31}(3), 214-225.
@@ -209,6 +234,9 @@
 #' Thissen, D., Pommerich, M., Billeaud, K., & Williams, V. S. L. (1995).
 #' Item Response Theory for Scores on Tests Including Polytomous Items with Ordered Responses.
 #' \emph{Applied Psychological Measurement, 19}, 39-49.
+#'
+#' Wang, C. (2015). On latent trait estimation in multidimensional compensatory item response
+#' models. \emph{Psychometrika, 80}(2), 428-449.
 #'
 #' Warm, T. A. (1989). Weighted likelihood estimation of ability in item response theory.
 #' \emph{Psychometrika, 54}, 427-450.
@@ -272,9 +300,12 @@
 #' acovs <- fscores(mod, method = 'EAPsum', full.scores = FALSE, return.acov = TRUE)
 #' acovs
 #'
-#' # WLE estimation, run in parallel using available cores
-#' if(interactive()) mirtCluster()
+#' # WLE estimation
 #' head(fscores(mod, method='WLE', full.scores = FALSE))
+#'
+#' # MAP estimation, run in parallel using available cores
+#' if(interactive()) mirtCluster()
+#' head(fscores(mod, method='MAP', full.scores = FALSE))
 #'
 #' # multiple imputation using 30 draws for EAP scores. Requires information matrix
 #' mod <- mirt(Science, 1, SE=TRUE)
