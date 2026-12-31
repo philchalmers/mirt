@@ -55,7 +55,7 @@
 # @param ref.group default group to use for the reference group (default is 1, conforming to the
 #   default setup in \code{\link{multipleGroup}}), and is passed to \code{\link{extract.group}};
 #   hence, can be either a number to extract or the name of the grouping variable
-#' @param focal_items a numeric vector indicating which items to include in the tests. The
+#' @param focal_items a character/numeric vector indicating which items to include in the tests. The
 #'   default uses all of the items. Selecting fewer items will result in tests of
 #'   'differential bundle functioning' when \code{DIF = FALSE}
 #' @param npts number of points to use in the integration. Default is 61
@@ -105,6 +105,7 @@
 #' empirical_ES(mod)
 #' empirical_ES(mod, DIF=FALSE)
 #' empirical_ES(mod, DIF=FALSE, focal_items = 10:15)
+#' empirical_ES(mod, focal_items = c('Item_10', 'Item_15')) # item names also accepted
 #'
 #' empirical_ES(mod, plot=TRUE)
 #' empirical_ES(mod, plot=TRUE, DIF=FALSE)
@@ -145,6 +146,13 @@ empirical_ES <- function(mod, Theta.focal = NULL,
     crm_unsupported(mod, 'empirical_ES')
     stopifnot("Only unidimensional models supported" = extract.mirt(mod, 'nfact') == 1L)
     stopifnot("Only two groups supported" = extract.mirt(mod, 'ngroups') == 2L)
+    if(is.character(focal_items)){
+        itemnames <- extract.mirt(mod, 'itemnames')
+        if(!all(focal_items %in% itemnames))
+            stop('The following focal_items are not item names in the model: ',
+                 paste0(setdiff(focal_items, itemnames), collapse=', '), call.=FALSE)
+        focal_items <- match(focal_items, itemnames)
+    }
     ref.group <- 1
     ref <- extract.group(mod, ref.group)
     focal <- extract.group(mod, ifelse(ref.group == 1, 2, 1))
@@ -196,9 +204,9 @@ empirical_ES <- function(mod, Theta.focal = NULL,
     list.item_ES_foc.nrm <- list()
     list.item_ES_ref.nrm <- list()
     ###### compute the expected scores (ES)
-    for(i in focal_items){
-      foc.extract<-extract.item(focal, i)
-      ref.extract<-extract.item(ref, i)
+    for(i in seq_len(nitems)){
+      foc.extract<-extract.item(focal, focal_items[i])
+      ref.extract<-extract.item(ref, focal_items[i])
       foc.ES.obs <- expected.item(foc.extract,Theta.focal)
       ref.ES.obs <- expected.item(ref.extract,Theta.focal)
       foc.ES.nrm <- expected.item(foc.extract,theta.normal)
@@ -334,7 +342,8 @@ empirical_ES <- function(mod, Theta.focal = NULL,
                               groups=plot.df$group ,
                               col=c("black","red"),
                               key = mykey,
-                              main=main))
+                              main=main,
+                              par.settings=par.settings, ...))
     }# end if plot
     invisible()
 }

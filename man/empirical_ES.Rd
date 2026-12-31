@@ -28,7 +28,7 @@ is assumed to be the reference group by default (i.e., \code{ref.group = 1}), wh
 supplied these are obtained from \code{\link{fscores}}, along with any relevant \code{...}
 arguments}
 
-\item{focal_items}{a numeric vector indicating which items to include in the tests. The
+\item{focal_items}{a character/numeric vector indicating which items to include in the tests. The
 default uses all of the items. Selecting fewer items will result in tests of
 'differential bundle functioning' when \code{DIF = FALSE}}
 
@@ -128,6 +128,7 @@ coef(mod, simplify=TRUE)
 empirical_ES(mod)
 empirical_ES(mod, DIF=FALSE)
 empirical_ES(mod, DIF=FALSE, focal_items = 10:15)
+empirical_ES(mod, focal_items = c('Item_10', 'Item_15')) # item names also accepted
 
 empirical_ES(mod, plot=TRUE)
 empirical_ES(mod, plot=TRUE, DIF=FALSE)
