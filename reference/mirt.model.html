@@ -353,7 +353,8 @@ from left to right. An exact name is never treated as a partial match of a diffe
 (<code>sd</code> never matches <code>sdlog</code>), and a partial name that could refer to more than
 one argument (e.g., <code>p</code>, which could be <code>parname</code> or <code>prior</code>) is an error.
 Unknown, repeated, missing, or surplus arguments are also errors, which are reported when
-<code>mirt.model()</code> is called.</p>
+<code>mirt.model()</code> is called. A missing or extra bracket at the start or end of a definition, such as
+<code>CONSTRAIN = (1-5, a1</code>, is corrected with a warning when the meaning is clear.</p>
 <p>When an entry contains no named arguments the original positional form is used, in which
 the leading values form a list of any length of items (e.g., <code>(1-3, 5, 6, a1)</code>).
 When names are used, <code>items</code> is a single value, so several item

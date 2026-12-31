@@ -1853,7 +1853,7 @@ coef(mod1.3PL.norm)
 #> 
 #> $Item.5
 #>        a1     d     g u
-#> par 0.791 1.588 0.198 1
+#> par 0.791 1.587 0.198 1
 #> 
 #> $GroupPars
 #>     MEAN_1 COV_11
@@ -2349,7 +2349,7 @@ itemplot(nomod, 3)
 #> mirt(data = Science, model = 1, itemtype = "ggum")
 #> 
 #> Full-information item factor analysis with 1 factor(s).
-#> Converged within 1e-04 tolerance after 106 EM iterations.
+#> Converged within 1e-04 tolerance after 103 EM iterations.
 #> mirt version: 1.49.9 
 #> M-step optimizer: nlminb 
 #> EM acceleration: Ramsay 
@@ -2365,9 +2365,9 @@ itemplot(nomod, 3)
 coef(ggum, simplify=TRUE)
 #> $items
 #>            a1    b1    t1    t2    t3
-#> Comfort 0.824 3.478 6.826 6.474 1.780
+#> Comfort 0.824 3.478 6.826 6.475 1.780
 #> Work    0.818 3.217 5.280 4.274 0.969
-#> Future  2.240 2.798 4.886 3.772 1.959
+#> Future  2.240 2.801 4.889 3.775 1.962
 #> Benefit 0.696 3.584 6.556 4.725 1.744
 #> 
 #> $means
@@ -2392,7 +2392,7 @@ plot(ggum, type = 'itemscore')
 #> mirt(data = Science, model = 1, itemtype = "monopoly")
 #> 
 #> Full-information item factor analysis with 1 factor(s).
-#> Converged within 1e-04 tolerance after 69 EM iterations.
+#> Converged within 1e-04 tolerance after 63 EM iterations.
 #> mirt version: 1.49.9 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
@@ -2407,11 +2407,11 @@ plot(ggum, type = 'itemscore')
 #> RMSEA = 0, CFI = NaN, TLI = NaN
 coef(monopoly, simplify=TRUE)
 #> $items
-#>          omega   xi1   xi2    xi3 alpha1     tau2
-#> Comfort -1.285 2.837 2.217 -1.470 -0.809    0.536
-#> Work    -0.453 1.376 0.694 -2.155 -0.529   -1.000
-#> Future   0.867 5.272 2.342 -1.929  0.038 -746.378
-#> Benefit -1.553 1.866 0.618 -1.387 -1.211    0.569
+#>          omega   xi1   xi2    xi3 alpha1    tau2
+#> Comfort -1.286 2.837 2.217 -1.470 -0.810   0.537
+#> Work    -0.453 1.376 0.694 -2.155 -0.529  -1.001
+#> Future   0.867 5.270 2.341 -1.929  0.037 -12.422
+#> Benefit -1.554 1.866 0.618 -1.387 -1.212   0.570
 #> 
 #> $means
 #> F1 
@@ -2596,13 +2596,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.259  0.032  0.040  0.162  0.000  0.001 
+#>  0.159  0.034  0.030  0.075  0.000  0.000 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.160  0.024  0.046  0.066  0.000  0.000 
+#>  0.112  0.016  0.027  0.053  0.000  0.000 
 
 # }
 
@@ -2927,10 +2927,10 @@ coef(mod0)$Item.1
 #>            a1        d g u
 #> par 0.8107241 -1.04239 0 1
 coef(mod1)$Item.1
-#>             a1 ak0       ak1      ak2      ak3 ak4 d0         d1         d2
-#> par -0.8634391   0 0.5354062 1.135999 1.142082   4  0 -0.1865882 0.02831467
+#>           a1 ak0       ak1      ak2     ak3 ak4 d0         d1         d2
+#> par -0.87074   0 0.5322774 1.126163 1.13699   4  0 -0.1860918 0.02928175
 #>             d3        d4
-#> par -0.1139994 -5.522956
+#> par -0.1143156 -5.565376
 coef(mod2)$Item.1
 #>           a1         d g u ak0        ak1        ak2       ak3 d0        d1
 #> par 0.810269 -1.042117 0 1   0 -0.5655152 -0.5715148 -3.041779  0 0.2114973
@@ -3016,11 +3016,11 @@ mcmmod <- mirt(scoredSAT12, 1, itemtype, key=key, pars=sv)
 coef(mcmmod, simplify=TRUE)
 #> $items
 #>             a1 ak0   ak1   ak2   ak3   ak4    ak5 d0     d1     d2     d3
-#> Item.1   0.415   0 5.000 3.689 2.375 2.291 -2.735  0  1.534  1.408  1.660
-#> Item.2   0.958   0 2.984 3.232 2.576 5.000  3.821  0  1.400 -1.962 -0.183
-#> Item.3  10.700   0 4.658 4.915 4.811 4.842  5.000  0  1.054 -0.351  0.442
-#> Item.4   0.758   0 3.422 5.000 3.802 2.905  3.282  0  0.176  0.493 -0.094
-#> Item.5   1.137   0 4.280 4.741 5.000 4.597  2.254  0 -0.221  0.367  2.258
+#> Item.1   0.415   0 5.000 3.689 2.376 2.292 -2.733  0  1.534  1.409  1.661
+#> Item.2   0.958   0 2.983 3.232 2.576 5.000  3.821  0  1.400 -1.962 -0.183
+#> Item.3  10.815   0 4.661 4.916 4.813 4.844  5.000  0  1.053 -0.352  0.440
+#> Item.4   0.758   0 3.423 5.000 3.802 2.907  3.283  0  0.178  0.495 -0.093
+#> Item.5   1.138   0 4.280 4.741 5.000 4.597  2.254  0 -0.220  0.368  2.258
 #> Item.6   1.137  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
 #> Item.7   0.968  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
 #> Item.8   0.692  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
@@ -3049,10 +3049,10 @@ coef(mcmmod, simplify=TRUE)
 #> Item.31  2.492  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
 #> Item.32  0.098  NA    NA    NA    NA    NA     NA NA     NA     NA     NA
 #>             d4     d5 t1     t2     t3     t4     t5      d  g  u
-#> Item.1   1.512 -3.324  0 -0.068  0.185  0.041 -1.161     NA NA NA
-#> Item.2   2.295  0.342  0 -1.020 -0.423  0.195  0.364     NA NA NA
-#> Item.3  -0.887 -0.329  0  0.300  0.807 -0.062  0.021     NA NA NA
-#> Item.4   0.403  0.082  0  0.702  0.092 -0.446 -0.607     NA NA NA
+#> Item.1   1.513 -3.323  0 -0.068  0.185  0.041 -1.161     NA NA NA
+#> Item.2   2.295  0.342  0 -1.020 -0.423  0.195  0.365     NA NA NA
+#> Item.3  -0.889 -0.330  0  0.300  0.807 -0.062  0.021     NA NA NA
+#> Item.4   0.405  0.084  0  0.702  0.092 -0.446 -0.607     NA NA NA
 #> Item.5  -0.256 -0.741  0  0.219  0.566 -0.022 -0.984     NA NA NA
 #> Item.6      NA     NA NA     NA     NA     NA     NA -2.052  0  1
 #> Item.7      NA     NA NA     NA     NA     NA     NA  1.365  0  1
@@ -3079,7 +3079,7 @@ coef(mcmmod, simplify=TRUE)
 #> Item.28     NA     NA NA     NA     NA     NA     NA  0.168  0  1
 #> Item.29     NA     NA NA     NA     NA     NA     NA -0.745  0  1
 #> Item.30     NA     NA NA     NA     NA     NA     NA -0.233  0  1
-#> Item.31     NA     NA NA     NA     NA     NA     NA  2.889  0  1
+#> Item.31     NA     NA NA     NA     NA     NA     NA  2.890  0  1
 #> Item.32     NA     NA NA     NA     NA     NA     NA -1.637  0  1
 #> 
 #> $means
@@ -3091,17 +3091,17 @@ coef(mcmmod, simplify=TRUE)
 #> F1  1
 #> 
 coef(mcmmod)$Item.1
-#>           a1 ak0 ak1      ak2      ak3      ak4       ak5 d0       d1       d2
-#> par 0.414822   0   5 3.688692 2.375132 2.291442 -2.734945  0 1.533551 1.408033
+#>            a1 ak0 ak1      ak2     ak3      ak4       ak5 d0       d1       d2
+#> par 0.4149111   0   5 3.689034 2.37577 2.292067 -2.733386  0 1.534142 1.408626
 #>           d3       d4        d5 t1          t2        t3         t4        t5
-#> par 1.660332 1.512211 -3.323699  0 -0.06778762 0.1850828 0.04133908 -1.160814
+#> par 1.660933 1.512821 -3.323329  0 -0.06777633 0.1851477 0.04125143 -1.160585
 coef(mcmmod, IRTpars=TRUE)$Item.1 # original parameterization (a0, c0 for DK category)
-#>            a0       a1        a2        a3        a4        a5         c0
-#> par -0.734257 1.339853 0.7958935 0.2509998 0.2162835 -1.868772 -0.4650714
-#>          c1        c2      c3      c4       c5        d1        d2        d3
-#> par 1.06848 0.9429618 1.19526 1.04714 -3.78877 0.2225579 0.2079712 0.2678079
-#>           d4         d5
-#> par 0.231951 0.06971202
+#>             a0       a1        a2        a3        a4        a5         c0
+#> par -0.7346336 1.339922 0.7959875 0.2510998 0.2163704 -1.868746 -0.4655321
+#>          c1        c2       c3       c4        c5        d1        d2        d3
+#> par 1.06861 0.9430936 1.195401 1.047289 -3.788862 0.2225544 0.2079703 0.2678212
+#>            d4         d5
+#> par 0.2319271 0.06972691
 itemplot(mcmmod, 1)
 
 
@@ -3176,7 +3176,7 @@ splmod <- mirt(dat, 1, 'btmspline', technical = list(customK = rep(11, 5)),
 anova(btmmod, splmod)
 #>             AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> btmmod 36935.50 36959.74 36956.06 36991.50 -18457.75               
-#> splmod 36950.57 37001.47 36993.75 37068.18 -18454.28 6.931 11 0.805
+#> splmod 36950.57 37001.47 36993.75 37068.18 -18454.28 6.932 11 0.805
 itemplot(splmod, 1, type = 'score')
 
 
@@ -3262,12 +3262,12 @@ coef(mixmod, simplify = TRUE)
 #> 
 head(fscores(mixmod, full.scores.SE = TRUE))
 #>               F1     SE_F1
-#> [1,] -0.59257272 0.3067197
-#> [2,]  0.03526988 0.3042815
-#> [3,] -0.34006587 0.3053146
-#> [4,]  1.20143998 0.3103224
-#> [5,] -0.13434443 0.3045739
-#> [6,] -0.48170637 0.3060425
+#> [1,] -0.59256501 0.3067143
+#> [2,]  0.03526991 0.3042761
+#> [3,] -0.34006582 0.3053093
+#> [4,]  1.20141757 0.3103170
+#> [5,] -0.13434818 0.3045686
+#> [6,] -0.48170328 0.3060371
 itemplot(mixmod, 1)  # conditional quantiles of the responses
 
 plot(mixmod, type = 'infoSE')
@@ -3758,7 +3758,7 @@ print(mod)
 #>     pars = sv, solnp_args = list(eqfun = eqfun, eqB = 0, LB = LB))
 #> 
 #> Full-information item factor analysis with 1 factor(s).
-#> Converged within 1e-04 tolerance after 34 EM iterations.
+#> Converged within 1e-04 tolerance after 35 EM iterations.
 #> mirt version: 1.49.9 
 #> M-step optimizer: solnp 
 #> EM acceleration: Ramsay 
@@ -3767,9 +3767,9 @@ print(mod)
 #> 
 #> Log-likelihood = -2466.943
 #> Estimated parameters: 7 
-#> AIC = 4947.887
-#> BIC = 4982.241; SABIC = 4960.009
-#> G2 (25) = 21.81, p = 0.6467
+#> AIC = 4947.886
+#> BIC = 4982.24; SABIC = 4960.008
+#> G2 (25) = 21.81, p = 0.6468
 #> RMSEA = 0, CFI = NaN, TLI = NaN
 coef(mod)
 #> $Item_1
@@ -3798,9 +3798,9 @@ coef(mod)
 #> 
 (ds <- sapply(coef(mod)[1:5], function(x) x[,'d']))
 #>     Item_1     Item_2     Item_3     Item_4     Item_5 
-#>  1.2529573 -0.4754475 -1.2327338 -0.1681700  0.6233940 
+#>  1.2529512 -0.4754451 -1.2327746 -0.1681555  0.6234240 
 sum(ds)
-#> [1] 4.718448e-15
+#> [1] 4.912737e-15
 
 # same likelihood location as: mirt(dat, 1, itemtype = 'Rasch')
 
@@ -4205,9 +4205,9 @@ cfs <- coef(mod1, printSE=TRUE)
 (z <- cfs$lr.betas[[1]] / cfs$lr.betas[[2]])
 #>                     F1
 #> (Intercept)         NA
-#> X1           5.4891410
-#> X2          -8.0018892
-#> X3          -0.2748307
+#> X1           5.4891412
+#> X2          -8.0018894
+#> X3          -0.2748309
 ps <- round(pnorm(abs(z[,1]), lower.tail=FALSE)*2, 3)
 names(ps) <- paste0('p.', names(ps))
 ps
@@ -4425,7 +4425,7 @@ coef(dav, simplify=TRUE)
 #> Item.10 0.983 -0.323 0 1
 #> Item.11 2.220  5.538 0 1
 #> Item.12 0.168 -0.331 0 1
-#> Item.13 1.204  0.900 0 1
+#> Item.13 1.203  0.900 0 1
 #> Item.14 1.181  1.246 0 1
 #> Item.15 1.425  1.978 0 1
 #> Item.16 0.745 -0.366 0 1
@@ -4439,11 +4439,11 @@ coef(dav, simplify=TRUE)
 #> Item.24 1.359  1.342 0 1
 #> Item.25 0.778 -0.537 0 1
 #> Item.26 1.662 -0.072 0 1
-#> Item.27 2.433  3.069 0 1
+#> Item.27 2.432  3.068 0 1
 #> Item.28 1.064  0.215 0 1
 #> Item.29 0.839 -0.719 0 1
 #> Item.30 0.363 -0.228 0 1
-#> Item.31 3.098  3.232 0 1
+#> Item.31 3.098  3.231 0 1
 #> Item.32 0.159 -1.642 0 1
 #> 
 #> $means
@@ -4455,19 +4455,19 @@ coef(dav, simplify=TRUE)
 #> F1  1
 #> 
 #> $Davidian_phis
-#> [1] 1.287 0.569 0.009 0.735
+#> [1] 1.287 0.568 0.009 0.735
 #> 
 
 fs <- fscores(dav) # assume normal prior
 fs2 <- fscores(dav, use_dentype_estimate=TRUE) # use Davidian estimated prior shape
 head(cbind(fs, fs2))
-#>               F1           F1
-#> [1,]  2.63850196  2.913507306
-#> [2,]  0.11828058  0.009398115
-#> [3,]  0.04631273 -0.049648632
-#> [4,] -0.44582776 -0.469115940
-#> [5,]  0.64584834  0.554466197
-#> [6,]  0.41587557  0.297086765
+#>               F1          F1
+#> [1,]  2.63853635  2.91377395
+#> [2,]  0.11831283  0.00945258
+#> [3,]  0.04633934 -0.04960057
+#> [4,] -0.44580288 -0.46908395
+#> [5,]  0.64588007  0.55448589
+#> [6,]  0.41592327  0.29714849
 
 itemfit(dav) # assume normal prior
 #> Error: Only X2, G2, PV_Q1, PV_Q1*, infit, X2*, and X2*_df can be computed with missing data.
@@ -4484,16 +4484,16 @@ itemfit(dav, use_dentype_estimate=TRUE) # use Davidian estimated prior shape
 mod <- mirt(Science, model=1, itemtype = 'hcm')
 coef(mod, simplify=TRUE)$items
 #>         a1        d log_rho1 log_rho2 log_rho3
-#> Comfort  1 8.048967 2.410104 2.364970 1.896246
-#> Work     1 8.106987 2.302823 2.199202 1.832463
-#> Future   1 8.171649 2.381208 2.260982 1.951205
-#> Benefit  1 7.643334 2.311684 2.145100 1.838353
+#> Comfort  1 6.035562 2.210659 2.155279 1.536310
+#> Work     1 6.087980 2.077356 1.945734 1.442227
+#> Future   1 5.858373 2.140613 1.985020 1.552627
+#> Benefit  1 6.042107 2.138906 1.937538 1.544349
 coef(mod, simplify=TRUE, IRTpars=TRUE)$items
-#>         a         b     rho1      rho2     rho3
-#> Comfort 1 -8.048967 11.13512 10.643715 6.660844
-#> Work    1 -8.106987 10.00238  9.017816 6.249259
-#> Future  1 -8.171649 10.81796  9.592509 7.037163
-#> Benefit 1 -7.643334 10.09140  8.542895 6.286179
+#>         a         b     rho1     rho2     rho3
+#> Comfort 1 -6.035562 9.121721 8.630301 4.647408
+#> Work    1 -6.087980 7.983335 6.998770 4.230107
+#> Future  1 -5.858373 8.504653 7.279196 4.723864
+#> Benefit 1 -6.042107 8.490145 6.941636 4.684918
 
 plot(mod)
 
@@ -4506,22 +4506,22 @@ plot(mod, type = 'itemscore')
 fs <- fscores(mod)
 head(fs)
 #>               F1
-#> [1,] -0.50134207
-#> [2,] -0.09905817
-#> [3,]  0.65825193
-#> [4,]  0.65825193
-#> [5,] -0.09905882
-#> [6,] -0.92019798
+#> [1,] -0.50137938
+#> [2,] -0.09907867
+#> [3,]  0.65823752
+#> [4,]  0.65823752
+#> [5,] -0.09907414
+#> [6,] -0.92026671
 
 itemfit(mod)
 #>      item   S_X2 df.S_X2 RMSEA.S_X2 p.S_X2
 #> 1 Comfort  4.034       6      0.000  0.672
 #> 2    Work 10.246       8      0.027  0.248
-#> 3  Future 15.579      10      0.038  0.112
-#> 4 Benefit 11.039      10      0.016  0.355
+#> 3  Future 15.580      10      0.038  0.112
+#> 4 Benefit 11.038      10      0.016  0.355
 M2(mod, type = 'C2')
-#>       X2 df p RMSEA RMSEA_5 RMSEA_95   TLI   CFI
-#> C2 18.14  2 0 0.144   0.088    0.207 0.746 0.915
+#>        X2 df p RMSEA RMSEA_5 RMSEA_95   TLI   CFI
+#> C2 18.138  2 0 0.144   0.088    0.207 0.746 0.915
 
 ###########
 # 5PL and restricted 5PL example

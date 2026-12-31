@@ -328,7 +328,9 @@ treated as a partial match of a different argument (`sd` never matches
 `sdlog`), and a partial name that could refer to more than one argument
 (e.g., `p`, which could be `parname` or `prior`) is an error. Unknown,
 repeated, missing, or surplus arguments are also errors, which are
-reported when `mirt.model()` is called.
+reported when `mirt.model()` is called. A missing or extra bracket at
+the start or end of a definition, such as `CONSTRAIN = (1-5, a1`, is
+corrected with a warning when the meaning is clear.
 
 When an entry contains no named arguments the original positional form
 is used, in which the leading values form a list of any length of items

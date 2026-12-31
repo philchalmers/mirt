@@ -27,7 +27,9 @@ testinfo(
 
 - Theta:
 
-  a matrix of latent trait values
+  a matrix of latent trait values. For models with product terms, such
+  as `(F1*F2)`, only the latent traits are needed, and the information
+  returned is about these traits
 
 - degrees:
 

@@ -199,7 +199,7 @@ mod2b <- mirt(dat, model2, itemtype = '3PL')
 anova(mod1b, mod2b)
 #>            AIC    SABIC       HQ      BIC    logLik   logPost df
 #> mod1b 5339.571 5358.620 5360.089 5393.556 -2658.786 -2659.705 NA
-#> mod2b 5348.307 5374.282 5376.286 5421.923 -2659.153 -2664.007  4
+#> mod2b 5348.307 5374.282 5376.286 5421.923 -2659.153 -2664.008  4
 
 # sampling weights, where X2 is corrected
 w <- rep(c(.5, 1.5), length.out = nrow(dat))
