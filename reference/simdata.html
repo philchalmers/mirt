@@ -298,7 +298,9 @@ for non-applicable categories</p></dd>
 <dt id="arg-theta">Theta<a class="anchor" aria-label="anchor" href="#arg-theta"></a></dt>
 <dd><p>a user specified matrix of latent trait values,
 where <code>nrow(Theta) == N</code> and <code>ncol(Theta) == ncol(a)</code>. When this is supplied the
-<code>N</code> input is not required</p></dd>
+<code>N</code> input is not required. For a <code>model</code> with product terms, such as
+<code>(F1*F2)</code>, only the values of the latent traits are needed, because the products are
+computed from them</p></dd>
 
 
 <dt id="arg-gpcm-mats">gpcm_mats<a class="anchor" aria-label="anchor" href="#arg-gpcm-mats"></a></dt>
@@ -313,11 +315,24 @@ population parameters, and the latent trait matrix <code>Theta</code>? Default i
 
 <dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
 <dd><p>a fitted single-group model, typically returned by functions such as <code><a href="mirt.html">mirt</a></code> or
-<code><a href="bfactor.html">bfactor</a></code>. The data are then simulated using the parameters from this model, and
-the other inputs are not needed (except for
-<code>Theta</code>, <code>N</code>, <code>mu</code>, and <code>sigma</code>, which may still be supplied).
-This is useful for creating parametric bootstrap data, i.e., data that would be
-plausible if the fitted model were correct</p></dd>
+  <code><a href="bfactor.html">bfactor</a></code>, or a mixture model from <code><a href="multipleGroup.html">multipleGroup</a></code> (e.g.,
+  <code>dentype = 'mixture-2'</code>). The data are then simulated using the parameters from this model, and
+  the other inputs are not needed (except for
+  <code>Theta</code>, <code>N</code>, <code>mu</code>, and <code>sigma</code>, which may still be supplied).
+  This is useful for creating parametric bootstrap data, i.e., data that would be
+  plausible if the fitted model were correct.</p>
+<p>For mixture models each person is first assigned to a latent class at random, using the
+  estimated class proportions, and then the latent traits and responses are drawn from the
+  parameters for this class. If <code>Theta</code> is supplied then the class probabilities also
+  depend on how likely these values are in each class, while <code>mu</code> and <code>sigma</code>
+  replace the estimates in every class.</p>
+<p>For single-group models from <code><a href="mdirt.html">mdirt</a></code> each person is assigned to one of the latent
+  classes (or attribute profiles) at random, using the estimated class probabilities. In models with
+  covariates these probabilities differ between people, so by default row \(i\) of the simulated data
+  uses the covariates of person \(i\); if <code>N</code> is not the original sample size then people
+  are sampled with replacement from the original data. A <code>Theta</code> input should contain one column
+  per class or attribute, as in the <code>customTheta</code> input, while <code>mu</code> and <code>sigma</code>
+  do not apply</p></dd>
 
 
 <dt id="arg-equal-k">equal.K<a class="anchor" aria-label="anchor" href="#arg-equal-k"></a></dt>

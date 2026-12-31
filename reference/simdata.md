@@ -254,7 +254,9 @@ simdata(
 
   a user specified matrix of latent trait values, where
   `nrow(Theta) == N` and `ncol(Theta) == ncol(a)`. When this is supplied
-  the `N` input is not required
+  the `N` input is not required. For a `model` with product terms, such
+  as `(F1*F2)`, only the values of the latent traits are needed, because
+  the products are computed from them
 
 - gpcm_mats:
 
@@ -273,12 +275,32 @@ simdata(
 
   a fitted single-group model, typically returned by functions such as
   [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md) or
-  [`bfactor`](https://philchalmers.github.io/mirt/reference/bfactor.md).
-  The data are then simulated using the parameters from this model, and
-  the other inputs are not needed (except for `Theta`, `N`, `mu`, and
-  `sigma`, which may still be supplied). This is useful for creating
-  parametric bootstrap data, i.e., data that would be plausible if the
-  fitted model were correct
+  [`bfactor`](https://philchalmers.github.io/mirt/reference/bfactor.md),
+  or a mixture model from
+  [`multipleGroup`](https://philchalmers.github.io/mirt/reference/multipleGroup.md)
+  (e.g., `dentype = 'mixture-2'`). The data are then simulated using the
+  parameters from this model, and the other inputs are not needed
+  (except for `Theta`, `N`, `mu`, and `sigma`, which may still be
+  supplied). This is useful for creating parametric bootstrap data,
+  i.e., data that would be plausible if the fitted model were correct.
+
+  For mixture models each person is first assigned to a latent class at
+  random, using the estimated class proportions, and then the latent
+  traits and responses are drawn from the parameters for this class. If
+  `Theta` is supplied then the class probabilities also depend on how
+  likely these values are in each class, while `mu` and `sigma` replace
+  the estimates in every class.
+
+  For single-group models from
+  [`mdirt`](https://philchalmers.github.io/mirt/reference/mdirt.md) each
+  person is assigned to one of the latent classes (or attribute
+  profiles) at random, using the estimated class probabilities. In
+  models with covariates these probabilities differ between people, so
+  by default row \\i\\ of the simulated data uses the covariates of
+  person \\i\\; if `N` is not the original sample size then people are
+  sampled with replacement from the original data. A `Theta` input
+  should contain one column per class or attribute, as in the
+  `customTheta` input, while `mu` and `sigma` do not apply
 
 - equal.K:
 

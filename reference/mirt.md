@@ -55,11 +55,15 @@ mirt(
 
   a `matrix` or `data.frame` of item responses, with one row per person
   and one column per item. Responses must be numeric (typically
-  integers), with missing data coded as `NA`. To convert text or factor
-  responses to integers see
-  [`likert2int`](https://philchalmers.github.io/mirt/reference/likert2int.md)
-  and [`data.matrix`](https://rdrr.io/r/base/data.matrix.html), and to
-  score multiple-choice tests see
+  integers), logical, or factors, with missing data coded as `NA`.
+  Logical responses are scored as 0 (`FALSE`) and 1 (`TRUE`). The
+  categories of a factor are ordered by its levels, so check that
+  [`levels`](https://rdrr.io/r/base/levels.html) gives the intended
+  order (by default the levels are alphabetical); if the labels are
+  numbers then these numbers are used instead. To convert text responses
+  to integers see
+  [`likert2int`](https://philchalmers.github.io/mirt/reference/likert2int.md),
+  and to score multiple-choice tests see
   [`key2binary`](https://philchalmers.github.io/mirt/reference/key2binary.md)
 
 - model:
@@ -340,7 +344,16 @@ mirt(
   fewer rows, where the `rownames` must then be defined and matched with
   `colnames` in the `data` input. Used in combination with
   `item.formula`. Providing this input will fix the associated `'d'`
-  intercepts to 0, where applicable
+  intercepts to 0, where applicable. Models that cannot currently be
+  used with this input (e.g., `'5PL'`, `'ggum'`, and the splines) give
+  an error.
+
+  Items with more than two categories require `itemtype = 'gpcmIRT'` or
+  `'rsm'`. The predictors then explain the overall location of each item
+  (larger values are easier to endorse), while the distances between the
+  `b` values are still estimated. See
+  [`itemtypes`](https://philchalmers.github.io/mirt/reference/itemtypes.md)
+  for how to read the `b` values in these models
 
 - item.formula:
 
@@ -2336,7 +2349,7 @@ itemplot(nomod, 3)
 #> mirt(data = Science, model = 1, itemtype = "ggum")
 #> 
 #> Full-information item factor analysis with 1 factor(s).
-#> Converged within 1e-04 tolerance after 103 EM iterations.
+#> Converged within 1e-04 tolerance after 106 EM iterations.
 #> mirt version: 1.49.9 
 #> M-step optimizer: nlminb 
 #> EM acceleration: Ramsay 
@@ -2352,9 +2365,9 @@ itemplot(nomod, 3)
 coef(ggum, simplify=TRUE)
 #> $items
 #>            a1    b1    t1    t2    t3
-#> Comfort 0.824 3.478 6.826 6.475 1.780
+#> Comfort 0.824 3.478 6.826 6.474 1.780
 #> Work    0.818 3.217 5.280 4.274 0.969
-#> Future  2.240 2.801 4.889 3.775 1.962
+#> Future  2.240 2.798 4.886 3.772 1.959
 #> Benefit 0.696 3.584 6.556 4.725 1.744
 #> 
 #> $means
@@ -2583,13 +2596,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.168  0.020  0.026  0.106  0.000  0.000 
+#>  0.259  0.032  0.040  0.162  0.000  0.001 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.090  0.016  0.025  0.036  0.000  0.000 
+#>  0.160  0.024  0.046  0.066  0.000  0.000 
 
 # }
 
@@ -3081,14 +3094,14 @@ coef(mcmmod)$Item.1
 #>           a1 ak0 ak1      ak2      ak3      ak4       ak5 d0       d1       d2
 #> par 0.414822   0   5 3.688692 2.375132 2.291442 -2.734945  0 1.533551 1.408033
 #>           d3       d4        d5 t1          t2        t3         t4        t5
-#> par 1.660332 1.512211 -3.323699  0 -0.06778762 0.1850828 0.04133907 -1.160814
+#> par 1.660332 1.512211 -3.323699  0 -0.06778762 0.1850828 0.04133908 -1.160814
 coef(mcmmod, IRTpars=TRUE)$Item.1 # original parameterization (a0, c0 for DK category)
-#>             a0       a1        a2        a3        a4        a5         c0
-#> par -0.7342571 1.339853 0.7958935 0.2509998 0.2162835 -1.868772 -0.4650714
+#>            a0       a1        a2        a3        a4        a5         c0
+#> par -0.734257 1.339853 0.7958935 0.2509998 0.2162835 -1.868772 -0.4650714
 #>          c1        c2      c3      c4       c5        d1        d2        d3
-#> par 1.06848 0.9429617 1.19526 1.04714 -3.78877 0.2225579 0.2079712 0.2678079
+#> par 1.06848 0.9429618 1.19526 1.04714 -3.78877 0.2225579 0.2079712 0.2678079
 #>           d4         d5
-#> par 0.231951 0.06971203
+#> par 0.231951 0.06971202
 itemplot(mcmmod, 1)
 
 
@@ -3163,7 +3176,7 @@ splmod <- mirt(dat, 1, 'btmspline', technical = list(customK = rep(11, 5)),
 anova(btmmod, splmod)
 #>             AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> btmmod 36935.50 36959.74 36956.06 36991.50 -18457.75               
-#> splmod 36950.57 37001.47 36993.75 37068.18 -18454.28 6.932 11 0.805
+#> splmod 36950.57 37001.47 36993.75 37068.18 -18454.28 6.931 11 0.805
 itemplot(splmod, 1, type = 'score')
 
 
@@ -3249,12 +3262,12 @@ coef(mixmod, simplify = TRUE)
 #> 
 head(fscores(mixmod, full.scores.SE = TRUE))
 #>               F1     SE_F1
-#> [1,] -0.59256501 0.3067143
-#> [2,]  0.03526991 0.3042761
-#> [3,] -0.34006582 0.3053093
-#> [4,]  1.20141757 0.3103170
-#> [5,] -0.13434818 0.3045686
-#> [6,] -0.48170328 0.3060371
+#> [1,] -0.59257272 0.3067197
+#> [2,]  0.03526988 0.3042815
+#> [3,] -0.34006587 0.3053146
+#> [4,]  1.20143998 0.3103224
+#> [5,] -0.13434443 0.3045739
+#> [6,] -0.48170637 0.3060425
 itemplot(mixmod, 1)  # conditional quantiles of the responses
 
 plot(mixmod, type = 'infoSE')
@@ -3745,7 +3758,7 @@ print(mod)
 #>     pars = sv, solnp_args = list(eqfun = eqfun, eqB = 0, LB = LB))
 #> 
 #> Full-information item factor analysis with 1 factor(s).
-#> Converged within 1e-04 tolerance after 35 EM iterations.
+#> Converged within 1e-04 tolerance after 34 EM iterations.
 #> mirt version: 1.49.9 
 #> M-step optimizer: solnp 
 #> EM acceleration: Ramsay 
@@ -3754,9 +3767,9 @@ print(mod)
 #> 
 #> Log-likelihood = -2466.943
 #> Estimated parameters: 7 
-#> AIC = 4947.886
-#> BIC = 4982.24; SABIC = 4960.008
-#> G2 (25) = 21.81, p = 0.6468
+#> AIC = 4947.887
+#> BIC = 4982.241; SABIC = 4960.009
+#> G2 (25) = 21.81, p = 0.6467
 #> RMSEA = 0, CFI = NaN, TLI = NaN
 coef(mod)
 #> $Item_1
@@ -3785,9 +3798,9 @@ coef(mod)
 #> 
 (ds <- sapply(coef(mod)[1:5], function(x) x[,'d']))
 #>     Item_1     Item_2     Item_3     Item_4     Item_5 
-#>  1.2529512 -0.4754451 -1.2327746 -0.1681555  0.6234240 
+#>  1.2529573 -0.4754475 -1.2327338 -0.1681700  0.6233940 
 sum(ds)
-#> [1] 4.912737e-15
+#> [1] 4.718448e-15
 
 # same likelihood location as: mirt(dat, 1, itemtype = 'Rasch')
 
@@ -4192,9 +4205,9 @@ cfs <- coef(mod1, printSE=TRUE)
 (z <- cfs$lr.betas[[1]] / cfs$lr.betas[[2]])
 #>                     F1
 #> (Intercept)         NA
-#> X1           5.4891412
-#> X2          -8.0018894
-#> X3          -0.2748309
+#> X1           5.4891410
+#> X2          -8.0018892
+#> X3          -0.2748307
 ps <- round(pnorm(abs(z[,1]), lower.tail=FALSE)*2, 3)
 names(ps) <- paste0('p.', names(ps))
 ps
@@ -4412,7 +4425,7 @@ coef(dav, simplify=TRUE)
 #> Item.10 0.983 -0.323 0 1
 #> Item.11 2.220  5.538 0 1
 #> Item.12 0.168 -0.331 0 1
-#> Item.13 1.203  0.900 0 1
+#> Item.13 1.204  0.900 0 1
 #> Item.14 1.181  1.246 0 1
 #> Item.15 1.425  1.978 0 1
 #> Item.16 0.745 -0.366 0 1
@@ -4426,11 +4439,11 @@ coef(dav, simplify=TRUE)
 #> Item.24 1.359  1.342 0 1
 #> Item.25 0.778 -0.537 0 1
 #> Item.26 1.662 -0.072 0 1
-#> Item.27 2.432  3.068 0 1
+#> Item.27 2.433  3.069 0 1
 #> Item.28 1.064  0.215 0 1
 #> Item.29 0.839 -0.719 0 1
 #> Item.30 0.363 -0.228 0 1
-#> Item.31 3.098  3.231 0 1
+#> Item.31 3.098  3.232 0 1
 #> Item.32 0.159 -1.642 0 1
 #> 
 #> $means
@@ -4442,19 +4455,19 @@ coef(dav, simplify=TRUE)
 #> F1  1
 #> 
 #> $Davidian_phis
-#> [1] 1.287 0.568 0.009 0.735
+#> [1] 1.287 0.569 0.009 0.735
 #> 
 
 fs <- fscores(dav) # assume normal prior
 fs2 <- fscores(dav, use_dentype_estimate=TRUE) # use Davidian estimated prior shape
 head(cbind(fs, fs2))
-#>               F1          F1
-#> [1,]  2.63853635  2.91377395
-#> [2,]  0.11831283  0.00945258
-#> [3,]  0.04633934 -0.04960057
-#> [4,] -0.44580288 -0.46908395
-#> [5,]  0.64588007  0.55448589
-#> [6,]  0.41592327  0.29714849
+#>               F1           F1
+#> [1,]  2.63850196  2.913507306
+#> [2,]  0.11828058  0.009398115
+#> [3,]  0.04631273 -0.049648632
+#> [4,] -0.44582776 -0.469115940
+#> [5,]  0.64584834  0.554466197
+#> [6,]  0.41587557  0.297086765
 
 itemfit(dav) # assume normal prior
 #> Error: Only X2, G2, PV_Q1, PV_Q1*, infit, X2*, and X2*_df can be computed with missing data.
@@ -5258,6 +5271,33 @@ anova(lltm, lltm.4) # similar fit, hence more constrained model preferred
 #>             AIC    SABIC       HQ      BIC    logLik    X2 df     p
 #> lltm   35137.91 35144.84 35145.37 35157.54 -17564.96               
 #> lltm.4 35140.90 35154.76 35155.83 35180.17 -17562.45 5.006  4 0.287
+
+# rating scale items: do the item properties explain how easy the items are to endorse?
+itemdesign.sci <- data.frame(content = c('daily life', 'daily life', 'society', 'society'),
+                             row.names = colnames(Science))
+rsm <- mirt(Science, itemtype = 'rsm')
+lrsm <- mirt(Science, itemtype = 'rsm',
+   item.formula = ~ content, itemdesign=itemdesign.sci)
+coef(lrsm, simplify=TRUE)
+#> $items
+#>         (Intercept) contentsociety a1 b1    b2    b3 c
+#> Comfort       0.738          0.000  1  0 0.903 3.576 0
+#> Work          0.738          0.000  1  0 0.903 3.576 0
+#> Future        0.738         -0.018  1  0 0.903 3.576 0
+#> Benefit       0.738         -0.018  1  0 0.903 3.576 0
+#> 
+#> $means
+#> F1 
+#>  0 
+#> 
+#> $cov
+#>     F1
+#> F1 0.8
+#> 
+anova(lrsm, rsm)
+#>           AIC    SABIC       HQ      BIC    logLik     X2 df p
+#> lrsm 3370.342 3374.333 3378.211 3390.198 -1680.171            
+#> rsm  3287.817 3293.405 3298.834 3315.616 -1636.908 86.525  2 0
 
 # LLTM with mixedmirt() (more flexible in general, but slower)
 LLTM <- mixedmirt(dat, model=1, fixed = ~ 0 + difficulty,

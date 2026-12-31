@@ -111,7 +111,8 @@ In a bifactor model there is one general factor, while in a two-tier model there
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
 <dd><p>a <code>matrix</code> or <code>data.frame</code> that consists of
 numerically ordered data, organized in the form of integers,
-with missing data coded as <code>NA</code></p></dd>
+with missing data coded as <code>NA</code>. Logical and factor responses are
+also accepted (see <code><a href="mirt.html">mirt</a></code>)</p></dd>
 
 
 <dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
@@ -136,7 +137,7 @@ a single general factor affecting all items is used (i.e., the bifactor model)</
 
 
 <dt id="arg-group">group<a class="anchor" aria-label="anchor" href="#arg-group"></a></dt>
-<dd><p>a factor variable indicating group membership used for multiple group analyses</p></dd>
+<dd><p>a factor, character, or numeric variable indicating group membership used for multiple group analyses</p></dd>
 
 
 <dt id="arg-quadpts">quadpts<a class="anchor" aria-label="anchor" href="#arg-quadpts"></a></dt>
@@ -696,7 +697,7 @@ New York, NY: Cambridge University Press.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_5  1.541 0.000 1.541 0.000 -0.241 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_6  1.670 0.000 1.670 0.000 -0.445 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_7  0.968 0.000 0.968 0.000 -0.313 0 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  1.074 0.000 1.074 0.000  1.098 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_8  1.075 0.000 1.075 0.000  1.098 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_9  0.927 0.000 0.000 0.927  0.059 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 0.854 0.000 0.000 0.854 -0.218 0 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item_11 0.813 0.000 0.000 0.813 -0.205 0 1</span>

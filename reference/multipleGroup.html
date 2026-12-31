@@ -111,7 +111,8 @@ function in the same way in each group (differential item functioning, DIF; see
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
 <dd><p>a <code>matrix</code> or <code>data.frame</code> that consists of
 numerically ordered data, organized in the form of integers,
- with missing data coded as <code>NA</code></p></dd>
+ with missing data coded as <code>NA</code>. Logical and factor responses are
+also accepted (see <code><a href="mirt.html">mirt</a></code>)</p></dd>
 
 
 <dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
@@ -120,8 +121,9 @@ declaring how the model is to be estimated in all groups (useful to apply constr
 
 
 <dt id="arg-group">group<a class="anchor" aria-label="anchor" href="#arg-group"></a></dt>
-<dd><p>a <code>character</code> or <code>factor</code> vector indicating group membership. If a <code>character</code>
-vector is supplied this will be automatically transformed into a <code><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></code> variable.
+<dd><p>a <code>factor</code>, <code>character</code>, or <code>numeric</code> vector indicating group membership.
+Vectors that are not factors are automatically transformed into a <code><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></code> variable, so
+numeric groups are ordered by size and named by their value (e.g., <code>'0'</code> and <code>'1'</code>).
 The first level of the (factorized) grouping variable will be treated as the "reference" group</p></dd>
 
 
@@ -363,7 +365,7 @@ zero-inflation with application to psychiatric disorder severity.
 <span class="r-in"><span>                             invariance<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'slopes'</span>, <span class="st">'intercepts'</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod_fullconstrain</span>, <span class="st">'time'</span><span class="op">)</span> <span class="co">#time of estimation components</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.143  0.028  0.037  0.062  0.000  0.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.204  0.029  0.051  0.099  0.000  0.001 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod_scalar2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

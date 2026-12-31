@@ -43,9 +43,10 @@ empirical_ES(
 
 - focal_items:
 
-  a numeric vector indicating which items to include in the tests. The
-  default uses all of the items. Selecting fewer items will result in
-  tests of 'differential bundle functioning' when `DIF = FALSE`
+  a character/numeric vector indicating which items to include in the
+  tests. The default uses all of the items. Selecting fewer items will
+  result in tests of 'differential bundle functioning' when
+  `DIF = FALSE`
 
 - DIF:
 
@@ -320,6 +321,13 @@ empirical_ES(mod, DIF=FALSE, focal_items = 10:15)
 #> 7              UETSDN  0.09979297
 #> 8 theta.of.max.test.D  1.07202547
 #> 9           Test.Dmax -0.15993232
+empirical_ES(mod, focal_items = c('Item_10', 'Item_15')) # item names also accepted
+#>           SIDS  UIDS   SIDN  UIDN   ESSD theta.of.max.D  max.D mean.ES.foc
+#> Item_10 -0.026 0.026 -0.025 0.025 -0.165          2.670 -0.061       0.275
+#> Item_15 -0.025 0.025 -0.027 0.027 -0.116          0.718 -0.033       0.486
+#>         mean.ES.ref
+#> Item_10       0.301
+#> Item_15       0.511
 
 empirical_ES(mod, plot=TRUE)
 

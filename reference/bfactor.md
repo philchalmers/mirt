@@ -31,7 +31,9 @@ bfactor(
 - data:
 
   a `matrix` or `data.frame` that consists of numerically ordered data,
-  organized in the form of integers, with missing data coded as `NA`
+  organized in the form of integers, with missing data coded as `NA`.
+  Logical and factor responses are also accepted (see
+  [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md))
 
 - model:
 
@@ -62,8 +64,8 @@ bfactor(
 
 - group:
 
-  a factor variable indicating group membership used for multiple group
-  analyses
+  a factor, character, or numeric variable indicating group membership
+  used for multiple group analyses
 
 - quadpts:
 
@@ -648,7 +650,7 @@ coef(simmod2, simplify=TRUE)
 #> Item_5  1.541 0.000 1.541 0.000 -0.241 0 1
 #> Item_6  1.670 0.000 1.670 0.000 -0.445 0 1
 #> Item_7  0.968 0.000 0.968 0.000 -0.313 0 1
-#> Item_8  1.074 0.000 1.074 0.000  1.098 0 1
+#> Item_8  1.075 0.000 1.075 0.000  1.098 0 1
 #> Item_9  0.927 0.000 0.000 0.927  0.059 0 1
 #> Item_10 0.854 0.000 0.000 0.854 -0.218 0 1
 #> Item_11 0.813 0.000 0.000 0.813 -0.205 0 1

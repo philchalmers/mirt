@@ -146,7 +146,7 @@ part of the original data can be scored with <code>response.pattern</code>.</p>
       (e.g., all lowest or all highest categories, after accounting for negative slopes) return
       <code>-Inf</code> or <code>Inf</code> with <code>NA</code> standard errors</p></li>
 <li><p><code>"WLE"</code> or <code>"WML"</code> for weighted maximum-likelihood estimation (Warm, 1989),
-      which is similar to ML but less biased</p></li>
+      which is similar to ML but less biased. See the section below for details</p></li>
 <li><p><code>"EAPsum"</code> for EAP estimates based only on the total (sum) score (Thissen et al.,
       1995), so that everyone with the same total score receives the same estimate.
       <code>"EAPsum_2.0"</code> is the equivalent for bifactor models
@@ -193,7 +193,8 @@ using the fitted model. Not supported for
 <code><a href="extract.group.html">extract.group</a></code> and pass that object instead. If all of the column names (or the
 names of the vector) are item names then the columns are matched by name, and omitted
 items are treated as missing; otherwise, the columns must be in the same order as the items.
-Responses that are not categories of the fitted model are treated as missing, with a warning</p></dd>
+Responses that are not categories of the fitted model are treated as missing, with a warning.
+If the model was estimated from factors then factors with the same labels can be used here</p></dd>
 
 
 <dt id="arg-append-response-pattern">append_response.pattern<a class="anchor" aria-label="anchor" href="#arg-append-response-pattern"></a></dt>
@@ -367,7 +368,8 @@ Only available for Gaussian latent traits without latent regression effects</p><
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>additional arguments to be passed to <code>nlm</code></p></dd>
+<dd><p>additional arguments to be passed to <code>nlm</code>. For <code>method = 'WLE'</code> only
+<code>iterlim</code> is used</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -393,6 +395,24 @@ has been defined. For more information on the scoring algorithms refer to
 the <code>mirtCAT</code> package and the associated JSS paper (Chalmers, 2016).</p>
     </div>
     <div class="section level2">
+    <h2 id="weighted-likelihood-estimates">Weighted likelihood estimates<a class="anchor" aria-label="anchor" href="#weighted-likelihood-estimates"></a></h2>
+
+
+
+<p>The WLE scores remove most of the bias in the ML scores, and are finite for people who
+selected only the lowest or only the highest categories. For one trait they are the solution of
+$$\frac{\partial l}{\partial \theta} + \frac{J(\theta)}{2 I(\theta)} = 0, \quad
+  J(\theta) = \sum_i \sum_k \frac{P_{ik}' P_{ik}''}{P_{ik}}$$
+where \(l\) is the log-likelihood, \(I\) is the expected test information, and \(P_{ik}\) is
+the probability of category \(k\) of item \(i\). This is the estimator from Warm (1989) for
+dichotomous items. For several traits the same type of correction is used (Firth, 1993; Wang,
+2015).</p>
+<p>For many models, such as the 2PL, graded response, partial credit, and nominal response
+models, these scores also maximize the likelihood multiplied by the square root of the (determinant
+of the) information (Magis &amp; Raiche, 2012; Magis, 2015). This is not the case for others, such
+as the 3PL model.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Cai, L. (2015). Lord–Wingersky algorithm version 2.0 for hierarchical item
 factor models with applications in test scoring, scale alignment, and model fit testing.
@@ -404,8 +424,13 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 Multidimensional Item Response Theory Applications. <em>Journal of Statistical Software, 71</em>(5),
 1-39. <a href="https://doi.org/10.18637/jss.v071.i05" class="external-link">doi:10.18637/jss.v071.i05</a></p>
 <p>Embretson, S. E. &amp; Reise, S. P. (2000). Item Response Theory for Psychologists. Erlbaum.</p>
+<p>Firth, D. (1993). Bias reduction of maximum likelihood estimates. <em>Biometrika, 80</em>(1), 27-38.</p>
 <p>Gibbons. R. D., Bock, R. D., Hedeker, D., et al. (2007). Full-Information item bifactor
 analysis of graded response data. <em>Applied Psychological Measurement, 31</em>(1), 4-19.</p>
+<p>Magis, D. (2015). A note on weighted likelihood and Jeffreys modal estimation of proficiency levels
+in polytomous item response models. <em>Psychometrika, 80</em>(1), 200-204.</p>
+<p>Magis, D. &amp; Raiche, G. (2012). On the relationships between Jeffreys modal and weighted likelihood
+estimation of ability under logistic IRT models. <em>Psychometrika, 77</em>(1), 163-169.</p>
 <p>Naylor, J. C. &amp; Smith, A. F. M. (1982). Applications of a method for the efficient
 computation of posterior distributions. <em>Applied Statistics, 31</em>(3), 214-225.</p>
 <p>Schilling, S. &amp; Bock, R. D. (2005). High-dimensional maximum marginal likelihood item factor
@@ -413,6 +438,8 @@ analysis by adaptive quadrature. <em>Psychometrika, 70</em>(3), 533-555.</p>
 <p>Thissen, D., Pommerich, M., Billeaud, K., &amp; Williams, V. S. L. (1995).
 Item Response Theory for Scores on Tests Including Polytomous Items with Ordered Responses.
 <em>Applied Psychological Measurement, 19</em>, 39-49.</p>
+<p>Wang, C. (2015). On latent trait estimation in multidimensional compensatory item response
+models. <em>Psychometrika, 80</em>(2), 428-449.</p>
 <p>Warm, T. A. (1989). Weighted likelihood estimation of ability in item response theory.
 <em>Psychometrika, 54</em>, 427-450.</p>
     </div>
@@ -796,16 +823,26 @@ Item Response Theory for Scores on Tests Including Polytomous Items with Ordered
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.4282228</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># WLE estimation, run in parallel using available cores</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/interactive.html" class="external-link">interactive</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="mirtCluster.html">mirtCluster</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># WLE estimation</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">fscores</span><span class="op">(</span><span class="va">mod</span>, method<span class="op">=</span><span class="st">'WLE'</span>, full.scores <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      Comfort Work Future Benefit         F1     SE_F1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1,]       1    1      1       1 -5.7021695 1.5796812</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]       1    3      2       1 -2.1164605 0.6321772</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]       1    4      2       3 -1.1387275 0.6544804</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]       1    4      3       1 -0.8464711 0.6981521</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]       1    3      2       1 -2.1164605 0.6321773</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]       1    4      2       3 -1.1387275 0.6544805</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]       1    4      3       1 -0.8464711 0.6981522</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [5,]       2    1      1       1 -4.0133927 1.1446045</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [6,]       2    1      2       4 -1.8947011 0.6689897</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># MAP estimation, run in parallel using available cores</span></span></span>
+<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/interactive.html" class="external-link">interactive</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="mirtCluster.html">mirtCluster</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">fscores</span><span class="op">(</span><span class="va">mod</span>, method<span class="op">=</span><span class="st">'MAP'</span>, full.scores <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      Comfort Work Future Benefit         F1     SE_F1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]       1    1      1       1 -2.7021443 0.5961832</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]       1    3      2       1 -1.4226628 0.5675614</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]       1    4      2       3 -0.7640435 0.5912581</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]       1    4      3       1 -0.4608292 0.6524146</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]       2    1      1       1 -2.5235664 0.5558081</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]       2    1      2       4 -1.2730233 0.5674598</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># multiple imputation using 30 draws for EAP scores. Requires information matrix</span></span></span>
 <span class="r-in"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="mirt.html">mirt</a></span><span class="op">(</span><span class="va">Science</span>, <span class="fl">1</span>, SE<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
@@ -943,12 +980,12 @@ Item Response Theory for Scores on Tests Including Polytomous Items with Ordered
 <span class="r-in"><span><span class="va">fs</span> <span class="op">&lt;-</span> <span class="fu">fscores</span><span class="op">(</span><span class="va">mod</span>, full.scores.SE<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fs</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              F1     SE_F1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]  0.3085485 0.3442153</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.3474177 0.3408491</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]  2.0484373 0.3903305</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -1.9418482 0.3670496</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -0.7631514 0.3432689</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]  2.1019448 0.3922104</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]  0.3085532 0.3442161</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.3474193 0.3408498</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]  2.0484585 0.3903322</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -1.9418634 0.3670509</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -0.7631561 0.3432697</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]  2.1019672 0.3922121</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># score only two response patterns</span></span></span>
 <span class="r-in"><span><span class="va">rp</span> <span class="op">&lt;-</span> <span class="va">dat</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, <span class="op">]</span></span></span>

@@ -17,7 +17,7 @@ marginal_rxx(mod, density = dnorm, ...)
 
 - mod:
 
-  an object of class `'SingleGroupClass'`
+  an object of class `'SingleGroupClass'` or `'MultipleGroupClass'`
 
 - density:
 
@@ -34,7 +34,10 @@ a single reliability estimate, generally between 0 and 1. When using the
 default normal density the mean and variance of the latent trait are
 taken from `mod`, unless `mean` or `sd` are supplied through `...`. For
 latent regression models the density is that of the whole sample, which
-includes the differences between people explained by the covariates
+includes the differences between people explained by the covariates. For
+multiple-group models a named vector with one estimate for each group,
+where each group uses its own item parameters, latent mean, and latent
+variance
 
 ## References
 
@@ -129,6 +132,16 @@ cor(fs, X) / sqrt(rxx)  # correction estimate
 #> F1 0.4912432
 cor(X, theta)           # compare to true correlation
 #> [1] 0.4505407
+
+#############
+# multiple-group models return one estimate for each group
+
+group <- rep(c('G1', 'G2'), each = 500)
+mod_mg <- multipleGroup(dat, 1, group = group,
+                        invariance = c(colnames(dat), 'free_means', 'free_var'))
+marginal_rxx(mod_mg)
+#>        G1        G2 
+#> 0.7503603 0.7378580 
 
 # }
 ```

@@ -92,6 +92,15 @@ itemfit(
   (`na.rm = TRUE`) or impute the missing values (see
   [`imputeMissing`](https://philchalmers.github.io/mirt/reference/imputeMissing.md)).
 
+  Items that contain counts (e.g., `itemtype = 'poisson'` or `'btm'`)
+  often have responses that are rare or were never observed. These are
+  combined with the neighbouring counts, so not every count has to be
+  observed. For S-X2, neighbouring total scores are first combined until
+  at least two groups of counts satisfy `mincell`, and the degrees of
+  freedom are computed from the cells that remain. For X2\* and
+  X2\*\_df, counts are combined at each node until `mincell.X2` is
+  satisfied.
+
 - which.items:
 
   an integer vector indicating which items to test for fit. Default
@@ -139,7 +148,8 @@ itemfit(
 
   the minimum expected cell size to be used in the X2 computations.
   Categories are combined until this is satisfied; if this is not
-  possible the group is omitted from the computations
+  possible the group is omitted from the computations. Also used by the
+  X2\* statistics for items that contain counts
 
 - return.tables:
 
@@ -163,7 +173,8 @@ itemfit(
 - S_X2.plot:
 
   same as `empirical.plot`, however the observed proportions are
-  computed for each total score, as in the S-X2 statistic
+  computed for each total score, as in the S-X2 statistic. For items
+  that contain counts the average count is plotted instead
 
 - S_X2.plot_raw.score:
 

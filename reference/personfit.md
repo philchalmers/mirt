@@ -16,6 +16,7 @@ personfit(
   Theta = NULL,
   stats.only = TRUE,
   return.resids = FALSE,
+  Zh.star = FALSE,
   ...
 )
 ```
@@ -52,6 +53,12 @@ personfit(
   `TRUE` will return a named list containing N by J matrices of the
   standardized and unstandardized residuals
 
+- Zh.star:
+
+  logical; include the Zh statistic that is corrected for the use of
+  estimated trait scores (also known as \\l_z^\*\\)? See the section
+  below for details
+
 - ...:
 
   additional arguments to be passed to
@@ -66,6 +73,34 @@ while infit and outfit values close to 1 indicate good fit. A
 `data.frame` is returned containing the responses with the statistics in
 the rightmost columns.
 
+Zh treats the estimated trait scores as if they were the true scores. As
+a result it varies less than a standard normal variable, and flags fewer
+people than intended when compared to the usual cutoffs (e.g., -1.645).
+Use `Zh.star = TRUE` to add a version that corrects for this.
+
+## Corrected Zh statistic
+
+`Zh.star` is the \\l_z^\*\\ statistic of Snijders (2001), which was
+extended to polytomous items by Sinharay (2016) and to multidimensional
+models by Hong, Lin, and Cheng (2021). If \\W\\ is the log-likelihood of
+a response pattern minus its expected value, \\S\\ is the gradient of
+the log-likelihood with respect to the traits, \\I\\ is the expected
+test information, and \\b\\ contains the covariances between \\W\\ and
+\\S\\, then \$\$Zh.star = \frac{W - b'I^{-1}S}{\sqrt{Var(W) -
+b'I^{-1}b}}\$\$ where every term is evaluated at the estimated trait
+scores. For ML estimates \\S = 0\\, while for MAP and WLE estimates this
+is the same as the \\r_0\\ term in Snijders (2001). Because \\S\\ is
+computed directly, EAP scores and models with items that load on several
+traits can be used as well.
+
+The correction assumes that the item parameters are known and that each
+trait is measured by a reasonable number of items. In simulations with
+10 to 40 items the lower-tail rejection rates were between .04 and .06
+at a nominal level of .05, compared to between .004 and .03 for Zh. `NA`
+is returned when the log-likelihood does not vary once the trait has
+been estimated, such as when a person answered only one item, or when
+all of the items in a Rasch model are equally difficult.
+
 ## References
 
 Chalmers, R. P. (2012). mirt: A Multidimensional Item Response Theory
@@ -77,9 +112,23 @@ measurement with polychotomous item response models and standardized
 indices. *British Journal of Mathematical and Statistical Psychology,
 38*, 67-86.
 
+Hong, M., Lin, L., & Cheng, Y. (2021). Asymptotically corrected person
+fit statistics for multidimensional constructs with simple structure and
+mixed item types. *Psychometrika, 86*, 464-488.
+[doi:10.1007/s11336-021-09756-3](https://doi.org/10.1007/s11336-021-09756-3)
+
 Reise, S. P. (1990). A comparison of item- and person-fit methods of
 assessing model-data fit in IRT. *Applied Psychological Measurement,
 14*, 127-137.
+
+Sinharay, S. (2016). Asymptotically correct standardization of
+person-fit statistics beyond dichotomous items. *Psychometrika, 81*,
+992-1013.
+[doi:10.1007/s11336-015-9465-x](https://doi.org/10.1007/s11336-015-9465-x)
+
+Snijders, T. A. B. (2001). Asymptotic null distribution of person fit
+statistics with estimated person parameter. *Psychometrika, 66*,
+331-342. [doi:10.1007/BF02294437](https://doi.org/10.1007/BF02294437)
 
 Wright B. D. & Masters, G. N. (1982). *Rating scale analysis*. MESA
 Press.
@@ -121,6 +170,20 @@ head(fit)
 #> 4 0.9774939  0.04322872 1.0658787  0.4767411 -0.2818215
 #> 5 0.6709118 -0.12345642 0.9331926 -0.2174598  0.4085202
 #> 6 0.6974378 -0.99298155 0.7755597 -1.6178399  1.4242185
+
+# Zh corrected for the use of estimated trait scores
+fit <- personfit(x, Zh.star=TRUE)
+head(fit)
+#>      outfit    z.outfit     infit    z.infit         Zh    Zh.star
+#> 1 2.6600349  4.49376975 1.8762017  4.7167653 -6.1491384 -6.2889198
+#> 2 1.7935042  2.88195548 1.4182086  2.4577210 -2.9701034 -2.9941991
+#> 3 1.0433333  0.28338246 1.1336017  0.6876616 -0.5329929 -0.8198704
+#> 4 0.9774939  0.04322872 1.0658787  0.4767411 -0.2818215 -0.3247994
+#> 5 0.6709118 -0.12345642 0.9331926 -0.2174598  0.4085202  0.7239045
+#> 6 0.6974378 -0.99298155 0.7755597 -1.6178399  1.4242185  1.5093644
+colMeans(fit[ ,c('Zh', 'Zh.star')] < -1.645) # should be close to .05
+#>      Zh Zh.star 
+#>  0.0185  0.0575 
 
 # raw/standardized residuals
 resid_list <- personfit(x, return.resids=TRUE)
@@ -16304,6 +16367,31 @@ head(pf)
 #> 4 0.6422007 -1.2734048 0.7045556 -1.2638765  1.2138446
 #> 5 1.0726832  0.3150138 1.0446625  0.2466349 -0.1792303
 #> 6 0.8189975 -0.9215935 0.8518590 -0.8904561  0.9128613
+
+# residuals, with the rows in the same order as the data
+resid_list <- personfit(mod_Rasch, method='MAP', return.resids=TRUE)
+head(resid_list$std.resid)
+#>          Item_1     Item_2     Item_3     Item_4     Item_5     Item_6
+#> [1,] -1.1909033 -1.1999582  1.0623053  1.1607440 -1.2433907  1.9363043
+#> [2,] -1.1909033  0.8333623  1.0623053 -0.8615164 -1.2433907  1.9363043
+#> [3,] -1.3274259  0.7476530 -1.0492631 -0.9602787  0.7215370 -0.5756522
+#> [4,]  0.5334927  0.5294670  0.6749232 -1.3559964  0.5109723 -0.8128705
+#> [5,]  0.4689050 -2.1488436  0.5932130  0.6481832  0.4491110  1.0812719
+#> [6,] -1.4824921  0.6694497 -1.1718352  0.9324393  0.6460654 -0.6428983
+#>          Item_7     Item_8     Item_9    Item_10    Item_11    Item_12
+#> [1,] -1.2276512  1.1158322  1.1021887  1.4849863  1.0138888 -1.8819886
+#> [2,] -1.2276512 -0.8961921 -0.9072856 -0.6734069  1.0138888  0.5313529
+#> [3,] -1.3683864  1.0010716  0.9888313  1.3322591  0.9096128 -2.0977356
+#> [4,]  0.5175234  0.7089309  0.7002627 -1.0599187 -1.5524037  0.3375888
+#> [5,] -2.1984352  0.6231035 -1.6247357  0.8292467  0.5661763  0.2967183
+#> [6,]  0.6543485 -1.1156218  0.8854012 -0.8382883 -1.2277941  0.4268420
+#>         Item_13    Item_14    Item_15    Item_16
+#> [1,] -1.0592708 -1.1939121  1.3085705 -1.2658707
+#> [2,]  0.9440457  0.8375826  1.3085705 -1.2658707
+#> [3,]  0.8469529  0.7514393 -0.8517980  0.7087236
+#> [4,]  0.5997883  0.5321483  0.8313849  0.5018982
+#> [5,]  0.5271744  0.4677233  0.7307326  0.4411355
+#> [6,]  0.7583630  0.6728400  1.0511901  0.6345922
 
   # }
 ```

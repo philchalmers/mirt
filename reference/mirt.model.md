@@ -198,7 +198,11 @@ blank line completes the definition.
   different names in group-specific `PRIOR [group] = ...` entries. See
   the section on hierarchical priors below for further details.
 
-  Parameters with hierarchical priors cannot also be in `CONSTRAIN`
+  Hierarchical priors can be combined with equality constraints (e.g.,
+  `CONSTRAIN`, `CONSTRAINB`, or `invariance` in
+  [`multipleGroup`](https://philchalmers.github.io/mirt/reference/multipleGroup.md)).
+  Parameters that are constrained to be equal count as one parameter,
+  and so have one prior
 
 - LBOUND:
 
@@ -375,6 +379,12 @@ mode is not used for the SDs because it is at 0. When the linked
 parameters vary no more than their sampling error suggests, the marginal
 estimate of an SD is itself 0; a warning is then given, and fixing the
 SD or using an `invgamma` hyperprior is recommended.
+
+Parameters that are constrained to be equal enter these updates once, as
+a single \\z_k\\, where \\V_k\\ uses the information from all of the
+items involved. If their priors in `PRIOR` differ, such as when groups
+have their own hyperparameters, then the prior of the first parameter in
+the constraint that has one is used.
 
 ## References
 

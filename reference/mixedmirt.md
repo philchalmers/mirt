@@ -35,7 +35,9 @@ mixedmirt(
 - data:
 
   a `matrix` or `data.frame` that consists of numerically ordered data,
-  organized in the form of integers, with missing data coded as `NA`
+  organized in the form of integers, with missing data coded as `NA`.
+  Logical and factor responses are also accepted (see
+  [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md))
 
 - covdata:
 
@@ -1180,14 +1182,14 @@ mod2 <- mirt(dat, model, itemtype = 'Rasch', covdata=covdata,
 coef(mod2)[11:12]
 #> $GroupPars
 #>     MEAN_1 MEAN_2   COV_11 COV_21   COV_22
-#> par      0      0 1.038583      0 1.103743
+#> par      0      0 1.038582      0 1.103741
 #> 
 #> $lr.betas
 #>                      F1        F2
 #> (Intercept)  0.00000000 0.0000000
-#> groupg2      0.72461937 0.9031584
-#> groupg3      1.74900403 1.6959122
-#> contvar     -0.05642138 0.0000000
+#> groupg2      0.72461751 0.9031566
+#> groupg3      1.74899744 1.6959080
+#> contvar     -0.05642115 0.0000000
 #> 
 mod2b <- mixedmirt(dat, covdata, model, fixed = ~ 0 + items,
         lr.fixed = list(F1 = ~ group + contvar, F2 = ~ group))

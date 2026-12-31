@@ -152,7 +152,13 @@ statistically significant.</p>
     to 1 indicate good fit</p></li>
 </ul><p>Note that 'S_X2' and 'Zh' cannot be computed when there are missing response data. Either
 remove the rows with missing data (<code>na.rm = TRUE</code>) or impute the missing values
-(see <code><a href="imputeMissing.html">imputeMissing</a></code>).</p></dd>
+(see <code><a href="imputeMissing.html">imputeMissing</a></code>).</p>
+<p>Items that contain counts (e.g., <code>itemtype = 'poisson'</code> or <code>'btm'</code>) often have responses
+that are rare or were never observed. These are combined with the neighbouring counts, so not every
+count has to be observed. For S-X2, neighbouring total scores are first combined until at least two
+groups of counts satisfy <code>mincell</code>, and the degrees of freedom are computed from the cells
+that remain. For X2* and X2*_df, counts are combined at each node until <code>mincell.X2</code> is
+satisfied.</p></dd>
 
 
 <dt id="arg-which-items">which.items<a class="anchor" aria-label="anchor" href="#arg-which-items"></a></dt>
@@ -198,7 +204,7 @@ then neighbouring scores, are combined until this is satisfied</p></dd>
 <dt id="arg-mincell-x-">mincell.X2<a class="anchor" aria-label="anchor" href="#arg-mincell-x-"></a></dt>
 <dd><p>the minimum expected cell size to be used in the X2 computations. Categories are
 combined until this is satisfied; if this is not possible the group is
-omitted from the computations</p></dd>
+omitted from the computations. Also used by the X2* statistics for items that contain counts</p></dd>
 
 
 <dt id="arg-return-tables">return.tables<a class="anchor" aria-label="anchor" href="#arg-return-tables"></a></dt>
@@ -221,7 +227,8 @@ to approximate the scaling factor for X2* as well as the scaled degrees of freed
 
 <dt id="arg-s-x-plot">S_X2.plot<a class="anchor" aria-label="anchor" href="#arg-s-x-plot"></a></dt>
 <dd><p>same as <code>empirical.plot</code>, however the observed proportions
-are computed for each total score, as in the S-X2 statistic</p></dd>
+are computed for each total score, as in the S-X2 statistic. For items that contain counts the
+average count is plotted instead</p></dd>
 
 
 <dt id="arg-s-x-plot-raw-score">S_X2.plot_raw.score<a class="anchor" aria-label="anchor" href="#arg-s-x-plot-raw-score"></a></dt>

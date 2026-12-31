@@ -35,7 +35,9 @@ multipleGroup(
 - data:
 
   a `matrix` or `data.frame` that consists of numerically ordered data,
-  organized in the form of integers, with missing data coded as `NA`
+  organized in the form of integers, with missing data coded as `NA`.
+  Logical and factor responses are also accepted (see
+  [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md))
 
 - model:
 
@@ -46,11 +48,12 @@ multipleGroup(
 
 - group:
 
-  a `character` or `factor` vector indicating group membership. If a
-  `character` vector is supplied this will be automatically transformed
-  into a [`factor`](https://rdrr.io/r/base/factor.html) variable. The
-  first level of the (factorized) grouping variable will be treated as
-  the "reference" group
+  a `factor`, `character`, or `numeric` vector indicating group
+  membership. Vectors that are not factors are automatically transformed
+  into a [`factor`](https://rdrr.io/r/base/factor.html) variable, so
+  numeric groups are ordered by size and named by their value (e.g.,
+  `'0'` and `'1'`). The first level of the (factorized) grouping
+  variable will be treated as the "reference" group
 
 - itemtype:
 
@@ -326,7 +329,7 @@ mod_fullconstrain <- multipleGroup(dat, 1, group = group,
                              invariance=c('slopes', 'intercepts'))
 extract.mirt(mod_fullconstrain, 'time') #time of estimation components
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.143  0.028  0.037  0.062  0.000  0.001 
+#>  0.204  0.029  0.051  0.099  0.000  0.001 
 
 summary(mod_scalar2)
 #> 

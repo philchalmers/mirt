@@ -666,6 +666,15 @@ first item). Slopes are 1 and the variance is estimated. One trait only.
   Compare with `itemtype = 'Rasch'` to check the shared steps, and use
   `rsm.block` for separate sets of items.
 
+- **With `itemdesign`** (also for `'gpcmIRT'`) the properties of the
+  items predict their location, as in the linear rating scale model
+  (Fischer and Parzer, 1991). The model is \$\$\displaystyle P(x = k \|
+  \theta) \propto \exp\[\sum\_{j=1}^{k} a(\theta - (b_j - \bar{b})) +
+  k\\\mathbf{x}'\beta\]\$\$ so only the distances between the \\b_j\\
+  matter, and \\b_1\\ is fixed to 0. The step difficulties of an item
+  are \\b_j - \bar{b} - \mathbf{x}'\beta / a\\. Items that are not in
+  the design have their own \\c\\ in place of \\\mathbf{x}'\beta\\.
+
 ### nominal
 
 \$\$\displaystyle P(x = k \| \theta) =
@@ -1132,6 +1141,10 @@ model item parameters. *Applied Psychological Measurement, 27*, 275-288.
 Falk, C. F., & Cai, L. (2016). Maximum marginal likelihood estimation of
 a monotonic polynomial generalized partial credit model with
 applications to multiple group analysis. *Psychometrika, 81*, 434-460.
+
+Fischer, G. H., & Parzer, P. (1991). An extension of the rating scale
+model with an application to the measurement of change. *Psychometrika,
+56*, 637-651.
 
 Forthmann, B., Guhne, D., & Doebler, P. (2020). Revisiting dispersion in
 count data item response theory models: The Conway-Maxwell-Poisson

@@ -118,7 +118,7 @@ arguments</p></dd>
 
 
 <dt id="arg-focal-items">focal_items<a class="anchor" aria-label="anchor" href="#arg-focal-items"></a></dt>
-<dd><p>a numeric vector indicating which items to include in the tests. The
+<dd><p>a character/numeric vector indicating which items to include in the tests. The
 default uses all of the items. Selecting fewer items will result in tests of
 'differential bundle functioning' when <code>DIF = FALSE</code></p></dd>
 
@@ -377,6 +377,13 @@ of items and scales. <em>Journal of Applied Psychology, 95</em>, 728-743.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 7              UETSDN  0.09979297</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 8 theta.of.max.test.D  1.07202547</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 9           Test.Dmax -0.15993232</span>
+<span class="r-in"><span><span class="fu">empirical_ES</span><span class="op">(</span><span class="va">mod</span>, focal_items <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'Item_10'</span>, <span class="st">'Item_15'</span><span class="op">)</span><span class="op">)</span> <span class="co"># item names also accepted</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           SIDS  UIDS   SIDN  UIDN   ESSD theta.of.max.D  max.D mean.ES.foc</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10 -0.026 0.026 -0.025 0.025 -0.165          2.670 -0.061       0.275</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15 -0.025 0.025 -0.027 0.027 -0.116          0.718 -0.033       0.486</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         mean.ES.ref</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_10       0.301</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item_15       0.511</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">empirical_ES</span><span class="op">(</span><span class="va">mod</span>, plot<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="empirical_ES-1.png" alt="" width="700" height="433"></span>

@@ -76,7 +76,8 @@ fscores(
     standard errors
 
   - `"WLE"` or `"WML"` for weighted maximum-likelihood estimation (Warm,
-    1989), which is similar to ML but less biased
+    1989), which is similar to ML but less biased. See the section below
+    for details
 
   - `"EAPsum"` for EAP estimates based only on the total (sum) score
     (Thissen et al., 1995), so that everyone with the same total score
@@ -138,7 +139,9 @@ fscores(
   of the vector) are item names then the columns are matched by name,
   and omitted items are treated as missing; otherwise, the columns must
   be in the same order as the items. Responses that are not categories
-  of the fitted model are treated as missing, with a warning
+  of the fitted model are treated as missing, with a warning. If the
+  model was estimated from factors then factors with the same labels can
+  be used here
 
 - append_response.pattern:
 
@@ -332,7 +335,8 @@ fscores(
 
 - ...:
 
-  additional arguments to be passed to `nlm`
+  additional arguments to be passed to `nlm`. For `method = 'WLE'` only
+  `iterlim` is used
 
 ## Details
 
@@ -368,6 +372,24 @@ a
 has been defined. For more information on the scoring algorithms refer
 to the `mirtCAT` package and the associated JSS paper (Chalmers, 2016).
 
+## Weighted likelihood estimates
+
+The WLE scores remove most of the bias in the ML scores, and are finite
+for people who selected only the lowest or only the highest categories.
+For one trait they are the solution of \$\$\frac{\partial l}{\partial
+\theta} + \frac{J(\theta)}{2 I(\theta)} = 0, \quad J(\theta) = \sum_i
+\sum_k \frac{P\_{ik}' P\_{ik}''}{P\_{ik}}\$\$ where \\l\\ is the
+log-likelihood, \\I\\ is the expected test information, and \\P\_{ik}\\
+is the probability of category \\k\\ of item \\i\\. This is the
+estimator from Warm (1989) for dichotomous items. For several traits the
+same type of correction is used (Firth, 1993; Wang, 2015).
+
+For many models, such as the 2PL, graded response, partial credit, and
+nominal response models, these scores also maximize the likelihood
+multiplied by the square root of the (determinant of the) information
+(Magis & Raiche, 2012; Magis, 2015). This is not the case for others,
+such as the 3PL model.
+
 ## References
 
 Cai, L. (2015). Lord–Wingersky algorithm version 2.0 for hierarchical
@@ -386,9 +408,20 @@ Interfaces for Multidimensional Item Response Theory Applications.
 Embretson, S. E. & Reise, S. P. (2000). Item Response Theory for
 Psychologists. Erlbaum.
 
+Firth, D. (1993). Bias reduction of maximum likelihood estimates.
+*Biometrika, 80*(1), 27-38.
+
 Gibbons. R. D., Bock, R. D., Hedeker, D., et al. (2007).
 Full-Information item bifactor analysis of graded response data.
 *Applied Psychological Measurement, 31*(1), 4-19.
+
+Magis, D. (2015). A note on weighted likelihood and Jeffreys modal
+estimation of proficiency levels in polytomous item response models.
+*Psychometrika, 80*(1), 200-204.
+
+Magis, D. & Raiche, G. (2012). On the relationships between Jeffreys
+modal and weighted likelihood estimation of ability under logistic IRT
+models. *Psychometrika, 77*(1), 163-169.
 
 Naylor, J. C. & Smith, A. F. M. (1982). Applications of a method for the
 efficient computation of posterior distributions. *Applied Statistics,
@@ -401,6 +434,9 @@ likelihood item factor analysis by adaptive quadrature. *Psychometrika,
 Thissen, D., Pommerich, M., Billeaud, K., & Williams, V. S. L. (1995).
 Item Response Theory for Scores on Tests Including Polytomous Items with
 Ordered Responses. *Applied Psychological Measurement, 19*, 39-49.
+
+Wang, C. (2015). On latent trait estimation in multidimensional
+compensatory item response models. *Psychometrika, 80*(2), 428-449.
 
 Warm, T. A. (1989). Weighted likelihood estimation of ability in item
 response theory. *Psychometrika, 54*, 427-450.
@@ -785,16 +821,26 @@ acovs
 #> [1,] 0.4282228
 #> 
 
-# WLE estimation, run in parallel using available cores
-if(interactive()) mirtCluster()
+# WLE estimation
 head(fscores(mod, method='WLE', full.scores = FALSE))
 #>      Comfort Work Future Benefit         F1     SE_F1
 #> [1,]       1    1      1       1 -5.7021695 1.5796812
-#> [2,]       1    3      2       1 -2.1164605 0.6321772
-#> [3,]       1    4      2       3 -1.1387275 0.6544804
-#> [4,]       1    4      3       1 -0.8464711 0.6981521
+#> [2,]       1    3      2       1 -2.1164605 0.6321773
+#> [3,]       1    4      2       3 -1.1387275 0.6544805
+#> [4,]       1    4      3       1 -0.8464711 0.6981522
 #> [5,]       2    1      1       1 -4.0133927 1.1446045
 #> [6,]       2    1      2       4 -1.8947011 0.6689897
+
+# MAP estimation, run in parallel using available cores
+if(interactive()) mirtCluster()
+head(fscores(mod, method='MAP', full.scores = FALSE))
+#>      Comfort Work Future Benefit         F1     SE_F1
+#> [1,]       1    1      1       1 -2.7021443 0.5961832
+#> [2,]       1    3      2       1 -1.4226628 0.5675614
+#> [3,]       1    4      2       3 -0.7640435 0.5912581
+#> [4,]       1    4      3       1 -0.4608292 0.6524146
+#> [5,]       2    1      1       1 -2.5235664 0.5558081
+#> [6,]       2    1      2       4 -1.2730233 0.5674598
 
 # multiple imputation using 30 draws for EAP scores. Requires information matrix
 mod <- mirt(Science, 1, SE=TRUE)
@@ -932,12 +978,12 @@ coef(mod, simplify=TRUE)
 fs <- fscores(mod, full.scores.SE=TRUE)
 head(fs)
 #>              F1     SE_F1
-#> [1,]  0.3085485 0.3442153
-#> [2,] -0.3474177 0.3408491
-#> [3,]  2.0484373 0.3903305
-#> [4,] -1.9418482 0.3670496
-#> [5,] -0.7631514 0.3432689
-#> [6,]  2.1019448 0.3922104
+#> [1,]  0.3085532 0.3442161
+#> [2,] -0.3474193 0.3408498
+#> [3,]  2.0484585 0.3903322
+#> [4,] -1.9418634 0.3670509
+#> [5,] -0.7631561 0.3432697
+#> [6,]  2.1019672 0.3922121
 
 # score only two response patterns
 rp <- dat[1:2, ]

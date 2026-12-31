@@ -244,7 +244,9 @@ completes the definition.</p>
   hyperparameters are obtained by using different names in group-specific
   <code>PRIOR [group] = ...</code> entries. See the section on hierarchical priors below for further
   details.</p>
-<p>Parameters with hierarchical priors cannot also be in <code>CONSTRAIN</code></p></dd>
+<p>Hierarchical priors can be combined with equality constraints (e.g., <code>CONSTRAIN</code>,
+  <code>CONSTRAINB</code>, or <code>invariance</code> in <code><a href="multipleGroup.html">multipleGroup</a></code>). Parameters that are
+  constrained to be equal count as one parameter, and so have one prior</p></dd>
 
 
 <dt>LBOUND</dt>
@@ -394,6 +396,10 @@ posterior mode is not used for the SDs because it is at 0. When the linked param
 no more than their sampling error suggests, the marginal estimate of an SD is itself 0;
 a warning is then given, and fixing the SD or using an <code>invgamma</code> hyperprior is
 recommended.</p>
+<p>Parameters that are constrained to be equal enter these updates once, as a single \(z_k\), where
+\(V_k\) uses the information from all of the items involved. If their priors in
+<code>PRIOR</code> differ, such as when groups have their own hyperparameters, then the prior of the first
+parameter in the constraint that has one is used.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
