@@ -76,6 +76,27 @@ setMethod(
     }
 )
 
+# x is the object from createItem(), which has its parameters
+setMethod(
+    f = "InitItem",
+    signature = signature(x = 'custom'),
+    definition = function(x, item){
+        x@itemclass <- 9L
+        x@ncat <- item$K
+        if(x@useuserdata) x@userdata <- list(item$test$customItemsData[[item$i]])
+        x
+    }
+)
+
+# the fixed effects are not used by custom items
+setMethod(
+    f = "AddFixedEffects",
+    signature = signature(x = 'custom'),
+    definition = function(x, item){
+        set_fixed_design(x, item)
+    }
+)
+
 setMethod(
     f = "ExtractLambdas",
     signature = signature(x = 'custom'),
@@ -208,8 +229,16 @@ setMethod(
 setClass("experimental", contains = 'AllItemsClass',
          representation = representation())
 
-define_itemtype('experimental', ncat=2L, unidimensional=TRUE, null_itemtype=NA,
-    start=function(item) list(par=c(a=1, b=0), est=c(TRUE, TRUE)))
+define_itemtype('experimental', ncat=2L, unidimensional=TRUE, null_itemtype=NA)
+
+# parameter names, starting values, and which of the parameters are estimated
+setMethod(
+    f = "InitItem",
+    signature = signature(x = 'experimental'),
+    definition = function(x, item){
+        set_pars(x, par=c(a=1, b=0), est=c(TRUE, TRUE))
+    }
+)
 
 # probability trace line function. Must return a matrix with a trace line for each category
 setMethod(

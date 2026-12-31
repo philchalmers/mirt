@@ -1,5 +1,5 @@
-# itemtypes are added with a class, a ProbTrace() method, and define_itemtype(). The other
-# methods have defaults
+# itemtypes are added with a class, the ProbTrace() and InitItem() methods, and define_itemtype().
+# The other methods have defaults
 definitions <- mirt:::itemtype_definitions
 define <- mirt:::define_itemtype
 env <- environment()
@@ -11,17 +11,18 @@ setMethod(mirt:::ProbTrace, signature(x='new2PL', Theta='matrix'), function(x, T
     P <- pmin(pmax(P, 1e-10), 1 - 1e-10)
     cbind(1 - P, P)
 }, where=env)
-define('new2PL', ncat=2L, start=function(item){
-    list(par=c(setNames(item$slopes, paste0('a', seq_len(item$nfact))), d=item$intercepts),
-         est=c(item$est_slopes, TRUE))
-})
+setMethod(mirt:::InitItem, signature(x='new2PL'), function(x, item){
+    par <- c(setNames(item$slopes, paste0('a', seq_len(item$nfact))), d=item$intercepts)
+    mirt:::set_pars(x, par=par, est=c(item$est_slopes, TRUE))
+}, where=env)
+define('new2PL', ncat=2L)
 
 dat <- expand.table(LSAT7)
 
 test_that('a new itemtype can be estimated', {
     expect_true('new2PL' %in% mirt:::Valid_iteminputs())
     expect_true('new2PL' %in% mirt:::Use_R_ProbTrace())
-    expect_error(define('new2PL', start=function(item) NULL), 'already defined')
+    expect_error(define('new2PL'), 'already defined')
 
     mod <- mirt(dat, 1, itemtype='new2PL', verbose=FALSE)
     mod2 <- mirt(dat, 1, verbose=FALSE)
@@ -64,6 +65,7 @@ test_that('default methods', {
 
 rm('new2PL', envir=definitions)
 removeMethod(mirt:::ProbTrace, signature(x='new2PL', Theta='matrix'), where=env)
+removeMethod(mirt:::InitItem, signature(x='new2PL'), where=env)
 removeClass('new2PL', where=env)
 
 test_that('checks of the itemtypes', {
@@ -77,6 +79,10 @@ test_that('every itemtype has a complete definition', {
     all_itemtypes <- mirt:::Valid_iteminputs()
     expect_true(all(vapply(all_itemtypes, function(x)
         all(vapply(mirt:::itemtype_definition(x)$class, isVirtualClass, NA) == FALSE), NA)))
+    # a constructor other than the default, which is an error
+    classes <- unique(unlist(lapply(all_itemtypes, function(x) mirt:::itemtype_definition(x)$class)))
+    for(class in classes)
+        expect_false(selectMethod(mirt:::InitItem, class)@defined[[1L]] == 'AllItemsClass', info=class)
     # one C++ code for each class, and one class for each code
     codes <- unlist(lapply(all_itemtypes, function(x){
         def <- mirt:::itemtype_definition(x)

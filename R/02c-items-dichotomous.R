@@ -2,38 +2,42 @@
 
 setClass("dich", contains = 'AllItemsClass')
 
-# free_g, free_u: estimate the lower and upper bound?
-dich_start <- function(item, est_slopes = item$est_slopes, slopes = item$slopes,
-                       free_g = FALSE, free_u = FALSE){
+define_itemtype('1PL', class='dich', itemclass=1L, compiled=c('trace', 'deriv'), ncat=2L,
+                ordinal=TRUE, fixed_effects=TRUE, fixed_slopes=TRUE)
+
+define_itemtype('2PL', class='dich', itemclass=1L, compiled=c('trace', 'deriv'), ncat=2L,
+                ordinal=TRUE, fixed_effects=TRUE)
+
+define_itemtype('3PL', class='dich', itemclass=1L, compiled=c('trace', 'deriv'), ncat=2L,
+                ordinal=TRUE, fixed_effects=TRUE, free_g=TRUE, null_itemtype='2PL')
+
+define_itemtype('3PLu', class='dich', itemclass=1L, compiled=c('trace', 'deriv'), ncat=2L,
+                ordinal=TRUE, fixed_effects=TRUE, free_u=TRUE, null_itemtype='2PL')
+
+define_itemtype('4PL', class='dich', itemclass=1L, compiled=c('trace', 'deriv'), ncat=2L,
+                ordinal=TRUE, fixed_effects=TRUE, free_g=TRUE, free_u=TRUE, null_itemtype='2PL')
+
+# also used for the 5PL and nested logit models, which add parameters to these
+dich_pars <- function(item, free_g = item$free_g, free_u = item$free_u){
+    slopes <- item$slopes
+    est_slopes <- item$est_slopes
+    if(item$fixed_slopes){
+        slopes <- as.numeric(slopes != 0)
+        est_slopes <- rep(FALSE, item$nfact)
+    }
     par <- c(slopes, item$intercepts, item$guess, item$upper)
     names(par) <- c(slope_names(item$nfact), 'd', 'g', 'u')
     list(par=par, est=c(est_slopes, TRUE, free_g, free_u))
 }
 
-# slopes of 1 for the factors that the item loads on, which are not estimated
-rasch_slopes <- function(item) as.numeric(item$slopes != 0)
-
-rasch_dich_start <- function(item)
-    dich_start(item, slopes=rasch_slopes(item), est_slopes=rep(FALSE, item$nfact))
-
-define_itemtype('1PL', class='dich', itemclass=1L, compiled=c('trace', 'deriv'), ncat=2L,
-                ordinal=TRUE, fixed_effects=TRUE, start=rasch_dich_start)
-
-define_itemtype('2PL', class='dich', itemclass=1L, compiled=c('trace', 'deriv'), ncat=2L,
-                ordinal=TRUE, fixed_effects=TRUE, start=function(item) dich_start(item))
-
-define_itemtype('3PL', class='dich', itemclass=1L, compiled=c('trace', 'deriv'), ncat=2L,
-                ordinal=TRUE, fixed_effects=TRUE, start_guess=TRUE, null_itemtype='2PL',
-                start=function(item) dich_start(item, free_g=TRUE))
-
-define_itemtype('3PLu', class='dich', itemclass=1L, compiled=c('trace', 'deriv'), ncat=2L,
-                ordinal=TRUE, fixed_effects=TRUE, start_upper=TRUE, null_itemtype='2PL',
-                start=function(item) dich_start(item, free_u=TRUE))
-
-define_itemtype('4PL', class='dich', itemclass=1L, compiled=c('trace', 'deriv'), ncat=2L,
-                ordinal=TRUE, fixed_effects=TRUE, start_guess=TRUE, start_upper=TRUE,
-                null_itemtype='2PL',
-                start=function(item) dich_start(item, free_g=TRUE, free_u=TRUE))
+setMethod(
+    f = "InitItem",
+    signature = signature(x = 'dich'),
+    definition = function(x, item){
+        pars <- dich_pars(item)
+        set_pars(x, par=pars$par, est=pars$est)
+    }
+)
 
 setMethod(
     f = "print",
@@ -169,14 +173,46 @@ setClass("partcomp", contains = 'AllItemsClass',
                                          fixed.ind='integer',
                                          factor.ind='integer'))
 
+define_itemtype('PC1PL', class='partcomp', itemclass=7L, compiled='trace', ncat=2L,
+                ordinal=TRUE, fixed_effects='itemdesign', free_variance=TRUE, fixed_slopes=TRUE)
+
+define_itemtype('PC2PL', class='partcomp', itemclass=7L, compiled='trace', ncat=2L,
+                ordinal=TRUE, fixed_effects='itemdesign')
+
+define_itemtype('PC3PL', class='partcomp', itemclass=7L, compiled='trace', ncat=2L,
+                ordinal=TRUE, fixed_effects='itemdesign', free_g=TRUE)
+
+setMethod(
+    f = "InitItem",
+    signature = signature(x = 'partcomp'),
+    definition = function(x, item){
+        nfact <- item$nfact
+        slopes <- item$slopes
+        if(item$fixed_slopes) slopes[item$est_slopes] <- 1
+        par <- c(slopes, rep(1, nfact), item$guess, 999)
+        names(par) <- c(slope_names(nfact), paste0('d', seq_len(nfact)), 'g', 'u')
+        set_pars(x, par=par, est=c(item$est_slopes & !item$fixed_slopes, item$est_slopes,
+                                   item$free_g, FALSE))
+    }
+)
+
+setMethod(
+    f = "AddFixedEffects",
+    signature = signature(x = 'partcomp'),
+    definition = function(x, item){
+        x <- callNextMethod()
+        set_components(x, item)
+    }
+)
+
 # only the components of the factors that the item loads on are used. The fixed effects are for
-# single components, and are named after the factors
-partcomp_finish <- function(pars, item){
+# single components, and are named after the factors. Used for partcomp and PCgraded
+set_components <- function(x, item){
     nfact <- item$nfact
     nfixedeffects <- item$nfixedeffects
     pick <- seq_len(nfact) + nfixedeffects
-    cpow <- as.integer(pars$par[pick] != 0)
-    pars$par[pick + nfact] <- cpow * pars$par[pick + nfact]
+    cpow <- as.integer(x@par[pick] != 0)
+    x@par[pick + nfact] <- cpow * x@par[pick + nfact]
     fixed.ind <- integer(0)
     if(nfixedeffects > 0){ # one longer for last index - 1
         named <- vapply(paste0(item$test$factorNames, '.'), \(x)
@@ -189,37 +225,15 @@ partcomp_finish <- function(pars, item){
             min(grep(x, colnames(item$fixed.design)))), nfixedeffects + 1))
         for(j in which(cpow != 1L)){
             pick2 <- fixed.ind[j]:(fixed.ind[j+1L] - 1)
-            pars$est[pick2] <- FALSE
-            pars$par[pick2] <- 0
+            x@est[pick2] <- FALSE
+            x@par[pick2] <- 0
         }
     }
-    pars$slots <- list(cpow=cpow, fixed.ind=fixed.ind,
-                       factor.ind=seq_len(nfact) + as.integer(nfixedeffects))
-    pars
+    x@cpow <- cpow
+    x@fixed.ind <- fixed.ind
+    x@factor.ind <- seq_len(nfact) + as.integer(nfixedeffects)
+    x
 }
-
-partcomp_start <- function(item, est_slopes = item$est_slopes, slopes = item$slopes,
-                           free_g = FALSE){
-    par <- c(slopes, rep(1, item$nfact), item$guess, 999)
-    names(par) <- c(slope_names(item$nfact), paste0('d', seq_len(item$nfact)), 'g', 'u')
-    list(par=par, est=c(est_slopes, item$est_slopes, free_g, FALSE))
-}
-
-define_itemtype('PC1PL', class='partcomp', itemclass=7L, compiled='trace', ncat=2L,
-                ordinal=TRUE, fixed_effects='itemdesign', free_variance=TRUE,
-                finish=partcomp_finish,
-                start=function(item)
-                    partcomp_start(item, slopes=ifelse(item$est_slopes, 1, item$slopes),
-                                   est_slopes=rep(FALSE, item$nfact)))
-
-define_itemtype('PC2PL', class='partcomp', itemclass=7L, compiled='trace', ncat=2L,
-                ordinal=TRUE, fixed_effects='itemdesign', finish=partcomp_finish,
-                start=function(item) partcomp_start(item))
-
-define_itemtype('PC3PL', class='partcomp', itemclass=7L, compiled='trace', ncat=2L,
-                ordinal=TRUE, fixed_effects='itemdesign', start_guess=TRUE,
-                finish=partcomp_finish,
-                start=function(item) partcomp_start(item, free_g=TRUE))
 
 setMethod(
     f = "print",
@@ -404,12 +418,17 @@ setMethod(
 setClass("ideal", contains = 'AllItemsClass')
 
 define_itemtype('ideal', compiled=c('trace', 'deriv'), ncat=2L, ordinal=TRUE,
-                fixed_effects='mixedmirt',
-    start=function(item){
+                fixed_effects='mixedmirt')
+
+setMethod(
+    f = "InitItem",
+    signature = signature(x = 'ideal'),
+    definition = function(x, item){
         par <- c(item$slopes / 2, -0.5)
         names(par) <- c(slope_names(item$nfact), 'd')
-        list(par=par, est=c(item$est_slopes, TRUE), ubound=c(rep(Inf, item$nfact), 0))
-    })
+        set_pars(x, par=par, est=c(item$est_slopes, TRUE), ubound=c(rep(Inf, item$nfact), 0))
+    }
+)
 
 setMethod(
     f = "print",
@@ -552,11 +571,16 @@ setClass("fivePL", contains = 'AllItemsClass',
          representation = representation())
 
 define_itemtype('5PL', class='fivePL', ncat=2L, unidimensional=TRUE, ordinal=TRUE,
-                null_itemtype='2PL',
-    start=function(item){
-        pars <- dich_start(item, free_g=TRUE, free_u=TRUE)
-        list(par=c(pars$par, logS=0), est=c(pars$est, TRUE))
-    })
+                null_itemtype='2PL')
+
+setMethod(
+    f = "InitItem",
+    signature = signature(x = 'fivePL'),
+    definition = function(x, item){
+        pars <- dich_pars(item, free_g=TRUE, free_u=TRUE)
+        set_pars(x, par=c(pars$par, logS=0), est=c(pars$est, TRUE))
+    }
+)
 
 setMethod(
     f = "print",
@@ -728,8 +752,15 @@ setMethod(
 setClass("cll", contains = 'AllItemsClass',
          representation = representation())
 
-define_itemtype('CLL', class='cll', ncat=2L, unidimensional=TRUE, ordinal=TRUE,
-                start=function(item) list(par=c(b=-item$intercepts), est=TRUE))
+define_itemtype('CLL', class='cll', ncat=2L, unidimensional=TRUE, ordinal=TRUE)
+
+setMethod(
+    f = "InitItem",
+    signature = signature(x = 'cll'),
+    definition = function(x, item){
+        set_pars(x, par=c(b=-item$intercepts), est=TRUE)
+    }
+)
 
 setMethod(
     f = "print",
@@ -929,12 +960,17 @@ btm_categories <- function(x, ncat, args, itemname){
     if(is.null(ncat)) 0L:max(x, na.rm=TRUE) else 0L:(ncat - 1L)
 }
 
-define_itemtype('btm', raw_counts=TRUE, fixed_effects=TRUE, categories=btm_categories,
-    start=function(item){
+define_itemtype('btm', raw_counts=TRUE, fixed_effects=TRUE, categories=btm_categories)
+
+setMethod(
+    f = "InitItem",
+    signature = signature(x = 'btm'),
+    definition = function(x, item){
         par <- c(item$slopes, btm_start_intercept(item$test$fulldata, item$test$itemloc, item$i))
         names(par) <- c(slope_names(item$nfact), 'd')
-        list(par=par, est=c(item$est_slopes, TRUE))
-    })
+        set_pars(x, par=par, est=c(item$est_slopes, TRUE))
+    }
+)
 
 setMethod(
     f = "print",
@@ -1071,13 +1107,19 @@ ibm_categories <- function(x, ncat, args, itemname){
 }
 
 define_itemtype('ibm', raw_counts=TRUE, fixed_effects=TRUE, categories=ibm_categories,
-                item_args=function(args, itemname) ibm_args(args, itemname),
-    start=function(item){
+                item_args=function(args, itemname) ibm_args(args, itemname))
+
+setMethod(
+    f = "InitItem",
+    signature = signature(x = 'ibm'),
+    definition = function(x, item){
+        x@size <- item$args$size
         par <- c(item$slopes, ibm_start_intercept(item$test$fulldata, item$test$itemloc, item$i,
-                                                  item$args$size))
+                                                  size=x@size))
         names(par) <- c(slope_names(item$nfact), 'd')
-        list(par=par, est=c(item$est_slopes, TRUE), slots=list(size=item$args$size))
-    })
+        set_pars(x, par=par, est=c(item$est_slopes, TRUE))
+    }
+)
 
 ibm_args <- function(args, itemname){
     if(is.null(args) || !length(args))

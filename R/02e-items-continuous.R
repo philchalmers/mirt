@@ -30,12 +30,17 @@ setClass("crm", contains = 'AllItemsClass',
 
 define_itemtype('crm', continuous=TRUE, unidimensional=TRUE, fixed_effects='mixedmirt',
                 categories=function(x, ncat, args, itemname) 0L:2L,
-                item_args=function(args, itemname) crm_args(args, itemname),
-    start=function(item){
+                item_args=function(args, itemname) crm_args(args, itemname))
+
+setMethod(
+    f = "InitItem",
+    signature = signature(x = 'crm'),
+    definition = function(x, item){
         # placeholder; data-based values are set by crm_load_data()
-        list(par=c(a1=1, b=0, alpha=1), est=rep(TRUE, 3L), lbound=c(1e-8, -Inf, 1e-8),
-             slots=list(bounds=item$args$bounds))
-    })
+        x@bounds <- item$args$bounds
+        set_pars(x, par=c(a1=1, b=0, alpha=1), est=rep(TRUE, 3L), lbound=c(1e-8, -Inf, 1e-8))
+    }
+)
 
 crm_args <- function(args, itemname){
     if(is.null(args)) args <- list()

@@ -33,6 +33,10 @@ setClass("AllItemsClass",
 
 setGeneric('ProbTrace', function(x, Theta, ...) standardGeneric("ProbTrace"))
 
+setGeneric('InitItem', function(x, item) standardGeneric("InitItem"))
+
+setGeneric('AddFixedEffects', function(x, item) standardGeneric("AddFixedEffects"))
+
 setGeneric('ExtractLambdas', function(x, ...) standardGeneric("ExtractLambdas"))
 
 setGeneric('ExtractZetas', function(x) standardGeneric("ExtractZetas"))

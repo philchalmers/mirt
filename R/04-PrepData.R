@@ -83,8 +83,8 @@ PrepData <- function(data, model, itemtype, guess, upper, gpcm_mats, opts,
                             args=opts$item_args[[itemnames[i]]], itemname=itemnames[i])
         K[i] <- length(uniques[[i]])
     }
-    guess[guess == 0 & itemtype_is(itemtype, 'start_guess')] <- .15
-    upper[upper == 1 & itemtype_is(itemtype, 'start_upper')] <- .85
+    guess[guess == 0 & itemtype_is(itemtype, 'free_g')] <- .15
+    upper[upper == 1 & itemtype_is(itemtype, 'free_u')] <- .85
     if(length(gpcm_mats)){
         if(length(gpcm_mats) != ncol(data))
             stop('gpcm_mats list does not correspond to columns in data', call.=FALSE)

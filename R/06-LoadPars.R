@@ -22,48 +22,37 @@ LoadPars <- function(itemtype, itemloc, lambdas, zetas, guess, upper, fulldata, 
                  factorNames=factorNames, lambdas=lambdas, estLambdas=estLambdas, zetas=zetas,
                  guess=logit(guess), upper=logit(upper), fulldata=fulldata, key=key,
                  gpcm_mats=gpcm_mats, monopoly.k=monopoly.k, item.Q=item.Q,
-                 spline_args=spline_args, item_args=item_args)
+                 spline_args=spline_args, item_args=item_args,
+                 customItemsData=customItemsData)
     setup <- list()
     for(type in unique(itemtype[!is_custom])){
         FUN <- itemtype_definition(type)$setup
         if(!is.null(FUN)) setup[[type]] <- FUN(test)
     }
-    items <- lapply(seq_len(J), function(i) item_input(i, test=test, setup=setup[[itemtype[i]]]))
-    starts <- vector('list', J)
+    items <- lapply(seq_len(J), function(i)
+        item_input(i, test=test, definition=definitions[[i]], setup=setup[[itemtype[i]]]))
+    pars <- vector('list', J)
     for(i in seq_len(J)){
-        if(is.null(definitions[[i]]$start)) next
-        starts[[i]] <- definitions[[i]]$start(items[[i]])
-        names(starts[[i]]$est) <- names(starts[[i]]$par)
+        x <- if(is_custom[i]) customItems[[itemtype[i]]]
+            else new_item(definitions[[i]], items[[i]])
+        pars[[i]] <- InitItem(x, items[[i]])
     }
 
     #augment start values and free parameters for mixed effects
-    fixed.design.list <- vector('list', J)
+    est.fixed.list <- fixed.design.list <- vector('list', J)
     for(i in seq_len(J)) fixed.design.list[[i]] <- matrix(0)
+    valid.ints <- NULL
     if(!is.null(mixed.design)){
         fixed.design <- mixed.design$fixed
-        betas <- rep(0, ncol(fixed.design))
-        estbetas <- rep(TRUE, length(betas))
-        names(estbetas) <- names(betas) <- colnames(fixed.design)
         for(i in seq_len(J)){
-            if(is.null(starts[[i]])) next
-            starts[[i]]$est <- if(mixed.design$has_idesign[i])
-                c(estbetas & !is.na(mixed.design$fixed[i,]), starts[[i]]$est)
-                else c(!estbetas, starts[[i]]$est)
-            starts[[i]]$par <- c(betas, starts[[i]]$par)
+            est.fixed.list[[i]] <- rep(FALSE, nfixedeffects)
+            if(mixed.design$has_idesign[i]) est.fixed.list[[i]] <- !is.na(fixed.design[i, ])
+            names(est.fixed.list[[i]]) <- colnames(fixed.design)
         }
         mixed.design$fixed[is.na(mixed.design$fixed)] <- 0
         valid.ints <- ifelse(any(K > 2 & !itemtype_is(itemtype, 'count')), '', 'd')
         if(mixed.design$from != 'mixedmirt') # for partcomp
             valid.ints <- c(valid.ints, paste0('d', 1:nfact))
-        for(i in 1L:J){
-            if(mixed.design$has_idesign[i] && !is.null(starts[[i]])){
-                pick <- names(starts[[i]]$est) %in% valid.ints
-                starts[[i]]$est[pick] <- FALSE
-                # count items keep their (log mean) intercept as a starting value
-                if(!itemtype_is(itemtype[i], 'count'))
-                    starts[[i]]$par[pick] <- 0
-            }
-        }
         if(mixed.design$from == 'mixedmirt'){
             N <- nrow(mixed.design$fixed) / J
             for(i in seq_len(J))
@@ -76,20 +65,12 @@ LoadPars <- function(itemtype, itemloc, lambdas, zetas, guess, upper, fulldata, 
                     fixed.design[itemnames[i] == rownames(fixed.design), , drop = FALSE] else tmp
         }
     }
-
-    #load items
-    pars <- vector('list', J)
     for(i in seq_len(J)){
-        definition <- definitions[[i]]
-        item <- c(items[[i]], list(nfixedeffects=nfixedeffects, fixed.design=fixed.design.list[[i]]))
-        pars[[i]] <- if(is.null(definition)){
-            load_custom_item(customItems[[itemtype[i]]], item, userdata=customItemsData[[i]])
-        } else if(!is.null(definition$create)){
-            definition$create(item)
-        } else {
-            if(!is.null(definition$finish)) starts[[i]] <- definition$finish(starts[[i]], item)
-            new_item(definition, starts[[i]], item)
-        }
+        item <- c(items[[i]],
+                  list(nfixedeffects=nfixedeffects, fixed.design=fixed.design.list[[i]],
+                       est_fixed=est.fixed.list[[i]],
+                       fixed_intercepts=if(isTRUE(mixed.design$has_idesign[i])) valid.ints))
+        pars[[i]] <- set_no_priors(AddFixedEffects(pars[[i]], item))
         np <- length(pars[[i]]@par)
         pars[[i]]@parnum <- parnumber:(parnumber + np - 1L)
         parnumber <- parnumber + np

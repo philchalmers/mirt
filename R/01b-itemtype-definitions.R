@@ -6,8 +6,9 @@
 #      defaults (below), with numerical derivatives. Replace these when they are too slow or, for
 #      ExtractLambdas(), ExtractZetas(), and set_null_model(), when the parameters are not
 #      ordered as c(slopes, other parameters)
-#   3. define_itemtype('myitem', start=function(item) ...), with the parameter names, starting
-#      values, and which of the parameters are estimated
+#   3. an InitItem() method that returns the item after calling set_pars() with the parameter
+#      names, starting values, and which of the parameters are estimated
+#   4. define_itemtype('myitem'), with the properties that differ from the defaults
 #
 # See 'experimental' in 02b-item_methods.R for a complete example. The equations and advice for
 # users go in the help page, itemtypes.R.
@@ -17,14 +18,6 @@ itemtype_definitions <- new.env()
 # name: the itemtype(s) that users supply. The same definition is used for all of the names
 # class: S4 class of the item. If there are two, the first is for items with 2 categories and the
 #   second is for items with more
-# start: function(item) that returns a list with the elements
-#     par     named vector of starting values, without the fixed effects of mixedmirt()/itemdesign
-#     est     logical, whether each parameter is estimated
-#     lbound, ubound   (optional) bounds of the parameters. Default is -Inf and Inf
-#     slots   (optional) list of values for the additional slots of the class
-#   See item_input() for the contents of item
-# finish: function(pars, item) to modify the output of start() after the fixed effects are added
-# create: function(item) that returns the S4 object. Only for items that do not use start()
 # setup: function(test) for starting values that depend on all of the items. Run once, and
 #   available as item$setup
 # item_args: function(args, itemname) that checks the item_args input and adds the defaults
@@ -43,7 +36,10 @@ itemtype_definitions <- new.env()
 # intercepts: how the data-based item$intercepts are computed. One of 'cumulative', 'adjacent'
 #   (categories are compared to the first category), or 'keyed' (the keyed category)
 # key: 'required' or 'optional' if the item uses the scoring key
-# start_guess, start_upper: replace default bounds of 0 and 1 by starting values of .15 and .85?
+# free_g, free_u: are the lower and upper bounds estimated? The starting values are then .15 and
+#   .85 when the guess and upper inputs have the defaults of 0 and 1
+# fixed_slopes: are the slopes fixed? Together with free_g and free_u, this gives the difference
+#   between the itemtypes of a class, and is available in InitItem() (e.g., item$fixed_slopes)
 # null_itemtype: itemtype used in the null model (CFI and TLI). NULL to use the itemtype itself, and
 #   NA if the null model is not computed
 # free_variance: is the latent variance estimated when all items have this type (Rasch models)?
@@ -52,15 +48,13 @@ itemtype_definitions <- new.env()
 # count: count models without an upper limit
 # continuous: continuous responses
 # spline: spline-based item, which needs a fixed quadrature grid
-define_itemtype <- function(name, class = name, start = NULL, finish = NULL, create = NULL,
-                            setup = NULL, item_args = NULL, categories = NULL,
+define_itemtype <- function(name, class = name, setup = NULL, item_args = NULL, categories = NULL,
                             itemclass = 9L, compiled = character(), ncat = NULL, min_ncat = 2L,
                             unidimensional = FALSE, fixed_effects = FALSE,
                             intercepts = 'cumulative', key = NULL,
-                            start_guess = FALSE, start_upper = FALSE,
+                            free_g = FALSE, free_u = FALSE, fixed_slopes = FALSE,
                             null_itemtype = NULL, free_variance = FALSE, ordinal = FALSE,
                             raw_counts = FALSE, count = FALSE, continuous = FALSE, spline = FALSE){
-    stopifnot(is.function(start) || is.function(create))
     stopifnot(length(itemclass) == length(class))
     stopifnot(fixed_effects %in% c(TRUE, 'itemdesign', 'mixedmirt', FALSE))
     stopifnot(intercepts %in% c('cumulative', 'adjacent', 'keyed'))
@@ -124,22 +118,26 @@ null_itemtypes <- function(itemtype)
 #--------------------------------------------------------------------
 # Creating the items
 
-# The input of the start(), finish(), and create() functions
+# The input of the InitItem() and AddFixedEffects() methods
 #   i, name, itemtype, K (number of categories)
 #   nfact: number of factors, without fixed effects
 #   slopes, est_slopes: starting values and pattern of the factor loadings
 #   intercepts: data-based intercepts
 #   guess, upper: lower and upper bounds, on the logit scale
+#   free_g, free_u, fixed_slopes: properties of the itemtype
 #   args: output of the item_args() function of the itemtype
 #   gpcm_mat, monopoly.k, key, item.Q, spline_args: other settings of this item (NULL if not used)
 #   setup: output of the setup() function of the itemtype
 #   test: list with the values for all of the items (see LoadPars())
-# and, only for finish() and create(),
-#   nfixedeffects, fixed.design
-item_input <- function(i, test, setup){
+# and, only for AddFixedEffects(),
+#   nfixedeffects, fixed.design: number of fixed effects, and their design matrix
+#   est_fixed: which of the fixed effects are estimated
+#   fixed_intercepts: names of the intercepts that the fixed effects replace
+item_input <- function(i, test, definition, setup){
     list(i=i, name=test$itemnames[i], itemtype=test$itemtype[i], K=as.integer(test$K[i]),
          nfact=test$nfact, slopes=test$lambdas[i, ], est_slopes=test$estLambdas[i, ],
          intercepts=test$zetas[[i]], guess=test$guess[i], upper=test$upper[i],
+         free_g=definition$free_g, free_u=definition$free_u, fixed_slopes=definition$fixed_slopes,
          args=test$item_args[[i]],
          gpcm_mat=if(length(test$gpcm_mats)) test$gpcm_mats[[i]],
          monopoly.k=test$monopoly.k[i], key=test$key[i],
@@ -151,30 +149,44 @@ item_input <- function(i, test, setup){
 # parameter names for the slopes
 slope_names <- function(nfact) paste0('a', seq_len(nfact))
 
-# create an item from the output of start(), after the fixed effects were added
-new_item <- function(definition, pars, item){
+# item without parameters, for InitItem()
+new_item <- function(definition, item){
     pick <- if(length(definition$class) == 2L && item$K > 2L) 2L else 1L
-    np <- length(pars$par)
-    bound <- function(x, default){
-        if(is.null(x)) return(rep(default, np))
-        c(rep(default, np - length(x)), unname(x))
-    }
-    args <- list(definition$class[pick], par=pars$par, est=pars$est, parnames=names(pars$est),
-                 lbound=bound(pars$lbound, -Inf), ubound=bound(pars$ubound, Inf))
-    do.call(new, c(args, item_slots(definition$itemclass[pick], np, item), pars$slots))
+    x <- new(definition$class[pick])
+    x@itemclass <- definition$itemclass[pick]
+    x@ncat <- item$K
+    x
 }
 
-# slots that every item needs
-item_slots <- function(itemclass, npars, item)
-    list(itemclass=itemclass, nfact=as.integer(item$nfact + item$nfixedeffects), ncat=item$K,
-         nfixedeffects=item$nfixedeffects, fixed.design=item$fixed.design, any.prior=FALSE,
-         prior.type=rep(0L, npars), prior_1=rep(NaN, npars), prior_2=rep(NaN, npars))
+# set the parameters of an item. Bounds can be a single value
+#   par: named vector of starting values
+#   est: logical, whether each parameter is estimated
+set_pars <- function(x, par, est, lbound = -Inf, ubound = Inf){
+    np <- length(par)
+    stopifnot(length(est) == np, length(lbound) %in% c(1L, np), length(ubound) %in% c(1L, np))
+    if(is.null(names(est))) names(est) <- names(par)
+    x@par <- par
+    x@est <- est
+    x@parnames <- names(est)
+    x@lbound <- rep_len(lbound, np)
+    x@ubound <- rep_len(ubound, np)
+    x
+}
 
-# user-defined item from createItem()
-load_custom_item <- function(x, item, userdata){
-    slots <- item_slots(9L, length(x@par), item)
-    for(nm in names(slots)) slot(x, nm) <- slots[[nm]]
-    if(x@useuserdata) x@userdata <- list(userdata)
+# slots that depend on the number of fixed effects
+set_fixed_design <- function(x, item){
+    x@nfact <- as.integer(item$nfact + item$nfixedeffects)
+    x@nfixedeffects <- item$nfixedeffects
+    x@fixed.design <- item$fixed.design
+    x
+}
+
+# no priors, which are added by LoadPars()
+set_no_priors <- function(x){
+    np <- length(x@par)
+    x@any.prior <- FALSE
+    x@prior.type <- rep(0L, np)
+    x@prior_1 <- x@prior_2 <- rep(NaN, np)
     x
 }
 
@@ -217,6 +229,37 @@ setMethod(
     signature = signature(object = 'AllItemsClass'),
     definition = function(object){
         print(object)
+    }
+)
+
+# set the parameters and the additional slots of the class
+setMethod(
+    f = "InitItem",
+    signature = signature(x = 'AllItemsClass'),
+    definition = function(x, item){
+        stop('no InitItem() method for items of class ', class(x), call.=FALSE)
+    }
+)
+
+# add the fixed effects of mixedmirt() and the itemdesign input before the other parameters. This
+# is always called after InitItem(), also when there are no fixed effects
+setMethod(
+    f = "AddFixedEffects",
+    signature = signature(x = 'AllItemsClass'),
+    definition = function(x, item){
+        nfixed <- item$nfixedeffects
+        if(nfixed > 0L){
+            betas <- rep(0, nfixed)
+            names(betas) <- names(item$est_fixed)
+            x <- set_pars(x, par=c(betas, x@par), est=c(item$est_fixed, x@est),
+                          lbound=c(rep(-Inf, nfixed), x@lbound),
+                          ubound=c(rep(Inf, nfixed), x@ubound))
+        }
+        pick <- names(x@est) %in% item$fixed_intercepts
+        x@est[pick] <- FALSE
+        # count items keep their (log mean) intercept as a starting value
+        if(!is(x, 'countIRT')) x@par[pick] <- 0
+        set_fixed_design(x, item)
     }
 )
 
