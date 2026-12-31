@@ -137,6 +137,10 @@ coef(mod_Rasch, simplify=TRUE)
 pf <- personfit(mod_Rasch, method='MAP')
 head(pf)
 
+# residuals, with the rows in the same order as the data
+resid_list <- personfit(mod_Rasch, method='MAP', return.resids=TRUE)
+head(resid_list$std.resid)
+
   }
 
 }

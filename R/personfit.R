@@ -146,6 +146,10 @@
 #' pf <- personfit(mod_Rasch, method='MAP')
 #' head(pf)
 #'
+#' # residuals, with the rows in the same order as the data
+#' resid_list <- personfit(mod_Rasch, method='MAP', return.resids=TRUE)
+#' head(resid_list$std.resid)
+#'
 #'   }
 #'
 personfit <- function(x, method = 'EAP', Theta = NULL, stats.only = TRUE, return.resids = FALSE,
@@ -167,6 +171,8 @@ personfit <- function(x, method = 'EAP', Theta = NULL, stats.only = TRUE, return
         if(length(completely_missing) &&
            nrow(Theta) == nrow(x@Data$data) + length(completely_missing))
             Theta <- Theta[-completely_missing, , drop=FALSE]
+        if(return.resids)
+            return(personfit_group_resids(x, Theta=Theta))
         for(g in seq_len(x@Data$ngroups)){
             pick <- x@Data$groupNames[g] == x@Data$group
             tmp_obj <- MGC2SC(x, g)
@@ -249,7 +255,9 @@ personfit <- function(x, method = 'EAP', Theta = NULL, stats.only = TRUE, return
     resid[missing_loc] <- std.resid[missing_loc] <- W[missing_loc] <- C[missing_loc] <- NA
     if(return.resids){
         colnames(resid) <- colnames(std.resid) <- extract.mirt(x, 'itemnames')
-        return(list(resid=resid, std.resid=std.resid))
+        completely_missing <- extract.mirt(x, 'completely_missing')
+        return(lapply(list(resid=resid, std.resid=std.resid), add_completely.missing_back,
+                      completely_missing=completely_missing))
     }
     W[W^2 < 1e-5] <- sqrt(1e-5)
     if(!is.null(attr(x, 'inoutfitreturn'))) return(list(resid=resid, W=W, C=C))
@@ -272,7 +280,23 @@ personfit <- function(x, method = 'EAP', Theta = NULL, stats.only = TRUE, return
     if(stats.only)
         ret <- ret[, !(colnames(ret) %in% colnames(x@Data$data)), drop=FALSE]
     completely_missing <- extract.mirt(x, 'completely_missing')
-    ret <- add_completely.missing_back(ret, completely_missing)
+    if(length(completely_missing))
+        ret <- as.data.frame(add_completely.missing_back(as.matrix(ret), completely_missing))
     return(ret)
+}
+
+# residuals of personfit() for multiple-group models, with the rows in their original order. Theta
+# has one row for each row in x@Data$data
+personfit_group_resids <- function(x, Theta){
+    resid <- matrix(NA_real_, nrow(x@Data$data), ncol(x@Data$data),
+                    dimnames=list(NULL, extract.mirt(x, 'itemnames')))
+    ret <- list(resid=resid, std.resid=resid)
+    for(g in seq_len(x@Data$ngroups)){
+        pick <- x@Data$groupNames[g] == x@Data$group
+        tmp <- personfit(MGC2SC(x, g), Theta=Theta[pick, , drop=FALSE], return.resids=TRUE)
+        for(type in names(ret))
+            ret[[type]][pick, ] <- tmp[[type]]
+    }
+    lapply(ret, add_completely.missing_back, completely_missing=x@Data$completely_missing)
 }
 
