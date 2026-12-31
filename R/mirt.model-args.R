@@ -68,6 +68,22 @@ syntax_split_top <- function(x, sep = ','){
     substring(x, starts, ends)
 }
 
+syntax_repair_brackets <- function(x, keyword){
+    chars <- strsplit(x, '')[[1L]]
+    open <- sum(chars %in% c('(', '[')) - sum(chars %in% c(')', ']'))
+    if(open == 1L) fixed <- paste0(x, ')')
+    else if(open == -1L && !startsWith(x, '(')) fixed <- paste0('(', x)
+    else if(open == -1L && endsWith(x, ')')) fixed <- substr(x, 1L, nchar(x) - 1L)
+    else return(x)
+    parts <- try(syntax_split_top(fixed, ','), silent=TRUE)
+    if(is(parts, 'try-error') || !all(grepl('^\\(.*\\)$', parts))) return(x)
+    # within an entry a bracket can only follow c, as in items=c(1,2)
+    if(any(grepl('(^|[^c])\\(', substr(parts, 2L, nchar(parts) - 1L)))) return(x)
+    warning(sprintf("Unbalanced brackets in mirt.model() syntax: %s = %s was read as %s = %s",
+                    keyword, x, keyword, fixed), call.=FALSE)
+    fixed
+}
+
 # location of the first '=' that is not inside brackets (0 when there is none)
 syntax_first_top_equal <- function(x){
     if(!nchar(x)) return(0L)
@@ -86,8 +102,13 @@ mirt.model_statements <- function(lines){
     lines <- lines[nchar(lines) > 0L]
     stmts <- character(0L)
     open <- 0L
-    for(line in lines){
-        if(length(stmts) && (open > 0L || syntax_first_top_equal(line) == 0L)){
+    # a line that starts with a keyword is always a new statement, also when the previous
+    # statement is missing a closing bracket
+    new_stmt <- grepl(paste0('^(', paste0(mirt.model_keywords(), collapse='|'),
+                             ')[[:space:]]*(\\[[^]]*\\])?[[:space:]]*='), lines)
+    for(i in seq_along(lines)){
+        line <- lines[i]
+        if(length(stmts) && !new_stmt[i] && (open > 0L || syntax_first_top_equal(line) == 0L)){
             stmts[length(stmts)] <- paste(stmts[length(stmts)], line)
         } else stmts <- c(stmts, line)
         chars <- strsplit(stmts[length(stmts)], '')[[1L]]
@@ -105,6 +126,9 @@ mirt.model_statements <- function(lines){
         }
     }
     pars <- gsub('[[:space:]]', '', pars)
+    keyword <- trimws(gsub('\\[.*$', '', type))
+    for(i in which(keyword %in% mirt.model_bracket_keywords()))
+        pars[i] <- syntax_repair_brackets(pars[i], keyword=type[i])
     ret <- cbind(type, pars)
     colnames(ret) <- c("Type", "Parameters")
     ret

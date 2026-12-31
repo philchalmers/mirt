@@ -19,7 +19,9 @@
 #'
 #' @return a data.frame with the M2-type statistic, along with the degrees of freedom,
 #'   p-value, RMSEA (with 90\% confidence interval), SRMSR for each group,
-#'   and the TLI and CFI fit indices if \code{calcNull = TRUE}
+#'   and the TLI and CFI fit indices if \code{calcNull = TRUE}. The statistic is in the column
+#'   \code{X2}, which was called \code{M2} in earlier versions of \code{mirt}; \code{M2} still
+#'   works as a deprecated alias
 #'
 #' @aliases M2
 #' @param obj an estimated model object from the mirt package of class
@@ -589,7 +591,7 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
                               df.null=null.fit$df)
         } else warning('Null model chi-squared value smaller than fitted model', call.=FALSE)
     }
-    newret <- as.mirt_df(as.data.frame(newret))
+    newret <- as.mirt_M2(as.data.frame(newret))
     rownames(newret) <- type
     newret
 }

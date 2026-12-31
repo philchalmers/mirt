@@ -59,7 +59,9 @@ Must be used in conjunction with the argument \code{residmat = TRUE}}
 \value{
 a data.frame with the M2-type statistic, along with the degrees of freedom,
   p-value, RMSEA (with 90\% confidence interval), SRMSR for each group,
-  and the TLI and CFI fit indices if \code{calcNull = TRUE}
+  and the TLI and CFI fit indices if \code{calcNull = TRUE}. The statistic is in the column
+  \code{X2}, which was called \code{M2} in earlier versions of \code{mirt}; \code{M2} still
+  works as a deprecated alias
 }
 \description{
 Tests how well a model fits the data as a whole, and returns related fit indices such as the
