@@ -71,6 +71,7 @@ expected.test <- function(x, Theta, group = NULL, mins = TRUE,
         x2@Internals$CUSTOM.IND <- x@Internals$CUSTOM.IND
         x <- x2
     }
+    Theta <- simdata_prodterms(Theta, x)
     pars <- x@ParObjects$pars
     K <- extract.mirt(x, 'K')
     if(is.null(which.items)){

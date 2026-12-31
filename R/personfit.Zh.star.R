@@ -9,12 +9,13 @@
 # true scores can be used. Snijders' r0 term is -S evaluated at the estimates: 0 for ML, and the
 # gradient of the log-prior for MAP. The observed S is used so that the estimator need not be known.
 personfit_Zh_star <- function(pars, Theta, itemtrace, fulldata, itemloc, missing_loc, W, sigma2,
-                              h = 1e-5){
+                              prodlist = list(), h = 1e-5){
     N <- nrow(Theta)
     nfact <- ncol(Theta)
     S <- b <- matrix(0, N, nfact)
     INFO <- array(0, c(N, nfact, nfact))
     trace <- function(item, Theta){
+        if(length(prodlist)) Theta <- prodterms(Theta, prodlist)
         if(item@nfixedeffects > 0)
             Theta <- cbind(item@fixed.design[rep(1, nrow(Theta)), , drop=FALSE], Theta)
         ProbTrace(x=item, Theta=Theta)

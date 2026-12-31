@@ -101,7 +101,7 @@ marginal_moments <- function(mod, which.items = NULL, group = NULL, bundle = TRU
         for(i in 1:length(which.items)){
             pick <- which.items[i]
             ii <- extract.item(mod, item=pick)
-            Eitem <- expected.item(ii, Theta=Theta)
+            Eitem <- expected.item(ii, Theta=simdata_prodterms(Theta, mod))
             E <- sum(Eitem * den)
             VAR <- sum((Eitem - E)^2 * den)
             SKEW <- sum((Eitem - E)^3 * den) / VAR^(3/2)

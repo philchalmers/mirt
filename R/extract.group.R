@@ -50,7 +50,6 @@ extract.group <- function(x, group){
     vals <- vals[vals$group == groupNames[group], ]
     vals <- vals[vals$parname != 'PI',]
     dat <- extract.mirt(x, 'data')
-    nfact <- extract.mirt(x, 'nfact')
     K <- extract.mirt(x, 'K')
     groupvec <- extract.mirt(x, 'group')
     mins <- extract.mirt(x, 'mins')
@@ -66,7 +65,7 @@ extract.group <- function(x, group){
         settings$survey.weights <- settings$survey.weights[pick]
     settings$survey.strata <- settings$survey.strata[pick]
     settings$survey.clusters <- settings$survey.clusters[pick]
-    model <- nfact
+    model <- prodterms_model(x)
     if(!is.null(settings$BFACTOR)){
         # only the factor definitions are required, as the remainder is within the parameter table
         model <- extract.mirt(x, 'model')

@@ -209,6 +209,9 @@ personfit <- function(x, method = 'EAP', Theta = NULL, stats.only = TRUE, return
         Theta[Theta[,i] == Inf, i] <- max(tmp, na.rm=TRUE) + .1
         Theta[Theta[,i] == -Inf, i] <- min(tmp, na.rm=TRUE) - .1
     }
+    # Theta contains the columns for the product terms, such as (F1*F2), from here onwards
+    ThetaShort <- Theta[ , seq_len(min(ncol(Theta), x@Model$nfact)), drop=FALSE]
+    Theta <- simdata_prodterms(Theta, x)
     N <- nrow(Theta)
     itemtrace <- matrix(0, ncol=ncol(fulldata), nrow=N)
     missing_loc <- is.na(extract.mirt(x, 'data'))
@@ -273,9 +276,10 @@ personfit <- function(x, method = 'EAP', Theta = NULL, stats.only = TRUE, return
     ret <- data.frame(x@Data$data, outfit=outfit, z.outfit=z.outfit,
                       infit=infit, z.infit=z.infit, Zh=Zh)
     if(Zh.star)
-        ret$Zh.star <- personfit_Zh_star(pars[seq_len(J)], Theta=Theta, itemtrace=itemtrace,
+        ret$Zh.star <- personfit_Zh_star(pars[seq_len(J)], Theta=ThetaShort, itemtrace=itemtrace,
                                          fulldata=fulldata, itemloc=itemloc,
-                                         missing_loc=missing_loc, W=LL - mu, sigma2=sigma2)
+                                         missing_loc=missing_loc, W=LL - mu, sigma2=sigma2,
+                                         prodlist=x@Model$prodlist)
     rownames(ret) <- NULL
     if(stats.only)
         ret <- ret[, !(colnames(ret) %in% colnames(x@Data$data)), drop=FALSE]

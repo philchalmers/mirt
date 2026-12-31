@@ -1120,7 +1120,7 @@ EAPsum <- function(x, full.scores = FALSE, full.scores.SE = FALSE,
             sum(w * (x - sum(w * x) / sum(w))^2) / (sum(w) - 1))
         error_var <- colSums(w * SEthetas[got, pick, drop=FALSE]^2) / sum(w)
         rxx <- scores_var / (scores_var + error_var)
-        names(rxx) <- paste0('rxx_', factorNames)
+        names(rxx) <- paste0('rxx_', colnames(thetas))
         fit <- data.frame(df=df, X2=X2, p.X2 = suppressWarnings(pchisq(X2, df, lower.tail=FALSE)))
         rxx.alpha <- (J / (J-1)) * (1 - sum(itemx[,2])/VARX)
         fit$SEM.alpha <- sqrt(VARX) * sqrt(1 - rxx.alpha)

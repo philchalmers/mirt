@@ -994,6 +994,7 @@ setMethod(
             mins <- extract.mirt(object, 'mins')
             df <- (object@Data$K - 1) %o% (object@Data$K - 1)
             diag(df) <- NA
+            Theta <- simdata_prodterms(Theta, object)
             colnames(df) <- rownames(df) <- colnames(res)
             for(i in seq_len(J)){
                 for(j in seq_len(J)){
@@ -1115,7 +1116,8 @@ setMethod(
             colnames(tmpdat) <- colnames(tabdata)
             settings <- refit_dots(refit_settings(object),
                                    drop=c('survey.weights', 'survey.weights.type'))
-            model <- if(is.null(settings$BFACTOR)) nfact else extract.mirt(object, 'model')
+            model <- if(is.null(settings$BFACTOR)) prodterms_model(object) else
+                extract.mirt(object, 'model')
             technical <- list()
             technical$customPriorFun <- refit_prior(object)
             technical <- refit_technical(object, technical)
@@ -1148,6 +1150,7 @@ setMethod(
         } else if(type == 'Q3'){
             if(discrete && !use_dentype_estimate)
                 stop('residual type not supported for discrete density forms', call.=FALSE)
+            Theta <- simdata_prodterms(Theta, object)
             dat <- matrix(NA, N, 2L)
             diag(res) <- 1
             for(i in seq_len(J)){
@@ -1194,7 +1197,8 @@ setMethod(
                 tmpdat <- extract.mirt(mod, 'data')[,-item]
                 settings <- refit_drop_item(refit_settings(mod), item=item,
                                             itemnames=extract.mirt(mod, 'itemnames'))
-                args <- c(list(data=tmpdat, model=1L, technical=technical),
+                args <- c(list(data=tmpdat, model=prodterms_model(mod, ncol(tmpdat)),
+                               technical=technical),
                           refit_dots(settings, list(...)))
                 # keep the priors, constraints, and fixed parameters of the remaining items
                 sv <- refit_values(mod, do.call(mirt::mirt, c(args, list(pars='values'))))

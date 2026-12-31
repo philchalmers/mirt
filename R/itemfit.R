@@ -382,8 +382,9 @@ itemfit <- function(x, fit_stats = 'S_X2',
             technical <- list(customTheta=Theta, storeEtable=TRUE, warn=FALSE,
                               customK=extract.mirt(mod, 'K'))
             technical$customPriorFun <- refit_prior(mod)
-            Emod <- do.call(mirt::mirt, c(list(data=dat, model=nfact, pars=sv, verbose=FALSE,
+            Emod <- do.call(mirt::mirt, c(list(data=dat, model=prodterms_model(mod), pars=sv, verbose=FALSE,
                                                technical=refit_technical(mod, technical)), settings))
+            Theta <- simdata_prodterms(Theta, mod)
             Etable <- Emod@Internals$Etable[[1]]$r1
             itemloc <- extract.mirt(mod, 'itemloc')
             X2 <- rep(NA, ncol(dat))
@@ -622,12 +623,13 @@ itemfit <- function(x, fit_stats = 'S_X2',
             }
         }
         if(Zh){
+            ThetaFull <- simdata_prodterms(Theta, x)
             N <- nrow(Theta)
             itemtrace <- matrix(0, ncol=ncol(fulldata), nrow=N)
             for (i in which.items){
-                Thetastar <- Theta
+                Thetastar <- ThetaFull
                 if(pars[[i]]@nfixedeffects > 0)
-                    Thetastar <- cbind(pars[[i]]@fixed.design[rep(1, nrow(Theta)), , drop=FALSE], Theta)
+                    Thetastar <- cbind(pars[[i]]@fixed.design[rep(1, nrow(Theta)), , drop=FALSE], ThetaFull)
                 itemtrace[ ,itemloc[i]:(itemloc[i+1L] - 1L)] <- ProbTrace(x=pars[[i]], Theta=Thetastar)
             }
             log_itemtrace <- log(itemtrace)
@@ -749,7 +751,7 @@ itemfit <- function(x, fit_stats = 'S_X2',
                     tmp <- r/N
                     empirical.plot_points[j, ] <- c(mtheta, N, tmp)
                 }
-                P <- ProbTrace(x=pars[[i]], Theta=mtheta)
+                P <- ProbTrace(x=pars[[i]], Theta=simdata_prodterms(mtheta, x))
                 if(any(N * P < mincell.X2)){
                     # combine one category with its neighbour at a time, starting with the smallest
                     while(length(r) > 1L && any(N * P < mincell.X2)){
@@ -804,7 +806,8 @@ itemfit <- function(x, fit_stats = 'S_X2',
             }
             theta <- seq(-4,4, length.out=max(c(50, ngroups)))
             ThetaFull <- thetaComb(theta, nfact)
-            empirical.plot_P <- ProbTrace(pars[[empirical.plot]], ThetaFull)
+            empirical.plot_P <- ProbTrace(pars[[empirical.plot]],
+                                          simdata_prodterms(ThetaFull, x))
             empirical.plot_points <- empirical.plot_points[,-2]
             colnames(empirical.plot_points) <- c('theta', paste0('p.', 1:K))
             if(empirical.poly.collapse){

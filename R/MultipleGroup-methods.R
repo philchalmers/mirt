@@ -99,7 +99,7 @@ setMethod(
         if(nfact == 1) degrees <- 0
         theta <- seq(theta_lim[1L],theta_lim[2L], length.out=npts/(nfact^2))
         ThetaFull <- Theta <- thetaComb(theta, nfact)
-        prodlist <- attr(x@ParObjects$pars, 'prodlist')
+        prodlist <- extract.mirt(x, 'prodlist')
         if(length(prodlist) > 0)
             ThetaFull <- prodterms(Theta,prodlist)
         if(length(degrees) == 1L) degrees <- rep(degrees, ncol(ThetaFull))
