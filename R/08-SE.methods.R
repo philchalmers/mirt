@@ -660,7 +660,7 @@ SE.Fisher <- function(PrepList, ESTIMATE, Theta, constrain, Ls, CUSTOM.IND,
         for(pat in seq_len(nrow(tabdata))){
             gtabdata <- PrepList[[g]]$tabdata[pat, , drop=FALSE]
             rlist <- Estep.mirt(pars=pars[[g]], tabdata=gtabdata, freq=1L,
-                                CUSTOM.IND=CUSTOM.IND, full=full, wmiss=1,
+                                CUSTOM.IND=CUSTOM.IND, full=full, wmiss=1/nitems,
                                 Theta=Theta, prior=Prior[[g]], itemloc=itemloc,
                                 deriv=TRUE, omp_threads=omp_threads)
             for(i in seq_len(nitems)){
