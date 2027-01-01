@@ -97,10 +97,10 @@ head(effects$group)
 #>               group
 #> group1  0.025087280
 #> group2  0.004479565
-#> group3 -0.003733322
-#> group4 -0.044861445
+#> group3 -0.003733321
+#> group4 -0.044861446
 #> group5 -0.086355218
-#> group6  0.010624922
+#> group6  0.010624921
 
 # lr.random input
 mod2 <- mixedmirt(Science, covdat, model=1, lr.random = ~ 1|group)
