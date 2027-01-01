@@ -52,7 +52,7 @@ for(itemtype in c('gpcmIRT', 'rsm')) test_that(paste('one predictor for each ite
     for(method in c('EAP', 'MAP', 'WLE', 'EAPsum'))
         expect_equal(fscores(mod1, method=method), fscores(mod, method=method), tolerance=1e-3,
                      info=method)
-    expect_equal(M2(mod1, type='C2')$M2, M2(mod, type='C2')$M2, tolerance=1e-3)
+    expect_equal(M2(mod1, type='C2')$X2, M2(mod, type='C2')$X2, tolerance=1e-3)
     expect_equal(itemfit(mod1)$S_X2, itemfit(mod)$S_X2, tolerance=1e-3)
     expect_equal(personfit(mod1), personfit(mod), tolerance=1e-3)
     expect_equal(testinfo(mod1, Theta), testinfo(mod, Theta), tolerance=1e-3)
