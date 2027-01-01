@@ -210,7 +210,9 @@ setMethod(
                     newmod@ParObjects$lrPars@beta <- lrPars@beta
                     attr(newmod@ParObjects$lrPars, 'population') <- lr_population(object)
                 }
+                prodlist <- attr(newmod@ParObjects$pars, 'prodlist')
                 newmod@ParObjects$pars <- newmod@ParObjects$pars[c(pick, length(newmod@ParObjects$pars))]
+                attr(newmod@ParObjects$pars, 'prodlist') <- prodlist # dropped by the subset
                 newmod@Model$itemloc <- c(1L, 1L + cumsum(object@Data$K[pick]))
                 ret <- fscores(newmod, rotate=rotate, Target=Target, full.scores=TRUE,
                                method=method, quadpts=quadpts, verbose=FALSE, full.scores.SE=TRUE,
