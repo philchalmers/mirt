@@ -79,6 +79,9 @@ syntax_repair_brackets <- function(x, keyword){
     if(is(parts, 'try-error') || !all(grepl('^\\(.*\\)$', parts))) return(x)
     # within an entry a bracket can only follow c, as in items=c(1,2)
     if(any(grepl('(^|[^c])\\(', substr(parts, 2L, nchar(parts) - 1L)))) return(x)
+    # a named argument inside c() means that the c() is what was left open, as in
+    # (items=c(1-5,parname=d), so closing the entry would give the wrong meaning
+    if(any(grepl('c\\([^)]*=', parts))) return(x)
     warning(sprintf("Unbalanced brackets in mirt.model() syntax: %s = %s was read as %s = %s",
                     keyword, x, keyword, fixed), call.=FALSE)
     fixed
