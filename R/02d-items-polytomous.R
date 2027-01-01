@@ -881,7 +881,7 @@ setMethod(
         for(i in seq_len(nfact)){
             for(j in 2L:ncat)
                 dp[,i] <- dp[,i] + eak[j]*Theta[,i]*P[,j] -
-                    e[j]*P[,j]*rowSums(Theta[,i] * aknum)
+                    e[j]*P[,j]*rowSums(Theta[,i] * aknum) / den
         }
         for(j in seq_len(x@ncat)){
             dp[,nfact + ncat + j] <- e[j] * P[,j] - e[j] * P[,j]^2 -
