@@ -98,7 +98,7 @@ latent_grad <- function(p, pick, longpars, gps, stats, constrain, nconstrain){
         diag(dcov) <- diag(dcov) / 2
         grad[gps[[i]]@parnum] <- c(stats[[i]]$n * inv %*% dif, dcov[lower.tri(dcov, diag=TRUE)])
     }
-    for(con in constrain) grad[con[1L]] <- sum(grad[con])
+    for(con in positive_constrain(constrain)) grad[con[1L]] <- sum(grad[con])
     for(con in nconstrain) grad[con[1L]] <- grad[con[1L]] - sum(grad[con[-1L]])
     -grad[pick]
 }

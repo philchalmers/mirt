@@ -920,7 +920,7 @@ fscores_crm <- function(object, method, full.scores, response.pattern,
             allpars <- do.call(c, lapply(infos, function(x) x$pars))
             while(TRUE){
                 ipars <- try(imputePars(pars=allpars, imputenums=imputenums,
-                                        constrain=object@Model$constrain, pre.ev=pre.ev),
+                                        constrain=model_constrain(object), pre.ev=pre.ev),
                              silent=TRUE)
                 if(!is(ipars, 'try-error') &&
                    all(vapply(ipars[crm_cont_ind(ipars)], function(x) all(crm_abalpha(x)[c(1L, 3L)] > 0),
@@ -1098,7 +1098,7 @@ crm_itemplot <- function(object, item, type, theta_lim, npts, CE, CEalpha, CEdra
         if(!length(x@SEpar)) stop('Must calculate the information matrix first.', call.=FALSE)
         parnums <- as.numeric(do.call(rbind, strsplit(colnames(object@vcov), '\\.'))[, 2L])
         pn <- x@parnum[x@est]
-        constrain <- object@Model$constrain
+        constrain <- model_constrain(object)
         for(con in constrain)
             pn[pn %in% con] <- con[1L]
         pick <- match(pn, parnums)

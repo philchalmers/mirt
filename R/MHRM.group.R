@@ -274,9 +274,7 @@ MHRM.group <- function(pars, constrain, Ls, Data, PrepList, list, random = list(
                 longpars[longpars < LBOUND] <- (longpars0[longpars < LBOUND] + LBOUND[longpars < LBOUND])/2
             if(any(longpars > UBOUND))
                 longpars[longpars > UBOUND] <- (longpars0[longpars > UBOUND] + UBOUND[longpars > UBOUND])/2
-            if(length(constrain))
-                for(i in seq_len(length(constrain)))
-                    longpars[constrain[[i]][-1L]] <- longpars[constrain[[i]][1L]]
+            longpars <- longpars_constrain(longpars, constrain)
             if(verbose)
                 printf("%s, Max-Change = %.4f", printmsg, max(abs(gamma*correction)))
             if(stagecycle == 2L){
@@ -303,9 +301,7 @@ MHRM.group <- function(pars, constrain, Ls, Data, PrepList, list, random = list(
             longpars[longpars < LBOUND] <- (longpars0[longpars < LBOUND] + LBOUND[longpars < LBOUND])/2
         if(any(longpars > UBOUND))
             longpars[longpars > UBOUND] <- (longpars0[longpars > UBOUND] + UBOUND[longpars > UBOUND])/2
-        if(length(constrain))
-            for(i in seq_len(length(constrain)))
-                longpars[constrain[[i]][-1L]] <- longpars[constrain[[i]][1L]]
+        longpars <- longpars_constrain(longpars, constrain)
 
         if(verbose)
             printf("%s, gam = %.4f, Max-Change = %.4f", printmsg,

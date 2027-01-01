@@ -428,6 +428,7 @@ setMethod(
             }
             if(IRTpars){
                 vcov <- vcov(object)
+                attr(vcov, 'negative') <- unlist(lapply(object@Model$nconstrain, function(con) con[-1L]))
                 for(i in 1L:J){
                     if(class(object@ParObjects$pars[[i]]) %in% c('gpcmIRT')) next
                     nms <- object@ParObjects$pars[[i]]@parnames
@@ -1516,7 +1517,7 @@ setMethod(
             for(i in seq_len(MI)){
                 while(TRUE){
                     tmp <- try(imputePars(pars=x@ParObjects$pars, pre.ev=pre.ev,
-                                          imputenums=imputenums, constrain=x@Model$constrain),
+                                          imputenums=imputenums, constrain=model_constrain(x)),
                                silent=TRUE)
                     if(!is(tmp, 'try-error')) break
                 }

@@ -217,7 +217,7 @@ imputePars <- function(pars, imputenums, constrain, pre.ev){
         if(length(tmp)){
             for(i in seq_len(length(pars))){
                 pick <- pars[[i]]@parnum %in% constrain[[con]][-1L]
-                pars[[i]]@par[pick] <- tmp + pars[[i]]@par[pick]
+                pars[[i]]@par[pick] <- constrain_sign(constrain[[con]]) * tmp + pars[[i]]@par[pick]
             }
         }
     }
@@ -228,7 +228,7 @@ imputePars2 <- function(MGmod, shortpars, longpars, imputenums, pre.ev){
     while(TRUE){
         shift <- mirt_rmvnorm(1L, mean=shortpars, pre.ev=pre.ev)
         longpars[imputenums] <- shift[1L,]
-        constrain <- MGmod@Model$constrain
+        constrain <- model_constrain(MGmod)
         longpars <- longpars_constrain(longpars=longpars, constrain=constrain)
         pars <- list(MGmod@ParObjects$pars[[1L]]@ParObjects$pars, MGmod@ParObjects$pars[[2L]]@ParObjects$pars)
         pars <- reloadPars(longpars=longpars, pars=pars, ngroups=2L, J=length(pars[[1L]])-1L)
@@ -2311,7 +2311,7 @@ RMSEA.CI <- function(X2, df, N, ci.lower=.05, ci.upper=.95) {
 
 longpars_constrain <- function(longpars, constrain, nconstrain = NULL){
     for(i in seq_len(length(constrain)))
-        longpars[constrain[[i]][-1L]] <- longpars[constrain[[i]][1L]]
+        longpars[constrain[[i]][-1L]] <- constrain_sign(constrain[[i]]) * longpars[constrain[[i]][1L]]
     if(!is.null(nconstrain)){
         for(i in seq_len(length(nconstrain)))
             longpars[nconstrain[[i]][-1L]] <- -longpars[nconstrain[[i]][1L]]
@@ -2319,12 +2319,11 @@ longpars_constrain <- function(longpars, constrain, nconstrain = NULL){
     longpars
 }
 
-BL.LL <- function(p, est, longpars, pars, ngroups, J, Theta, PrepList, specific, sitems, nconstrain,
+BL.LL <- function(p, est, longpars, pars, ngroups, J, Theta, PrepList, specific, sitems, nconstrain = NULL,
                CUSTOM.IND, EHPrior, Data, dentype, itemloc, theta, constrain, lrPars, omp_threads,
                gTheta = NULL, qmc_logden = NULL){
-    #TODO use nconstrain
     longpars[est] <- p
-    longpars <- longpars_constrain(longpars=longpars, constrain=constrain)
+    longpars <- longpars_constrain(longpars=longpars, constrain=constrain, nconstrain=nconstrain)
     pars2 <- reloadPars(longpars=longpars, pars=pars, ngroups=ngroups, J=J)
     gstructgrouppars <- prior <- Prior <- vector('list', ngroups)
     full <- length(lrPars) > 0L
@@ -3292,6 +3291,10 @@ subset_vcov <- function(obj, vcov){
     cols <- cols[!is.na(cols)]
     ret <- matrix(0, length(obj@par), length(obj@par))
     ret[est, est] <- vcov[cols, cols, drop=FALSE]
+    # parameters equal to the negative of another parameter (nconstrain)
+    neg <- obj@parnum %in% attr(vcov, 'negative')
+    ret[neg, ] <- -ret[neg, ]
+    ret[ , neg] <- -ret[ , neg]
     ret
 }
 

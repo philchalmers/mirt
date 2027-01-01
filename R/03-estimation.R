@@ -221,7 +221,7 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
                 pars[[g]][[i]] <- set_null_model(pars[[g]][[i]])
     }
     if(!is.null(opts$technical$nconstrain))
-        constrain <- c(constrain, opts$technical$nconstrain)
+        constrain <- signed_constrain(constrain, opts$technical$nconstrain)
     counts <- est_count_pars(pars, PrepList=PrepList, Data=Data, constrain=constrain,
                              random=mixed.design$random, lrPars=lrPars, hyper=hyper, opts=opts,
                              invariance=invariance, structure=dots$structure)

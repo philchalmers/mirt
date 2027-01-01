@@ -333,7 +333,7 @@ setMethod(
             if(impute){
                 while(TRUE){
                     pars <- try(imputePars(pars=opars, imputenums=imputenums,
-                                       constrain=object@Model$constrain, pre.ev=pre.ev), silent=TRUE)
+                                       constrain=model_constrain(object), pre.ev=pre.ev), silent=TRUE)
                     if(!is(pars, 'try-error')) break
                 }
             }

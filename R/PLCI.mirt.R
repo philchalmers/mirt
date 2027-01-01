@@ -111,6 +111,15 @@ PLCI.mirt <- function(mod, parnum = NULL, alpha = .05,
                 }
             }
         }
+        for(i in rev(seq_along(EMargs$nconstrain))){
+            con <- EMargs$nconstrain[[i]]
+            if(which %in% con){
+                sv$est[con] <- FALSE
+                sv$value[con] <- -value
+                sv$value[which] <- value
+                EMargs$nconstrain[[i]] <- NULL
+            }
+        }
         if(sv$class[which] == 'graded'){
             if(!(sv$parname[which] %in% paste0('a', 1L:30L))){
                 itemname <- sv$item[which]
@@ -342,6 +351,7 @@ EM_refit <- function(EMargs, sv, constrain){
         }
         EMargs$pars[[g]] <- pars
     }
+    constrain <- signed_constrain(constrain, EMargs$nconstrain)
     EMargs$constrain <- EMargs$list$constrain <- constrain
     EMargs$Ls <- makeLmats(EMargs$pars, constrain, nconstrain=EMargs$nconstrain)
     fit <- do.call(EM.group, EMargs)

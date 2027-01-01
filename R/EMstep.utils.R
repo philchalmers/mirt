@@ -280,7 +280,7 @@ Mstep.parscale <- function(pars, est, gTheta, J, L, constrain){
             h[x@parnum] <- abs(diag(deriv$hess))
         }
     }
-    if(length(constrain)) h <- as.vector(L %*% h)
+    if(length(constrain)) h <- as.vector(abs(L) %*% h)
     h <- h[est]
     ok <- is.finite(h) & h > 0
     if(!any(ok)) return(rep(1, sum(est)))

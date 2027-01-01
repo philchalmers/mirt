@@ -205,7 +205,7 @@ itemplot.main <- function(x, item, type, degrees, CE, CEalpha, CEdraws, drop.zer
         splt <- strsplit(colnames(x@vcov), '\\.')
         parnums <- as.numeric(do.call(rbind, splt)[,2])
         tmp <- tmpitem@parnum[tmpitem@est]
-        constrain <- x@Model$constrain
+        constrain <- model_constrain(x)
         if(length(constrain))
             for(i in 1:length(constrain))
                 if(any(tmp %in% constrain[[i]]))

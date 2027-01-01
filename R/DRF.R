@@ -819,8 +819,7 @@ draw_parameters <- function(mod, draws, method = c('parametric', 'boostrap'),
                 stop('Invalid parameter set drawn too often', call.=FALSE)
             shift <- mirt_rmvnorm(1L, mean=shortpars, pre.ev=pre.ev)
             longpars[imputenums] <- shift[1L,]
-            for(i in seq_len(length(constrain)))
-                longpars[constrain[[i]][-1L]] <- longpars[constrain[[i]][1L]]
+            longpars <- longpars_constrain(longpars, constrain)
             if(any((longpars < lbound | longpars > ubound) & est)) next
             if(any(MGmod@Model$itemtype %in% c('graded', 'grsm'))){
                 pars <- reloadPars(longpars=longpars, pars=pars, ngroups=length(pars),
@@ -843,7 +842,7 @@ draw_parameters <- function(mod, draws, method = c('parametric', 'boostrap'),
     lbound[logits] <- logit(lbound[logits])
     ubound[logits] <- logit(ubound[logits])
     est <- m2v$est
-    constrain <- mod@Model$constrain
+    constrain <- model_constrain(mod)
     ngroups <- extract.mirt(mod, 'ngroups')
     pars <- if(ngroups > 1L || is(mod, 'DiscreteClass')){
         lapply(1:ngroups, function(i) mod@ParObjects$pars[[i]]@ParObjects$pars)

@@ -517,10 +517,11 @@ M2 <- function(obj, type="M2*", calcNull = TRUE, quadpts = NULL, theta_lim = c(-
         names(ret) <- obj@Data$groupNames
         return(ret)
     }
-    constrain <- extract.mirt(obj, 'constrain')
+    constrain <- model_constrain(obj)
     if(length(constrain)){
         for(i in seq_len(length(constrain))){
-            delta[ ,constrain[[i]][1L]] <- rowSums(delta[ ,constrain[[i]]])
+            delta[ ,constrain[[i]][1L]] <- delta[ ,constrain[[i]][1L]] +
+                constrain_sign(constrain[[i]]) * rowSums(delta[ ,constrain[[i]][-1L], drop=FALSE])
             estpars[constrain[[i]][-1L]] <- FALSE
         }
     }

@@ -120,7 +120,7 @@ estfun.AllModelClass <- function(x, weights = extract.mirt(x, "survey.weights"),
     stop("Scores computations currently not supported for at least one of the supplied items.", call.=FALSE)
   }
   ## get relevant model info
-  constrain <- x@Model$constrain
+  constrain <- model_constrain(x)
   Data <- x@Data
   group <- x@Data$group
   groupNames <- x@Data$groupNames
@@ -146,7 +146,7 @@ estfun.AllModelClass <- function(x, weights = extract.mirt(x, "survey.weights"),
   } else {
       lapply(x@ParObjects$pars, function(pr) pr@ParObjects$pars)
   }
-  Ls <- makeLmats(pars, constrain)
+  Ls <- makeLmats(pars, constrain, nconstrain=x@Model$nconstrain)
   L <- Ls$L
   redun_constr <- Ls$redun_constr
   epars$group <- factor(epars$group, levels = groupNames)
@@ -208,7 +208,7 @@ estfun.AllModelClass <- function(x, weights = extract.mirt(x, "survey.weights"),
     for(cst in cw) {
       scores[, constrain[[cst]][1L]] <-
       scores[, constrain[[cst]][1L]] +
-      rowSums(as.matrix(scores[, constrain[[cst]][-1L]]))
+      constrain_sign(constrain[[cst]]) * rowSums(as.matrix(scores[, constrain[[cst]][-1L]]))
     }
   }
   if(length(cb)) {
@@ -217,7 +217,8 @@ estfun.AllModelClass <- function(x, weights = extract.mirt(x, "survey.weights"),
         tmp <- which(epars$group[constrain[[cst]]] == groupNames[g])
         if(length(tmp)) {
           scores[group == groupNames[g], constrain[[cst]][1L]] <-
-          scores[group == groupNames[g], constrain[[cst]][tmp]]
+          scores[group == groupNames[g], constrain[[cst]][tmp]] *
+            if(tmp[1L] == 1L) 1 else constrain_sign(constrain[[cst]])
         }
       }
     }
