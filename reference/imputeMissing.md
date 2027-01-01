@@ -56,7 +56,7 @@ dat <- expand.table(LSAT7)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 16 EM iterations.
-#> mirt version: 1.49.9 
+#> mirt version: 1.49.10 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -79,7 +79,7 @@ for(i in 1:20)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 16 EM iterations.
-#> mirt version: 1.49.9 
+#> mirt version: 1.49.10 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -101,7 +101,7 @@ fulldata <- imputeMissing(mod, scores)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 16 EM iterations.
-#> mirt version: 1.49.9 
+#> mirt version: 1.49.10 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61

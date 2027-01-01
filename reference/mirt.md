@@ -1276,7 +1276,10 @@ help page. In brief:
 
   `'nominal'` estimates the order of the categories. The first and last
   categories set the scale, so estimation is most stable when these are
-  the categories expected to be the lowest and highest
+  the categories expected to be the lowest and highest. If these two
+  categories have similar slopes the other `ak` values can become very
+  large (a warning is given when they exceed 30 in absolute value); the
+  examples show how to refit the model in this case
 
 - Items that need several traits at once:
 
@@ -1595,7 +1598,7 @@ itemstats(data)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 16 EM iterations.
-#> mirt version: 1.49.9 
+#> mirt version: 1.49.10 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -1660,7 +1663,7 @@ plot(mod1, type = 'trace')
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 16 EM iterations.
-#> mirt version: 1.49.9 
+#> mirt version: 1.49.10 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -1683,7 +1686,7 @@ plot(mod1, type = 'trace')
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-05 tolerance after 69 EM iterations.
-#> mirt version: 1.49.9 
+#> mirt version: 1.49.10 
 #> M-step optimizer: BFGS 
 #> EM acceleration: none 
 #> Number of rectangular quadrature: 61
@@ -1743,7 +1746,7 @@ coef(mod2)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 16 EM iterations.
-#> mirt version: 1.49.9 
+#> mirt version: 1.49.10 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -1790,7 +1793,7 @@ plot(mod2, MI=200) #expected total score with 95% confidence intervals
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 20 EM iterations.
-#> mirt version: 1.49.9 
+#> mirt version: 1.49.10 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2016,7 +2019,7 @@ anova(cmod, mod2)
 #> 
 #> Full-information item factor analysis with 2 factor(s).
 #> Converged within 1e-04 tolerance after 55 EM iterations.
-#> mirt version: 1.49.9 
+#> mirt version: 1.49.10 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 31
@@ -2118,7 +2121,7 @@ values #note that slopes are numbered 1,5,9,13, or index with values$parnum[valu
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 13 EM iterations.
-#> mirt version: 1.49.9 
+#> mirt version: 1.49.10 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2162,7 +2165,7 @@ model <- 'F = 1-4
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 13 EM iterations.
-#> mirt version: 1.49.9 
+#> mirt version: 1.49.10 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2259,7 +2262,7 @@ anova(pmod1, pmod2)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 33 EM iterations.
-#> mirt version: 1.49.9 
+#> mirt version: 1.49.10 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2302,7 +2305,7 @@ coef(gpcmod)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 57 EM iterations.
-#> mirt version: 1.49.9 
+#> mirt version: 1.49.10 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2342,6 +2345,60 @@ anova(gpcmod, nomod)
 itemplot(nomod, 3)
 
 
+# the first and last response options of unscored multiple-choice items can have similar slopes,
+#  in which case the ak values become very large and a warning is given
+rawSAT12 <- SAT12[, 16:30]
+rawSAT12[rawSAT12 == 8] <- NA
+nomod2 <- mirt(rawSAT12, 1, 'nominal')
+#> Warning: Nominal item(s) with very large ak estimates (greater than |30|): Item.17, Item.18, Item.19, Item.21, Item.23, Item.24, Item.25, Item.27, Item.28.
+#>   The first and last categories likely have similar slopes, so the solution may be unstable or a local maximum.
+#>   Consider refitting with a slope fixed to 1 and the last ak estimated in all nominal items; see the nominal examples in help(mirt)
+
+# same model, but with a1 = 1 and the last ak estimated (these items have 5 options, so ak4).
+#  In multidimensional models fix one of the estimated slopes in each item instead
+sv <- mirt(rawSAT12, 1, 'nominal', pars = 'values')
+sv$value[sv$parname == 'a1'] <- 1
+sv$est[sv$parname == 'a1'] <- FALSE
+sv$est[sv$parname == 'ak4'] <- TRUE
+nomod3 <- mirt(rawSAT12, 1, 'nominal', pars = sv)
+logLik(nomod2)
+#> [1] -8506.423
+logLik(nomod3) # higher
+#> [1] -8487.116
+coef(nomod3, simplify=TRUE)$items # ak values are now the category slopes
+#>         a1 ak0         ak1        ak2        ak3         ak4 d0          d1
+#> Item.16  1   0 -0.14019967  1.0267527  0.4502410  0.57626987  0  0.32462080
+#> Item.17  1   0  3.06726901  0.1050694  2.3814252  1.04828048  0  1.31352004
+#> Item.18  1   0 -0.87218644 -0.1330438  1.7201191 -0.08970053  0 -2.76168201
+#> Item.19  1   0 -1.39706148 -0.7576605 -1.8846927 -1.75673511  0 -2.65527104
+#> Item.20  1   0  0.57556860  0.2453366  1.6782296 -0.86343907  0 -1.42933196
+#> Item.21  1   0 -0.07786455  0.5479870  0.4659870  0.08092201  0 -1.83162900
+#> Item.22  1   0  0.31552443  1.4815275 -0.8273354 -0.21335416  0 -1.44039979
+#> Item.23  1   0 -0.31791379  0.4913039  0.6317035 -0.50911454  0 -0.58526399
+#> Item.24  1   0 -0.85397765 -1.3600321 -1.2592174 -1.14487988  0 -1.62551753
+#> Item.25  1   0 -0.11718401  0.5949442 -0.6692642 -0.41924415  0 -0.36210107
+#> Item.26  1   0  1.16965348 -0.5927898  1.3370100  2.60000951  0  3.34368343
+#> Item.27  1   0 -1.82853219 -2.4912006 -1.9177196 -0.22866095  0 -3.13751857
+#> Item.28  1   0 -1.31804085  1.0584561  0.0995341 -0.01292270  0 -3.31566199
+#> Item.29  1   0 -0.98476038 -0.8388310 -0.7917487 -1.05671509  0 -0.04934637
+#> Item.30  1   0 -0.18760030 -0.2890997 -0.1289460  0.24659339  0 -0.33299843
+#>                 d2           d3         d4
+#> Item.16  1.8743739  1.276555840  1.1919317
+#> Item.17  0.3516256  6.836071209  1.8667701
+#> Item.18 -0.6623803 -0.198144552 -0.7961931
+#> Item.19 -0.4132495 -3.676981476 -4.6433359
+#> Item.20  2.4427037  5.173214733 -1.7057121
+#> Item.21  3.0307812 -1.198261043 -1.4195075
+#> Item.22  4.2580666 -1.586871707 -0.8699391
+#> Item.23 -0.8474641 -0.004189664 -1.3907973
+#> Item.24 -3.3193780 -3.891399068 -3.0762548
+#> Item.25  0.3483490 -1.555458750 -0.6412658
+#> Item.26 -0.3416762  3.553233106  4.0027420
+#> Item.27 -6.0350945 -4.774670895 -4.4410747
+#> Item.28  1.9276726  1.459425521 -0.8068460
+#> Item.29 -0.3747623 -1.246423159 -1.5620000
+#> Item.30 -0.3897815  0.188524578  1.0546441
+
 # generalized graded unfolding model
 (ggum <- mirt(Science, 1, 'ggum'))
 #> 
@@ -2350,7 +2407,7 @@ itemplot(nomod, 3)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 103 EM iterations.
-#> mirt version: 1.49.9 
+#> mirt version: 1.49.10 
 #> M-step optimizer: nlminb 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2393,7 +2450,7 @@ plot(ggum, type = 'itemscore')
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 63 EM iterations.
-#> mirt version: 1.49.9 
+#> mirt version: 1.49.10 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -2596,13 +2653,13 @@ itemstats(data)
 mod1 <- mirt(data, 1)
 extract.mirt(mod1, 'time') #time elapsed for each estimation component
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.159  0.034  0.030  0.075  0.000  0.000 
+#>  0.146  0.019  0.029  0.080  0.000  0.001 
 
 # optionally use Newton-Raphson for (generally) faster convergence in the M-step's
 mod1 <- mirt(data, 1, optimizer = 'NR')
 extract.mirt(mod1, 'time')
 #> TOTAL:   Data  Estep  Mstep     SE   Post 
-#>  0.112  0.016  0.027  0.053  0.000  0.000 
+#>  0.092  0.016  0.025  0.037  0.000  0.000 
 
 # }
 
@@ -2922,6 +2979,9 @@ mod0 <- mirt(scoredSAT12, 1)
 # for first 5 items use 2PLNRM and nominal
 scoredSAT12[,1:5] <- as.matrix(SAT12[,1:5])
 mod1 <- mirt(scoredSAT12, 1, c(rep('nominal',5),rep('2PL', 27)))
+#> Warning: Nominal item(s) with very large ak estimates (greater than |30|): Item.2, Item.5.
+#>   The first and last categories likely have similar slopes, so the solution may be unstable or a local maximum.
+#>   Consider refitting with a slope fixed to 1 and the last ak estimated in all nominal items; see the nominal examples in help(mirt)
 mod2 <- mirt(scoredSAT12, 1, c(rep('2PLNRM',5),rep('2PL', 27)), key=key)
 coef(mod0)$Item.1
 #>            a1        d g u
@@ -3408,7 +3468,7 @@ fulldata <- expand.table(LSAT7)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 0.001 tolerance after 73 MHRM iterations.
-#> mirt version: 1.49.9 
+#> mirt version: 1.49.10 
 #> M-step optimizer: NR1 
 #> Latent density type: Gaussian 
 #> Average MH acceptance ratio(s): 0.4 
@@ -3574,7 +3634,7 @@ model.combo <- '
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> FAILED TO CONVERGE within 1e-04 tolerance after 500 EM iterations.
-#> mirt version: 1.49.9 
+#> mirt version: 1.49.10 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -3634,7 +3694,7 @@ summary(mod.quad)
 #> 
 #> Full-information item factor analysis with 2 factor(s).
 #> Converged within 1e-04 tolerance after 19 EM iterations.
-#> mirt version: 1.49.9 
+#> mirt version: 1.49.10 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 31
@@ -3759,7 +3819,7 @@ print(mod)
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 35 EM iterations.
-#> mirt version: 1.49.9 
+#> mirt version: 1.49.10 
 #> M-step optimizer: solnp 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -4535,7 +4595,7 @@ mod2PL
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 16 EM iterations.
-#> mirt version: 1.49.9 
+#> mirt version: 1.49.10 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -4564,7 +4624,7 @@ mod2PL_asym
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 71 EM iterations.
-#> mirt version: 1.49.9 
+#> mirt version: 1.49.10 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61

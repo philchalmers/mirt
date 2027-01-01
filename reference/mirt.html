@@ -19,7 +19,7 @@ model can then be used to evaluate the items and test, and to score people."></h
 
     <a class="navbar-brand me-2" href="../index.html">mirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.49.10</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -1052,7 +1052,9 @@ which prior distributions to consider, are in the guide on the <code><a href="it
   <dt>Unordered categories</dt>
 <dd><p><code>'nominal'</code> estimates the order of the categories. The first and last
     categories set the scale, so estimation is most stable when these are the categories expected to be
-    the lowest and highest</p></dd>
+    the lowest and highest. If these two categories have similar slopes the other <code>ak</code> values can
+    become very large (a warning is given when they exceed 30 in absolute value); the examples show
+    how to refit the model in this case</p></dd>
 
   <dt>Items that need several traits at once</dt>
 <dd><p>In <code>'PC1PL'</code>, <code>'PC2PL'</code>, <code>'PC3PL'</code>, and
@@ -1271,7 +1273,7 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 1 factor(s).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 16 EM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.10 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: BFGS </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: Ramsay </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 61</span>
@@ -1336,7 +1338,7 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 1 factor(s).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 16 EM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.10 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: BFGS </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: Ramsay </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 61</span>
@@ -1359,7 +1361,7 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 1 factor(s).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-05 tolerance after 69 EM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.10 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: BFGS </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: none </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 61</span>
@@ -1419,7 +1421,7 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 1 factor(s).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 16 EM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.10 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: BFGS </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: Ramsay </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 61</span>
@@ -1466,7 +1468,7 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 1 factor(s).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 20 EM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.10 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: BFGS </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: Ramsay </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 61</span>
@@ -1692,7 +1694,7 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 2 factor(s).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 55 EM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.10 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: BFGS </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: Ramsay </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 31</span>
@@ -1794,7 +1796,7 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 1 factor(s).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 13 EM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.10 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: BFGS </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: Ramsay </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 61</span>
@@ -1838,7 +1840,7 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 1 factor(s).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 13 EM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.10 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: BFGS </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: Ramsay </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 61</span>
@@ -1935,7 +1937,7 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 1 factor(s).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 33 EM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.10 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: BFGS </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: Ramsay </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 61</span>
@@ -1978,7 +1980,7 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 1 factor(s).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 57 EM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.10 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: BFGS </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: Ramsay </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 61</span>
@@ -2018,6 +2020,60 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span><span class="fu"><a href="itemplot.html">itemplot</a></span><span class="op">(</span><span class="va">nomod</span>, <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="mirt-16.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># the first and last response options of unscored multiple-choice items can have similar slopes,</span></span></span>
+<span class="r-in"><span><span class="co">#  in which case the ak values become very large and a warning is given</span></span></span>
+<span class="r-in"><span><span class="va">rawSAT12</span> <span class="op">&lt;-</span> <span class="va">SAT12</span><span class="op">[</span>, <span class="fl">16</span><span class="op">:</span><span class="fl">30</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="va">rawSAT12</span><span class="op">[</span><span class="va">rawSAT12</span> <span class="op">==</span> <span class="fl">8</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span></span>
+<span class="r-in"><span><span class="va">nomod2</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">rawSAT12</span>, <span class="fl">1</span>, <span class="st">'nominal'</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Nominal item(s) with very large ak estimates (greater than |30|): Item.17, Item.18, Item.19, Item.21, Item.23, Item.24, Item.25, Item.27, Item.28.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   The first and last categories likely have similar slopes, so the solution may be unstable or a local maximum.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Consider refitting with a slope fixed to 1 and the last ak estimated in all nominal items; see the nominal examples in help(mirt)</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># same model, but with a1 = 1 and the last ak estimated (these items have 5 options, so ak4).</span></span></span>
+<span class="r-in"><span><span class="co">#  In multidimensional models fix one of the estimated slopes in each item instead</span></span></span>
+<span class="r-in"><span><span class="va">sv</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">rawSAT12</span>, <span class="fl">1</span>, <span class="st">'nominal'</span>, pars <span class="op">=</span> <span class="st">'values'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sv</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">sv</span><span class="op">$</span><span class="va">parname</span> <span class="op">==</span> <span class="st">'a1'</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span></span></span>
+<span class="r-in"><span><span class="va">sv</span><span class="op">$</span><span class="va">est</span><span class="op">[</span><span class="va">sv</span><span class="op">$</span><span class="va">parname</span> <span class="op">==</span> <span class="st">'a1'</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="va">sv</span><span class="op">$</span><span class="va">est</span><span class="op">[</span><span class="va">sv</span><span class="op">$</span><span class="va">parname</span> <span class="op">==</span> <span class="st">'ak4'</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="va">nomod3</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">rawSAT12</span>, <span class="fl">1</span>, <span class="st">'nominal'</span>, pars <span class="op">=</span> <span class="va">sv</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">nomod2</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] -8506.423</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">nomod3</span><span class="op">)</span> <span class="co"># higher</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] -8487.116</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">nomod3</span>, simplify<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span> <span class="co"># ak values are now the category slopes</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         a1 ak0         ak1        ak2        ak3         ak4 d0          d1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.16  1   0 -0.14019967  1.0267527  0.4502410  0.57626987  0  0.32462080</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.17  1   0  3.06726901  0.1050694  2.3814252  1.04828048  0  1.31352004</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.18  1   0 -0.87218644 -0.1330438  1.7201191 -0.08970053  0 -2.76168201</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.19  1   0 -1.39706148 -0.7576605 -1.8846927 -1.75673511  0 -2.65527104</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.20  1   0  0.57556860  0.2453366  1.6782296 -0.86343907  0 -1.42933196</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.21  1   0 -0.07786455  0.5479870  0.4659870  0.08092201  0 -1.83162900</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.22  1   0  0.31552443  1.4815275 -0.8273354 -0.21335416  0 -1.44039979</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.23  1   0 -0.31791379  0.4913039  0.6317035 -0.50911454  0 -0.58526399</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.24  1   0 -0.85397765 -1.3600321 -1.2592174 -1.14487988  0 -1.62551753</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.25  1   0 -0.11718401  0.5949442 -0.6692642 -0.41924415  0 -0.36210107</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.26  1   0  1.16965348 -0.5927898  1.3370100  2.60000951  0  3.34368343</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.27  1   0 -1.82853219 -2.4912006 -1.9177196 -0.22866095  0 -3.13751857</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.28  1   0 -1.31804085  1.0584561  0.0995341 -0.01292270  0 -3.31566199</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.29  1   0 -0.98476038 -0.8388310 -0.7917487 -1.05671509  0 -0.04934637</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.30  1   0 -0.18760030 -0.2890997 -0.1289460  0.24659339  0 -0.33299843</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 d2           d3         d4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.16  1.8743739  1.276555840  1.1919317</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.17  0.3516256  6.836071209  1.8667701</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.18 -0.6623803 -0.198144552 -0.7961931</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.19 -0.4132495 -3.676981476 -4.6433359</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.20  2.4427037  5.173214733 -1.7057121</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.21  3.0307812 -1.198261043 -1.4195075</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.22  4.2580666 -1.586871707 -0.8699391</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.23 -0.8474641 -0.004189664 -1.3907973</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.24 -3.3193780 -3.891399068 -3.0762548</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.25  0.3483490 -1.555458750 -0.6412658</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.26 -0.3416762  3.553233106  4.0027420</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.27 -6.0350945 -4.774670895 -4.4410747</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.28  1.9276726  1.459425521 -0.8068460</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.29 -0.3747623 -1.246423159 -1.5620000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Item.30 -0.3897815  0.188524578  1.0546441</span>
+<span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># generalized graded unfolding model</span></span></span>
 <span class="r-in"><span><span class="op">(</span><span class="va">ggum</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">Science</span>, <span class="fl">1</span>, <span class="st">'ggum'</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -2026,7 +2082,7 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 1 factor(s).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 103 EM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.10 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: nlminb </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: Ramsay </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 61</span>
@@ -2069,7 +2125,7 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 1 factor(s).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 63 EM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.10 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: BFGS </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: Ramsay </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 61</span>
@@ -2272,13 +2328,13 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod1</span>, <span class="st">'time'</span><span class="op">)</span> <span class="co">#time elapsed for each estimation component</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.159  0.034  0.030  0.075  0.000  0.000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.146  0.019  0.029  0.080  0.000  0.001 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># optionally use Newton-Raphson for (generally) faster convergence in the M-step's</span></span></span>
 <span class="r-in"><span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, optimizer <span class="op">=</span> <span class="st">'NR'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="extract.mirt.html">extract.mirt</a></span><span class="op">(</span><span class="va">mod1</span>, <span class="st">'time'</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> TOTAL:   Data  Estep  Mstep     SE   Post </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.112  0.016  0.027  0.053  0.000  0.000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.092  0.016  0.025  0.037  0.000  0.000 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
@@ -2598,6 +2654,9 @@ IL: Scientific Software International.</p>
 <span class="r-in"><span><span class="co"># for first 5 items use 2PLNRM and nominal</span></span></span>
 <span class="r-in"><span><span class="va">scoredSAT12</span><span class="op">[</span>,<span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">SAT12</span><span class="op">[</span>,<span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">scoredSAT12</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">'nominal'</span>,<span class="fl">5</span><span class="op">)</span>,<span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">'2PL'</span>, <span class="fl">27</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Nominal item(s) with very large ak estimates (greater than |30|): Item.2, Item.5.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   The first and last categories likely have similar slopes, so the solution may be unstable or a local maximum.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Consider refitting with a slope fixed to 1 and the last ak estimated in all nominal items; see the nominal examples in help(mirt)</span>
 <span class="r-in"><span><span class="va">mod2</span> <span class="op">&lt;-</span> <span class="fu">mirt</span><span class="op">(</span><span class="va">scoredSAT12</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">'2PLNRM'</span>,<span class="fl">5</span><span class="op">)</span>,<span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">'2PL'</span>, <span class="fl">27</span><span class="op">)</span><span class="op">)</span>, key<span class="op">=</span><span class="va">key</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod0</span><span class="op">)</span><span class="op">$</span><span class="va">Item.1</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            a1        d g u</span>
@@ -3084,7 +3143,7 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 1 factor(s).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 0.001 tolerance after 73 MHRM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.10 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: NR1 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Latent density type: Gaussian </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Average MH acceptance ratio(s): 0.4 </span>
@@ -3250,7 +3309,7 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 1 factor(s).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> FAILED TO CONVERGE within 1e-04 tolerance after 500 EM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.10 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: BFGS </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: Ramsay </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 61</span>
@@ -3310,7 +3369,7 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 2 factor(s).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 19 EM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.10 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: BFGS </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: Ramsay </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 31</span>
@@ -3435,7 +3494,7 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 1 factor(s).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 35 EM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.10 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: solnp </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: Ramsay </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 61</span>
@@ -4211,7 +4270,7 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 1 factor(s).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 16 EM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.10 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: BFGS </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: Ramsay </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 61</span>
@@ -4240,7 +4299,7 @@ IL: Scientific Software International.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full-information item factor analysis with 1 factor(s).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Converged within 1e-04 tolerance after 71 EM iterations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mirt version: 1.49.10 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> M-step optimizer: BFGS </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> EM acceleration: Ramsay </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of rectangular quadrature: 61</span>
