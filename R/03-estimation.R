@@ -259,6 +259,8 @@ ESTIMATION <- function(data, model, group, itemtype = NULL, guess = NULL, upper 
     }
     opts <- run$opts
     run$ESTIMATE <- est_check_bounds(run$ESTIMATE, warn=opts$warn)
+    if(opts$warn && !opts$NULL.MODEL && !is.nan(opts$TOL))
+        est_check_nominal(run$ESTIMATE, itemnames=colnames(Data$data))
     opts$times$end.time.Estimate <- proc.time()[3L]
     if(opts$logLik_if_converged && !run$ESTIMATE$converge) opts$draws <- 0
 

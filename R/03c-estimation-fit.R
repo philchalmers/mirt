@@ -230,3 +230,32 @@ est_check_bounds <- function(ESTIMATE, warn){
     }
     ESTIMATE
 }
+
+# Nominal items have slopes a * ak_k with the first and last ak fixed. When these two categories
+# have similar slopes 'a' goes to 0 and the other ak values run off, often to a local maximum
+est_check_nominal <- function(ESTIMATE, itemnames, limit = 30){
+    scale <- sparse <- character()
+    for(g in seq_len(length(ESTIMATE$pars))){
+        for(i in seq_along(itemnames)){
+            x <- ESTIMATE$pars[[g]][[i]]
+            if(!is(x, 'nominal')) next
+            ak <- which(startsWith(x@parnames, 'ak'))
+            if(!any(abs(x@par[ak][x@est[ak]]) > limit)) next
+            if(x@est[ak[length(ak)]]) sparse <- c(sparse, itemnames[i])
+            else scale <- c(scale, itemnames[i])
+        }
+    }
+    if(length(scale))
+        warning('Nominal item(s) with very large ak estimates (greater than |', limit, '|): ',
+                paste0(unique(scale), collapse=', '),
+                '.\n  The first and last categories likely have similar slopes, so the solution may be',
+                ' unstable or a local maximum.\n  Consider refitting with a slope fixed to 1 and the',
+                ' last ak estimated in all nominal items; see the nominal examples in help(mirt)',
+                call.=FALSE)
+    if(length(sparse))
+        warning('Nominal item(s) with very large ak estimates (greater than |', limit, '|): ',
+                paste0(unique(sparse), collapse=', '),
+                '.\n  Check for categories with very few responses, and consider combining or removing them',
+                call.=FALSE)
+    invisible(NULL)
+}

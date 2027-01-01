@@ -828,7 +828,9 @@ which prior distributions to consider, are in the guide on the \code{\link{itemt
     \code{quadpts} with this model (e.g., 1501)}
   \item{Unordered categories}{\code{'nominal'} estimates the order of the categories. The first and last
     categories set the scale, so estimation is most stable when these are the categories expected to be
-    the lowest and highest}
+    the lowest and highest. If these two categories have similar slopes the other \code{ak} values can
+    become very large (a warning is given when they exceed 30 in absolute value); the examples show
+    how to refit the model in this case}
   \item{Items that need several traits at once}{In \code{'PC1PL'}, \code{'PC2PL'}, \code{'PC3PL'}, and
     \code{'PCgraded'}, a high level on one trait cannot fully make up for a low level on another}
   \item{Unfolding (ideal point) items}{\code{'ideal'}, \code{'ggum'}, \code{'hcm'}, \code{'alm'},
@@ -981,6 +983,23 @@ coef(gpcmod)
 coef(nomod) #ordering of ak values suggest that the items are indeed ordinal
 anova(gpcmod, nomod)
 itemplot(nomod, 3)
+
+# the first and last response options of unscored multiple-choice items can have similar slopes,
+#  in which case the ak values become very large and a warning is given
+rawSAT12 <- SAT12[, 16:30]
+rawSAT12[rawSAT12 == 8] <- NA
+nomod2 <- mirt(rawSAT12, 1, 'nominal')
+
+# same model, but with a1 = 1 and the last ak estimated (these items have 5 options, so ak4).
+#  In multidimensional models fix one of the estimated slopes in each item instead
+sv <- mirt(rawSAT12, 1, 'nominal', pars = 'values')
+sv$value[sv$parname == 'a1'] <- 1
+sv$est[sv$parname == 'a1'] <- FALSE
+sv$est[sv$parname == 'ak4'] <- TRUE
+nomod3 <- mirt(rawSAT12, 1, 'nominal', pars = sv)
+logLik(nomod2)
+logLik(nomod3) # higher
+coef(nomod3, simplify=TRUE)$items # ak values are now the category slopes
 
 # generalized graded unfolding model
 (ggum <- mirt(Science, 1, 'ggum'))
