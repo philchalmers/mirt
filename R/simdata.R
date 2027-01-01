@@ -131,6 +131,13 @@
 #'   depend on how likely these values are in each class, while \code{mu} and \code{sigma}
 #'   replace the estimates in every class.
 #'
+#'   In models with a latent regression (see \code{covdata} in \code{\link{mirt}}) row \eqn{i} of the
+#'   simulated data uses the covariates of person \eqn{i}; if \code{N} is not the original sample size then
+#'   people are sampled with replacement from the original data. When the latent density was estimated
+#'   (e.g., \code{dentype = 'EH'} or \code{'Davidian-4'}) or supplied by the user, the latent traits are
+#'   drawn from the quadrature nodes of the fitted model, using the probabilities of this density.
+#'   Supplying \code{mu} or \code{sigma} replaces both types of models with a normal density
+#'
 #'   For single-group models from \code{\link{mdirt}} each person is assigned to one of the latent
 #'   classes (or attribute profiles) at random, using the estimated class probabilities. In models with
 #'   covariates these probabilities differ between people, so by default row \eqn{i} of the simulated data
@@ -647,11 +654,18 @@ simdata_model <- function(model, N, Theta, mu, sigma, equal.K, which.items){
             Theta <- matrix(rlnorm(N, meanlog=gp@par[gp@parnames == 'meanlog'],
                                    sdlog=gp@par[gp@parnames == 'sdlog']))
         } else {
-            cfs <- coef(model, simplify=TRUE)
-            if(is.null(sigma)) sigma <- cfs$cov
-            if(is.null(mu)) mu <- cfs$means
-            if(is.null(N)) N <- nrow(extract.mirt(model, 'data'))
-            Theta <- mirt_rmvnorm(N,mu,sigma,check=TRUE)
+            if(is.null(sigma) && is.null(mu)) Theta <- simdata_latent(model, N=N)
+            if(is.null(Theta)){
+                cfs <- coef(model, simplify=TRUE)
+                if(is.null(sigma)) sigma <- cfs$cov
+                if(is.null(mu)) mu <- cfs$means
+                if(is.null(mu) || is.null(sigma))
+                    stop('mu and sigma must both be supplied for models with a custom latent density',
+                         call.=FALSE)
+                if(is.null(N)) N <- nrow(extract.mirt(model, 'data'))
+                Theta <- mirt_rmvnorm(N,mu,sigma,check=TRUE)
+            }
+            N <- nrow(Theta)
         }
     } else {
         if(!is.matrix(Theta)) Theta <- matrix(Theta)
@@ -666,6 +680,27 @@ simdata_model <- function(model, N, Theta, mu, sigma, equal.K, which.items){
                                        item=i, equal.K=equal.K)
     ret <- t(t(data) + model@Data$mins)
     ret[,which.items, drop=FALSE]
+}
+
+# Draw the latent traits of a fitted model with a latent regression, or with a latent density that is not
+# normal. Returns NULL when the density is normal
+simdata_latent <- function(model, N){
+    lrPars <- model@ParObjects$lrPars
+    if(length(lrPars)){
+        mus <- lrPars@mus
+        # row i has the covariates of person i, unless a different number of people is requested
+        if(!is.null(N) && N != nrow(mus))
+            mus <- mus[sample.int(nrow(mus), N, replace=TRUE), , drop=FALSE]
+        return(mus + mirt_rmvnorm(nrow(mus), sigma=coef(model, simplify=TRUE)$cov, check=TRUE))
+    }
+    nodes <- model@Model$Theta
+    Prior <- if(length(model@Internals$Prior)) model@Internals$Prior[[1L]] else NULL
+    nonnormal <- model@Options$dentype %in% c('EH', 'EHW', 'Davidian', 'custom') ||
+        !is.null(model@Options$customPriorFun)
+    if(!nonnormal || length(Prior) != NROW(nodes)) return(NULL)
+    if(is.null(N)) N <- nrow(extract.mirt(model, 'data'))
+    nodes[sample.int(nrow(nodes), N, replace=TRUE, prob=as.vector(Prior)),
+          seq_len(extract.mirt(model, 'nfact')), drop=FALSE]
 }
 
 # mdirt() models: draw a latent class for each person, then the responses given its row in the grid

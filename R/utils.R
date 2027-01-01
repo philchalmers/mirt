@@ -2554,19 +2554,7 @@ refit_prior <- function(mod, groups = seq_along(mod@Internals$Prior)){
 
 # parametric bootstrap data from the latent density of the fitted model
 refit_simdata <- function(mod, N = nrow(extract.mirt(mod, 'data'))){
-    Theta <- NULL
-    lrPars <- mod@ParObjects$lrPars
-    Prior <- if(length(mod@Internals$Prior)) mod@Internals$Prior[[1L]] else NULL
-    if(length(lrPars)){
-        Theta <- lrPars@mus + mirt_rmvnorm(nrow(lrPars@mus),
-                                           sigma=coef(mod, simplify=TRUE)$cov, check=TRUE)
-    } else if(mod@Options$dentype %in% c('EH', 'EHW', 'Davidian', 'custom') &&
-              length(Prior) == nrow(mod@Model$Theta)){
-        nodes <- mod@Model$Theta[ , seq_len(extract.mirt(mod, 'nfact')), drop=FALSE]
-        Theta <- nodes[sample.int(nrow(nodes), N, replace=TRUE, prob=as.vector(Prior)), ,
-                       drop=FALSE]
-    }
-    if(is.null(Theta)) simdata(model=mod, N=N) else simdata(model=mod, Theta=Theta)
+    simdata(model=mod, N=N)
 }
 
 select_quadpts <- function(nfact) switch(as.character(nfact),

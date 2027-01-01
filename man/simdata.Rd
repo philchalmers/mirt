@@ -169,6 +169,13 @@ population parameters, and the latent trait matrix \code{Theta}? Default is FALS
   depend on how likely these values are in each class, while \code{mu} and \code{sigma}
   replace the estimates in every class.
 
+  In models with a latent regression (see \code{covdata} in \code{\link{mirt}}) row \eqn{i} of the
+  simulated data uses the covariates of person \eqn{i}; if \code{N} is not the original sample size then
+  people are sampled with replacement from the original data. When the latent density was estimated
+  (e.g., \code{dentype = 'EH'} or \code{'Davidian-4'}) or supplied by the user, the latent traits are
+  drawn from the quadrature nodes of the fitted model, using the probabilities of this density.
+  Supplying \code{mu} or \code{sigma} replaces both types of models with a normal density
+
   For single-group models from \code{\link{mdirt}} each person is assigned to one of the latent
   classes (or attribute profiles) at random, using the estimated class probabilities. In models with
   covariates these probabilities differ between people, so by default row \eqn{i} of the simulated data
