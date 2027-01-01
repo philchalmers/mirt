@@ -291,6 +291,16 @@ simdata(
   likely these values are in each class, while `mu` and `sigma` replace
   the estimates in every class.
 
+  In models with a latent regression (see `covdata` in
+  [`mirt`](https://philchalmers.github.io/mirt/reference/mirt.md)) row
+  \\i\\ of the simulated data uses the covariates of person \\i\\; if
+  `N` is not the original sample size then people are sampled with
+  replacement from the original data. When the latent density was
+  estimated (e.g., `dentype = 'EH'` or `'Davidian-4'`) or supplied by
+  the user, the latent traits are drawn from the quadrature nodes of the
+  fitted model, using the probabilities of this density. Supplying `mu`
+  or `sigma` replaces both types of models with a normal density
+
   For single-group models from
   [`mdirt`](https://philchalmers.github.io/mirt/reference/mdirt.md) each
   person is assigned to one of the latent classes (or attribute

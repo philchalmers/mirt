@@ -60,9 +60,11 @@ coef(
   simple structure (i.e., only one non-zero slope), and to the partially
   compensatory itemtypes. Items without a traditional parameterization,
   or that are already in this form (e.g., `'ggum'`, `'monopoly'`,
-  `'spline'`), are returned unchanged. Confidence intervals (or standard
-  errors) are included if the model was fitted with `SE = TRUE`, and are
-  computed using the delta method where applicable
+  `'spline'`), are returned unchanged. Fixed effects from `itemdesign`
+  are not converted, so they remain additive on the logit scale.
+  Confidence intervals (or standard errors) are included if the model
+  was fitted with `SE = TRUE`, and are computed using the delta method
+  where applicable
 
 - rawug:
 

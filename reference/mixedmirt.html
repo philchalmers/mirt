@@ -1222,14 +1222,14 @@ Package for the R Environment. <em>Journal of Statistical Software, 48</em>(6), 
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod2</span><span class="op">)</span><span class="op">[</span><span class="fl">11</span><span class="op">:</span><span class="fl">12</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $GroupPars</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     MEAN_1 MEAN_2   COV_11 COV_21   COV_22</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> par      0      0 1.038582      0 1.103741</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> par      0      0 1.038583      0 1.103743</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $lr.betas</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                      F1        F2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)  0.00000000 0.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> groupg2      0.72461751 0.9031566</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> groupg3      1.74899744 1.6959080</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> contvar     -0.05642115 0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> groupg2      0.72461937 0.9031584</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> groupg3      1.74900403 1.6959122</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> contvar     -0.05642138 0.0000000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="va">mod2b</span> <span class="op">&lt;-</span> <span class="fu">mixedmirt</span><span class="op">(</span><span class="va">dat</span>, <span class="va">covdata</span>, <span class="va">model</span>, fixed <span class="op">=</span> <span class="op">~</span> <span class="fl">0</span> <span class="op">+</span> <span class="va">items</span>,</span></span>
 <span class="r-in"><span>        lr.fixed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>F1 <span class="op">=</span> <span class="op">~</span> <span class="va">group</span> <span class="op">+</span> <span class="va">contvar</span>, F2 <span class="op">=</span> <span class="op">~</span> <span class="va">group</span><span class="op">)</span><span class="op">)</span></span></span>

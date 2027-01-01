@@ -326,6 +326,12 @@ population parameters, and the latent trait matrix <code>Theta</code>? Default i
   parameters for this class. If <code>Theta</code> is supplied then the class probabilities also
   depend on how likely these values are in each class, while <code>mu</code> and <code>sigma</code>
   replace the estimates in every class.</p>
+<p>In models with a latent regression (see <code>covdata</code> in <code><a href="mirt.html">mirt</a></code>) row \(i\) of the
+  simulated data uses the covariates of person \(i\); if <code>N</code> is not the original sample size then
+  people are sampled with replacement from the original data. When the latent density was estimated
+  (e.g., <code>dentype = 'EH'</code> or <code>'Davidian-4'</code>) or supplied by the user, the latent traits are
+  drawn from the quadrature nodes of the fitted model, using the probabilities of this density.
+  Supplying <code>mu</code> or <code>sigma</code> replaces both types of models with a normal density</p>
 <p>For single-group models from <code><a href="mdirt.html">mdirt</a></code> each person is assigned to one of the latent
   classes (or attribute profiles) at random, using the estimated class probabilities. In models with
   covariates these probabilities differ between people, so by default row \(i\) of the simulated data
