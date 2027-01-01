@@ -43,6 +43,7 @@ The default rotation is \code{'none'}}
 Only applicable to unidimensional models or models with simple structure (i.e., only one non-zero slope),
 and to the partially compensatory itemtypes. Items without a traditional parameterization, or that are already
 in this form (e.g., \code{'ggum'}, \code{'monopoly'}, \code{'spline'}), are returned unchanged.
+Fixed effects from \code{itemdesign} are not converted, so they remain additive on the logit scale.
 Confidence intervals (or standard errors) are included if the model was
 fitted with \code{SE = TRUE}, and are computed using the delta method where applicable}
 

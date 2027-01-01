@@ -315,6 +315,7 @@ setMethod(
 #'   Only applicable to unidimensional models or models with simple structure (i.e., only one non-zero slope),
 #'   and to the partially compensatory itemtypes. Items without a traditional parameterization, or that are already
 #'   in this form (e.g., \code{'ggum'}, \code{'monopoly'}, \code{'spline'}), are returned unchanged.
+#'   Fixed effects from \code{itemdesign} are not converted, so they remain additive on the logit scale.
 #'   Confidence intervals (or standard errors) are included if the model was
 #'   fitted with \code{SE = TRUE}, and are computed using the delta method where applicable
 #' @param rotate see \code{summary} method for details, including how the standard errors of the rotated
@@ -430,8 +431,8 @@ setMethod(
                 for(i in 1L:J){
                     if(class(object@ParObjects$pars[[i]]) %in% c('gpcmIRT')) next
                     nms <- object@ParObjects$pars[[i]]@parnames
-                    object@ParObjects$pars[[i]] <- mirt2traditional(object@ParObjects$pars[[i]],
-                                                                    vcov=vcov, nfact=nslopes)
+                    object@ParObjects$pars[[i]] <- mixed2traditional(object@ParObjects$pars[[i]],
+                                                                     vcov=vcov, nfact=nslopes)
                     converted[i] <- !identical(nms, object@ParObjects$pars[[i]]@parnames)
                 }
             }
