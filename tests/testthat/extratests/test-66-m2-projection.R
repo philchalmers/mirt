@@ -39,3 +39,26 @@ test_that('C2 item derivatives match numerical derivatives', {
     x2@any.prior <- FALSE
     expect_equal(mirt:::M2_dP(x, Theta, Prior), mirt:::M2_dP(x2, Theta, Prior))
 })
+
+test_that('M2 for nominal items agrees with the equivalent gpcm', {
+    set.seed(1)
+    J <- 6
+    a <- matrix(seq(.8, 1.6, length.out = J))
+    d <- matrix(c(0, .5, -.3), J, 3, byrow = TRUE)
+    dat <- simdata(a, d, 500, itemtype = 'gpcm')
+    gpcm <- mirt(dat, 1, itemtype = 'gpcm', TOL = 1e-6, verbose = FALSE)
+    # scoring coefficients fixed at 0, 1, 2
+    sv <- mirt(dat, 1, itemtype = 'nominal', pars = 'values')
+    pick <- sv$parname %in% c('a1', 'd1', 'd2')
+    sv$value[pick] <- mod2values(gpcm)$value[pick]
+    sv$value[sv$parname == 'ak1'] <- 1
+    sv$est[sv$parname == 'ak1'] <- FALSE
+    nominal <- mirt(dat, 1, itemtype = 'nominal', pars = sv, TOL = NaN, verbose = FALSE)
+    expect_equal(logLik(nominal), logLik(gpcm), tolerance = 1e-8)
+    expect_equal(M2(nominal), M2(gpcm), tolerance = 1e-6)
+
+    x <- extract.item(nominal, 2)
+    Theta <- nominal@Model$Theta
+    expect_equal(mirt:::dP(x, Theta)[, x@est], mirt:::numDeriv_dP(x, Theta)[, x@est],
+                 tolerance = 1e-6)
+})
