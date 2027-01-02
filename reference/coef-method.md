@@ -61,10 +61,13 @@ coef(
   compensatory itemtypes. Items without a traditional parameterization,
   or that are already in this form (e.g., `'ggum'`, `'monopoly'`,
   `'spline'`), are returned unchanged. Fixed effects from `itemdesign`
-  are not converted, so they remain additive on the logit scale.
-  Confidence intervals (or standard errors) are included if the model
-  was fitted with `SE = TRUE`, and are computed using the delta method
-  where applicable
+  are not converted, so they remain additive on the logit scale. For
+  `'gpcm'` items, each `b` is the trait value where the curves of two
+  adjacent categories cross, and the scores in `gpcm_mats` are taken
+  into account. Adjacent categories with the same score never cross, so
+  their `b` is `NA`. Confidence intervals (or standard errors) are
+  included if the model was fitted with `SE = TRUE`, and are computed
+  using the delta method where applicable
 
 - rawug:
 
