@@ -12,9 +12,16 @@ concurrency:
   group: checks-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  MAKEFLAGS: "-j4"   # compile the C++ files in parallel
+
 jobs:
+  # Everything in R CMD check except the tests and the \donttest{} examples, which run in the
+  # Tests and Examples jobs
   R-CMD-CHECK:
     runs-on: ubuntu-latest
+    env:
+      R_LIBS: /tmp/rlib
 
     container:
       image: ghcr.io/philchalmers/container-mirt:latest
@@ -23,9 +30,70 @@ jobs:
       - name: Check out the repository
         uses: actions/checkout@v4
 
-      - name: R CMD CHECK
+      # Packages that are not in the container are kept for a week, then installed again so that
+      # new CRAN versions are picked up
+      - name: Find the package library
+        id: library
         run: |
-          Rscript -e 'install.packages(c("latticeExtra", "directlabels", "Rsolnp", "nloptr", "plink", "mirtCAT", "splines2")); devtools::check(error_on = "warning", args = "--no-tests")'
+          mkdir -p /tmp/rlib
+          echo "key=rlib-$(Rscript -e 'cat(as.character(getRversion()))')-$(date +%G-%V)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore installed packages
+        uses: actions/cache@v4
+        with:
+          path: /tmp/rlib
+          key: ${{ steps.library.outputs.key }}-${{ hashFiles('.github/workflows/checks.yml') }}
+
+      - name: Install missing packages
+        run: |
+          Rscript -e 'pkgs <- c("latticeExtra", "directlabels", "Rsolnp", "nloptr", "plink", "mirtCAT", "splines2"); pkgs <- setdiff(pkgs, rownames(installed.packages("/tmp/rlib"))); if (length(pkgs)) install.packages(pkgs, lib = "/tmp/rlib", Ncpus = 4)'
+
+      - name: R CMD CHECK
+        env:
+          _R_CHECK_DONTTEST_EXAMPLES_: "false"
+        run: |
+          Rscript -e 'devtools::check(error_on = "warning", args = "--no-tests")'
+
+  # All help page examples, including \donttest{}, with several pages at a time
+  Examples:
+    runs-on: ubuntu-latest
+    env:
+      R_LIBS: /tmp/mirtlib:/tmp/rlib
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+
+    container:
+      image: ghcr.io/philchalmers/container-mirt:latest
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      # Packages that are not in the container are kept for a week, then installed again so that
+      # new CRAN versions are picked up
+      - name: Find the package library
+        id: library
+        run: |
+          mkdir -p /tmp/rlib
+          echo "key=rlib-$(Rscript -e 'cat(as.character(getRversion()))')-$(date +%G-%V)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore installed packages
+        uses: actions/cache@v4
+        with:
+          path: /tmp/rlib
+          key: ${{ steps.library.outputs.key }}-${{ hashFiles('.github/workflows/checks.yml') }}
+
+      - name: Install missing packages
+        run: |
+          Rscript -e 'pkgs <- c("latticeExtra", "directlabels", "Rsolnp", "nloptr", "plink", "mirtCAT", "splines2"); pkgs <- setdiff(pkgs, rownames(installed.packages("/tmp/rlib"))); if (length(pkgs)) install.packages(pkgs, lib = "/tmp/rlib", Ncpus = 4)'
+
+      - name: Install mirt
+        run: |
+          mkdir -p /tmp/mirtlib
+          R CMD INSTALL --library=/tmp/mirtlib .
+
+      - name: Run examples
+        run: Rscript .github/scripts/run-examples.R
 
   Discover_Tests:
     runs-on: ubuntu-latest
