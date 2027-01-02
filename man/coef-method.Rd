@@ -44,6 +44,9 @@ Only applicable to unidimensional models or models with simple structure (i.e., 
 and to the partially compensatory itemtypes. Items without a traditional parameterization, or that are already
 in this form (e.g., \code{'ggum'}, \code{'monopoly'}, \code{'spline'}), are returned unchanged.
 Fixed effects from \code{itemdesign} are not converted, so they remain additive on the logit scale.
+For \code{'gpcm'} items, each \code{b} is the trait value where the curves of two adjacent categories cross,
+and the scores in \code{gpcm_mats} are taken into account. Adjacent categories with the same score
+never cross, so their \code{b} is \code{NA}.
 Confidence intervals (or standard errors) are included if the model was
 fitted with \code{SE = TRUE}, and are computed using the delta method where applicable}
 

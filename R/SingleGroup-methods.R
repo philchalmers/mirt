@@ -316,6 +316,9 @@ setMethod(
 #'   and to the partially compensatory itemtypes. Items without a traditional parameterization, or that are already
 #'   in this form (e.g., \code{'ggum'}, \code{'monopoly'}, \code{'spline'}), are returned unchanged.
 #'   Fixed effects from \code{itemdesign} are not converted, so they remain additive on the logit scale.
+#'   For \code{'gpcm'} items, each \code{b} is the trait value where the curves of two adjacent categories cross,
+#'   and the scores in \code{gpcm_mats} are taken into account. Adjacent categories with the same score
+#'   never cross, so their \code{b} is \code{NA}.
 #'   Confidence intervals (or standard errors) are included if the model was
 #'   fitted with \code{SE = TRUE}, and are computed using the delta method where applicable
 #' @param rotate see \code{summary} method for details, including how the standard errors of the rotated
@@ -2162,38 +2165,25 @@ mirt2traditional <- function(x, vcov, nfact){
                         paste0('b', seq_len(nb)))
         index <- delta_index
     } else if(cls == 'gpcm'){
-        fns <- vector('list', ncat+nfact)
-        for(i in 2L:ncat-1L){
-            fns[[i+nfact]] <- function(par, index, opar){
-                opar[index] <- par
-                par <- opar
-                ds <- par[(nfact+1):length(par)]/par[which.a]
-                ds <- ds[-seq_len(ncat)]
-                newd <- numeric(length(ds)-1L)
-                for(i in 2:length(ds))
-                    newd[i-1L] <- -(ds[i] - ds[i-1L])
-                ret <- c(par[1:nfact], 1:ncat-1, newd)
-                ret <- ret[index[2]]
-                ret
-            }
+        # b_k is where the curves of adjacent categories cross: -(d_k - d_(k-1)) / (a * (s_k - s_(k-1))),
+        # where s are the category scores (0, 1, 2, ... unless gpcm_mats was used). Categories with the
+        # same score have parallel logits that never cross, so their b is NA
+        nb <- ncat - 1L
+        scores <- par[nfact + (if(x@mat) (which.a - 1L) * ncat else 0L) + seq_len(ncat)]
+        step <- diff(unname(scores))
+        wd <- length(par) - ncat + seq_len(ncat)
+        fns <- vector('list', nfact + nb)
+        delta_index <- index <- as.list(rep(NA, nfact + nb))
+        newd <- rep(NA_real_, nb)
+        for(k in which(step != 0)){
+            fns[[nfact + k]] <- function(par, index, opar) -(par[3L] - par[2L]) / (par[1L] * index)
+            delta_index[[nfact + k]] <- c(which.a, wd[k], wd[k + 1L])
+            index[[nfact + k]] <- step[k]
+            newd[k] <- fns[[nfact + k]](par[delta_index[[nfact + k]]], step[k])
         }
-        delta_index <- vector('list', ncat+nfact-1L)
-        for(i in 1:nfact)
-            delta_index[[i]] <- NA
-        ds <- par[(nfact+1):length(par)]/par[which.a]
-        ds <- ds[-seq_len(ncat)]
-        newd <- numeric(length(ds)-1L)
-        for(i in 2:length(ds))
-            newd[i-1L] <- -(ds[i] - ds[i-1L])
-        tmp <- rbind(1:(ncat-1), 2:ncat)
-        for(i in 2:length(ds)){
-            newd[i-1L] <- -(ds[i] - ds[i-1L])
-            delta_index[[i+nfact-1L]] <- c(which.a, tmp[,i-1L] + ncat + nfact)
-        }
-        par <- c(x@par[1:nfact], newd)
-        names(par) <- c(a.nms, paste0('b', 1:length(newd)))
-        x@est <- x@est[c(1:nfact, (ncat+nfact+2L):length(x@est))]
-        index <- delta_index
+        par <- c(par[seq_len(nfact)], newd)
+        names(par) <- c(a.nms, paste0('b', seq_len(nb)))
+        x@est <- x@est[c(seq_len(nfact), wd[-1L])]
     } else if(cls == 'nominal'){
         fns <- vector('list', ncat*2)
         for(i in 1:ncat){
