@@ -457,21 +457,21 @@ setMethod(
     signature = signature(x = 'gpcm', Theta = 'matrix'),
     definition = function(x, Theta){
         a <- ExtractLambdas(x)
-        d <- ExtractZetas(x)
-        ak <- 0:(x@ncat - 1L)
-        P <- P.nominal(c(a, ak, d), ncat=length(d), Theta=Theta)
-        Num <- P.nominal(c(a, ak, d), ncat=length(d), Theta=Theta, returnNum = TRUE)
+        # one column of scores per factor (the same column is repeated without gpcm_mats)
+        ak <- matrix(x@par[(x@nfact + 1L):(length(x@par) - x@ncat)], x@ncat, x@nfact)
+        P <- P.gpcm(x@par, Theta=Theta, mat=x@mat)
+        Num <- P.gpcm(x@par, Theta=Theta, mat=x@mat, returnNum = TRUE)
         Den <- rowSums(Num)
         grad <- hess <- vector('list', x@ncat)
         for(i in seq_len(x@ncat))
             grad[[i]] <- hess[[i]] <- matrix(0, nrow(Theta), x@nfact)
         for(j in seq_len(x@nfact)){
             for(i in seq_len(x@ncat)){
-                grad[[i]][ ,j] <- ak[i] * a[j] * P[ ,i] - P[ ,i] * (Num %*% (ak * a[j])) / Den
-                hess[[i]][ ,j] <- ak[i]^2 * a[j]^2 * P[ ,i] -
-                    2 * ak[i] * a[j] * P[,i] * (Num %*% (ak * a[j])) / Den +
-                    2 * P[,i] * ((Num %*% (ak * a[j])) / Den)^2 -
-                    P[,i] * ((Num %*% (ak^2 * a[j]^2)) / Den)
+                grad[[i]][ ,j] <- ak[i,j] * a[j] * P[ ,i] - P[ ,i] * (Num %*% (ak[,j] * a[j])) / Den
+                hess[[i]][ ,j] <- ak[i,j]^2 * a[j]^2 * P[ ,i] -
+                    2 * ak[i,j] * a[j] * P[,i] * (Num %*% (ak[,j] * a[j])) / Den +
+                    2 * P[,i] * ((Num %*% (ak[,j] * a[j])) / Den)^2 -
+                    P[,i] * ((Num %*% (ak[,j]^2 * a[j]^2)) / Den)
             }
         }
         return(list(grad=grad, hess=hess))
@@ -506,7 +506,7 @@ setMethod(
                     e[j]*P[,j]*rowSums(Theta[,i] * aknum[[i]]) / den
         }
         for(j in seq_len(x@ncat)){
-            dp[,nfact + ncat + j] <- e[j] * P[,j] - e[j] * P[,j]^2 -
+            dp[,length(x@par) - ncat + j] <- e[j] * P[,j] - e[j] * P[,j]^2 -
                 as.numeric(e[-j] %*% t(P[,-j]*P[,j]))
         }
         return(dp)
