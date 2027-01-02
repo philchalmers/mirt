@@ -62,3 +62,20 @@ test_that('M2 for nominal items agrees with the equivalent gpcm', {
     expect_equal(mirt:::dP(x, Theta)[, x@est], mirt:::numDeriv_dP(x, Theta)[, x@est],
                  tolerance = 1e-6)
 })
+
+test_that('M2 is the same when gpcm_mats repeats the default gpcm scores', {
+    set.seed(1)
+    a <- cbind(c(.8, 1, 1.2, 1.4, 0, 0, 0, 0), c(0, 0, 0, 0, .8, 1, 1.2, 1.4))
+    d <- matrix(c(0, .5, -.3), 8, 3, byrow = TRUE)
+    dat <- simdata(a, d, 500, itemtype = 'gpcm', sigma = matrix(c(1, .4, .4, 1), 2))
+    model <- 'F1 = 1-4
+              F2 = 5-8
+              COV = F1*F2'
+    mats <- list(gpcm_mats = replicate(8, cbind(0:2, 0:2), simplify = FALSE))
+    gpcm <- mirt(dat, model, itemtype = 'gpcm', verbose = FALSE)
+    sv <- mirt(dat, model, itemtype = 'gpcm', item_args = mats, pars = 'values')
+    sv$value[!grepl('^ak', sv$parname)] <- with(mod2values(gpcm), value[!grepl('^ak', parname)])
+    gpcm.mats <- mirt(dat, model, itemtype = 'gpcm', item_args = mats, pars = sv, TOL = NaN, verbose = FALSE)
+    expect_equal(logLik(gpcm.mats), logLik(gpcm), tolerance = 1e-8)
+    expect_equal(M2(gpcm.mats), M2(gpcm), tolerance = 1e-6)
+})

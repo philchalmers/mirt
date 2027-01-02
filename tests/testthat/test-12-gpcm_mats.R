@@ -44,4 +44,10 @@ test_that('gpcm_mats', {
     est<-coef(gpcm.sf.em)
     expect_equal(sort(est[[1]][1:2]), c(.679, .807),tolerance = .01)
 
+
+    # derivatives used by iteminfo() when the factors have different scores
+    item <- extract.item(gpcm.sf.em, 1)
+    Theta <- cbind(-1:1, c(.5, -.5, 1))
+    expect_equal(mirt:::DerivTheta(item, Theta), mirt:::numDeriv_DerivTheta(item, Theta), tolerance = 1e-4)
+
 })
